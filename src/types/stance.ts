@@ -1,0 +1,100 @@
+export type HeatLevel = 'Chill' | 'Debate' | 'War Zone';
+
+export type QuestionCategory =
+  | 'Movies & Fandoms'
+  | 'Anime & Cartoons'
+  | 'Music & Culture'
+  | 'Sports'
+  | 'Tech & Gaming'
+  | 'Food & Drinks'
+  | 'Daily Habits'
+  | 'Mindset & Relationships'
+  | '2 AM Debates'
+  | 'Custom';
+
+export interface StanceQuestion {
+  id: string;
+  question: string;
+  category: QuestionCategory;
+  audienceRaw: string;
+  audienceTags: string[];
+  heatLevel: HeatLevel;
+  options: string[];
+  allowBoth: boolean;
+  allowNeither: boolean;
+  visualAssetConcept: string;
+  isCustom?: boolean;
+  creatorHandle?: string;
+  visualBadgeId?: string;
+  customImageUrl?: string;
+}
+
+export interface CuratedPack {
+  id: string;
+  name: string;
+  sourceName: string;
+  bestFor: string;
+  questionIds: string[];
+  telegramTemplate: string;
+}
+
+export interface UserProfile {
+  id: string;
+  handle: string;
+  displayName: string;
+  monogramColor: string;
+  createdAt: string;
+}
+
+export interface FriendRecord {
+  profile: UserProfile;
+  status: 'accepted' | 'pending_incoming' | 'pending_outgoing';
+  stances: Record<string, string>;
+}
+
+export type StanceChoice = string;
+
+export interface DiscoveryInsight {
+  id: string;
+  kind: 'consensus' | 'rejection' | 'twins' | 'lone_wolf';
+  questionId: string;
+  questionText: string;
+  category: QuestionCategory;
+  headline: string;
+  detail: string;
+  choiceLabel: string;
+  participantHandles: string[];
+  highlightWords: string[];
+}
+
+export interface VerdictComparison {
+  targetName: string;
+  targetHandle: string;
+  targetColor: string;
+  matchPercent: number;
+  verdictStamp: string;
+  verdictNote: string;
+  overlapCount: number;
+  sameWavelength: Array<{
+    question: StanceQuestion;
+    myChoice: string;
+    theirChoice: string;
+  }>;
+  instantWarZone: Array<{
+    question: StanceQuestion;
+    myChoice: string;
+    theirChoice: string;
+  }>;
+  unansweredByMe: StanceQuestion[];
+}
+
+export interface ChallengePayloadV1 {
+  v: 1;
+  senderName: string;
+  senderHandle: string;
+  senderColor: string;
+  deckTitle: string;
+  deckId: string;
+  answers: Array<[string, string]>;
+  customQuestions?: StanceQuestion[];
+}

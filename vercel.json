@@ -1,0 +1,1 @@
+{ "rewrites": [{ "source": "/((?!assets/|sw.js|manifest|icon-|og-card).*)", "destination": "/index.html" }] }

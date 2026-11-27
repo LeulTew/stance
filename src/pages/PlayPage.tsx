@@ -1,0 +1,511 @@
+import { Cancel01Icon, TelegramIcon, UndoIcon } from '@hugeicons/core-free-icons';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Avatar, AvatarStack, Icon, Sticker, Stamp } from '../components/kit';
+import { centerArt, optionArt } from '../lib/art';
+import { buildChallengeShareUrl, buildTelegramCopyText, buildTelegramShareLink } from '../lib/challenge';
+import { capitalizePrompt } from '../lib/format';
+import { computeComparison } from '../lib/insights';
+import { useAppStore } from '../store/useAppStore';
+import { tone } from '../theme/palette';
+import { duelTheme, type Side } from '../theme/duels';
+import type { StanceQuestion } from '../types/stance';
+
+const SPRING = { type: 'spring', duration: 0.42, bounce: 0 } as const;
+
+export function PlayPage() {
+  const { deckId = 'quick-15' } = useParams();
+  const [params] = useSearchParams();
+  const store = useAppStore();
+  const { getDeckQuestions, allQuestions, stances, setStance, clearStance, friends } = store;
+
+  const deck = useMemo(() => {
+    const ids = params.get('ids');
+    if (ids) {
+      const byId = new Map(allQuestions.map((q) => [q.id, q]));
+      const qs = ids.split(',').map((id) => byId.get(id)).filter((q): q is StanceQuestion => Boolean(q));
+      return { title: 'Their deck', subtitle: '', questions: qs };
+    }
+    return getDeckQuestions(deckId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deckId, params.get('ids'), allQuestions.length]);
+
+  const questions = deck.questions;
+  const [index, setIndex] = useState(() => {
+    const first = questions.findIndex((q) => !stances[q.id]);
+    return first === -1 ? 0 : first;
+  });
+  const [locked, setLocked] = useState<string | null>(null);
+  const timer = useRef<number>(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const q = questions[index];
+  const done = index >= questions.length;
+  const t = tone(done ? '2 AM Debates' : q.category);
+  const theme = done ? { bg: t.bg, fg: '#15120f', sides: [] } : duelTheme(q);
+  const pill = theme.fg === '#15120f' ? '#15120f' : 'rgb(244 238 228 / 0.14)';
+
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.bg);
+    return () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#15120f');
+  }, [theme.bg]);
+
+  const pick = useCallback(
+    (choice: string) => {
+      if (!q || locked) return;
+      setStance(q.id, choice);
+      setLocked(choice);
+      navigator.vibrate?.(12);
+      timer.current = window.setTimeout(() => {
+        setLocked(null);
+        setIndex((i) => i + 1);
+      }, 780);
+    },
+    [q, locked, setStance]
+  );
+
+  const back = useCallback(() => {
+    if (index === 0 || locked) return;
+    setIndex((i) => i - 1);
+  }, [index, locked]);
+
+  const choices = useMemo(() => {
+    if (!q) return [];
+    return [...q.options, ...(q.allowBoth ? ['Both'] : []), ...(q.allowNeither ? ['Neither'] : [])];
+  }, [q]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || !q) return;
+      const k = e.key.toLowerCase();
+      const idx = ['a', 'b', 'c'].indexOf(k);
+      if (idx > -1 && q.options[idx]) pick(q.options[idx]);
+      else if (k >= '1' && k <= '5' && choices[+k - 1]) pick(choices[+k - 1]);
+      else if (k === 'arrowleft' && q.options.length === 2) pick(q.options[0]);
+      else if (k === 'arrowright' && q.options.length === 2) pick(q.options[1]);
+      else if (k === 'backspace') back();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [q, choices, pick, back]);
+
+  const friendsOn = (choice: string) =>
+    friends
+      .filter((f) => f.status === 'accepted' && q && f.stances[q.id] === choice)
+      .map((f) => ({ name: f.profile.displayName, handle: f.profile.handle, color: f.profile.monogramColor }));
+
+  return (
+    <div
+      className="relative flex h-[100dvh] flex-col overflow-hidden transition-[background-color,color] duration-500"
+      style={{ backgroundColor: theme.bg, color: theme.fg, ['--fg' as string]: theme.fg, ['--bg' as string]: theme.bg }}
+    >
+
+      <header
+        className="relative z-10 mx-auto flex w-full max-w-[640px] items-center justify-between gap-2 px-4"
+        style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}
+      >
+        <Link to="/" aria-label="Quit deck" className="grid h-11 w-11 place-items-center rounded-full text-bone active:scale-95" style={{ background: pill }}>
+          <Icon icon={Cancel01Icon} />
+        </Link>
+        {!done && (
+          <span className="poster truncate text-lg tracking-wide">{t.short}</span>
+        )}
+        <span className="tnum rounded-full px-3.5 py-2.5 font-mono text-[13px] font-medium text-bone" style={{ background: pill }}>
+          {String(Math.min(index + 1, questions.length)).padStart(2, '0')}
+          <span className="opacity-60"> / {String(questions.length).padStart(2, '0')}</span>
+        </span>
+      </header>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-[640px] min-h-0 flex-1 flex-col px-4">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {done ? (
+            <motion.div
+              key="done"
+              className="flex min-h-0 flex-1 flex-col"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={SPRING}
+            >
+              <DeckDone deckId={deckId} title={deck.title} questions={questions} thenUrl={params.get('then')} />
+            </motion.div>
+          ) : (
+            <motion.section
+              key={q.id}
+              aria-labelledby="q-title"
+              className="flex min-h-0 flex-1 flex-col sm:justify-center"
+              initial={{ opacity: 0, x: 48 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -48 }}
+              transition={SPRING}
+            >
+              <Question q={q} tag={theme.tag} />
+              <Duel q={q} sides={theme.sides} locked={locked} onPick={pick} friendsOn={friendsOn} previous={stances[q.id]} />
+              <div className="flex flex-wrap items-center justify-center gap-2 pb-3 pt-1">
+                {choices.slice(q.options.length).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => pick(c)}
+                    aria-pressed={locked === c || (!locked && stances[q.id] === c)}
+                    className={`min-h-12 rounded-full border-2 border-current px-6 text-lg font-semibold transition-[transform,opacity] duration-150 active:scale-95 ${
+                      locked === c || (!locked && stances[q.id] === c) ? 'bg-[var(--fg)] text-[var(--bg)]' : ''
+                    } ${locked && locked !== c ? 'opacity-30' : ''}`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {!done && (
+        <footer
+          className="relative z-10 mx-auto flex w-full max-w-[640px] items-center justify-between px-4"
+          style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}
+        >
+          <button
+            type="button"
+            onClick={back}
+            disabled={index === 0}
+            className="flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold disabled:opacity-30"
+          >
+            <Icon icon={UndoIcon} size={18} /> Back
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (stances[q.id]) clearStance(q.id);
+              setIndex((i) => i + 1);
+            }}
+            className="min-h-11 rounded-full px-3 font-semibold"
+          >
+            Skip
+          </button>
+        </footer>
+      )}
+    </div>
+  );
+}
+
+function Question({ q, tag }: { q: StanceQuestion; tag?: string }) {
+  const art = centerArt(q);
+  const text = capitalizePrompt(q.question);
+  const size = text.length > 60 ? 'text-[34px] sm:text-5xl' : text.length > 34 ? 'text-[40px] sm:text-6xl' : 'text-[48px] sm:text-7xl';
+  return (
+    <div className="flex flex-col items-center pb-4 pt-5 text-center">
+      {art && <Sticker src={art} size={84} tilt={-6} eager className="mb-3" />}
+      <h1 id="q-title" className={`poster max-w-[16ch] ${size}`}>
+        {text}
+      </h1>
+      {tag && <p className="mt-2 font-mono text-xs uppercase tracking-wider opacity-70">{tag}</p>}
+    </div>
+  );
+}
+
+function Duel({
+  q,
+  sides,
+  locked,
+  onPick,
+  friendsOn,
+  previous,
+}: {
+  q: StanceQuestion;
+  sides: Side[];
+  locked: string | null;
+  onPick: (c: string) => void;
+  friendsOn: (c: string) => Array<{ name: string; handle: string; color: string }>;
+  previous?: string;
+}) {
+  const arts = optionArt(q);
+  const reduce = useReducedMotion();
+  const x = useMotionValue(0);
+  const leftScale = useTransform(x, [-120, 0], [1.05, 1]);
+  const rightScale = useTransform(x, [0, 120], [1, 1.05]);
+  const isDuel = q.options.length === 2;
+
+  if (!isDuel) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">
+        {q.options.map((o, i) => (
+          <OptionRow key={o} label={o} art={arts[i]} k={'ABC'[i]} side={sides[i]} state={stateOf(o, locked, previous)} onPick={onPick} friends={friendsOn(o)} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      className="relative grid min-h-0 flex-1 grid-cols-2 gap-3 pb-3 [touch-action:pan-y] sm:h-[500px] sm:flex-none"
+      drag={locked || reduce ? false : 'x'}
+      style={{ x }}
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.35}
+      onDragEnd={(_, info) => {
+        if (info.offset.x < -70 || info.velocity.x < -450) onPick(q.options[0]);
+        else if (info.offset.x > 70 || info.velocity.x > 450) onPick(q.options[1]);
+      }}
+    >
+      {q.options.map((o, i) => (
+        <motion.div key={o} style={{ scale: i === 0 ? leftScale : rightScale }} className="min-h-0">
+          <OptionTile label={o} art={arts[i]} side={sides[i]} tilt={i ? 5 : -5} state={stateOf(o, locked, previous)} onPick={onPick} friends={friendsOn(o)} />
+        </motion.div>
+      ))}
+      <span
+        aria-hidden="true"
+        className="poster pointer-events-none absolute left-1/2 top-[42%] grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 rotate-[-8deg] place-items-center rounded-full bg-ink pt-0.5 text-2xl text-volt ring-[5px] ring-[var(--bg)]"
+      >
+        vs
+      </span>
+    </motion.div>
+  );
+}
+
+type TileState = 'idle' | 'won' | 'lost' | 'prev';
+const stateOf = (o: string, locked: string | null, prev?: string): TileState =>
+  locked ? (locked === o ? 'won' : 'lost') : prev === o ? 'prev' : 'idle';
+
+const tileMotion = (s: TileState) => ({
+  scale: s === 'won' ? 1.03 : s === 'lost' ? 0.93 : 1,
+  rotate: s === 'won' ? -1.5 : 0,
+  opacity: s === 'lost' ? 0.35 : 1,
+});
+
+function OptionTile({
+  label,
+  art,
+  side,
+  tilt,
+  state,
+  onPick,
+  friends,
+}: {
+  label: string;
+  art: string | null;
+  side: Side;
+  tilt: number;
+  state: TileState;
+  onPick: (c: string) => void;
+  friends: Array<{ name: string; handle: string; color: string }>;
+}) {
+  return (
+    <motion.button
+      type="button"
+      onClick={() => onPick(label)}
+      aria-pressed={state === 'won' || state === 'prev'}
+      animate={tileMotion(state)}
+      transition={SPRING}
+      whileTap={{ scale: 0.96 }}
+      className={`relative flex h-full max-h-[540px] w-full flex-col items-center justify-between overflow-hidden rounded-[28px] px-3 pb-5 pt-4 ${
+        state === 'prev' ? 'outline outline-4 outline-offset-[-4px] outline-current' : ''
+      }`}
+      style={{ background: side.bg, color: side.fg }}
+    >
+      <span className="grid min-h-0 w-full flex-1 place-items-center py-2">
+        {art ? (
+          <Sticker src={art} size={300} tilt={tilt} eager fluid />
+        ) : (
+          <span className="poster text-[96px] opacity-20">{label.slice(0, 1)}</span>
+        )}
+      </span>
+      <span
+        className="poster w-full text-center [overflow-wrap:anywhere]"
+        style={{ fontSize: `min(${label.length > 14 ? 40 : 52}px, calc((min(100vw, 640px) - 80px) / ${Math.max(5, ...label.split(/\s+/).map((w) => w.length)) * 0.98}))` }}
+      >
+        {label}
+      </span>
+      <AnimatePresence>
+        {state === 'won' && (
+          <motion.span
+            className="absolute inset-x-0 top-[34%] flex flex-col items-center gap-2"
+            initial={{ scale: 1.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', duration: 0.32, bounce: 0.3 }}
+          >
+            <Stamp className="text-3xl" color={side.fg}>Locked</Stamp>
+            {friends.length > 0 && <AvatarStack people={friends} size={26} />}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
+  );
+}
+
+function OptionRow({
+  label,
+  art,
+  k,
+  side,
+  state,
+  onPick,
+  friends,
+}: {
+  label: string;
+  art: string | null;
+  k: string;
+  side: Side;
+  state: TileState;
+  onPick: (c: string) => void;
+  friends: Array<{ name: string; handle: string; color: string }>;
+}) {
+  return (
+    <motion.button
+      type="button"
+      onClick={() => onPick(label)}
+      aria-pressed={state === 'won' || state === 'prev'}
+      animate={tileMotion(state)}
+      transition={SPRING}
+      whileTap={{ scale: 0.97 }}
+      style={{ background: side.bg, color: side.fg }}
+      className={`relative flex min-h-[112px] w-full flex-1 max-h-[160px] items-center gap-3 rounded-[26px] py-2 pl-2 pr-4 text-left ${
+        state === 'prev' ? 'outline outline-4 outline-offset-[-4px] outline-current' : ''
+      }`}
+    >
+      <span className="grid h-28 w-28 shrink-0 place-items-center">
+        {art ? <Sticker src={art} size={108} tilt={-4} eager /> : <span className="poster text-6xl opacity-20">{k}</span>}
+      </span>
+      <span className="poster min-w-0 flex-1 text-[clamp(30px,8.6vw,42px)] [overflow-wrap:anywhere]">{label}</span>
+      {state === 'won' ? (
+        <span className="flex shrink-0 items-center gap-2">
+          {friends.length > 0 && <AvatarStack people={friends} size={24} max={3} />}
+          <Stamp className="text-base" color={side.fg}>Locked</Stamp>
+        </span>
+      ) : null}
+    </motion.button>
+  );
+}
+
+function DeckDone({
+  deckId,
+  title,
+  questions,
+  thenUrl,
+}: {
+  deckId: string;
+  title: string;
+  questions: StanceQuestion[];
+  thenUrl: string | null;
+}) {
+  const { user, stances, friends, allQuestions, customQuestions } = useAppStore();
+  const nav = useNavigate();
+  const answered = questions.filter((q) => stances[q.id]);
+  const ids = questions.map((q) => q.id);
+
+  useEffect(() => {
+    if (thenUrl && thenUrl.startsWith('/')) {
+      const t = window.setTimeout(() => nav(thenUrl, { replace: true }), 900);
+      return () => window.clearTimeout(t);
+    }
+  }, [thenUrl, nav]);
+
+  const matches = useMemo(
+    () =>
+      friends
+        .filter((f) => f.status === 'accepted')
+        .map((f) => ({
+          f,
+          c: computeComparison({
+            myStances: stances,
+            targetName: f.profile.displayName,
+            targetHandle: f.profile.handle,
+            targetColor: f.profile.monogramColor,
+            targetStances: f.stances,
+            questionPool: allQuestions,
+            focusQuestionIds: ids,
+          }),
+        }))
+        .filter((m) => m.c.overlapCount > 0)
+        .sort((a, b) => b.c.matchPercent - a.c.matchPercent)
+        .slice(0, 3),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [friends, stances, allQuestions]
+  );
+
+  const stickers = answered
+    .map((q) => optionArt(q)[q.options.indexOf(stances[q.id])])
+    .filter((s): s is string => Boolean(s))
+    .slice(0, 5);
+
+  const share = async () => {
+    if (!user) {
+      toast('Add ur name first so they know who sent it');
+      nav(`/auth?next=${encodeURIComponent(`/play/${deckId}`)}`);
+      return;
+    }
+    const url = buildChallengeShareUrl({
+      senderName: user.displayName,
+      senderHandle: user.handle,
+      senderColor: user.monogramColor,
+      deckTitle: title,
+      deckId,
+      questionIds: ids,
+      myStances: stances,
+      customQuestions: customQuestions.filter((q) => ids.includes(q.id)),
+    });
+    const text = buildTelegramCopyText(url, title);
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Link copied');
+    } catch {
+      /* clipboard can be blocked inside some webviews */
+    }
+    window.open(buildTelegramShareLink(url, 'I wanna know where u stand?'), '_blank', 'noopener');
+  };
+
+  return (
+    <section className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto pb-6 text-center" aria-live="polite">
+      <div className="relative mb-4 flex h-28 items-end justify-center">
+        {stickers.map((s, i) => (
+          <motion.span
+            key={s + i}
+            initial={{ y: 40, opacity: 0, rotate: 0 }}
+            animate={{ y: 0, opacity: 1, rotate: (i - (stickers.length - 1) / 2) * 9 }}
+            transition={{ ...SPRING, delay: 0.08 + i * 0.06 }}
+            style={{ marginLeft: i ? -26 : 0 }}
+          >
+            <Sticker src={s} size={84} />
+          </motion.span>
+        ))}
+      </div>
+      <h1 className="poster text-[64px] sm:text-8xl">Locked in</h1>
+      <p className="tnum mt-1 font-mono text-sm">
+        {answered.length} / {questions.length} picked
+      </p>
+
+      {thenUrl ? (
+        <p className="mt-6 font-semibold">Opening ur verdict</p>
+      ) : (
+        <>
+          {matches.length > 0 && (
+            <ul className="mt-7 w-full max-w-sm space-y-2 text-left">
+              {matches.map(({ f, c }) => (
+                <li key={f.profile.id}>
+                  <Link
+                    to={`/compare/${f.profile.handle}`}
+                    className="flex min-h-14 items-center gap-3 rounded-[18px] bg-ink px-3 text-bone active:scale-[0.98]"
+                  >
+                    <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} size={36} />
+                    <span className="min-w-0 flex-1 truncate font-semibold">{f.profile.displayName}</span>
+                    <span className="poster tnum text-3xl text-volt">{c.matchPercent}%</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-7 flex w-full max-w-sm flex-col gap-3">
+            <button type="button" onClick={share} className="btn bg-ink text-bone shadow-[0_4px_0_rgb(0_0_0/0.35)]">
+              <Icon icon={TelegramIcon} /> Send to Telegram
+            </button>
+            <Link to="/" className="btn border-2 border-ink">
+              Pick another deck
+            </Link>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

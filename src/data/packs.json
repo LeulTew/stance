@@ -1,0 +1,88 @@
+[
+  {
+    "id": "quick-15",
+    "name": "Quick 15",
+    "sourceName": "The Ultimate 15",
+    "bestFor": "15 classics",
+    "questionIds": [
+      "Q001",
+      "Q014",
+      "Q002",
+      "Q037",
+      "Q026",
+      "Q047",
+      "Q052",
+      "Q060",
+      "Q059",
+      "Q073",
+      "Q072",
+      "Q084",
+      "Q085",
+      "Q096",
+      "Q097"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nteam iron man vs team cap\ngoku or vegeta\ngryffindor or slytherin\nmessi or ronaldo\nkendrick or drake\niphone or android\ndark mode or light mode\ncoffee or tea\npineapple on pizza yes or crime\ntexting or calling\nmorning person or night owl\nbrutal honesty or white lies\nforgive n forget or keep receipts\nmore doors or more wheels\n100 guys vs 1 gorilla who wins"
+  },
+  {
+    "id": "gf-close",
+    "name": "GF / Close",
+    "sourceName": "GF / Close Check",
+    "bestFor": "For u & ur person",
+    "questionIds": [
+      "Q084",
+      "Q086",
+      "Q087",
+      "Q085",
+      "Q089",
+      "Q090",
+      "Q091",
+      "Q075",
+      "Q074",
+      "Q068",
+      "Q079",
+      "Q093"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nbrutal honesty or comforting white lies\nwhen u vent do u want solutions or just someone to listen\nfirst to apologize or stubborn till the other folds\nforgive n forget or forgive n remember everything\nright person wrong time real or just an excuse\nstaying in doing nothing or going out on big adventures\nhead over heart or heart over head\nread receipts on or off\nvoice notes love em or instant skip\nsharing food off ur plate or order ur own\nstrict travel plan or winging it\nloyalty or honesty if u could only pick one"
+  },
+  {
+    "id": "fandom-anime",
+    "name": "Fandom & Anime",
+    "sourceName": "Fandom & Anime Wars",
+    "bestFor": "Fandom wars",
+    "questionIds": [
+      "Q001",
+      "Q004",
+      "Q014",
+      "Q015",
+      "Q016",
+      "Q017",
+      "Q018",
+      "Q019",
+      "Q021",
+      "Q008",
+      "Q010",
+      "Q006"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nteam iron man vs team cap\nbest spiderman tobey andrew or tom\ngoku or vegeta\nnaruto or sasuke\nluffy or zoro\nlight or L\ngojo or sukuna\nwas eren right or completely wrong\none piece naruto or bleach\nbreaking bad or game of thrones\nsubbed or dubbed\ntom or jerry who was actually the villain"
+  },
+  {
+    "id": "2am-chaos",
+    "name": "2 AM Chaos",
+    "sourceName": "2 AM Chaos Pack",
+    "bestFor": "Late night chaos",
+    "questionIds": [
+      "Q096",
+      "Q097",
+      "Q098",
+      "Q099",
+      "Q100",
+      "Q101",
+      "Q102",
+      "Q103",
+      "Q104",
+      "Q105",
+      "Q106"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nmore doors or more wheels in the world\n100 regular guys vs 1 silverback gorilla who wins\ncereal first or milk first\nis water wet\nis a hotdog a sandwich\ntime travel to the past or future\ninvisibility or teleportation\naliens real or are we alone\nknow when u die or know how u die\nlive forever or normal lifespan\nfight 1 horse sized duck or 100 duck sized horses"
+  }
+]

@@ -1,0 +1,168 @@
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import { motion } from 'motion/react';
+import { Link } from 'react-router-dom';
+import { Avatar, Icon, Sticker } from '../components/kit';
+import { coverArt } from '../lib/art';
+import { useAppStore } from '../store/useAppStore';
+import { CATEGORY_ORDER, TONES } from '../theme/palette';
+import type { StanceQuestion } from '../types/stance';
+
+function arts(qs: StanceQuestion[], n: number) {
+  return qs.map(coverArt).filter((s): s is string => Boolean(s)).slice(0, n);
+}
+
+function Progress({ done, total, dark }: { done: number; total: number; dark?: boolean }) {
+  return (
+    <span className={`tnum font-mono text-[12px] ${dark ? 'text-bone/70' : 'text-ink/70'}`}>
+      {String(done).padStart(2, '0')} / {String(total).padStart(2, '0')}
+    </span>
+  );
+}
+
+function Fan({ srcs, size, spread = 10 }: { srcs: string[]; size: number; spread?: number }) {
+  return (
+    <span className="flex items-end" aria-hidden="true">
+      {srcs.map((s, i) => (
+        <span key={s} style={{ marginLeft: i ? -size * 0.38 : 0, zIndex: i === 1 ? 2 : 1 }}>
+          <Sticker src={s} size={i === 1 ? size * 1.15 : size} tilt={(i - (srcs.length - 1) / 2) * spread} eager />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function HomePage() {
+  const { user, packs, stances, getDeckQuestions, baseQuestions, customQuestions } = useAppStore();
+  const deck = (id: string) => getDeckQuestions(id).questions;
+  const count = (qs: StanceQuestion[]) => qs.filter((q) => stances[q.id]).length;
+  const quick = deck('quick-15');
+  const quickDone = count(quick);
+  const side = packs.filter((p) => p.id !== 'quick-15');
+  const sideTone = ['#FFB494', '#FF9A2E', '#D6F84A'];
+
+  return (
+    <div>
+      <div className="flex items-center justify-between pb-2">
+        <span className="poster text-lg text-dust">Stance</span>
+        {user ? (
+          <Link to="/friends" aria-label="Ur profile" className="rounded-full active:scale-95">
+            <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} size={40} />
+          </Link>
+        ) : (
+          <Link to="/auth" className="chip">
+            Join
+          </Link>
+        )}
+      </div>
+
+      <motion.h1
+        className="poster pb-6 pt-3 text-[clamp(60px,18vw,104px)]"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', duration: 0.5, bounce: 0 }}
+      >
+        I wanna know where <span className="text-volt">u</span> stand?
+      </motion.h1>
+
+      <Link
+        to="/play/quick-15"
+        className="lift relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[30px] bg-bone p-5 text-ink"
+      >
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="poster text-[52px]">Quick 15</h2>
+            <Progress done={quickDone} total={quick.length} />
+          </div>
+          <span className="absolute -right-2 bottom-3">
+            <Fan srcs={arts(quick, 3)} size={96} />
+          </span>
+        </div>
+        <span className="relative z-10 mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-2xl bg-ink px-5 font-semibold text-bone">
+          {quickDone === 0 ? 'Start' : quickDone >= quick.length ? 'Replay' : 'Keep going'}
+          <Icon icon={ArrowRight01Icon} size={18} />
+        </span>
+      </Link>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {side.map((p, i) => {
+          const qs = deck(p.id);
+          const tall = i === 0;
+          return (
+            <Link
+              key={p.id}
+              to={`/play/${p.id}`}
+              className={`lift halftone relative flex flex-col justify-between overflow-hidden rounded-[26px] p-4 text-ink ${tall ? 'row-span-2 min-h-[300px]' : 'min-h-[144px]'}`}
+              style={{ background: sideTone[i % 3] }}
+            >
+              <div className="relative z-10">
+                <h2 className="poster text-[30px]">{p.name}</h2>
+                <Progress done={count(qs)} total={qs.length} />
+              </div>
+              <span className={`absolute ${tall ? 'bottom-3 left-1/2 -translate-x-1/2' : '-bottom-2 -right-2'}`}>
+                <Fan srcs={arts(qs, tall ? 3 : 2)} size={tall ? 74 : 58} spread={tall ? 12 : 14} />
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      <Link
+        to="/play/all-106"
+        className="lift mt-3 flex min-h-[88px] items-center justify-between gap-3 rounded-[26px] border-[1.5px] border-line bg-ink-2 px-5"
+      >
+        <div>
+          <h2 className="poster text-[34px]">All 106</h2>
+          <Progress done={count(baseQuestions)} total={baseQuestions.length} dark />
+        </div>
+        <Fan srcs={arts(baseQuestions.filter((_, i) => i % 17 === 3), 4)} size={46} spread={8} />
+      </Link>
+
+      {customQuestions.length > 0 && (
+        <Link
+          to="/play/friends-custom"
+          className="lift mt-3 flex min-h-[72px] items-center justify-between rounded-[26px] bg-ink-3 px-5"
+        >
+          <h2 className="poster text-[28px]">From ur friends</h2>
+          <Progress done={count(customQuestions)} total={customQuestions.length} dark />
+        </Link>
+      )}
+
+      <h2 className="poster mb-3 mt-10 text-[32px]">By topic</h2>
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-2">
+        {CATEGORY_ORDER.map((c) => {
+          const qs = baseQuestions.filter((q) => q.category === c);
+          const t = TONES[c];
+          return (
+            <li key={c} className="snap-start">
+              <Link
+                to={`/play/${t.slug}`}
+                className="relative flex h-[150px] w-[124px] flex-col justify-between overflow-hidden rounded-[22px] p-3 text-ink active:scale-[0.97]"
+                style={{ background: t.bg }}
+                aria-label={`${c}, ${count(qs)} of ${qs.length} picked`}
+              >
+                <span className="poster text-[22px]">{t.short}</span>
+                <span className="absolute -bottom-1 -right-2">
+                  <Sticker src={arts(qs, 1)[0] ?? '/assets/obj/game-die.png'} size={78} tilt={8} />
+                </span>
+                <Progress done={count(qs)} total={qs.length} />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      <h2 className="poster mb-3 mt-10 text-[32px]">More games</h2>
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { name: 'Kitefew', note: 'Slice it', href: 'https://kitefew.vercel.app', bg: '#ff5a47' },
+          { name: 'Play 100', note: '100 games', href: 'https://play-100-collection.vercel.app', bg: '#5ca8ff' },
+        ].map((g) => (
+          <a key={g.name} href={g.href} target="_blank" rel="noopener" className="lift flex min-h-[96px] flex-col justify-between rounded-[24px] p-4 text-ink" style={{ background: g.bg }}>
+            <span className="poster text-[30px]">{g.name}</span>
+            <span className="text-sm font-semibold">{g.note}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}

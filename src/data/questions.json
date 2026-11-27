@@ -1,0 +1,1811 @@
+[
+  {
+    "id": "Q001",
+    "question": "team iron man vs team cap",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Team Iron Man",
+      "Team Cap"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Iron Man Mark 85 helmet vs cracked Vibranium shield cutout"
+  },
+  {
+    "id": "Q002",
+    "question": "gryffindor or slytherin (or ravenclaw / hufflepuff)",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Gryffindor",
+      "Slytherin",
+      "Ravenclaw / Hufflepuff"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Crimson lion crest vs emerald serpent badge cutout"
+  },
+  {
+    "id": "Q003",
+    "question": "batman or superman",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Batman",
+      "Superman"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Dark matte Bat-cowl vs glowing S-emblem cape cutout"
+  },
+  {
+    "id": "Q004",
+    "question": "best spiderman tobey andrew or tom",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Tobey",
+      "Andrew",
+      "Tom"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Three distinct Spider-Man masks angled side-by-side"
+  },
+  {
+    "id": "Q005",
+    "question": "jedi or sith",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Jedi",
+      "Sith"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Blue plasma lightsaber hilt vs red crossguard hilt SVG"
+  },
+  {
+    "id": "Q006",
+    "question": "tom or jerry who was actually the villain",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Tom was innocent",
+      "Jerry was innocent"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Vintage halftone Tom silhouette vs smug Jerry cutout"
+  },
+  {
+    "id": "Q007",
+    "question": "did thanos kinda have a point or pure psycho",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Lowkey had a point",
+      "Pure psychopath"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Infinity Gauntlet stone-glow cutout vs shattered planet"
+  },
+  {
+    "id": "Q008",
+    "question": "breaking bad or game of thrones",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Breaking Bad",
+      "Game of Thrones"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Yellow hazmat mask & RV vs Iron Throne silhouette"
+  },
+  {
+    "id": "Q009",
+    "question": "the office or friends",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "The Office",
+      "Friends"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "World's Best Boss mug cutout vs Central Perk couch"
+  },
+  {
+    "id": "Q010",
+    "question": "subbed or dubbed",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Subbed",
+      "Dubbed"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Subtitle caption strip vs studio condenser mic cutout"
+  },
+  {
+    "id": "Q011",
+    "question": "vampires or werewolves",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Vampires",
+      "Werewolves"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Silver fang chalice vs crescent moon wolf cutout"
+  },
+  {
+    "id": "Q012",
+    "question": "horror movies or comedy movies",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Horror",
+      "Comedy"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Vintage VHS slasher tape vs popcorn bucket cutout"
+  },
+  {
+    "id": "Q013",
+    "question": "marvel or dc",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Marvel",
+      "DC"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Comic halftone burst vs noir rain gargoyle silhouette"
+  },
+  {
+    "id": "Q014",
+    "question": "goku or vegeta",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Goku",
+      "Vegeta"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Orange gi aura cutout vs Saiyan armor scouter cutout"
+  },
+  {
+    "id": "Q015",
+    "question": "naruto or sasuke",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Naruto",
+      "Sasuke"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Leaf headband + Rasengan vs Sharingan katana cutout"
+  },
+  {
+    "id": "Q016",
+    "question": "luffy or zoro",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Luffy",
+      "Zoro"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Straw hat cutout vs triple katana hilts cutout"
+  },
+  {
+    "id": "Q017",
+    "question": "light (kira) or L",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Light / Kira",
+      "L"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Black notebook & apple cutout vs sugar cube stack"
+  },
+  {
+    "id": "Q018",
+    "question": "gojo or sukuna",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Gojo",
+      "Sukuna"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Black blindfold + Hollow Purple glow vs cursed finger"
+  },
+  {
+    "id": "Q019",
+    "question": "was eren right or completely wrong",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Eren was justified",
+      "Completely wrong"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Survey Corps wings emblem vs crimson titan lightning"
+  },
+  {
+    "id": "Q020",
+    "question": "itachi hero or villain",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Hero",
+      "Villain"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Akatsuki red cloud + crow feathers cutout"
+  },
+  {
+    "id": "Q021",
+    "question": "big 3 check one piece naruto or bleach",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "One Piece",
+      "Naruto",
+      "Bleach"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Straw hat vs Kunai vs Zanpakuto minimalist SVG trio"
+  },
+  {
+    "id": "Q022",
+    "question": "shonen or seinen",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Shonen",
+      "Seinen"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Kinetic manga speedlines vs stark ink shadow frame"
+  },
+  {
+    "id": "Q023",
+    "question": "avatar bending fire water earth or air",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Fire",
+      "Water",
+      "Earth / Air"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Four crisp brushed-ink elemental crest SVGs"
+  },
+  {
+    "id": "Q024",
+    "question": "regular show or adventure time",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Siblings",
+    "audienceTags": [
+      "Siblings"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Regular Show",
+      "Adventure Time"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Golf cart & coffee cup vs Finn's backpack & golden sword"
+  },
+  {
+    "id": "Q025",
+    "question": "ben 10 or avatar the last airbender",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Siblings",
+    "audienceTags": [
+      "Siblings"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Ben 10",
+      "Avatar"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Omnitrix dial vector vs Air Nomad arrow glow"
+  },
+  {
+    "id": "Q026",
+    "question": "kendrick or drake",
+    "category": "Music & Culture",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Kendrick",
+      "Drake"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Crown of thorns silhouette vs OVO owl crest cutout"
+  },
+  {
+    "id": "Q027",
+    "question": "tupac or biggie",
+    "category": "Music & Culture",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Tupac",
+      "Biggie"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Knotted bandana cutout vs gold crown & Coogi texture"
+  },
+  {
+    "id": "Q028",
+    "question": "rihanna or beyonce",
+    "category": "Music & Culture",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Rihanna",
+      "Beyonce"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Diamond umbrella silhouette vs chrome cowboy hat"
+  },
+  {
+    "id": "Q029",
+    "question": "the weeknd or frank ocean",
+    "category": "Music & Culture",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "The Weeknd",
+      "Frank Ocean"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Red suit sunglasses cutout vs orange E30 M3 car cutout"
+  },
+  {
+    "id": "Q030",
+    "question": "2000s music or new gen music",
+    "category": "Music & Culture",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "2000s",
+      "New Gen"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic iPod Click Wheel vs lossless waveform graphic"
+  },
+  {
+    "id": "Q031",
+    "question": "beat n vibe or lyrics",
+    "category": "Music & Culture",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Beat & Vibe",
+      "Lyrics"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "808 drum machine pads vs handwritten notebook bars"
+  },
+  {
+    "id": "Q032",
+    "question": "same 10 songs on repeat or always hunting new music",
+    "category": "Music & Culture",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Same 10 on repeat",
+      "Always new music"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Scratched vinyl loop vs crate-digging record sleeve"
+  },
+  {
+    "id": "Q033",
+    "question": "live concerts or headphones alone in ur room",
+    "category": "Music & Culture",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Live concerts",
+      "Headphones alone"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Stage spotlight truss vs studio over-ear headphones"
+  },
+  {
+    "id": "Q034",
+    "question": "kanye old era or new era",
+    "category": "Music & Culture",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Old Kanye",
+      "New Kanye"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Dropout Bear varsity jacket vs stark brutalist mask"
+  },
+  {
+    "id": "Q035",
+    "question": "hip hop / rnb or pop / afrobeats",
+    "category": "Music & Culture",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Hip Hop / R&B",
+      "Pop / Afrobeats"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Gold chain turntable vs talking drum & synth waves"
+  },
+  {
+    "id": "Q036",
+    "question": "sad late night music or hype energy music",
+    "category": "Music & Culture",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Late night vibes",
+      "Hype energy"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Rainy car window bokeh vs club strobe equalizer"
+  },
+  {
+    "id": "Q037",
+    "question": "messi or ronaldo",
+    "category": "Sports",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Messi",
+      "Ronaldo"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "No.10 World Cup boots vs No.7 iconic leap silhouette"
+  },
+  {
+    "id": "Q038",
+    "question": "jordan lebron or kobe",
+    "category": "Sports",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Jordan",
+      "LeBron",
+      "Kobe"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "AJ1 Bred cutout vs King crown vs Black Mamba #24"
+  },
+  {
+    "id": "Q039",
+    "question": "real madrid or barca",
+    "category": "Sports",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Real Madrid",
+      "Barcelona"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "White royal crest badge vs Blaugrana stripes shield"
+  },
+  {
+    "id": "Q040",
+    "question": "prem team check arsenal man utd chelsea liverpool or city",
+    "category": "Sports",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Arsenal / Liverpool",
+      "Man Utd / Chelsea",
+      "Man City / Other"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Minimalist monochrome club badge cutouts"
+  },
+  {
+    "id": "Q041",
+    "question": "ufc / mma or boxing",
+    "category": "Sports",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "UFC / MMA",
+      "Boxing"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Open-finger 4oz glove cutout vs classic laced leather glove"
+  },
+  {
+    "id": "Q042",
+    "question": "verstappen or hamilton",
+    "category": "Sports",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Verstappen",
+      "Hamilton"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "F1 front wing #1 vs matte black racing helmet #44"
+  },
+  {
+    "id": "Q043",
+    "question": "playing sports or watching sports",
+    "category": "Sports",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Playing",
+      "Watching"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Scuffed turf cleats vs stadium floodlight ticket stub"
+  },
+  {
+    "id": "Q044",
+    "question": "football (soccer) or basketball",
+    "category": "Sports",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Football",
+      "Basketball"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Vintage pentagon ball cutout vs pebbled leather Spalding"
+  },
+  {
+    "id": "Q045",
+    "question": "prime neymar or prime hazard",
+    "category": "Sports",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Prime Neymar",
+      "Prime Hazard"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Santos mohawk silhouette vs low-center-of-gravity dribble"
+  },
+  {
+    "id": "Q046",
+    "question": "gym lifting weights or running / cardio",
+    "category": "Sports",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Lifting weights",
+      "Cardio / Running"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Knurled steel barbell plate vs carbon running shoe cutout"
+  },
+  {
+    "id": "Q047",
+    "question": "iphone or android",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "iPhone",
+      "Android"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Titanium camera bump cutout vs sleek edge-to-edge slab"
+  },
+  {
+    "id": "Q048",
+    "question": "playstation xbox or pc",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "PlayStation",
+      "Xbox",
+      "PC"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "DualSense controller vs mechanical custom keyboard"
+  },
+  {
+    "id": "Q049",
+    "question": "fifa (ea fc) or pes (efootball)",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "FIFA / EA FC",
+      "PES / eFootball"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Controller analog stick worn grip vs tactical pitch board"
+  },
+  {
+    "id": "Q050",
+    "question": "gta or red dead redemption",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "GTA",
+      "Red Dead"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Palm tree helicopter silhouette vs cowboy hat & revolver"
+  },
+  {
+    "id": "Q051",
+    "question": "story mode single player or competitive multiplayer",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Story mode",
+      "Competitive online"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Save-point campfire icon vs headset & rank badge"
+  },
+  {
+    "id": "Q052",
+    "question": "dark mode or light mode",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Dark mode",
+      "Light mode"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "OLED obsidian UI card vs blinding sunlit paper card"
+  },
+  {
+    "id": "Q053",
+    "question": "spotify or apple music",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Spotify",
+      "Apple Music"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Green acoustic wave disk vs crimson lossless badge"
+  },
+  {
+    "id": "Q054",
+    "question": "wired earphones or wireless earbuds",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Wired",
+      "Wireless"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Tangled 3.5mm jack cable SVG vs open wireless charging case"
+  },
+  {
+    "id": "Q055",
+    "question": "mac or windows",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Mac",
+      "Windows"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Anodized aluminum laptop wedge vs custom RGB glass tower"
+  },
+  {
+    "id": "Q056",
+    "question": "tiktok / reels or youtube long form",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Short form",
+      "YouTube long form"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Vertical 9:16 phone frame vs widescreen 16:9 cinema bar"
+  },
+  {
+    "id": "Q057",
+    "question": "minecraft or fortnite",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Minecraft",
+      "Fortnite"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Pixelated diamond pickaxe vs battle bus silhouette"
+  },
+  {
+    "id": "Q058",
+    "question": "notifications all on or permanent do not disturb",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Notifications on",
+      "Permanent DND"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Red badge counter bubble vs crescent moon silent toggle"
+  },
+  {
+    "id": "Q059",
+    "question": "pineapple on pizza yes or crime",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Valid",
+      "Criminal offense"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Fresh pizza slice cutout with golden pineapple ring"
+  },
+  {
+    "id": "Q060",
+    "question": "coffee or tea",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Coffee",
+      "Tea"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Ceramic espresso cup w/ crema vs steeping glass teapot"
+  },
+  {
+    "id": "Q061",
+    "question": "sweet breakfast or savory breakfast",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Sweet",
+      "Savory"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Stacked syrup pancakes cutout vs sizzling egg & avocado"
+  },
+  {
+    "id": "Q062",
+    "question": "crispy fries or soft soggy fries",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Crispy",
+      "Soft"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden shoestring fry bundle vs thick hand-cut fry"
+  },
+  {
+    "id": "Q063",
+    "question": "wings flats or drumsticks",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Flats",
+      "Drumsticks"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glazed chicken flat cutout vs crispy drumette cutout"
+  },
+  {
+    "id": "Q064",
+    "question": "ice cold water or room temp water",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Ice cold",
+      "Room temp"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Frosted glass with ice cubes vs clear minimalist carafe"
+  },
+  {
+    "id": "Q065",
+    "question": "coke or pepsi",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Coke",
+      "Pepsi"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic glass contour bottle vs brushed blue aluminum can"
+  },
+  {
+    "id": "Q066",
+    "question": "spicy food (hurt me) or mild",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Spicy",
+      "Mild"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Charred red chili pepper cutout vs creamy herb bowl"
+  },
+  {
+    "id": "Q067",
+    "question": "street food or fancy restaurant",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Street food",
+      "Fancy restaurant"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Steaming street skewer cart vs crisp white linen cloche"
+  },
+  {
+    "id": "Q068",
+    "question": "sharing food off ur plate or order ur own",
+    "category": "Food & Drinks",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Share freely",
+      "Order your own"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two forks clashing over a fry basket cutout"
+  },
+  {
+    "id": "Q069",
+    "question": "chocolate or vanilla",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Chocolate",
+      "Vanilla"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Broken dark cacao bar vs speckled vanilla bean scoop"
+  },
+  {
+    "id": "Q070",
+    "question": "burgers or pizza",
+    "category": "Food & Drinks",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Burgers",
+      "Pizza"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Smashburger double-stack cutout vs charred Neapolitan slice"
+  },
+  {
+    "id": "Q071",
+    "question": "cooking at home or ordering delivery",
+    "category": "Food & Drinks",
+    "audienceRaw": "Siblings",
+    "audienceTags": [
+      "Siblings"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Cooking",
+      "Delivery"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Cast-iron skillet flame vs taped brown takeout bag"
+  },
+  {
+    "id": "Q072",
+    "question": "morning person or night owl",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Morning person",
+      "Night owl"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden sunrise horizon vs 3:00 AM digital clock glow"
+  },
+  {
+    "id": "Q073",
+    "question": "texting or calling",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Texting",
+      "Calling"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Clean chat bubble stack vs vibrating incoming call wave"
+  },
+  {
+    "id": "Q074",
+    "question": "voice notes love em or instant skip",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Love voice notes",
+      "Instant skip"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "4-minute audio waveform bar vs 'summarize this' badge"
+  },
+  {
+    "id": "Q075",
+    "question": "read receipts on or off",
+    "category": "Daily Habits",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "ON",
+      "OFF"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Double blue checkmarks glowing vs stealth grey single tick"
+  },
+  {
+    "id": "Q076",
+    "question": "1 alarm and ur up or 12 alarms 5 mins apart",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "1 alarm",
+      "12 alarms"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Single crisp alarm bell vs chaotic stack of snooze toggles"
+  },
+  {
+    "id": "Q077",
+    "question": "window seat or aisle seat",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Window seat",
+      "Aisle seat"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Airplane window cloud cutout vs open legroom aisle"
+  },
+  {
+    "id": "Q078",
+    "question": "morning shower or night shower",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Morning shower",
+      "Night shower"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Sunlit steam droplets vs crisp fresh pillowcase"
+  },
+  {
+    "id": "Q079",
+    "question": "strict travel plan or completely winging it",
+    "category": "Daily Habits",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Planned itinerary",
+      "Winging it"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Color-coded boarding map vs crumpled spontaneous ticket"
+  },
+  {
+    "id": "Q080",
+    "question": "rainy cold weather or hot sunny weather",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Rainy / Cold",
+      "Hot / Sunny"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Wool hoodie & raindrop glass vs sunglasses & heat wave"
+  },
+  {
+    "id": "Q081",
+    "question": "dogs or cats",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Dogs",
+      "Cats"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Golden retriever cutout vs unbothered black cat silhouette"
+  },
+  {
+    "id": "Q082",
+    "question": "showing up early or saying im 5 mins away from bed",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Always early",
+      "Always '5 mins away'"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Precision wristwatch dial vs untied sneaker by the door"
+  },
+  {
+    "id": "Q083",
+    "question": "rewatching comfort shows or starting smtn new",
+    "category": "Daily Habits",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Rewatch comfort",
+      "Start smtn new"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Worn play button loop vs shiny 'Episode 1' clapperboard"
+  },
+  {
+    "id": "Q084",
+    "question": "brutal honesty or comforting white lies",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Brutal honesty",
+      "White lies"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sharp glass prism cutout vs soft velvet cushion"
+  },
+  {
+    "id": "Q085",
+    "question": "forgive n forget or forgive n keep receipts forever",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Forgive & forget",
+      "Keep receipts"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Erased chalkboard vs long thermal receipt roll cutout"
+  },
+  {
+    "id": "Q086",
+    "question": "when u vent do u want solutions or just someone to listen",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Fix it / solutions",
+      "Just listen"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Chrome wrench icon vs warm tea mug & open ear wave"
+  },
+  {
+    "id": "Q087",
+    "question": "first to apologize or stubborn till the other folds",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "First to apologize",
+      "Stubborn"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "White olive branch vs immovable stone chess rook"
+  },
+  {
+    "id": "Q088",
+    "question": "small circle (2 to 3) or big friend group",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Small circle",
+      "Big group"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Three tight interlocking rings vs festival crowd dots"
+  },
+  {
+    "id": "Q089",
+    "question": "right person wrong time real or just an excuse",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Real thing",
+      "Just an excuse"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two misaligned clock gears vs crisp crossed-out calendar"
+  },
+  {
+    "id": "Q090",
+    "question": "staying in doing nothing or going out on big adventures",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Staying in",
+      "Big adventures"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Cozy throw blanket & lamp vs mountain trail compass"
+  },
+  {
+    "id": "Q091",
+    "question": "head over heart or heart over head",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Head over heart",
+      "Heart over head"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Geometric brain wireframe vs anatomical rose-gold heart"
+  },
+  {
+    "id": "Q092",
+    "question": "save money for the future or enjoy it rn",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Save for future",
+      "Enjoy it rn"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Brushed steel vault dial vs concert ticket & boarding pass"
+  },
+  {
+    "id": "Q093",
+    "question": "if u could only pick one loyalty or honesty",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Loyalty",
+      "Honesty"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Heavy brass padlock cutout vs clear crystal lens"
+  },
+  {
+    "id": "Q094",
+    "question": "love languages time / touch or words / gifts",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Time / Touch",
+      "Words / Gifts"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Intertwined hands sketch vs handwritten wax-sealed letter"
+  },
+  {
+    "id": "Q095",
+    "question": "cut toxic people off silent or tell em everything first",
+    "category": "Mindset & Relationships",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Ghost silently",
+      "Say everything first"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Closed heavy door silhouette vs megaphone soundwaves"
+  },
+  {
+    "id": "Q096",
+    "question": "more doors or more wheels in the world",
+    "category": "2 AM Debates",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "More doors",
+      "More wheels"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Miniature wooden door cutout vs rubber tire & caster wheel"
+  },
+  {
+    "id": "Q097",
+    "question": "100 regular guys vs 1 silverback gorilla who wins",
+    "category": "2 AM Debates",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "100 guys",
+      "1 silverback gorilla"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Silverback gorilla silhouette vs stylized crowd icon"
+  },
+  {
+    "id": "Q098",
+    "question": "cereal first or milk first",
+    "category": "2 AM Debates",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Cereal first",
+      "Milk first"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Ceramic bowl with floating flakes vs pouring milk splash"
+  },
+  {
+    "id": "Q099",
+    "question": "is water wet",
+    "category": "2 AM Debates",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Yes water is wet",
+      "No it makes things wet"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "High-speed macro water droplet crown cutout"
+  },
+  {
+    "id": "Q100",
+    "question": "is a hotdog a sandwich",
+    "category": "2 AM Debates",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Yes sandwich",
+      "No not a sandwich"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Mustard hotdog cutout vs sliced club sandwich"
+  },
+  {
+    "id": "Q101",
+    "question": "time travel to the past or the future",
+    "category": "2 AM Debates",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "The past",
+      "The future"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Brass pocket watch vs chrome futuristic hourglass"
+  },
+  {
+    "id": "Q102",
+    "question": "invisibility or teleportation",
+    "category": "2 AM Debates",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Invisibility",
+      "Teleportation"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Translucent wireframe silhouette vs glowing portal ring"
+  },
+  {
+    "id": "Q103",
+    "question": "aliens definitely real or are we alone",
+    "category": "2 AM Debates",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Definitely real",
+      "We are alone"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Grainy retro UFO saucer cutout vs pale blue dot space"
+  },
+  {
+    "id": "Q104",
+    "question": "know when u die or know how u die",
+    "category": "2 AM Debates",
+    "audienceRaw": "GF / Close",
+    "audienceTags": [
+      "GF / Close"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Know WHEN",
+      "Know HOW"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Flip-clock date card vs mysterious sealed envelope"
+  },
+  {
+    "id": "Q105",
+    "question": "live forever or normal lifespan",
+    "category": "2 AM Debates",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Live forever",
+      "Normal lifespan"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing infinity Möbius loop vs falling autumn leaf"
+  },
+  {
+    "id": "Q106",
+    "question": "fight 1 horse sized duck or 100 duck sized horses",
+    "category": "2 AM Debates",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "1 giant duck",
+      "100 tiny horses"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Towering mallard silhouette vs stampede of miniature ponies"
+  }
+]

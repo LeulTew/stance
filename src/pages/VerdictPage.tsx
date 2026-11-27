@@ -1,0 +1,273 @@
+import { Download04Icon, TelegramIcon } from '@hugeicons/core-free-icons';
+import NumberFlow from '@number-flow/react';
+import { motion } from 'motion/react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Avatar, BackButton, Empty, Icon, Sticker, Stamp } from '../components/kit';
+import { optionArt } from '../lib/art';
+import {
+  buildChallengeShareUrl,
+  buildTelegramCopyText,
+  buildTelegramShareLink,
+  decodeChallengePayload,
+} from '../lib/challenge';
+import { capitalizePrompt, formatPlural } from '../lib/format';
+import { computeComparison } from '../lib/insights';
+import { renderVerdictPngBlob } from '../lib/verdictCanvas';
+import { useAppStore } from '../store/useAppStore';
+import { tone } from '../theme/palette';
+import type { StanceQuestion, VerdictComparison } from '../types/stance';
+
+export function VerdictPage() {
+  const { payload, handle } = useParams();
+  const { user, stances, friends, allQuestions, importExternalCustomQuestions, customQuestions } = useAppStore();
+  const decoded = useMemo(() => (payload ? decodeChallengePayload(payload) : null), [payload]);
+
+  useEffect(() => {
+    if (decoded?.customQuestions?.length) importExternalCustomQuestions(decoded.customQuestions);
+  }, [decoded, importExternalCustomQuestions]);
+
+  const friend = handle ? friends.find((f) => f.profile.handle === handle) : undefined;
+
+  const pool = useMemo(() => {
+    const map = new Map(allQuestions.map((q) => [q.id, q]));
+    decoded?.customQuestions?.forEach((q) => map.has(q.id) || map.set(q.id, q));
+    return [...map.values()];
+  }, [allQuestions, decoded]);
+
+  const comparison = useMemo<VerdictComparison | null>(() => {
+    if (decoded) {
+      return computeComparison({
+        myStances: stances,
+        targetName: decoded.senderName,
+        targetHandle: decoded.senderHandle,
+        targetColor: decoded.senderColor,
+        targetStances: Object.fromEntries(decoded.answers),
+        questionPool: pool,
+        focusQuestionIds: decoded.answers.map(([id]) => id),
+      });
+    }
+    if (friend) {
+      return computeComparison({
+        myStances: stances,
+        targetName: friend.profile.displayName,
+        targetHandle: friend.profile.handle,
+        targetColor: friend.profile.monogramColor,
+        targetStances: friend.stances,
+        questionPool: pool,
+      });
+    }
+    return null;
+  }, [decoded, friend, stances, pool]);
+
+  if (!comparison) {
+    return <Empty art="/assets/obj/ghost.png" title="Link broke" body="This verdict link is cut off or expired. Ask them to send it again." action={<Link to="/" className="btn btn-volt">Go home</Link>} />;
+  }
+
+  const total = decoded ? decoded.answers.length : Object.keys(friend?.stances ?? {}).length;
+  const needsAnswers = comparison.unansweredByMe.length > 0 && comparison.overlapCount < Math.ceil(total / 2);
+
+  if (needsAnswers) {
+    const ids = comparison.unansweredByMe.slice(0, 15).map((q) => q.id).join(',');
+    const back = payload ? `/verdict/${payload}` : `/compare/${handle}`;
+    const art = comparison.unansweredByMe.flatMap((q) => optionArt(q)).filter((s): s is string => Boolean(s)).slice(0, 3);
+    return (
+      <section className="flex min-h-[80svh] flex-col justify-center pt-6">
+        <Avatar name={comparison.targetName} handle={comparison.targetHandle} color={comparison.targetColor} size={64} />
+        <h1 className="poster mt-5 text-[clamp(52px,15vw,88px)]">
+          {comparison.targetName.split(' ')[0]} wants to know where <span className="text-volt">u</span> stand
+        </h1>
+        <div className="mt-6 flex items-end">
+          {art.map((s, i) => (
+            <span key={s} style={{ marginLeft: i ? -24 : 0 }}>
+              <Sticker src={s} size={86} tilt={(i - 1) * 10} eager />
+            </span>
+          ))}
+        </div>
+        <Link to={`/play/challenge?ids=${ids}&then=${encodeURIComponent(back)}`} className="btn btn-volt mt-8 w-full text-lg">
+          Answer {formatPlural(Math.min(15, comparison.unansweredByMe.length), 'question')}
+        </Link>
+        <p className="mt-3 text-center text-sm text-dust">Their picks stay hidden till u lock urs.</p>
+      </section>
+    );
+  }
+
+  return <Verdict c={comparison} payload={payload} deckTitle={decoded?.deckTitle ?? 'Stance'} myName={user?.displayName ?? 'U'} myHandle={user?.handle ?? 'u'} myColor={user?.monogramColor ?? '#D6F84A'} user={Boolean(user)} stances={stances} customQuestions={customQuestions} />;
+}
+
+function Verdict({
+  c,
+  deckTitle,
+  myName,
+  myHandle,
+  myColor,
+  user,
+  stances,
+  customQuestions,
+}: {
+  c: VerdictComparison;
+  payload?: string;
+  deckTitle: string;
+  myName: string;
+  myHandle: string;
+  myColor: string;
+  user: boolean;
+  stances: Record<string, string>;
+  customQuestions: StanceQuestion[];
+}) {
+  const [shown, setShown] = useState(0);
+  const [tab, setTab] = useState<'same' | 'war'>(c.instantWarZone.length > c.sameWavelength.length ? 'war' : 'same');
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setShown(c.matchPercent), 250);
+    return () => window.clearTimeout(t);
+  }, [c.matchPercent]);
+
+  const rows = tab === 'same' ? c.sameWavelength : c.instantWarZone;
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const blob = await renderVerdictPngBlob({ myName, myHandle, myColor, comparison: c });
+      const file = new File([blob], `stance-${c.targetHandle}.png`, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') toast.error('Could not save the image');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const sendBack = async () => {
+    const ids = [...c.sameWavelength, ...c.instantWarZone].map((r) => r.question.id);
+    const url = buildChallengeShareUrl({
+      senderName: myName,
+      senderHandle: myHandle,
+      senderColor: myColor,
+      deckTitle,
+      deckId: 'challenge',
+      questionIds: ids,
+      myStances: stances,
+      customQuestions: customQuestions.filter((q) => ids.includes(q.id)),
+    });
+    try {
+      await navigator.clipboard.writeText(buildTelegramCopyText(url, deckTitle));
+      toast.success('Link copied');
+    } catch {
+      /* webviews can block clipboard */
+    }
+    window.open(buildTelegramShareLink(url, 'I wanna know where u stand?'), '_blank', 'noopener');
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between pb-2">
+        <BackButton />
+        <span className="poster text-lg text-dust">Verdict</span>
+        <span className="w-11" />
+      </div>
+
+      <section className="relative mt-2 overflow-hidden rounded-[30px] bg-volt px-5 pb-6 pt-5 text-ink" aria-live="polite">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <Avatar name={myName} handle={myHandle} color={myColor} size={40} ring="#15120f" />
+            <span className="poster text-xl">vs</span>
+            <Avatar name={c.targetName} handle={c.targetHandle} color={c.targetColor} size={40} ring="#15120f" />
+          </span>
+          <span className="max-w-[45%] truncate font-semibold">{c.targetName}</span>
+        </div>
+        <p className="poster tnum mt-4 text-[clamp(120px,40vw,200px)] leading-[0.8]">
+          <NumberFlow value={shown} suffix="%" />
+        </p>
+        <motion.div initial={{ scale: 1.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.1, type: 'spring', duration: 0.35, bounce: 0.3 }}>
+          <Stamp className="mt-3 text-[28px]">{c.verdictStamp}</Stamp>
+        </motion.div>
+        <p className="mt-3 max-w-[34ch] font-medium">{c.verdictNote}</p>
+      </section>
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <button type="button" onClick={save} disabled={saving} className="btn btn-ghost">
+          <Icon icon={Download04Icon} size={20} /> {saving ? 'Saving' : 'Save image'}
+        </button>
+        {user ? (
+          <button type="button" onClick={sendBack} className="btn btn-ghost">
+            <Icon icon={TelegramIcon} size={20} /> Send back
+          </button>
+        ) : (
+          <Link to="/auth" className="btn btn-ghost">
+            Join
+          </Link>
+        )}
+      </div>
+
+      <div role="tablist" aria-label="Breakdown" className="mt-8 grid grid-cols-2 gap-2 rounded-[20px] bg-ink-2 p-1.5">
+        {(
+          [
+            ['same', 'Same wavelength', c.sameWavelength.length],
+            ['war', 'War zone', c.instantWarZone.length],
+          ] as const
+        ).map(([k, label, n]) => (
+          <button
+            key={k}
+            role="tab"
+            type="button"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`min-h-12 rounded-[15px] text-sm font-semibold transition-colors ${tab === k ? 'bg-bone text-ink' : 'text-dust'}`}
+          >
+            {label} <span className="tnum font-mono text-xs">{n}</span>
+          </button>
+        ))}
+      </div>
+
+      <ul className="mt-3 space-y-2.5" role="tabpanel">
+        {rows.length === 0 && <li className="py-8 text-center text-dust">{tab === 'same' ? 'Zero overlap. Wild.' : 'No fights. Suspicious.'}</li>}
+        {rows.map(({ question: q, myChoice, theirChoice }) => (
+          <PickRow key={q.id} q={q} left={myChoice} right={theirChoice} rightName={c.targetName.split(' ')[0]} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function PickRow({ q, left, right, rightName }: { q: StanceQuestion; left?: string; right: string; rightName: string }) {
+  const arts = optionArt(q);
+  const art = (c?: string) => (c ? arts[q.options.indexOf(c)] : null);
+  const t = tone(q.category);
+  const same = left === right;
+  return (
+    <li className="rounded-[22px] border-[1.5px] border-line bg-ink-2 p-3.5">
+      <p className="flex items-center gap-2 text-sm text-dust">
+        <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: t.bg }} aria-hidden="true" />
+        <span className="min-w-0 [overflow-wrap:anywhere]">{capitalizePrompt(q.question)}</span>
+      </p>
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        {[
+          ['U', left],
+          [rightName, right],
+        ].map(([who, pick], i) => (
+          <div
+            key={i}
+            className="flex min-h-14 items-center gap-2 rounded-[14px] px-2.5 py-2"
+            style={{ background: pick ? (same || i === 0 ? t.bg : '#3a332c') : '#2b2621', color: pick && (same || i === 0) ? '#15120f' : '#f4eee4' }}
+          >
+            {art(pick) && <Sticker src={art(pick)!} size={34} />}
+            <span className="min-w-0">
+              <span className="block text-[11px] font-semibold opacity-70">{who}</span>
+              <span className="block font-semibold leading-tight [overflow-wrap:anywhere]">{pick ?? 'Not yet'}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </li>
+  );
+}

@@ -1,0 +1,216 @@
+@import "@fontsource-variable/big-shoulders-display";
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/martian-mono";
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Big Shoulders Display Variable", "Arial Narrow", sans-serif;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, monospace;
+
+  --color-ink: #15120f;
+  --color-ink-2: #1f1b17;
+  --color-ink-3: #2b2621;
+  --color-line: #3a332c;
+  --color-bone: #f4eee4;
+  --color-dust: #ada395;
+  --color-volt: #d6f84a;
+  --color-hot: #ff5a47;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --tone: #d6f84a;
+  --tone-deep: #93b10c;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+html,
+body {
+  overscroll-behavior: none;
+}
+body {
+  min-height: 100svh;
+}
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:focus-visible {
+  outline: 3px solid var(--color-volt);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Poster type: condensed, heavy, tight. */
+.poster {
+  font-family: var(--font-display);
+  font-weight: 850;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+/* Die-cut sticker outline around any transparent PNG. */
+.sticker {
+  filter: drop-shadow(2.5px 0 0 #f4eee4) drop-shadow(-2.5px 0 0 #f4eee4) drop-shadow(0 2.5px 0 #f4eee4)
+    drop-shadow(0 -2.5px 0 #f4eee4) drop-shadow(0 7px 0 rgb(21 18 15 / 0.28));
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Halftone dots printed onto color blocks. */
+.halftone {
+  background-image: radial-gradient(rgb(21 18 15 / 0.16) 1.3px, transparent 1.6px);
+  background-size: 11px 11px;
+}
+
+@layer components {
+/* Tactile primary button: flat block that sinks on press. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0 1.4rem;
+  border-radius: 16px;
+  font-weight: 650;
+  font-size: 1rem;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+.btn:active {
+  transform: translateY(3px) scale(0.98);
+}
+.btn-volt {
+  background: var(--color-volt);
+  color: var(--color-ink);
+  box-shadow: 0 4px 0 #8aa60b;
+}
+.btn-volt:active {
+  box-shadow: 0 1px 0 #8aa60b;
+}
+.btn-ghost {
+  background: var(--color-ink-3);
+  color: var(--color-bone);
+  box-shadow: 0 4px 0 #0c0a08;
+}
+.btn-ghost:active {
+  box-shadow: 0 1px 0 #0c0a08;
+}
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--color-ink-2);
+  border: 1.5px solid var(--color-line);
+  color: var(--color-bone);
+  white-space: nowrap;
+  transition: transform 120ms var(--ease-out);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip[aria-pressed="true"],
+.chip[aria-selected="true"] {
+  background: var(--color-bone);
+  color: var(--color-ink);
+  border-color: var(--color-bone);
+}
+
+.field {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 1rem;
+  border-radius: 16px;
+  background: var(--color-ink-2);
+  border: 1.5px solid var(--color-line);
+  color: var(--color-bone);
+  font-size: 16px;
+  transition: border-color 140ms var(--ease-out);
+}
+.field::placeholder {
+  color: #8a8174;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-volt);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-hot);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition: transform 200ms var(--ease-out);
+  }
+  .lift:hover {
+    transform: translateY(-3px) rotate(-0.4deg);
+  }
+  .chip:hover {
+    border-color: var(--color-dust);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Paper grain over everything, never interactive. */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

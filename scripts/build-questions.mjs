@@ -1,0 +1,372 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { SMART_OPTION_AUDIT } from './smart-option-audit.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const XLSX_PATH = path.join(ROOT, 'data-source', 'where_u_stand_master_bank.xlsx');
+const OUT_QUESTIONS = path.join(ROOT, 'src', 'data', 'questions.json');
+const OUT_PACKS = path.join(ROOT, 'src', 'data', 'packs.json');
+
+/**
+ * Minimal zero-dependency ZIP archive reader using Node built-in zlib.
+ * Reads central directory records so compressed sizes are always exact.
+ */
+function readZipEntries(buffer) {
+  let eocdOffset = -1;
+  for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 65557); i--) {
+    if (buffer.readUInt32LE(i) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) throw new Error('Invalid ZIP archive: missing EOCD');
+
+  const totalEntries = buffer.readUInt16LE(eocdOffset + 10);
+  const cdOffset = buffer.readUInt32LE(eocdOffset + 16);
+  const entries = new Map();
+  let ptr = cdOffset;
+
+  for (let i = 0; i < totalEntries; i++) {
+    if (buffer.readUInt32LE(ptr) !== 0x02014b50) {
+      throw new Error('Invalid ZIP central directory signature');
+    }
+    const compression = buffer.readUInt16LE(ptr + 10);
+    const compressedSize = buffer.readUInt32LE(ptr + 20);
+    const nameLen = buffer.readUInt16LE(ptr + 28);
+    const extraLen = buffer.readUInt16LE(ptr + 30);
+    const commentLen = buffer.readUInt16LE(ptr + 32);
+    const localHeaderOffset = buffer.readUInt32LE(ptr + 42);
+    const name = buffer.subarray(ptr + 46, ptr + 46 + nameLen).toString('utf8');
+
+    const localNameLen = buffer.readUInt16LE(localHeaderOffset + 26);
+    const localExtraLen = buffer.readUInt16LE(localHeaderOffset + 28);
+    const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+    const raw = buffer.subarray(dataStart, dataStart + compressedSize);
+
+    let content;
+    if (compression === 0) content = raw;
+    else if (compression === 8) content = zlib.inflateRawSync(raw);
+    else throw new Error(`Unsupported ZIP compression ${compression} for ${name}`);
+
+    entries.set(name, content.toString('utf8'));
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
+}
+
+function decodeXmlEntities(str) {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+}
+
+function parseSharedStrings(xml) {
+  if (!xml) return [];
+  const strings = [];
+  const siRegex = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+  let match;
+  while ((match = siRegex.exec(xml)) !== null) {
+    const inner = match[1];
+    const tRegex = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+    let tMatch;
+    let combined = '';
+    while ((tMatch = tRegex.exec(inner)) !== null) {
+      combined += decodeXmlEntities(tMatch[1]);
+    }
+    strings.push(combined);
+  }
+  return strings;
+}
+
+function colRefToIndex(ref) {
+  const letters = ref.replace(/[0-9]/g, '');
+  let idx = 0;
+  for (let i = 0; i < letters.length; i++) {
+    idx = idx * 26 + (letters.charCodeAt(i) - 64);
+  }
+  return idx - 1;
+}
+
+function parseSheetRows(xml, sharedStrings) {
+  const rows = [];
+  const rowRegex = /<row\b[^>]*r="(\d+)"[^>]*>([\s\S]*?)<\/row>/g;
+  let rowMatch;
+  while ((rowMatch = rowRegex.exec(xml)) !== null) {
+    const rowNum = Number(rowMatch[1]);
+    const rowBody = rowMatch[2];
+    const cellMap = new Map();
+    const cellRegex = /<c\b([^>]*)>([\s\S]*?)<\/c>/g;
+    let cellMatch;
+    while ((cellMatch = cellRegex.exec(rowBody)) !== null) {
+      const attrs = cellMatch[1];
+      const cellBody = cellMatch[2];
+      const refMatch = /r="([A-Z]+\d+)"/.exec(attrs);
+      if (!refMatch) continue;
+      const colIdx = colRefToIndex(refMatch[1]);
+      const typeMatch = /t="([^"]+)"/.exec(attrs);
+      const cellType = typeMatch ? typeMatch[1] : '';
+
+      let value = '';
+      if (cellType === 'inlineStr') {
+        const tRegex = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+        let tMatch;
+        while ((tMatch = tRegex.exec(cellBody)) !== null) {
+          value += decodeXmlEntities(tMatch[1]);
+        }
+      } else {
+        const vMatch = /<v>([\s\S]*?)<\/v>/.exec(cellBody);
+        if (vMatch) {
+          value =
+            cellType === 's'
+              ? (sharedStrings[Number(vMatch[1])] ?? '')
+              : decodeXmlEntities(vMatch[1]);
+        }
+      }
+      cellMap.set(colIdx, value.trim());
+    }
+    if (cellMap.size > 0) {
+      const maxCol = Math.max(...cellMap.keys());
+      const cells = Array.from({ length: maxCol + 1 }, (_, i) => cellMap.get(i) ?? '');
+      rows.push({ rowNum, cells });
+    }
+  }
+  return rows;
+}
+
+function parseAttrs(attrString) {
+  const attrs = {};
+  const re = /([A-Za-z_:][A-Za-z0-9_.:-]*)\s*=\s*"([^"]*)"/g;
+  let m;
+  while ((m = re.exec(attrString)) !== null) {
+    attrs[m[1]] = decodeXmlEntities(m[2]);
+  }
+  return attrs;
+}
+
+function getSheetPaths(entries) {
+  const wbXml = entries.get('xl/workbook.xml');
+  const relsXml = entries.get('xl/_rels/workbook.xml.rels');
+  if (!wbXml || !relsXml) throw new Error('Missing workbook XML parts');
+
+  const relMap = new Map();
+  const relRegex = /<Relationship\b([^>]*)\/?>/g;
+  let relMatch;
+  while ((relMatch = relRegex.exec(relsXml)) !== null) {
+    const attrs = parseAttrs(relMatch[1]);
+    if (attrs.Id && attrs.Target) relMap.set(attrs.Id, attrs.Target);
+  }
+
+  const sheets = new Map();
+  const sheetRegex = /<sheet\b([^>]*)\/?>/g;
+  let sheetMatch;
+  while ((sheetMatch = sheetRegex.exec(wbXml)) !== null) {
+    const attrs = parseAttrs(sheetMatch[1]);
+    const name = attrs.name;
+    const rid = attrs['r:id'];
+    const target = rid ? relMap.get(rid) : undefined;
+    if (!name || !target) continue;
+    const normalized = target.startsWith('/xl/')
+      ? target.slice(1)
+      : path.posix.normalize(path.posix.join('xl', target));
+    sheets.set(name, normalized);
+  }
+  return sheets;
+}
+
+function parseAudienceTags(raw) {
+  return raw
+    .split('/')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((tag) => {
+      if (tag === 'Nerds') return 'Nerds / Fans';
+      if (tag === 'Fans') return 'Nerds / Fans';
+      if (tag === 'Friends') return 'Friends / GC';
+      if (tag === 'GC') return 'Friends / GC';
+      if (tag === 'GF') return 'GF / Close';
+      if (tag === 'Close') return 'GF / Close';
+      return tag;
+    })
+    .filter((v, idx, arr) => arr.indexOf(v) === idx);
+}
+
+function cleanNoEmDash(text) {
+  return text.replace(/[—–]/g, '-').trim();
+}
+
+function main() {
+  const verifyOnly = process.argv.includes('--verify');
+  if (!fs.existsSync(XLSX_PATH)) {
+    throw new Error(`Missing source workbook at ${XLSX_PATH}`);
+  }
+
+  const buffer = fs.readFileSync(XLSX_PATH);
+  const entries = readZipEntries(buffer);
+  const sharedStrings = parseSharedStrings(entries.get('xl/sharedStrings.xml'));
+  const sheets = getSheetPaths(entries);
+
+  const allQPath = sheets.get('All Questions');
+  const packsPath = sheets.get('Quick Copy Packs');
+  if (!allQPath || !packsPath) {
+    throw new Error('Missing required sheets "All Questions" or "Quick Copy Packs"');
+  }
+
+  const qRows = parseSheetRows(entries.get(allQPath), sharedStrings);
+  const headerIdx = qRows.findIndex((r) => r.cells[0] === 'ID');
+  if (headerIdx === -1) throw new Error('Could not find ID header row in All Questions');
+
+  const questions = [];
+  for (const row of qRows.slice(headerIdx + 1)) {
+    const [
+      id,
+      category,
+      audience,
+      heatLevel,
+      questionText,
+      optA,
+      optB,
+      optC,
+      _myStance,
+      _p1,
+      _p2,
+      _p3,
+      _p4,
+      visualAssetConcept,
+    ] = row.cells;
+
+    if (!id || !/^Q\d{3}$/.test(id)) continue;
+
+    const audit = SMART_OPTION_AUDIT[id];
+    if (!audit) {
+      throw new Error(`Smart option audit missing entry for ${id}`);
+    }
+
+    let options = [optA, optB, optC].map((s) => cleanNoEmDash(s ?? '')).filter(Boolean);
+    if (id === 'Q023') {
+      options = ['Fire', 'Water', 'Earth / Air'];
+    }
+    if (options.length < 2 || options.length > 3) {
+      throw new Error(`Question ${id} must have 2 or 3 primary options, got ${options.length}`);
+    }
+
+    if (!['Chill', 'Debate', 'War Zone'].includes(heatLevel)) {
+      throw new Error(`Question ${id} has unexpected heatLevel: ${heatLevel}`);
+    }
+
+    questions.push({
+      id,
+      question: cleanNoEmDash(questionText),
+      category: cleanNoEmDash(category),
+      audienceRaw: cleanNoEmDash(audience),
+      audienceTags: parseAudienceTags(audience),
+      heatLevel,
+      options,
+      allowBoth: audit.allowBoth,
+      allowNeither: audit.allowNeither,
+      visualAssetConcept: cleanNoEmDash(visualAssetConcept || ''),
+    });
+  }
+
+  if (questions.length !== 106) {
+    throw new Error(`Expected exactly 106 questions, parsed ${questions.length}`);
+  }
+
+  const idSet = new Set(questions.map((q) => q.id));
+  for (let i = 1; i <= 106; i++) {
+    const expected = `Q${String(i).padStart(3, '0')}`;
+    if (!idSet.has(expected)) {
+      throw new Error(`Missing question ID ${expected}`);
+    }
+  }
+
+  const pRows = parseSheetRows(entries.get(packsPath), sharedStrings);
+  const packHeaderIdx = pRows.findIndex((r) => r.cells[1] === 'Pack Name');
+  if (packHeaderIdx === -1) throw new Error('Could not find Pack Name header row');
+
+  const packMatchIds = {
+    'The Ultimate 15': [
+      'Q001', 'Q014', 'Q002', 'Q037', 'Q026', 'Q047', 'Q052', 'Q060',
+      'Q059', 'Q073', 'Q072', 'Q084', 'Q085', 'Q096', 'Q097',
+    ],
+    'GF / Close Check': [
+      'Q084', 'Q086', 'Q087', 'Q085', 'Q089', 'Q090',
+      'Q091', 'Q075', 'Q074', 'Q068', 'Q079', 'Q093',
+    ],
+    'Fandom & Anime Wars': [
+      'Q001', 'Q004', 'Q014', 'Q015', 'Q016', 'Q017',
+      'Q018', 'Q019', 'Q021', 'Q008', 'Q010', 'Q006',
+    ],
+    '2 AM Chaos Pack': [
+      'Q096', 'Q097', 'Q098', 'Q099', 'Q100', 'Q101',
+      'Q102', 'Q103', 'Q104', 'Q105', 'Q106',
+    ],
+  };
+
+  const slugMap = {
+    'The Ultimate 15': 'quick-15',
+    'GF / Close Check': 'gf-close',
+    'Fandom & Anime Wars': 'fandom-anime',
+    '2 AM Chaos Pack': '2am-chaos',
+  };
+
+  const bestForHumanMap = {
+    'The Ultimate 15': '15 classics',
+    'GF / Close Check': 'For u & ur person',
+    'Fandom & Anime Wars': 'Fandom wars',
+    '2 AM Chaos Pack': 'Late night chaos',
+  };
+
+  const packs = [];
+  for (const row of pRows.slice(packHeaderIdx + 1)) {
+    const packName = cleanNoEmDash(row.cells[1] ?? '');
+    const bestForRaw = cleanNoEmDash(row.cells[2] ?? '');
+    const copyText = cleanNoEmDash(row.cells[3] ?? '');
+    if (!packName || !packMatchIds[packName]) continue;
+    packs.push({
+      id: slugMap[packName],
+      name: packName === 'The Ultimate 15' ? 'Quick 15' : packName === 'GF / Close Check' ? 'GF / Close' : packName === 'Fandom & Anime Wars' ? 'Fandom & Anime' : '2 AM Chaos',
+      sourceName: packName,
+      bestFor: bestForHumanMap[packName] ?? bestForRaw,
+      questionIds: packMatchIds[packName],
+      telegramTemplate: copyText,
+    });
+  }
+
+  const bothEnabled = questions.filter((q) => q.allowBoth).length;
+  const neitherEnabled = questions.filter((q) => q.allowNeither).length;
+  const strictlyForced = questions.filter((q) => !q.allowBoth && !q.allowNeither).length;
+
+  if (!verifyOnly) {
+    fs.mkdirSync(path.dirname(OUT_QUESTIONS), { recursive: true });
+    fs.writeFileSync(OUT_QUESTIONS, JSON.stringify(questions, null, 2) + '\n');
+    fs.writeFileSync(OUT_PACKS, JSON.stringify(packs, null, 2) + '\n');
+
+    const auditLines = [
+      '# Smart Option Audit (All 106 Questions)',
+      '',
+      '| ID | Category | Heat | Options | allowBoth | allowNeither | Rationale |',
+      '|---|---|---|---|---|---|---|',
+      ...questions.map((q) => {
+        const rationale = SMART_OPTION_AUDIT[q.id]?.reason ?? '';
+        return `| ${q.id} | ${q.category} | ${q.heatLevel} | ${q.options.join(' / ')} | ${q.allowBoth} | ${q.allowNeither} | ${rationale} |`;
+      }),
+      '',
+    ];
+    fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'docs', 'SMART_OPTION_AUDIT.md'), auditLines.join('\n'));
+  }
+
+  console.log(
+    `[build-questions] Verified 106 questions (${strictlyForced} forced-choice duels, ${bothEnabled} allowBoth, ${neitherEnabled} allowNeither) and ${packs.length} packs.`
+  );
+}
+
+main();
