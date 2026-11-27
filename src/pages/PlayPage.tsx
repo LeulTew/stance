@@ -10,6 +10,13 @@ import { shareLink } from '../lib/share';
 import { useShortLink } from '../lib/useShortLink';
 import { capitalizePrompt } from '../lib/format';
 import { computeComparison } from '../lib/insights';
+import {
+  advancePlayNavigation,
+  canRewindPlay,
+  createPlayNavigation,
+  currentPlayIndex,
+  rewindPlayNavigation,
+} from '../lib/playDeck';
 import { useAppStore } from '../store/useAppStore';
 import { tone } from '../theme/palette';
 import { duelTheme, type Side } from '../theme/duels';
@@ -21,24 +28,42 @@ export function PlayPage() {
   const { deckId = 'quick-15' } = useParams();
   const [params] = useSearchParams();
   const store = useAppStore();
-  const { getDeckQuestions, allQuestions, stances, setStance, clearStance, friends } = store;
+  const { ready, getDeckQuestions, allQuestions } = store;
+  const idsParam = params.get('ids');
 
   const deck = useMemo(() => {
-    const ids = params.get('ids');
-    if (ids) {
+    if (idsParam) {
       const byId = new Map(allQuestions.map((q) => [q.id, q]));
-      const qs = ids.split(',').map((id) => byId.get(id)).filter((q): q is StanceQuestion => Boolean(q));
+      const qs = idsParam.split(',').map((id) => byId.get(id)).filter((q): q is StanceQuestion => Boolean(q));
       return { title: 'Their deck', subtitle: '', questions: qs };
     }
     return getDeckQuestions(deckId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deckId, params.get('ids'), allQuestions.length]);
+  }, [deckId, idsParam, allQuestions.length]);
 
+  if (!ready) {
+    return <div className="h-[100dvh] bg-ink" aria-busy="true" />;
+  }
+
+  return <PlayDeckSession key={`${deckId}:${idsParam ?? ''}`} deckId={deckId} deck={deck} thenUrl={params.get('then')} />;
+}
+
+function PlayDeckSession({
+  deckId,
+  deck,
+  thenUrl,
+}: {
+  deckId: string;
+  deck: { title: string; subtitle: string; questions: StanceQuestion[] };
+  thenUrl: string | null;
+}) {
+  const { stances, setStance, clearStance, friends } = useAppStore();
   const questions = deck.questions;
-  const [index, setIndex] = useState(() => {
-    const first = questions.findIndex((q) => !stances[q.id]);
-    return first === -1 ? 0 : first;
-  });
+  const [navState, setNavState] = useState(() => createPlayNavigation(questions, stances));
+  const stancesRef = useRef(stances);
+  stancesRef.current = stances;
+  const index = currentPlayIndex(navState);
+  const canBack = canRewindPlay(navState);
   const [locked, setLocked] = useState<string | null>(null);
   const timer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -65,16 +90,16 @@ export function PlayPage() {
       navigator.vibrate?.(12);
       timer.current = window.setTimeout(() => {
         setLocked(null);
-        setIndex((i) => i + 1);
+        setNavState((s) => advancePlayNavigation(s, questions, stancesRef.current));
       }, 780);
     },
-    [q, locked, setStance]
+    [q, locked, setStance, questions]
   );
 
   const back = useCallback(() => {
-    if (index === 0 || locked) return;
-    setIndex((i) => i - 1);
-  }, [index, locked]);
+    if (!canBack || locked) return;
+    setNavState((s) => rewindPlayNavigation(s));
+  }, [canBack, locked]);
 
   const choices = useMemo(() => {
     if (!q) return [];
@@ -133,7 +158,7 @@ export function PlayPage() {
               animate={{ opacity: 1, scale: 1 }}
               transition={SPRING}
             >
-              <DeckDone deckId={deckId} title={deck.title} questions={questions} thenUrl={params.get('then')} />
+              <DeckDone deckId={deckId} title={deck.title} questions={questions} thenUrl={thenUrl} />
             </motion.div>
           ) : (
             <motion.section
@@ -175,7 +200,7 @@ export function PlayPage() {
           <button
             type="button"
             onClick={back}
-            disabled={index === 0}
+            disabled={!canBack}
             className="flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold disabled:opacity-30"
           >
             <Icon icon={UndoIcon} size={18} /> Back
@@ -184,7 +209,9 @@ export function PlayPage() {
             type="button"
             onClick={() => {
               if (stances[q.id]) clearStance(q.id);
-              setIndex((i) => i + 1);
+              const nextStances = { ...stancesRef.current };
+              delete nextStances[q.id];
+              setNavState((s) => advancePlayNavigation(s, questions, nextStances));
             }}
             className="min-h-11 rounded-full px-3 font-semibold"
           >
