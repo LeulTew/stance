@@ -1,4 +1,4 @@
-import { Cancel01Icon, TelegramIcon, UndoIcon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, Cancel01Icon, TelegramIcon, Tick02Icon, UndoIcon } from '@hugeicons/core-free-icons';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -15,6 +15,7 @@ import {
   createPlayNavigation,
   currentPlayIndex,
   deckComparePath,
+  jumpToPlayIndex,
   rewindPlayNavigation,
   selectDeckDoneMatches,
 } from '../lib/playDeck';
@@ -66,11 +67,14 @@ function PlayDeckSession({
   const index = currentPlayIndex(navState);
   const canBack = canRewindPlay(navState);
   const [locked, setLocked] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const timer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const q = questions[index];
   const done = index >= questions.length;
+  const pickedCount = useMemo(() => questions.filter((item) => Boolean(stances[item.id])).length, [questions, stances]);
+  const deckComplete = questions.length > 0 && pickedCount >= questions.length;
   const t = tone(done ? '2 AM Debates' : q.category);
   const theme = done ? { bg: t.bg, fg: '#15120f', sides: [] } : duelTheme(q);
   const pill = theme.fg === '#15120f' ? '#15120f' : 'rgb(244 238 228 / 0.14)';
@@ -102,6 +106,16 @@ function PlayDeckSession({
     setNavState((s) => rewindPlayNavigation(s));
   }, [canBack, locked]);
 
+  const jumpTo = useCallback(
+    (targetIdx: number) => {
+      window.clearTimeout(timer.current);
+      setLocked(null);
+      setPickerOpen(false);
+      setNavState((s) => jumpToPlayIndex(s, targetIdx, questions));
+    },
+    [questions]
+  );
+
   const choices = useMemo(() => {
     if (!q) return [];
     return [...q.options, ...(q.allowBoth ? ['Both'] : []), ...(q.allowNeither ? ['Neither'] : [])];
@@ -109,6 +123,11 @@ function PlayDeckSession({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && pickerOpen) {
+        setPickerOpen(false);
+        return;
+      }
+      if (pickerOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey || !q) return;
       const k = e.key.toLowerCase();
       const idx = ['a', 'b', 'c'].indexOf(k);
@@ -120,7 +139,7 @@ function PlayDeckSession({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [q, choices, pick, back]);
+  }, [q, choices, pick, back, pickerOpen]);
 
   const friendsOn = (choice: string) =>
     friends
@@ -132,21 +151,97 @@ function PlayDeckSession({
       className="relative flex h-[100dvh] flex-col overflow-hidden transition-[background-color,color] duration-500"
       style={{ backgroundColor: theme.bg, color: theme.fg, ['--fg' as string]: theme.fg, ['--bg' as string]: theme.bg }}
     >
+      {pickerOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-black/50"
+          aria-hidden="true"
+          onClick={() => setPickerOpen(false)}
+        />
+      )}
 
       <header
-        className="relative z-10 mx-auto flex w-full max-w-[640px] items-center justify-between gap-2 px-4"
+        className="relative z-30 mx-auto flex w-full max-w-[640px] items-center justify-between gap-2 px-4"
         style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}
       >
-        <Link to="/" aria-label="Quit deck" className="grid h-11 w-11 place-items-center rounded-full text-bone active:scale-95" style={{ background: pill }}>
+        <Link to="/" aria-label="Quit deck" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-bone active:scale-95" style={{ background: pill }}>
           <Icon icon={Cancel01Icon} />
         </Link>
         {!done && (
-          <span className="poster truncate text-lg tracking-wide">{t.short}</span>
+          <span className="min-w-0 truncate text-center">
+            <span className="poster text-lg tracking-wide">{t.short}</span>
+            {deckComplete && (
+              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-current/15 px-2 py-0.5 align-middle font-sans text-[11px] font-bold uppercase tracking-wider">
+                <Icon icon={Tick02Icon} size={11} /> Done
+              </span>
+            )}
+          </span>
         )}
-        <span className="tnum rounded-full px-3.5 py-2.5 font-mono text-[13px] font-medium text-bone" style={{ background: pill }}>
-          {String(Math.min(index + 1, questions.length)).padStart(2, '0')}
-          <span className="opacity-60"> / {String(questions.length).padStart(2, '0')}</span>
-        </span>
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={pickerOpen}
+          aria-label={`Question ${Math.min(index + 1, questions.length)} of ${questions.length}. Jump to any question`}
+          onClick={() => setPickerOpen((o) => !o)}
+          className="tnum flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-[13px] font-medium text-bone transition-transform active:scale-95"
+          style={{ background: pill }}
+        >
+          <span>
+            {String(Math.min(index + 1, questions.length)).padStart(2, '0')}
+            <span className="opacity-60"> / {String(questions.length).padStart(2, '0')}</span>
+          </span>
+          <Icon icon={ArrowDown01Icon} size={14} />
+        </button>
+
+        {pickerOpen && (
+          <div
+            role="dialog"
+            aria-label="Jump to question"
+            className="absolute left-4 right-4 top-full z-30 mt-2 overflow-hidden rounded-[22px] border-[1.5px] border-line bg-ink-2 text-bone shadow-[0_18px_48px_rgb(0_0_0/0.6)]"
+          >
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+              <span className="poster text-xl tracking-wide">{deck.title}</span>
+              <span className="tnum font-mono text-xs text-dust">
+                {pickedCount}/{questions.length} picked
+              </span>
+            </div>
+            <ul role="listbox" aria-label="Questions in deck" className="max-h-[60dvh] divide-y divide-line/60 overflow-y-auto p-1.5">
+              {questions.map((item, i) => {
+                const chosen = stances[item.id];
+                const active = i === index;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => jumpTo(i)}
+                      className={`flex min-h-12 w-full items-center gap-3 rounded-[16px] px-3 py-2 text-left transition-colors ${
+                        active ? 'bg-ink-3 ring-1 ring-volt/70' : 'hover:bg-ink-3/60'
+                      }`}
+                    >
+                      <span className={`tnum shrink-0 font-mono text-xs ${active ? 'text-volt' : 'text-dust'}`}>
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                        {capitalizePrompt(item.question)}
+                      </span>
+                      {chosen ? (
+                        <span className="inline-flex max-w-[40%] shrink-0 items-center gap-1 truncate rounded-full bg-volt/15 px-2.5 py-1 text-xs font-semibold text-volt">
+                          <Icon icon={Tick02Icon} size={12} />
+                          <span className="truncate">{chosen}</span>
+                        </span>
+                      ) : (
+                        <span className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-dust">
+                          Unpicked
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </header>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[640px] min-h-0 flex-1 flex-col px-4">
@@ -171,7 +266,7 @@ function PlayDeckSession({
               exit={{ opacity: 0, x: -48 }}
               transition={SPRING}
             >
-              <Question q={q} tag={theme.tag} />
+              <Question q={q} tag={theme.tag} previous={stances[q.id]} />
               <Duel q={q} sides={theme.sides} locked={locked} onPick={pick} friendsOn={friendsOn} previous={stances[q.id]} />
               <div className="flex flex-wrap items-center justify-center gap-2 pb-3 pt-1">
                 {choices.slice(q.options.length).map((c) => (
@@ -224,17 +319,23 @@ function PlayDeckSession({
   );
 }
 
-function Question({ q, tag }: { q: StanceQuestion; tag?: string }) {
+function Question({ q, tag, previous }: { q: StanceQuestion; tag?: string; previous?: string }) {
   const art = centerArt(q);
   const text = capitalizePrompt(q.question);
   const size = text.length > 60 ? 'text-[34px] sm:text-5xl' : text.length > 34 ? 'text-[40px] sm:text-6xl' : 'text-[48px] sm:text-7xl';
   return (
-    <div className="flex flex-col items-center pb-4 pt-5 text-center">
+    <div className={`flex flex-col items-center text-center ${previous ? 'pb-3 pt-2.5' : 'pb-4 pt-5'}`}>
       {art && <Sticker src={art} size={84} tilt={-6} eager className="mb-3" />}
       <h1 id="q-title" className={`poster max-w-[16ch] ${size}`}>
         {text}
       </h1>
       {tag && <p className="mt-2 font-mono text-xs uppercase tracking-wider opacity-70">{tag}</p>}
+      {previous && (
+        <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-current/12 px-3 py-1 text-xs font-semibold">
+          <Icon icon={Tick02Icon} size={13} />
+          <span className="truncate">Picked: {previous}</span>
+        </p>
+      )}
     </div>
   );
 }
@@ -364,6 +465,9 @@ function OptionTile({
           </motion.span>
         )}
       </AnimatePresence>
+      {state === 'prev' && (
+        <Stamp className="absolute right-3 top-3 text-base" color={side.fg}>Ur pick</Stamp>
+      )}
     </motion.button>
   );
 }
@@ -407,6 +511,8 @@ function OptionRow({
           {friends.length > 0 && <AvatarStack people={friends} size={24} max={3} />}
           <Stamp className="text-base" color={side.fg}>Locked</Stamp>
         </span>
+      ) : state === 'prev' ? (
+        <Stamp className="shrink-0 text-sm" color={side.fg}>Ur pick</Stamp>
       ) : null}
     </motion.button>
   );

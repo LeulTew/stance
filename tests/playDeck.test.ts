@@ -7,6 +7,7 @@ import {
   createPlayNavigation,
   currentPlayIndex,
   deckComparePath,
+  jumpToPlayIndex,
   rewindPlayNavigation,
   selectDeckDoneMatches,
 } from '../src/lib/playDeck';
@@ -123,5 +124,29 @@ describe('playDeck navigation auto-skip', () => {
     expect(deckComparePath('closest-friends', 'Closest Friends', 'lee', packs)).toBe('/friends/lee?pack=closest-friends');
     expect(deckComparePath('friends-custom', 'Friend Questions', 'lee', packs)).toBe('/friends/lee?pack=custom');
     expect(deckComparePath('all-106', 'All 106', 'lee', packs)).toBe('/compare/lee');
+  });
+
+  it('jumps directly to any question index and preserves rewind history', () => {
+    const fandom = packs.find((p) => p.id === 'fandom-anime')!;
+    const fandomQs = fandom.questionIds.map((id) => byId.get(id)!);
+    const stances = Object.fromEntries(fandomQs.map((q) => [q.id, q.options[0]]));
+
+    let nav = createPlayNavigation(fandomQs, stances);
+    expect(currentPlayIndex(nav)).toBe(0);
+
+    nav = jumpToPlayIndex(nav, 7, fandomQs);
+    expect(currentPlayIndex(nav)).toBe(7);
+    expect(canRewindPlay(nav)).toBe(true);
+
+    // Clamps out-of-range targets safely and ignores no-op jumps to current index.
+    const same = jumpToPlayIndex(nav, 7, fandomQs);
+    expect(same).toBe(nav);
+    nav = jumpToPlayIndex(nav, 999, fandomQs);
+    expect(currentPlayIndex(nav)).toBe(fandomQs.length - 1);
+
+    nav = rewindPlayNavigation(nav);
+    expect(currentPlayIndex(nav)).toBe(7);
+    nav = rewindPlayNavigation(nav);
+    expect(currentPlayIndex(nav)).toBe(0);
   });
 });

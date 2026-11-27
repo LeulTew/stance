@@ -12,9 +12,15 @@ function arts(qs: StanceQuestion[], n: number) {
 }
 
 function Progress({ done, total, dark }: { done: number; total: number; dark?: boolean }) {
+  const complete = total > 0 && done >= total;
   return (
-    <span className={`tnum font-mono text-[12px] ${dark ? 'text-bone/70' : 'text-ink/70'}`}>
+    <span className={`tnum inline-flex items-center gap-1.5 font-mono text-[12px] ${dark ? 'text-bone/70' : 'text-ink/70'}`}>
       {String(done).padStart(2, '0')} / {String(total).padStart(2, '0')}
+      {complete && (
+        <span className={`rounded-full px-1.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wider ${dark ? 'bg-volt text-ink' : 'bg-ink text-bone'}`}>
+          Done
+        </span>
+      )}
     </span>
   );
 }

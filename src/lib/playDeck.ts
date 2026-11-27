@@ -67,6 +67,19 @@ export function canRewindPlay(state: PlayNavigationState): boolean {
   return state.history.length > 1;
 }
 
+/** Jumps directly to `targetIndex` (clamped cleanly within valid deck bounds). */
+export function jumpToPlayIndex(
+  state: PlayNavigationState,
+  targetIndex: number,
+  questions: ReadonlyArray<Pick<StanceQuestion, 'id'>>
+): PlayNavigationState {
+  if (questions.length === 0) return state;
+  const clamped = Math.max(0, Math.min(targetIndex, questions.length - 1));
+  const current = currentPlayIndex(state);
+  if (clamped === current) return state;
+  return { ...state, history: [...state.history, clamped] };
+}
+
 /**
  * Selects top accepted friends who have completed every card in `questions` (`ids`) and share
  * at least one pick, hiding partial overlap (such as Quick 15 cards inside a category deck)
