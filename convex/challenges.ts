@@ -3,7 +3,7 @@ import { mutation, query } from './_generated/server';
 import { refuse, requireUser } from './rules';
 
 const ALPHABET = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no look-alikes
-const CODE_LENGTH = 7;
+const CODE_LENGTH = 9; // about 52 bits: not practical to guess
 const PAYLOAD_MAX = 20_000;
 const PER_HOUR = 60;
 
@@ -56,12 +56,14 @@ export const create = mutation({
   },
 });
 
-/** The challenge behind a short code, or null. Signed-in players only, like the rest of the app. */
+/**
+ * The challenge behind a short code, or null. Open to anyone with the code, like the long link
+ * it replaces, so it also works while a just-opened app is still signing in.
+ */
 export const get = query({
   args: { code: v.string() },
   handler: async (ctx, { code }) => {
-    await requireUser(ctx);
-    if (!/^[A-Za-z0-9]{7}$/.test(code)) return null;
+    if (!/^[A-Za-z0-9]{9}$/.test(code)) return null;
     const row = await ctx.db.query('challenges').withIndex('by_code', (q) => q.eq('code', code)).first();
     return row ? row.payload : null;
   },

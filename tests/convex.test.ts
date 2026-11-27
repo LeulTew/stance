@@ -275,10 +275,11 @@ describe('short links', () => {
     const b = await account(t, 'bethel');
     const payload = 'N4IgzgxgFgpgdgFwBYgFwgEoEMB2ATAGwE8QAaEAZwFcwYBhAOxpDIHJ0B3I';
     const code = await a.as.mutation(api.challenges.create, { payload });
-    expect(code).toMatch(/^[A-Za-z0-9]{7}$/);
+    expect(code).toMatch(/^[A-Za-z0-9]{9}$/);
     expect(await a.as.mutation(api.challenges.create, { payload })).toBe(code);
     expect(await b.as.query(api.challenges.get, { code })).toBe(payload);
-    expect(await b.as.query(api.challenges.get, { code: 'nope123' })).toBeNull();
+    expect(await b.as.query(api.challenges.get, { code: 'nope12345' })).toBeNull();
+    expect(await t.query(api.challenges.get, { code })).toBe(payload); // works before sign-in finishes
     expect(await b.as.query(api.challenges.get, { code: '../etc' })).toBeNull();
   });
 
@@ -286,7 +287,6 @@ describe('short links', () => {
     const t = backend();
     const a = await account(t, 'abel');
     await expect(t.mutation(api.challenges.create, { payload: 'abc' })).rejects.toThrow(/Sign in/);
-    await expect(t.query(api.challenges.get, { code: 'abcdefg' })).rejects.toThrow(/Sign in/);
     await expect(a.as.mutation(api.challenges.create, { payload: '<script>' })).rejects.toThrow(/can not be shortened/);
     await expect(a.as.mutation(api.challenges.create, { payload: 'a'.repeat(20_001) })).rejects.toThrow(/can not be shortened/);
   });
