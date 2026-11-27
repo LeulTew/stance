@@ -23,7 +23,7 @@ export const me = query({
     if (id === null) return null;
     const u = await ctx.db.get(id);
     if (!u) return null;
-    return { id: u._id, handle: u.handle, displayName: u.displayName, color: u.color, createdAt: u.createdAt };
+    return { id: u._id, handle: u.handle, displayName: u.displayName, color: u.color, createdAt: u.createdAt, hasRecovery: Boolean(u.recoveryHash) };
   },
 });
 

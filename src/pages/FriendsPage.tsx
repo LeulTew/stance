@@ -11,7 +11,7 @@ import { computeComparison } from '../lib/insights';
 import { useAppStore } from '../store/useAppStore';
 
 export function FriendsPage() {
-  const { user, accountsEnabled, friends, stances, allQuestions, addFriendByHandle, acceptFriend, declineFriend, removeFriend, signOut, createRecoveryCode } = useAppStore();
+  const { user, accountsEnabled, friends, stances, allQuestions, addFriendByHandle, acceptFriend, declineFriend, removeFriend, signOut, createRecoveryCode, needsRecoveryCode } = useAppStore();
   const [recovery, setRecovery] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   const invitedBy = sanitizeHandle(params.get('add') ?? '');
@@ -116,6 +116,24 @@ export function FriendsPage() {
         </div>
       )}
 
+      {user && needsRecoveryCode && !recovery && (
+        <div className="mb-5 rounded-[24px] bg-hot/15 p-4">
+          <p className="font-semibold text-bone">Ur account has no recovery code yet. Without one, a forgotten password means a lost account.</p>
+          <button
+            type="button"
+            className="btn btn-volt mt-3 w-full"
+            onClick={async () => {
+              try {
+                setRecovery(await createRecoveryCode());
+              } catch {
+                toast.error('Could not make a code. Try again online.');
+              }
+            }}
+          >
+            Make my recovery code
+          </button>
+        </div>
+      )}
       {!user && !accountsEnabled && (
         <p className="mb-5 rounded-[24px] bg-ink-2 p-4 font-semibold text-dust">Friends open once accounts are on. U can keep playing.</p>
       )}

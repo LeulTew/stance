@@ -7,13 +7,14 @@ import { createConvexRemote, watchCircle, withTimeout } from '../lib/convexRemot
 import type { Remote } from '../lib/sync';
 import { AppProvider } from './useAppStore';
 
-export type AuthResult = { error: string | null };
+/** `timedOut`: no answer in time, but the server may still have done it. */
+export type AuthResult = { error: string | null; timedOut?: boolean };
 
 export interface AccountBridge {
   /** True until Convex knows whether this device is signed in. */
   loading: boolean;
   authenticated: boolean;
-  me: { id: string; handle: string; displayName: string; color: string; createdAt: number } | null | undefined;
+  me: { id: string; handle: string; displayName: string; color: string; createdAt: number; hasRecovery: boolean } | null | undefined;
   remote: (userId: string) => Remote;
   watch: (onChange: () => void) => () => void;
   handleAvailable: (handle: string) => Promise<boolean>;
@@ -83,7 +84,7 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
           const r = await withTimeout(signUp({ username: handle, password }));
           return { error: r.status === 'complete' ? null : describeAuthError(r.userError as UserError) };
         } catch {
-          return { error: SLOW };
+          return { error: SLOW, timedOut: true };
         }
       },
       async signIn(handle, password) {

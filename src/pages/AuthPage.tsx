@@ -113,7 +113,8 @@ export function AuthPage() {
         setWantCode(true);
         const res = await signUp({ displayName: name.trim(), handle: h, monogramColor: color, password });
         if (res.error) {
-          setWantCode(false);
+          // A slow sign-up may still finish on the server; keep waiting to show its code if it does.
+          if (!res.timedOut) setWantCode(false);
           return setErrors({ form: res.error });
         }
         toast.success(`U're in, @${h}`);
@@ -124,10 +125,11 @@ export function AuthPage() {
       } else {
         const res = await resetPassword(h, code, password);
         if (res.error) return setErrors({ form: res.error });
-        const signed = await signIn({ handle: h, password });
-        if (signed.error) return setErrors({ form: signed.error });
+        // The old code is used up: show the new one even if signing in right after fails.
         setNewCode(res.newCode!);
         toast.success('Password changed');
+        const signed = await signIn({ handle: h, password });
+        if (signed.error) toast.error(`Password changed, but signing in failed: ${signed.error} Sign in after saving ur code.`);
       }
     } finally {
       setBusy(false);
@@ -174,7 +176,16 @@ export function AuthPage() {
           </Link>
         </div>
       ) : newCode ? (
-        <RecoveryCode code={newCode} title={mode === 'reset' ? 'Ur new recovery code' : 'Save ur recovery code'} onDone={() => nav(next, { replace: true })} />
+        <RecoveryCode
+          code={newCode}
+          title={mode === 'reset' ? 'Ur new recovery code' : 'Save ur recovery code'}
+          onDone={() => {
+            if (user) return nav(next, { replace: true });
+            setNewCode(null);
+            setPassword('');
+            switchMode('in');
+          }}
+        />
       ) : (
         <>
           <div aria-label="Account" className="mt-8 grid grid-cols-2 gap-1.5 rounded-[18px] bg-ink-2 p-1.5">

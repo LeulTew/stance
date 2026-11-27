@@ -32,6 +32,8 @@ interface AppContextValue {
   setStance: (questionId: string, choice: string) => boolean;
   clearStance: (questionId: string) => void;
   isHandleAvailable: (handle: string) => Promise<boolean | null>;
+  /** Signed in, but no recovery code was ever made (e.g. sign-up finished after the app gave up). */
+  needsRecoveryCode: boolean;
   /** Makes a new recovery code for the signed-in player and returns it (shown once). */
   createRecoveryCode: () => Promise<string>;
   resetPassword: (handle: string, code: string, newPassword: string) => Promise<{ error: string | null; newCode?: string }>;
@@ -424,6 +426,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     setStance,
     clearStance,
     isHandleAvailable,
+    needsRecoveryCode: Boolean(live && !live.hasRecovery),
     createRecoveryCode,
     resetPassword,
     signUp,
