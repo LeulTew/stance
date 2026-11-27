@@ -24,10 +24,10 @@
     "telegramTemplate": "I wanna know where u stand?\n\nteam iron man vs team cap\ngoku or vegeta\ngryffindor or slytherin\nmessi or ronaldo\nkendrick or drake\niphone or android\ndark mode or light mode\ncoffee or tea\npineapple on pizza yes or crime\ntexting or calling\nmorning person or night owl\nbrutal honesty or white lies\nforgive n forget or keep receipts\nmore doors or more wheels\n100 guys vs 1 gorilla who wins"
   },
   {
-    "id": "gf-close",
-    "name": "GF / Close",
+    "id": "closest-friends",
+    "name": "Closest Friends",
     "sourceName": "GF / Close Check",
-    "bestFor": "For u & ur person",
+    "bestFor": "For ur closest people",
     "questionIds": [
       "Q084",
       "Q086",

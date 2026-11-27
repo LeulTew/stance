@@ -3,11 +3,12 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AvatarStack, Empty, Icon, PageHead, Sticker } from '../components/kit';
+import { CircleCardView } from '../components/CircleCardView';
 import { optionArt } from '../lib/art';
-import { computeDiscoveryInsights } from '../lib/insights';
+import { useCircle } from '../lib/useCircle';
 import { useAppStore } from '../store/useAppStore';
 import { tone } from '../theme/palette';
-import type { DiscoveryInsight, UserProfile } from '../types/stance';
+import type { DiscoveryInsight } from '../types/stance';
 
 const KINDS: Array<[DiscoveryInsight['kind'] | 'all', string]> = [
   ['all', 'All'],
@@ -16,8 +17,6 @@ const KINDS: Array<[DiscoveryInsight['kind'] | 'all', string]> = [
   ['lone_wolf', 'Lone wolf'],
   ['rejection', 'Nobody'],
 ];
-
-const GUEST: UserProfile = { id: 'guest', handle: 'u', displayName: 'U', monogramColor: '#D6F84A', createdAt: '' };
 
 function shuffle<T>(xs: T[], seed: number) {
   const a = [...xs];
@@ -43,23 +42,19 @@ function Headline({ text, pick }: { text: string; pick: string }) {
 }
 
 export function DiscoverPage() {
-  const { user, stances, friends, allQuestions } = useAppStore();
+  const { user, friends } = useAppStore();
+  const { people: circlePeople, circle, insights, questionsById } = useCircle();
   const [kind, setKind] = useState<(typeof KINDS)[number][0]>('all');
   const [seed, setSeed] = useState(7);
-
-  const me = user ?? GUEST;
-  const insights = useMemo(
-    () => computeDiscoveryInsights({ user: me, myStances: stances, friends, questions: allQuestions }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [me.handle, stances, friends, allQuestions]
-  );
+  const me = circlePeople[0];
   const shown = useMemo(() => shuffle(insights.filter((i) => kind === 'all' || i.kind === kind), seed).slice(0, 24), [insights, kind, seed]);
 
   const people = new Map([
-    [me.handle, { name: me.displayName, handle: me.handle, color: me.monogramColor }],
+    [me.handle, { name: me.name, handle: me.handle, color: me.color }],
     ...friends.map((f) => [f.profile.handle, { name: f.profile.displayName, handle: f.profile.handle, color: f.profile.monogramColor }] as const),
   ]);
-  const byId = new Map(allQuestions.map((q) => [q.id, q]));
+  const byId = questionsById;
+  const accepted = friends.filter((f) => f.status === 'accepted').length;
 
   return (
     <div>
@@ -74,11 +69,33 @@ export function DiscoverPage() {
         }
       />
 
+      {circle.length > 0 && (
+        <section className="mb-9" aria-labelledby="circle-h">
+          <div className="mb-3 flex items-end justify-between">
+            <h2 id="circle-h" className="poster text-[32px]">Ur circle</h2>
+            <span className="text-sm text-dust">Tap one to send it</span>
+          </div>
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">
+            {circle.map((c) => (
+              <li key={c.id} className="w-[78%] max-w-[340px] shrink-0 snap-start">
+                <Link to={`/card/${c.id}`} className="lift block rounded-[22px]" aria-label={`${c.eyebrow}: ${c.title}. Open to share`}>
+                  <CircleCardView card={c} questionsById={questionsById} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {user && accepted > 0 && circle.length === 0 && (
+        <p className="mb-8 rounded-[22px] bg-ink-2 p-4 text-dust">Circle cards show up once u and ur friends share a few answers. Play Quick 15 and nudge them to do the same.</p>
+      )}
+
       {insights.length === 0 ? (
         <Empty
           art="/assets/obj/crystal-ball.png"
           title="Not enough picks yet"
-          body="Lock a few stances and add friends. The overlaps show up here."
+          body={user ? 'Lock a few stances and add real friends. The overlaps show up here.' : 'Make an account and add friends. Ur circle shows up here.'}
           action={<Link to="/play/quick-15" className="btn btn-volt">Play Quick 15</Link>}
         />
       ) : (
@@ -108,7 +125,7 @@ export function DiscoverPage() {
                     transition={{ type: 'spring', duration: 0.45, bounce: 0, delay: Math.min(i, 6) * 0.04 }}
                   >
                     <Link
-                      to={`/play/${ins.questionId}`}
+                      to={`/card/insight-${ins.id}`}
                       className="lift relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-[28px] p-5 text-ink"
                       style={{ background: t.bg }}
                     >

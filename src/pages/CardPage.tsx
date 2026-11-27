@@ -1,0 +1,116 @@
+import { ArrowLeft01Icon, ArrowRight01Icon, Download04Icon, Share08Icon } from '@hugeicons/core-free-icons';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { CircleCardView } from '../components/CircleCardView';
+import { BackButton, Empty, Icon } from '../components/kit';
+import { downloadBlob, renderCardPng, shareCardImage } from '../lib/cardCanvas';
+import { useCircle } from '../lib/useCircle';
+
+/** One circle card, full screen, ready to screenshot or send to the group chat. */
+export function CardPage() {
+  const { id } = useParams();
+  const nav = useNavigate();
+  const { all: deck, friendDuos, questionsById } = useCircle();
+  const duo = friendDuos.find((c) => c.id === id);
+  // A friend's card stands alone; everything else pages through the circle deck.
+  const all = duo ? [duo] : deck;
+  const [busy, setBusy] = useState<'share' | 'save' | null>(null);
+  const index = all.findIndex((c) => c.id === id);
+  const card = all[index];
+  const [png, setPng] = useState<{ sig: string; blob: Blob } | null>(null);
+  // What the image shows (picks included). Live updates rebuild card objects; the image is only redone if this changes.
+  const sig = useMemo(() => (card ? JSON.stringify(card) : ''), [card]);
+
+  // Make the image as soon as the card opens, so tapping Send opens the share sheet straight
+  // from the tap. Safari refuses to share when the tap is followed by slow async work.
+  useEffect(() => {
+    if (!card || png?.sig === sig) return;
+    let live = true;
+    renderCardPng(card, questionsById)
+      .then((blob) => live && setPng({ sig, blob }))
+      .catch(() => live && setPng(null));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig]);
+
+  if (!card) {
+    return (
+      <div className="px-4 pt-6">
+        <BackButton to="/discover" />
+        <Empty art="/assets/obj/ghost.png" title="Card moved on" body="Picks changed since this card was made. Fresh ones are waiting." action={<Link to="/discover" className="btn btn-volt">See the circle</Link>} />
+      </div>
+    );
+  }
+
+  const ready = png?.sig === sig ? png.blob : null;
+  const name = `stance-${card.id}.png`;
+
+  const exportCard = async (mode: 'share' | 'save') => {
+    setBusy(mode);
+    let blob = ready;
+    try {
+      blob ??= await renderCardPng(card, questionsById);
+      if (mode === 'share') {
+        const res = await shareCardImage(blob, name, `${card.title} · where-u-stand.vercel.app`);
+        if (res === 'downloaded') toast.success('Saved. Drop it in the group chat.');
+      } else {
+        downloadBlob(blob, name);
+        toast.success('Image saved');
+      }
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return;
+      // Sharing was refused (old browser, webview, lost tap): save the image instead.
+      if (blob) {
+        downloadBlob(blob, name);
+        toast.success('Saved instead. Drop it in the group chat.');
+      } else toast.error('Could not make the image. Take a screenshot instead.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const go = (d: number) => {
+    const next = all[(index + d + all.length) % all.length];
+    nav(`/card/${next.id}`, { replace: true });
+  };
+
+  return (
+    <div className="mx-auto flex min-h-[100svh] w-full max-w-[560px] flex-col px-4 pb-6" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}>
+      <div className="flex items-center justify-between pb-3">
+        <BackButton to={duo ? undefined : '/discover'} />
+        <span className="tnum font-mono text-xs text-dust">
+          {index + 1} / {all.length}
+        </span>
+        <span className="w-11" />
+      </div>
+
+      <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, calc((100svh - 210px) * 0.8))' }}>
+        <CircleCardView card={card} questionsById={questionsById} />
+      </div>
+
+      <div className="mt-4 grid grid-cols-[48px_1fr_1fr_48px] gap-2">
+        <button type="button" aria-label="Previous card" onClick={() => go(-1)} disabled={all.length < 2} className="grid h-12 place-items-center rounded-full bg-ink-2 active:scale-95 disabled:opacity-40">
+          <Icon icon={ArrowLeft01Icon} />
+        </button>
+        <button type="button" onClick={() => void exportCard('share')} disabled={busy !== null} className="btn btn-volt">
+          <Icon icon={Share08Icon} size={20} /> {busy === 'share' ? 'Making' : 'Send to group'}
+        </button>
+        <button type="button" onClick={() => void exportCard('save')} disabled={busy !== null} className="btn btn-ghost">
+          <Icon icon={Download04Icon} size={20} /> {busy === 'save' ? 'Saving' : 'Save'}
+        </button>
+        <button type="button" aria-label="Next card" onClick={() => go(1)} disabled={all.length < 2} className="grid h-12 place-items-center rounded-full bg-ink-2 active:scale-95 disabled:opacity-40">
+          <Icon icon={ArrowRight01Icon} />
+        </button>
+      </div>
+      <p className="mt-3 text-center text-sm text-dust">Or just screenshot it. The card is made to fit.</p>
+      {card.kind === 'split' && (
+        <Link to={`/play/${card.question.id}`} className="mx-auto mt-2 flex min-h-11 items-center text-sm font-semibold text-bone underline underline-offset-4">
+          {card.sides.some((side) => side.people.some((p) => p.isMe)) ? 'Change ur pick on this one' : 'Add ur pick on this one'}
+        </Link>
+      )}
+    </div>
+  );
+}

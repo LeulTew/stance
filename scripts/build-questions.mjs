@@ -191,8 +191,8 @@ function parseAudienceTags(raw) {
       if (tag === 'Fans') return 'Nerds / Fans';
       if (tag === 'Friends') return 'Friends / GC';
       if (tag === 'GC') return 'Friends / GC';
-      if (tag === 'GF') return 'GF / Close';
-      if (tag === 'Close') return 'GF / Close';
+      if (tag === 'GF') return 'Closest Friends';
+      if (tag === 'Close') return 'Closest Friends';
       return tag;
     })
     .filter((v, idx, arr) => arr.indexOf(v) === idx);
@@ -265,7 +265,7 @@ function main() {
       id,
       question: cleanNoEmDash(questionText),
       category: cleanNoEmDash(category),
-      audienceRaw: cleanNoEmDash(audience),
+      audienceRaw: cleanNoEmDash(audience).replace('GF / Close', 'Closest Friends'),
       audienceTags: parseAudienceTags(audience),
       heatLevel,
       options,
@@ -312,14 +312,14 @@ function main() {
 
   const slugMap = {
     'The Ultimate 15': 'quick-15',
-    'GF / Close Check': 'gf-close',
+    'GF / Close Check': 'closest-friends',
     'Fandom & Anime Wars': 'fandom-anime',
     '2 AM Chaos Pack': '2am-chaos',
   };
 
   const bestForHumanMap = {
     'The Ultimate 15': '15 classics',
-    'GF / Close Check': 'For u & ur person',
+    'GF / Close Check': 'For ur closest people',
     'Fandom & Anime Wars': 'Fandom wars',
     '2 AM Chaos Pack': 'Late night chaos',
   };
@@ -332,7 +332,7 @@ function main() {
     if (!packName || !packMatchIds[packName]) continue;
     packs.push({
       id: slugMap[packName],
-      name: packName === 'The Ultimate 15' ? 'Quick 15' : packName === 'GF / Close Check' ? 'GF / Close' : packName === 'Fandom & Anime Wars' ? 'Fandom & Anime' : '2 AM Chaos',
+      name: packName === 'The Ultimate 15' ? 'Quick 15' : packName === 'GF / Close Check' ? 'Closest Friends' : packName === 'Fandom & Anime Wars' ? 'Fandom & Anime' : '2 AM Chaos',
       sourceName: packName,
       bestFor: bestForHumanMap[packName] ?? bestForRaw,
       questionIds: packMatchIds[packName],

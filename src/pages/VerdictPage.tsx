@@ -14,6 +14,7 @@ import {
 } from '../lib/challenge';
 import { capitalizePrompt, formatPlural } from '../lib/format';
 import { computeComparison } from '../lib/insights';
+import { isValidCustomQuestion } from '../lib/validate';
 import { renderVerdictPngBlob } from '../lib/verdictCanvas';
 import { useAppStore } from '../store/useAppStore';
 import { tone } from '../theme/palette';
@@ -32,7 +33,7 @@ export function VerdictPage() {
 
   const pool = useMemo(() => {
     const map = new Map(allQuestions.map((q) => [q.id, q]));
-    decoded?.customQuestions?.forEach((q) => map.has(q.id) || map.set(q.id, q));
+    decoded?.customQuestions?.filter(isValidCustomQuestion).forEach((q) => map.has(q.id) || map.set(q.id, q));
     return [...map.values()];
   }, [allQuestions, decoded]);
 

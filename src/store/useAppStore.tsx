@@ -1,78 +1,23 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 import questionsData from '../data/questions.json';
 import packsData from '../data/packs.json';
-import {
-  SEED_CUSTOM_QUESTIONS,
-  SEED_DEMO_STANCES,
-  SEED_FRIENDS,
-} from '../data/mockGraph';
 import { formatPlural, sanitizeHandle } from '../lib/format';
-import type {
-  CuratedPack,
-  FriendRecord,
-  StanceQuestion,
-  UserProfile,
-} from '../types/stance';
+import { migrateLegacyStorage } from '../lib/legacy';
+import { GUEST, openLocalStore } from '../lib/localDb';
+import { SyncEngine, type SyncStatus } from '../lib/sync';
+import type { CuratedPack, FriendRecord, StanceQuestion, UserProfile } from '../types/stance';
 
-export type QaFixtureMode = 'demo' | 'worst' | 'empty' | 'one';
+const ACCOUNTS_ENABLED = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
+const loadSupabase = () => import('../lib/supabase');
 
-interface PersistedState {
-  user: UserProfile | null;
-  stances: Record<string, string>;
-  friends: FriendRecord[];
-  customQuestions: StanceQuestion[];
-}
-
-const STORAGE_KEY = 'where_u_stand_state_v1';
-const HAS_SUPABASE_ENV = Boolean(
-  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
-);
-
-async function loadSupabaseApi() {
-  return import('../lib/supabase');
-}
-
-const DEFAULT_DEMO_USER: UserProfile = {
-  id: 'local-you',
-  handle: 'leul',
-  displayName: 'Leul',
-  monogramColor: '#C82E15',
-  createdAt: '2026-11-01T12:00:00Z',
-};
-
-function loadInitialState(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      return {
-        user: parsed.user ?? null,
-        stances: parsed.stances ?? {},
-        friends: Array.isArray(parsed.friends)
-          ? parsed.friends
-          : HAS_SUPABASE_ENV
-            ? []
-            : SEED_FRIENDS,
-        customQuestions: Array.isArray(parsed.customQuestions)
-          ? parsed.customQuestions
-          : HAS_SUPABASE_ENV
-            ? []
-            : SEED_CUSTOM_QUESTIONS,
-      };
-    }
-  } catch {
-    // Fallback cleanly if storage is unavailable
-  }
-  return {
-    user: null,
-    stances: {},
-    friends: HAS_SUPABASE_ENV ? [] : SEED_FRIENDS,
-    customQuestions: HAS_SUPABASE_ENV ? [] : SEED_CUSTOM_QUESTIONS,
-  };
-}
+/** Old pack ids that still appear in shared links. */
+const DECK_ALIASES: Record<string, string> = { 'gf-close': 'closest-friends' };
 
 interface AppContextValue {
+  ready: boolean;
+  accountsEnabled: boolean;
   user: UserProfile | null;
   theme: 'light' | 'dark';
   toggleTheme: () => void;
@@ -82,516 +27,332 @@ interface AppContextValue {
   packs: CuratedPack[];
   stances: Record<string, string>;
   friends: FriendRecord[];
-  qaMode: QaFixtureMode;
-  setQaMode: (mode: QaFixtureMode) => void;
-  setStance: (questionId: string, choice: string) => void;
+  sync: SyncStatus;
+  syncNow: () => Promise<void>;
+  /** False when the pick could not be saved (too long or empty). */
+  setStance: (questionId: string, choice: string) => boolean;
   clearStance: (questionId: string) => void;
   signUp: (params: {
     displayName: string;
     handle: string;
     monogramColor: string;
-    email?: string;
-    password?: string;
-    seedDemo?: boolean;
-  }) => Promise<{ error: string | null }>;
-  signIn: (params: {
-    handleOrEmail: string;
-    password?: string;
-  }) => Promise<{ error: string | null }>;
-  signOut: () => Promise<void>;
+    email: string;
+    password: string;
+  }) => Promise<{ error: string | null; needsConfirm?: boolean }>;
+  signIn: (params: { email: string; password: string }) => Promise<{ error: string | null }>;
+  /** Refuses (returns the count) when picks on this device have not reached the server, unless forced. */
+  signOut: (opts?: { force?: boolean }) => Promise<{ unsynced: number }>;
   addFriendByHandle: (handleInput: string) => Promise<{ ok: boolean; message: string }>;
-  acceptFriend: (friendId: string) => void;
-  declineFriend: (friendId: string) => void;
+  acceptFriend: (friendId: string) => Promise<void>;
+  declineFriend: (friendId: string) => Promise<void>;
+  removeFriend: (friendId: string) => Promise<void>;
   publishCustomQuestion: (
     q: Omit<StanceQuestion, 'id' | 'isCustom' | 'creatorHandle'>,
     initialChoice?: string
   ) => Promise<StanceQuestion>;
   importExternalCustomQuestions: (questions: StanceQuestion[]) => void;
-  getDeckQuestions: (deckId: string) => {
-    title: string;
-    subtitle: string;
-    questions: StanceQuestion[];
-  };
+  getDeckQuestions: (deckId: string) => { title: string; subtitle: string; questions: StanceQuestion[] };
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function profileFromSession(session: Session): UserProfile {
+  const m = session.user.user_metadata ?? {};
+  const handle = sanitizeHandle(String(m.handle ?? session.user.email?.split('@')[0] ?? 'me'));
+  return {
+    id: session.user.id,
+    handle,
+    displayName: String(m.display_name ?? handle),
+    monogramColor: String(m.monogram_color ?? '#D6F84A'),
+    createdAt: session.user.created_at,
+  };
+}
+
+function newCustomId() {
+  const rand = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID().replace(/-/g, '') : Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return `C${rand.slice(0, 16).toUpperCase()}`;
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<PersistedState>(loadInitialState);
-  const [worstFriends, setWorstFriends] = useState<FriendRecord[] | null>(null);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof document === 'undefined') return 'light';
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  });
-  const [qaMode, setQaModeState] = useState<QaFixtureMode>(() => {
-    if (typeof window === 'undefined') return 'demo';
-    const param = new URLSearchParams(window.location.search).get('qa');
-    if (param === 'worst' || param === 'empty' || param === 'one') return param;
-    return 'demo';
-  });
+  const localStore = useMemo(() => openLocalStore(), []);
+  const channel = useMemo(() => (typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('stance-sync') : null), []);
+  const engine = useMemo(() => new SyncEngine(localStore, () => channel?.postMessage('changed')), [localStore, channel]);
+  const engineState = useSyncExternalStore(
+    useCallback((fn) => engine.subscribe(fn), [engine]),
+    () => engine.getState()
+  );
+  const [ready, setReady] = useState(false);
+  const [sessionProfile, setSessionProfile] = useState<UserProfile | null>(null);
+  const [liveUser, setLiveUser] = useState<string | null>(null);
+  const switching = useRef<Promise<void>>(Promise.resolve());
+
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+  );
 
   const baseQuestions = useMemo(() => questionsData as StanceQuestion[], []);
   const packs = useMemo(() => packsData as CuratedPack[], []);
 
-  // Dynamically load stress-test fixtures only when ?qa=worst is active
-  useEffect(() => {
-    if (qaMode !== 'worst' || worstFriends) return;
-    let active = true;
-    void import('../data/worstCaseFixtures').then((mod) => {
-      if (active) setWorstFriends(mod.WORST_CASE_FRIENDS);
-    });
-    return () => {
-      active = false;
-    };
-  }, [qaMode, worstFriends]);
-
-  // Hydrate Supabase session & data strictly without demo fallbacks when env vars are set
-  useEffect(() => {
-    if (!HAS_SUPABASE_ENV) return;
-    let unsubscribe: (() => void) | null = null;
-    let cancelled = false;
-
-    void loadSupabaseApi().then(async (supaApi) => {
-      if (!supaApi.supabase || cancelled) return;
-      const client = supaApi.supabase;
-
-      const hydrateForUser = async (userId: string) => {
-        const snap = await supaApi.fetchSupabaseSnapshot(userId);
-        if (cancelled) return;
-        if (snap.error) {
-          toast.error('Could not refresh synced account data');
+  /** Points the engine at a player (or the guest) and starts syncing. Calls run one at a time. */
+  const switchTo = useCallback(
+    (session: Session | null) => {
+      const run = async () => {
+        const uid = session?.user.id ?? GUEST;
+        if (uid === engine.owner && (uid === GUEST || engine.remote)) return;
+        setLiveUser(null);
+        if (!session) {
+          setSessionProfile(null);
+          await localStore.setKv('lastOwner', GUEST);
+          await engine.switchOwner(GUEST, null);
           return;
         }
-        setState((prev) => ({
-          user: snap.user ?? prev.user,
-          stances: snap.stances,
-          friends: snap.friends,
-          customQuestions: snap.customQuestions,
-        }));
+        await localStore.setKv('lastOwner', uid);
+        setSessionProfile(profileFromSession(session));
+        const m = await loadSupabase();
+        await engine.switchOwner(uid, m.createSupabaseRemote(uid), { adoptGuest: engine.owner === GUEST });
+        setLiveUser(uid);
+        await engine.syncNow();
       };
+      switching.current = switching.current.then(run, run);
+      return switching.current;
+    },
+    [engine, localStore]
+  );
 
-      const { data } = await client.auth.getSession();
-      if (data.session?.user && !cancelled) {
-        await hydrateForUser(data.session.user.id);
+  // Boot: old storage, then this device's data, then the account if there is one.
+  useEffect(() => {
+    let cancelled = false;
+    let unsubAuth: (() => void) | null = null;
+    void (async () => {
+      try {
+        await migrateLegacyStorage(localStore);
+      } catch (e) {
+        console.error(e);
       }
-
-      const { data: subData } = client.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) {
-          void hydrateForUser(session.user.id);
-        }
-      });
-      unsubscribe = () => subData.subscription.unsubscribe();
-    });
-
+      // Show the last player's own data right away; the server connection attaches below.
+      const last = ACCOUNTS_ENABLED ? ((await localStore.getKv<string>('lastOwner')) ?? GUEST) : GUEST;
+      await engine.load(last, null);
+      if (!cancelled) setReady(true);
+      if (!engine.status.persistent) {
+        toast.warning('This browser is blocking storage, so picks vanish when u close it. Make an account to keep them.', { duration: 8000 });
+      }
+      if (ACCOUNTS_ENABLED) {
+        const m = await loadSupabase();
+        const { data } = await m.supabase!.auth.getSession();
+        if (cancelled) return;
+        await switchTo(data.session);
+        const sub = m.supabase!.auth.onAuthStateChange((_event, session) => {
+          // Supabase asks callers not to await its own calls inside this callback.
+          setTimeout(() => void switchTo(session), 0);
+        });
+        unsubAuth = () => sub.data.subscription.unsubscribe();
+      }
+    })();
     return () => {
       cancelled = true;
-      unsubscribe?.();
+      unsubAuth?.();
     };
-  }, []);
+  }, [engine, localStore, switchTo]);
 
-  // Persist local state
+  // Live updates for this player's circle. Re-subscribes when the circle changes.
+  const friendKey = (engineState.snapshot?.friends ?? [])
+    .filter((f) => f.status === 'accepted')
+    .map((f) => f.profile.id)
+    .sort()
+    .join(',');
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore quota errors cleanly
-    }
-  }, [state]);
+    if (!liveUser) return;
+    let unsub: (() => void) | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let dead = false;
+    void loadSupabase().then((m) => {
+      if (dead) return;
+      unsub = m.subscribeToChanges(liveUser, friendKey ? friendKey.split(',') : [], () => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => void engine.pull(), 400);
+      });
+    });
+    return () => {
+      dead = true;
+      if (timer) clearTimeout(timer);
+      unsub?.();
+    };
+  }, [engine, liveUser, friendKey]);
 
-  // Sync theme attribute & <meta name="theme-color"> for iOS status bar + Telegram
+  // Keep in step with other tabs, the network, and the app coming back to the front.
+  useEffect(() => {
+    const onMessage = () => void engine.reloadFromDisk();
+    channel?.addEventListener('message', onMessage);
+    const online = () => engine.setOnline(true);
+    const offline = () => engine.setOnline(false);
+    const visible = () => {
+      if (document.visibilityState === 'visible') void engine.syncNow();
+    };
+    window.addEventListener('online', online);
+    window.addEventListener('offline', offline);
+    document.addEventListener('visibilitychange', visible);
+    const tick = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void engine.pull();
+    }, 60_000);
+    return () => {
+      channel?.removeEventListener('message', onMessage);
+      window.removeEventListener('online', online);
+      window.removeEventListener('offline', offline);
+      document.removeEventListener('visibilitychange', visible);
+      window.clearInterval(tick);
+    };
+  }, [engine, channel]);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-theme-meta]');
-    if (meta) {
-      meta.content = theme === 'dark' ? '#0C0E12' : '#F6F5F1';
-    }
+    if (meta) meta.content = theme === 'dark' ? '#0C0E12' : '#F6F5F1';
     try {
       localStorage.setItem('stance_theme', theme);
     } catch {
-      // ignore
+      // storage can be blocked
     }
   }, [theme]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
+  const toggleTheme = useCallback(() => setTheme((p) => (p === 'light' ? 'dark' : 'light')), []);
 
-  const setQaMode = useCallback((mode: QaFixtureMode) => {
-    setQaModeState(mode);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (mode === 'demo') url.searchParams.delete('qa');
-      else url.searchParams.set('qa', mode);
-      window.history.replaceState({}, '', url.toString());
-    }
-  }, []);
+  const signedIn = engineState.owner !== GUEST;
+  const user: UserProfile | null = signedIn ? engineState.snapshot?.profile ?? sessionProfile : null;
+  const friends = useMemo(() => (signedIn ? engineState.snapshot?.friends ?? [] : []), [signedIn, engineState.snapshot]);
 
-  const setStance = useCallback(
-    (questionId: string, choice: string) => {
-      setState((prev) => ({
-        ...prev,
-        stances: { ...prev.stances, [questionId]: choice },
-      }));
-      if (HAS_SUPABASE_ENV && state.user) {
-        const userId = state.user.id;
-        void loadSupabaseApi()
-          .then((m) => m.remoteUpsertStance(userId, questionId, choice))
-          .then((res) => {
-            if (res.error) toast.error('Could not save answer');
-          });
-      }
-    },
-    [state.user]
-  );
+  const customQuestions = useMemo(() => {
+    const byId = new Map<string, StanceQuestion>();
+    for (const q of engineState.snapshot?.customQuestions ?? []) byId.set(q.id, q);
+    for (const c of engineState.customs) if (!byId.has(c.question.id)) byId.set(c.question.id, c.question);
+    return [...byId.values()];
+  }, [engineState.snapshot, engineState.customs]);
 
-  const clearStance = useCallback(
-    (questionId: string) => {
-      setState((prev) => {
-        const next = { ...prev.stances };
-        delete next[questionId];
-        return { ...prev, stances: next };
-      });
-      if (HAS_SUPABASE_ENV && state.user) {
-        const userId = state.user.id;
-        void loadSupabaseApi()
-          .then((m) => m.remoteDeleteStance(userId, questionId))
-          .then((res) => {
-            if (res.error) toast.error('Could not remove saved answer');
-          });
-      }
-    },
-    [state.user]
-  );
+  const allQuestions = useMemo(() => [...baseQuestions, ...customQuestions], [baseQuestions, customQuestions]);
 
-  const signUp = useCallback(
-    async (params: {
-      displayName: string;
-      handle: string;
-      monogramColor: string;
-      email?: string;
-      password?: string;
-      seedDemo?: boolean;
-    }): Promise<{ error: string | null }> => {
-      const cleanName = params.displayName.trim();
-      const cleanHandle = sanitizeHandle(params.handle);
-      if (!cleanName) return { error: 'Enter a display name.' };
-      if (cleanHandle.length < 2) {
-        return { error: 'Handle needs at least 2 letters or numbers.' };
-      }
+  const setStance = useCallback((questionId: string, choice: string) => engine.setStance(questionId, choice), [engine]);
+  const clearStance = useCallback((questionId: string) => engine.setStance(questionId, null), [engine]);
+  const syncNow = useCallback(() => engine.syncNow(), [engine]);
 
-      if (HAS_SUPABASE_ENV) {
-        if (!params.email || !params.password) {
-          return { error: 'Enter your email and password.' };
-        }
-        const m = await loadSupabaseApi();
-        const res = await m.remoteSignUp({
-          email: params.email,
-          password: params.password,
-          displayName: cleanName,
-          handle: cleanHandle,
-          monogramColor: params.monogramColor,
-        });
-        if (res.error || !res.user) {
-          return { error: res.error ?? 'Sign-up failed.' };
-        }
-        setState((prev) => ({
-          ...prev,
-          user: res.user,
-          friends: [],
-          customQuestions: [],
-        }));
-        return { error: null };
-      }
-
-      const newUser: UserProfile = {
-        id: `usr-${cleanHandle}-${Date.now()}`,
-        handle: cleanHandle,
-        displayName: cleanName,
-        monogramColor: params.monogramColor,
-        createdAt: new Date().toISOString(),
-      };
-
-      setState((prev) => ({
-        ...prev,
-        user: newUser,
-        stances:
-          params.seedDemo && Object.keys(prev.stances).length === 0
-            ? SEED_DEMO_STANCES
-            : prev.stances,
-      }));
-      return { error: null };
+  const signUp = useCallback<AppContextValue['signUp']>(
+    async (p) => {
+      if (!ACCOUNTS_ENABLED) return { error: 'Accounts are not switched on yet.' };
+      const name = p.displayName.trim();
+      const handle = sanitizeHandle(p.handle);
+      if (!name) return { error: 'Enter a name.' };
+      if (handle.length < 3) return { error: 'Handle needs 3+ letters, numbers or _.' };
+      const m = await loadSupabase();
+      const res = await m.remoteSignUp({ email: p.email.trim(), password: p.password, displayName: name, handle, monogramColor: p.monogramColor });
+      if (res.error) return { error: res.error };
+      // With email confirmation off, Supabase fires SIGNED_IN and switchTo takes over.
+      return { error: null, needsConfirm: res.needsConfirm };
     },
     []
   );
 
-  const signIn = useCallback(
-    async (params: { handleOrEmail: string; password?: string }): Promise<{ error: string | null }> => {
-      const raw = params.handleOrEmail.trim();
-      if (!raw) return { error: HAS_SUPABASE_ENV ? 'Enter your email.' : 'Enter your @handle.' };
+  const signIn = useCallback<AppContextValue['signIn']>(async (p) => {
+    if (!ACCOUNTS_ENABLED) return { error: 'Accounts are not switched on yet.' };
+    const m = await loadSupabase();
+    const res = await m.remoteSignIn({ email: p.email.trim(), password: p.password });
+    if (res.error) return res;
+    const { data } = await m.supabase!.auth.getSession();
+    await switchTo(data.session);
+    return { error: null };
+  }, [switchTo]);
 
-      if (HAS_SUPABASE_ENV) {
-        if (!raw.includes('@') || raw.startsWith('@') || !params.password) {
-          return { error: 'Enter a valid email and password.' };
-        }
-        const m = await loadSupabaseApi();
-        const res = await m.remoteSignIn({ email: raw, password: params.password });
-        if (res.error || !res.user) {
-          return { error: res.error ?? 'Could not sign in.' };
-        }
-        const snap = await m.fetchSupabaseSnapshot(res.user.id);
-        setState({
-          user: snap.user ?? res.user,
-          stances: snap.stances,
-          friends: snap.friends,
-          customQuestions: snap.customQuestions,
+  const signOut = useCallback<AppContextValue['signOut']>(
+    async (opts) => {
+      if (engine.owner === GUEST) return { unsynced: 0 };
+      await engine.push();
+      const unsynced = await engine.pendingOnDisk();
+      if (unsynced > 0 && !opts?.force) return { unsynced };
+      const owner = engine.owner;
+      const m = await loadSupabase();
+      await m.supabase!.auth.signOut({ scope: 'local' });
+      await switchTo(null);
+      // Picks stay on the server; clear this device so the next person starts clean.
+      // A pick another tab made in the last instant stays for the next sign-in, unless forced.
+      await localStore.clearOwner(owner, { keepUnsent: !opts?.force });
+      return { unsynced: 0 };
+    },
+    [engine, localStore, switchTo]
+  );
+
+  const friendAction = useCallback(
+    async (fn: (m: Awaited<ReturnType<typeof loadSupabase>>) => Promise<unknown>) => {
+      if (!navigator.onLine) throw new Error('U are offline. Friend changes need a connection.');
+      const m = await loadSupabase();
+      await fn(m);
+      await engine.pull();
+    },
+    [engine]
+  );
+
+  const addFriendByHandle = useCallback<AppContextValue['addFriendByHandle']>(
+    async (input) => {
+      const handle = sanitizeHandle(input);
+      if (handle.length < 2) return { ok: false, message: 'Type their @handle.' };
+      if (!signedIn) return { ok: false, message: 'Make an account first so friends can find u.' };
+      if (user && handle === user.handle) return { ok: false, message: 'That is u.' };
+      let result = '';
+      try {
+        await friendAction(async (m) => {
+          result = await m.requestFriend(handle);
         });
-        return { error: null };
+      } catch (e) {
+        return { ok: false, message: (e as Error).message };
       }
-
-      const handle = sanitizeHandle(raw);
-      if (handle.length < 2) return { error: 'Enter a valid @handle.' };
-
-      setState((prev) => ({
-        ...prev,
-        user: {
-          ...DEFAULT_DEMO_USER,
-          id: `usr-${handle}`,
-          handle,
-          displayName:
-            prev.user?.handle === handle
-              ? prev.user.displayName
-              : handle.charAt(0).toUpperCase() + handle.slice(1),
-        },
-        stances: Object.keys(prev.stances).length === 0 ? SEED_DEMO_STANCES : prev.stances,
-      }));
-      return { error: null };
-    },
-    []
-  );
-
-  const signOut = useCallback(async () => {
-    if (HAS_SUPABASE_ENV) {
-      const m = await loadSupabaseApi();
-      if (m.supabase) await m.supabase.auth.signOut();
-    }
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-    setState({
-      user: null,
-      stances: {},
-      friends: HAS_SUPABASE_ENV ? [] : SEED_FRIENDS,
-      customQuestions: HAS_SUPABASE_ENV ? [] : SEED_CUSTOM_QUESTIONS,
-    });
-  }, []);
-
-  const addFriendByHandle = useCallback(
-    async (handleInput: string): Promise<{ ok: boolean; message: string }> => {
-      const clean = sanitizeHandle(handleInput);
-      if (clean.length < 2) {
-        return { ok: false, message: 'Enter a valid handle with 2+ characters.' };
-      }
-      if (state.user && clean === state.user.handle) {
-        return { ok: false, message: 'That is your own handle.' };
-      }
-      const existing = state.friends.find((f) => f.profile.handle === clean);
-      if (existing) {
-        return { ok: false, message: `@${clean} is already in your circle.` };
-      }
-
-      if (HAS_SUPABASE_ENV && state.user) {
-        const m = await loadSupabaseApi();
-        const res = await m.remoteAddFriendByHandle(state.user.id, clean);
-        if (res.error || !res.friend) {
-          return { ok: false, message: res.error ?? 'Could not send friend request.' };
-        }
-        setState((prev) => ({ ...prev, friends: [res.friend!, ...prev.friends] }));
-        return { ok: true, message: `Request sent to @${clean}.` };
-      }
-
-      const seeded = SEED_FRIENDS.find((f) => f.profile.handle === clean);
-      const newFriend: FriendRecord = seeded ?? {
-        profile: {
-          id: `friend-${clean}-${Date.now()}`,
-          handle: clean,
-          displayName: clean.charAt(0).toUpperCase() + clean.slice(1),
-          monogramColor: '#1849C6',
-          createdAt: new Date().toISOString(),
-        },
-        status: 'accepted',
-        stances: {
-          Q001: 'Team Iron Man',
-          Q014: 'Vegeta',
-          Q026: 'Kendrick',
-          Q037: 'Messi',
-          Q047: 'iPhone',
-          Q052: 'Dark mode',
-          Q059: 'Criminal offense',
-          Q072: 'Night owl',
-          Q084: 'Brutal honesty',
-          Q096: 'More wheels',
-        },
-      };
-
-      setState((prev) => ({
-        ...prev,
-        friends: [newFriend, ...prev.friends],
-      }));
-      return { ok: true, message: `Added @${clean} to your friends.` };
-    },
-    [state.friends, state.user]
-  );
-
-  const acceptFriend = useCallback(
-    (friendId: string) => {
-      setState((prev) => ({
-        ...prev,
-        friends: prev.friends.map((f) =>
-          f.profile.id === friendId ? { ...f, status: 'accepted' } : f
-        ),
-      }));
-      if (HAS_SUPABASE_ENV && state.user) {
-        const userId = state.user.id;
-        void loadSupabaseApi()
-          .then((m) => m.remoteAcceptFriend(userId, friendId))
-          .then((res) => {
-            if (res.error) toast.error('Could not accept friend request');
-          });
+      switch (result) {
+        case 'requested':
+          return { ok: true, message: `Request sent to @${handle}.` };
+        case 'accepted':
+          return { ok: true, message: `U and @${handle} are friends now.` };
+        case 'already_friends':
+          return { ok: false, message: `@${handle} is already in ur circle.` };
+        case 'self':
+          return { ok: false, message: 'That is u.' };
+        default:
+          return { ok: false, message: `No one goes by @${handle}.` };
       }
     },
-    [state.user]
+    [friendAction, signedIn, user]
   );
 
-  const declineFriend = useCallback(
-    (friendId: string) => {
-      setState((prev) => ({
-        ...prev,
-        friends: prev.friends.filter((f) => f.profile.id !== friendId),
-      }));
-      if (HAS_SUPABASE_ENV && state.user) {
-        const userId = state.user.id;
-        void loadSupabaseApi()
-          .then((m) => m.remoteDeclineFriend(userId, friendId))
-          .then((res) => {
-            if (res.error) toast.error('Could not update friend request');
-          });
-      }
-    },
-    [state.user]
-  );
+  const acceptFriend = useCallback((id: string) => friendAction((m) => m.respondFriend(id, true)), [friendAction]);
+  const declineFriend = useCallback((id: string) => friendAction((m) => m.respondFriend(id, false)), [friendAction]);
+  const removeFriend = useCallback((id: string) => friendAction((m) => m.removeFriend(id)), [friendAction]);
 
-  const publishCustomQuestion = useCallback(
-    async (
-      q: Omit<StanceQuestion, 'id' | 'isCustom' | 'creatorHandle'>,
-      initialChoice?: string
-    ): Promise<StanceQuestion> => {
-      const id = `C${Date.now().toString(36).toUpperCase()}`;
-      const created: StanceQuestion = {
-        ...q,
-        id,
-        isCustom: true,
-        creatorHandle: state.user?.handle ?? 'you',
-      };
-
-      setState((prev) => ({
-        ...prev,
-        customQuestions: [created, ...prev.customQuestions],
-        stances: initialChoice
-          ? { ...prev.stances, [id]: initialChoice }
-          : prev.stances,
-      }));
-
-      if (HAS_SUPABASE_ENV && state.user) {
-        const userId = state.user.id;
-        const m = await loadSupabaseApi();
-        const res = await m.remotePublishCustomQuestion(userId, created);
-        if (res.error) {
-          toast.error('Saved locally; cloud sync failed');
-        }
-        if (initialChoice) {
-          const sRes = await m.remoteUpsertStance(userId, id, initialChoice);
-          if (sRes.error) toast.error('Could not sync initial answer');
-        }
-      }
+  const publishCustomQuestion = useCallback<AppContextValue['publishCustomQuestion']>(
+    async (q, initialChoice) => {
+      const created: StanceQuestion = { ...q, id: newCustomId(), isCustom: true, creatorHandle: user?.handle ?? 'u' };
+      engine.addCustom(created, 'mine');
+      if (initialChoice) engine.setStance(created.id, initialChoice);
       return created;
     },
-    [state.user]
+    [engine, user]
   );
 
-  const importExternalCustomQuestions = useCallback((questions: StanceQuestion[]) => {
-    if (!questions.length) return;
-    setState((prev) => {
-      const existingIds = new Set(prev.customQuestions.map((c) => c.id));
-      const fresh = questions.filter((q) => !existingIds.has(q.id));
-      if (fresh.length === 0) return prev;
-      return {
-        ...prev,
-        customQuestions: [...fresh, ...prev.customQuestions],
-      };
-    });
-  }, []);
-
-  const effectiveCustomQuestions = useMemo(() => {
-    if (qaMode === 'empty') return [];
-    if (qaMode === 'one') return state.customQuestions.slice(0, 1);
-    return state.customQuestions;
-  }, [qaMode, state.customQuestions]);
-
-  const effectiveFriends = useMemo(() => {
-    if (qaMode === 'empty') return [];
-    if (qaMode === 'one') return state.friends.slice(0, 1);
-    if (qaMode === 'worst') return worstFriends ?? state.friends;
-    return state.friends;
-  }, [qaMode, state.friends, worstFriends]);
-
-  const allQuestions = useMemo(
-    () => [...baseQuestions, ...effectiveCustomQuestions],
-    [baseQuestions, effectiveCustomQuestions]
+  const importExternalCustomQuestions = useCallback(
+    (questions: StanceQuestion[]) => {
+      for (const q of questions) engine.addCustom(q, 'imported');
+    },
+    [engine]
   );
 
   const getDeckQuestions = useCallback(
-    (deckId: string) => {
+    (rawId: string) => {
+      const deckId = DECK_ALIASES[rawId] ?? rawId;
       const byId = new Map(allQuestions.map((q) => [q.id, q]));
+      const fromIds = (ids: string[]) => ids.map((id) => byId.get(id)).filter((q): q is StanceQuestion => Boolean(q));
 
-      if (byId.has(deckId)) {
-        const single = byId.get(deckId)!;
-        return {
-          title: single.category,
-          subtitle: 'Single question',
-          questions: [single],
-        };
-      }
+      const single = byId.get(deckId);
+      if (single) return { title: single.category, subtitle: 'Single question', questions: [single] };
 
       const pack = packs.find((p) => p.id === deckId);
-      if (pack) {
-        return {
-          title: pack.name,
-          subtitle: pack.bestFor,
-          questions: pack.questionIds
-            .map((id) => byId.get(id))
-            .filter((q): q is StanceQuestion => Boolean(q)),
-        };
-      }
+      if (pack) return { title: pack.name, subtitle: pack.bestFor, questions: fromIds(pack.questionIds) };
 
-      if (deckId === 'all-106' || deckId === 'all') {
-        return {
-          title: 'All 106',
-          subtitle: 'Complete bank',
-          questions: baseQuestions,
-        };
-      }
+      if (deckId === 'all-106' || deckId === 'all') return { title: 'All 106', subtitle: 'Complete bank', questions: baseQuestions };
+      if (deckId === 'friends-custom') return { title: 'Friend Questions', subtitle: 'From ur circle', questions: customQuestions };
 
-      if (deckId === 'friends-custom') {
-        return {
-          title: 'Friend Questions',
-          subtitle: 'From your circle',
-          questions: effectiveCustomQuestions,
-        };
-      }
-
-      const decoded = decodeURIComponent(deckId);
       const slugToCategory: Record<string, string> = {
         'cat-movies': 'Movies & Fandoms',
         'cat-anime': 'Anime & Cartoons',
@@ -603,40 +364,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         'cat-mindset': 'Mindset & Relationships',
         'cat-2am': '2 AM Debates',
       };
+      const decoded = decodeURIComponent(deckId);
       const catName = slugToCategory[decoded] ?? decoded;
       const catQuestions = allQuestions.filter((q) => q.category === catName);
-      if (catQuestions.length > 0) {
-        return {
-          title: catName,
-          subtitle: formatPlural(catQuestions.length, 'question'),
-          questions: catQuestions,
-        };
-      }
+      if (catQuestions.length) return { title: catName, subtitle: formatPlural(catQuestions.length, 'question'), questions: catQuestions };
 
       const fallback = packs[0];
-      return {
-        title: fallback.name,
-        subtitle: fallback.bestFor,
-        questions: fallback.questionIds
-          .map((id) => byId.get(id))
-          .filter((q): q is StanceQuestion => Boolean(q)),
-      };
+      return { title: fallback.name, subtitle: fallback.bestFor, questions: fromIds(fallback.questionIds) };
     },
-    [allQuestions, baseQuestions, effectiveCustomQuestions, packs]
+    [allQuestions, baseQuestions, customQuestions, packs]
   );
 
   const value: AppContextValue = {
-    user: state.user,
+    ready,
+    accountsEnabled: ACCOUNTS_ENABLED,
+    user,
     theme,
     toggleTheme,
     baseQuestions,
-    customQuestions: effectiveCustomQuestions,
+    customQuestions,
     allQuestions,
     packs,
-    stances: state.stances,
-    friends: effectiveFriends,
-    qaMode,
-    setQaMode,
+    stances: engineState.stances,
+    friends,
+    sync: engineState.status,
+    syncNow,
     setStance,
     clearStance,
     signUp,
@@ -645,12 +397,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     addFriendByHandle,
     acceptFriend,
     declineFriend,
+    removeFriend,
     publishCustomQuestion,
     importExternalCustomQuestions,
     getDeckQuestions,
   };
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      {ready ? children : <div className="min-h-[100svh]" aria-busy="true" />}
+    </AppContext.Provider>
+  );
 }
 
 export function useAppStore(): AppContextValue {

@@ -406,7 +406,7 @@ export const CUSTOM_BADGES = [
   { id: 'stamp-lightning', label: 'Spark Duel' },
   { id: 'stamp-flame', label: 'Heat Check' },
   { id: 'stamp-crown', label: 'Crown Pick' },
-  { id: 'stamp-heart', label: 'Close Check' },
+  { id: 'stamp-heart', label: 'Closest Friends' },
   { id: 'stamp-blade', label: 'Rivalry' },
   { id: 'stamp-orbit', label: '2 AM Thought' },
   { id: 'stamp-plate', label: 'Food Take' },

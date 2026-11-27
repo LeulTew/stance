@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { BackButton, Sticker } from '../components/kit';
 import { sanitizeHandle } from '../lib/format';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { isHandleAvailable } from '../lib/supabase';
 import { useAppStore } from '../store/useAppStore';
 import { AVATAR_SWATCHES } from '../theme/palette';
 
 export function AuthPage() {
-  const { signUp, signIn } = useAppStore();
+  const { signUp, signIn, accountsEnabled, user } = useAppStore();
   const nav = useNavigate();
   const [params] = useSearchParams();
   const next = params.get('next')?.startsWith('/') ? params.get('next')! : '/';
@@ -20,6 +20,22 @@ export function AuthPage() {
   const [color, setColor] = useState(AVATAR_SWATCHES[7]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [taken, setTaken] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (user) nav(next, { replace: true });
+  }, [user, next, nav]);
+
+  useEffect(() => {
+    const h = sanitizeHandle(handle);
+    setTaken(null);
+    if (mode !== 'up' || h.length < 3) return;
+    const t = window.setTimeout(() => {
+      void isHandleAvailable(h).then((ok) => setTaken(ok === null ? null : !ok));
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [handle, mode]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,11 +43,10 @@ export function AuthPage() {
     if (mode === 'up') {
       if (!name.trim()) errs.name = 'What do ur friends call u?';
       if (sanitizeHandle(handle).length < 3) errs.handle = '3+ letters, numbers or _';
-    } else if (!email.trim() && !handle.trim()) errs.handle = 'Type ur handle';
-    if (isSupabaseConfigured) {
-      if (!email.includes('@')) errs.email = 'Need a real email';
-      if (password.length < 6) errs.password = '6+ characters';
+      else if (taken) errs.handle = 'Taken. Try another.';
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = 'Need a real email';
+    if (password.length < 6) errs.password = '6+ characters';
     setErrors(errs);
     const first = Object.keys(errs)[0];
     if (first) return document.getElementById(`a-${first}`)?.focus();
@@ -39,18 +54,15 @@ export function AuthPage() {
     setBusy(true);
     const res =
       mode === 'up'
-        ? await signUp({
-            displayName: name.trim(),
-            handle: sanitizeHandle(handle),
-            monogramColor: color,
-            email: email || undefined,
-            password: password || undefined,
-            seedDemo: false,
-          })
-        : await signIn({ handleOrEmail: isSupabaseConfigured ? email : handle, password: password || undefined });
+        ? await signUp({ displayName: name.trim(), handle: sanitizeHandle(handle), monogramColor: color, email, password })
+        : await signIn({ email, password });
     setBusy(false);
     if (res.error) {
       setErrors({ form: res.error });
+      return;
+    }
+    if ('needsConfirm' in res && res.needsConfirm) {
+      setSentTo(email.trim());
       return;
     }
     toast.success(mode === 'up' ? `U're in, @${sanitizeHandle(handle)}` : 'Welcome back');
@@ -84,6 +96,20 @@ export function AuthPage() {
         </span>
       </div>
 
+      {!accountsEnabled ? (
+        <div className="mt-8 rounded-[24px] bg-ink-2 p-5">
+          <h2 className="poster text-3xl">Accounts are not on yet</h2>
+          <p className="mt-2 text-dust">U can still play. Ur picks stay on this device and move to ur account once accounts open.</p>
+          <Link to="/" className="btn btn-volt mt-5 w-full">Keep playing</Link>
+        </div>
+      ) : sentTo ? (
+        <div className="mt-8 rounded-[24px] bg-ink-2 p-5" role="status">
+          <h2 className="poster text-3xl">Check ur email</h2>
+          <p className="mt-2 text-dust [overflow-wrap:anywhere]">We sent a link to {sentTo}. Open it on this device, then u are in.</p>
+          <button type="button" onClick={() => { setSentTo(null); setMode('in'); }} className="btn btn-ghost mt-5 w-full">I confirmed, sign me in</button>
+        </div>
+      ) : (
+      <>
       <div role="tablist" aria-label="Account" className="mt-8 grid grid-cols-2 gap-1.5 rounded-[18px] bg-ink-2 p-1.5">
         {(
           [
@@ -100,21 +126,24 @@ export function AuthPage() {
       <form onSubmit={submit} noValidate className="mt-6 space-y-5">
         {mode === 'up' &&
           field('name', 'Name', <input id="a-name" className="field" autoComplete="nickname" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} enterKeyHint="next" {...aria('name')} />)}
-        {(mode === 'up' || !isSupabaseConfigured) &&
+        {mode === 'up' &&
           field(
             'handle',
             'Handle',
-            <div className="relative">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-dust">@</span>
-              <input id="a-handle" className="field pl-9 font-mono" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} value={handle} onChange={(e) => setHandle(sanitizeHandle(e.target.value))} enterKeyHint="next" {...aria('handle')} />
-            </div>
+            <>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-dust">@</span>
+                <input id="a-handle" className="field pl-9 font-mono" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={24} value={handle} onChange={(e) => setHandle(sanitizeHandle(e.target.value))} enterKeyHint="next" {...aria('handle')} />
+              </div>
+              {taken !== null && !errors.handle && (
+                <p className={`mt-1.5 text-sm ${taken ? 'text-hot' : 'text-volt'}`} aria-live="polite">
+                  {taken ? 'Taken. Try another.' : 'Free'}
+                </p>
+              )}
+            </>
           )}
-        {isSupabaseConfigured && (
-          <>
-            {field('email', 'Email', <input id="a-email" type="email" inputMode="email" autoComplete="email" spellCheck={false} className="field" value={email} onChange={(e) => setEmail(e.target.value)} {...aria('email')} />)}
-            {field('password', 'Password', <input id="a-password" type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} className="field" value={password} onChange={(e) => setPassword(e.target.value)} {...aria('password')} />)}
-          </>
-        )}
+        {field('email', 'Email', <input id="a-email" type="email" inputMode="email" autoComplete="email" spellCheck={false} className="field" value={email} onChange={(e) => setEmail(e.target.value)} {...aria('email')} />)}
+        {field('password', 'Password', <input id="a-password" type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} className="field" value={password} onChange={(e) => setPassword(e.target.value)} {...aria('password')} />)}
         {mode === 'up' && (
           <fieldset>
             <legend className="mb-2 text-sm font-semibold text-dust">Ur color</legend>
@@ -130,6 +159,9 @@ export function AuthPage() {
           {busy ? 'One sec' : mode === 'up' ? 'Get in' : 'Sign in'}
         </button>
       </form>
+      <p className="mt-5 text-center text-sm text-dust">Picks u made before signing in move to ur account.</p>
+      </>
+      )}
     </div>
   );
 }

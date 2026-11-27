@@ -1,0 +1,26 @@
+import type { StanceQuestion } from '../types/stance';
+
+/** Same limits as the database, so nothing the app accepts can be refused by the server. */
+export const CHOICE_MAX = 120;
+export const QUESTION_MIN = 4;
+export const QUESTION_MAX = 180;
+/** Ids of player-made questions. Built-in ids (Q001…) can never be replaced by a link. */
+export const CUSTOM_ID = /^C[0-9A-Z]{4,32}$/;
+
+export function isValidChoice(choice: unknown): choice is string {
+  return typeof choice === 'string' && choice.trim().length > 0 && choice.length <= CHOICE_MAX;
+}
+
+export function isValidCustomQuestion(q: unknown): q is StanceQuestion {
+  if (!q || typeof q !== 'object') return false;
+  const x = q as Partial<StanceQuestion>;
+  if (typeof x.id !== 'string' || !CUSTOM_ID.test(x.id)) return false;
+  if (typeof x.question !== 'string' || x.question.trim().length < QUESTION_MIN || x.question.length > QUESTION_MAX) return false;
+  if (!Array.isArray(x.options) || x.options.length < 2 || x.options.length > 4) return false;
+  if (!x.options.every(isValidChoice)) return false;
+  if (new Set(x.options.map((o) => o.trim().toLowerCase())).size !== x.options.length) return false;
+  if (typeof x.category !== 'string' || x.category.length > 60) return false;
+  if (x.customImageUrl !== undefined && (typeof x.customImageUrl !== 'string' || !/^(https:|data:image\/)/.test(x.customImageUrl))) return false;
+  return true;
+}
+

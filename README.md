@@ -4,7 +4,7 @@ Pick a side on 106 questions, see where ur friends land, send the verdict on Tel
 
 **Play it:** https://where-u-stand.vercel.app (installable PWA)
 
-Built with Vite, React, TypeScript, Tailwind CSS v4, Motion and Supabase (falls back to local storage when no Supabase env is set).
+Built with Vite, React, TypeScript, Tailwind CSS v4, Motion, IndexedDB and Supabase.
 
 ## More games
 
@@ -24,9 +24,10 @@ Generates `src/data/questions.json` (106 validated questions with explicit `allo
 ## Routes
 
 - `/auth`: Sign-up-first profile gate with `@handle`, monogram color swatch, and returning sign-in toggle.
-- `/`: Editorial Deck Picker (`Quick 15`, `GF / Close`, `Fandom & Anime`, `2 AM Chaos`, `All 106`, Category Filter, and Friends' Custom Decks).
+- `/`: Editorial Deck Picker (`Quick 15`, `Closest Friends`, `Fandom & Anime`, `2 AM Chaos`, `All 106`, Category Filter, and Friends' Custom Decks).
 - `/play/:deckId`: Tactile swipeable & keyboard-enabled (`A` / `B` / `C` / Arrow keys) versus stage with category-adaptive color blocking and custom SVG artwork.
-- `/discover`: Live "Did You Know?" consensus, collective rejections, rare twins, and lone-wolf insights.
+- `/discover`: Circle cards (ranking, who-matches-who grid, closest pair, rivals, splits, unanimous picks, lone wolves) plus personal "Did u know" insights.
+- `/card/:id`: One card full screen, made to screenshot, with Send to group (share sheet) and Save (1080x1350 PNG).
 - `/friends` & `/friends/:handle`: Friend directory with live compatibility `%` and per-category side-by-side comparison.
 - `/create`: Custom question builder with explicit `Allow "Both"` / `Allow "Neither"` switches (default off) and Telegram challenge link export.
 - `/verdict/:payload` & `/compare/:handle`: Compact URL-decoded challenge comparison and 9:16 (`1080x1920`) PNG verdict card download.
@@ -39,4 +40,22 @@ npm run dev
 npm run build
 ```
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env` and apply `supabase/migrations/001_initial_schema.sql` for hosted persistence. When unset, the app runs seamlessly with local persistence and seeded friend stances.
+## Accounts and sync
+
+Picks are saved on the device first (IndexedDB), then sent to Supabase. Every pick carries the time it was made, and the server keeps the newest one per question, so phones and laptops always end up with the same answers, including picks made offline. Friends' picks, requests and custom questions refresh live through Supabase Realtime.
+
+Without Supabase env vars the app runs as a guest: play works and picks stay on the device; friends and cards need accounts. Guest picks move to the account on sign-up.
+
+Setup:
+
+1. Create a Supabase project and run `supabase/migrations/001_initial_schema.sql`, then `002_real_users_and_sync.sql`.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (locally in `.env`, on Vercel as environment variables).
+3. In Supabase Auth, add the site URL and `<site>/auth` as redirect URLs for email confirmation.
+
+## Tests
+
+```bash
+npm test
+```
+
+Covers the sync engine (offline, two devices, in-flight edits, removals, retries, clock skew), the circle cards, the old-storage migration, and the SQL migrations on Postgres (PGlite) with row security.

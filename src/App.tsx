@@ -15,6 +15,7 @@ const DiscoverPage = page(() => import('./pages/DiscoverPage'), 'DiscoverPage');
 const FriendsPage = page(() => import('./pages/FriendsPage'), 'FriendsPage');
 const FriendProfilePage = page(() => import('./pages/FriendProfilePage'), 'FriendProfilePage');
 const VerdictPage = page(() => import('./pages/VerdictPage'), 'VerdictPage');
+const CardPage = page(() => import('./pages/CardPage'), 'CardPage');
 
 export function App() {
   return (
@@ -38,6 +39,7 @@ export function App() {
               <Route path="/create" element={<CreatePage />} />
               <Route path="/verdict/:payload" element={<VerdictPage />} />
               <Route path="/compare/:handle" element={<VerdictPage />} />
+              <Route path="/card/:id" element={<CardPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

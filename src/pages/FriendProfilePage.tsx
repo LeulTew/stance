@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { MIN_SHARED } from '../lib/circleCards';
 import { Avatar, BackButton, Empty } from '../components/kit';
 import { formatPlural } from '../lib/format';
 import { computeComparison } from '../lib/insights';
@@ -11,9 +13,10 @@ type Filter = 'all' | 'same' | 'war';
 
 export function FriendProfilePage() {
   const { handle } = useParams();
-  const { friends, stances, allQuestions } = useAppStore();
+  const { friends, stances, allQuestions, removeFriend } = useAppStore();
+  const nav = useNavigate();
   const [filter, setFilter] = useState<Filter>('all');
-  const friend = friends.find((f) => f.profile.handle === handle);
+  const friend = friends.find((f) => f.profile.handle === handle && f.status === 'accepted');
 
   const c = useMemo(
     () =>
@@ -48,9 +51,16 @@ export function FriendProfilePage() {
     <div>
       <div className="flex items-center justify-between pb-4">
         <BackButton to="/friends" />
-        <Link to={`/compare/${friend.profile.handle}`} className="chip">
-          Full verdict
-        </Link>
+        <span className="flex gap-2">
+          {c.overlapCount >= MIN_SHARED && (
+            <Link to={`/card/me-${friend.profile.handle}`} className="chip">
+              Share card
+            </Link>
+          )}
+          <Link to={`/compare/${friend.profile.handle}`} className="chip">
+            Full verdict
+          </Link>
+        </span>
       </div>
 
       <header className="flex items-center gap-4">
@@ -91,6 +101,22 @@ export function FriendProfilePage() {
           </ul>
         </section>
       ))}
+      <button
+        type="button"
+        onClick={async () => {
+          if (!window.confirm(`Remove ${friend.profile.displayName} from ur circle? U both stop seeing each other's picks.`)) return;
+          try {
+            await removeFriend(friend.profile.id);
+            toast.success('Removed');
+            nav('/friends', { replace: true });
+          } catch (e) {
+            toast.error((e as Error).message);
+          }
+        }}
+        className="mt-12 min-h-11 text-sm font-semibold text-dust"
+      >
+        Remove from circle
+      </button>
     </div>
   );
 }

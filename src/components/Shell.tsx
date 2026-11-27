@@ -6,9 +6,10 @@ import {
   UserGroupIcon,
 } from '@hugeicons/core-free-icons';
 import { motion } from 'motion/react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
+import { InstallPrompt, useKeyboardOpen } from './InstallPrompt';
 import { Icon } from './kit';
 
 const TABS = [
@@ -18,18 +19,6 @@ const TABS = [
   { to: '/friends', label: 'Friends', icon: UserGroupIcon },
   { to: '/create', label: 'Create', icon: PlusSignIcon },
 ] as const;
-
-function useKeyboardOpen() {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const onResize = () => setOpen(window.innerHeight - vv.height > 150);
-    vv.addEventListener('resize', onResize);
-    return () => vv.removeEventListener('resize', onResize);
-  }, []);
-  return open;
-}
 
 function Dock() {
   const { pathname } = useLocation();
@@ -90,7 +79,7 @@ function Dock() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const immersive = pathname.startsWith('/play') || pathname.startsWith('/auth');
+  const immersive = pathname.startsWith('/play') || pathname.startsWith('/auth') || pathname.startsWith('/card');
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -106,6 +95,7 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
+      {!immersive && <InstallPrompt />}
       {!immersive && <Dock />}
     </>
   );

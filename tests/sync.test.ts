@@ -1,0 +1,552 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GUEST, openLocalStore, openMemoryStore } from '../src/lib/localDb';
+import { PermanentError, SyncEngine, type Remote, type ServerStance } from '../src/lib/sync';
+import type { StanceQuestion } from '../src/types/stance';
+
+/** In-memory server with the same rules as push_stances in 002_real_users_and_sync.sql. */
+class FakeServer {
+  rows = new Map<string, ServerStance>();
+  customs = new Map<string, StanceQuestion>();
+  now = () => Date.now();
+  failNext = 0;
+  pushes = 0;
+  /** Who the server thinks is signed in; push_stances refuses batches for anyone else. */
+  session = 'u1';
+  refuseCustoms = new Set<string>();
+  /** Lets a test hold a request open to interleave other work. */
+  gate: Promise<void> | null = null;
+
+  remote(user = 'u1'): Remote {
+    return {
+      serverNow: async () => this.now(),
+      pushStances: async (rows) => {
+        if (this.gate) await this.gate;
+        this.pushes++;
+        if (this.failNext > 0) {
+          this.failNext--;
+          throw new Error('network down');
+        }
+        if (user !== this.session) throw new Error('signed in as a different account');
+        for (const r of rows) {
+          if (!r.deleted && (!r.choice || r.choice.length > 120)) continue;
+          const at = Math.min(new Date(r.client_updated_at).getTime(), this.now());
+          const cur = this.rows.get(r.question_id);
+          if (!cur || new Date(cur.client_updated_at).getTime() < at) {
+            this.rows.set(r.question_id, { question_id: r.question_id, choice: r.deleted ? null : r.choice, deleted: r.deleted, client_updated_at: new Date(at).toISOString() });
+          }
+        }
+        return rows.filter((r) => this.rows.has(r.question_id)).map((r) => ({ ...this.rows.get(r.question_id)! }));
+      },
+      pullOwnStances: async () => {
+        const snap = [...this.rows.values()].map((r) => ({ ...r }));
+        if (this.gate) await this.gate;
+        return snap;
+      },
+      pushCustomQuestion: async (q) => {
+        if (this.refuseCustoms.has(q.id)) throw new PermanentError('violates check constraint');
+        if (!this.customs.has(q.id)) this.customs.set(q.id, q);
+      },
+      pullSocial: async () => ({ profile: null, friends: [], customQuestions: [...this.customs.values()] }),
+    };
+  }
+}
+
+let n = 0;
+const freshStore = () => openLocalStore(`test-${++n}`);
+const settle = async (e: SyncEngine) => {
+  await vi.runAllTimersAsync();
+  await e.push();
+  await e.flushDisk();
+};
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.setSystemTime(new Date('2026-11-27T10:00:00Z'));
+});
+afterEach(() => vi.useRealTimers());
+
+describe('SyncEngine', () => {
+  it('saves a pick on the device and confirms it with the server', async () => {
+    const server = new FakeServer();
+    const e = new SyncEngine(freshStore());
+    await e.load('u1', server.remote());
+    e.setStance('Q001', 'Team Iron Man');
+    expect(e.getState().stances.Q001).toBe('Team Iron Man');
+    expect(e.getState().status.pending).toBe(1);
+    await settle(e);
+    expect(server.rows.get('Q001')?.choice).toBe('Team Iron Man');
+    expect(e.getState().status.pending).toBe(0);
+  });
+
+  it('keeps offline picks on disk across a reload and sends them when back online', async () => {
+    const server = new FakeServer();
+    const store = freshStore();
+    const a = new SyncEngine(store);
+    await a.load('u1', server.remote());
+    a.setOnline(false);
+    a.setStance('Q014', 'Goku');
+    await settle(a);
+    expect(server.rows.size).toBe(0);
+
+    const reopened = new SyncEngine(store);
+    await reopened.load('u1', server.remote());
+    expect(reopened.getState().stances.Q014).toBe('Goku');
+    expect(reopened.getState().status.pending).toBe(1);
+    await reopened.syncNow();
+    expect(server.rows.get('Q014')?.choice).toBe('Goku');
+    expect(reopened.getState().status.pending).toBe(0);
+  });
+
+  it('newest pick wins when two devices disagree, and both end up the same', async () => {
+    const server = new FakeServer();
+    const phone = new SyncEngine(freshStore());
+    const laptop = new SyncEngine(freshStore());
+    await phone.load('u1', server.remote());
+    await laptop.load('u1', server.remote());
+
+    phone.setOnline(false);
+    phone.setStance('Q037', 'Messi'); // 10:00:00, offline
+    vi.setSystemTime(new Date('2026-11-27T10:05:00Z'));
+    laptop.setStance('Q037', 'Ronaldo'); // 10:05:00, online
+    await settle(laptop);
+
+    phone.setOnline(true);
+    await settle(phone);
+    await phone.pull();
+    expect(server.rows.get('Q037')?.choice).toBe('Ronaldo');
+    expect(phone.getState().stances.Q037).toBe('Ronaldo');
+    expect(phone.getState().status.pending).toBe(0);
+  });
+
+  it('a later offline pick beats an earlier online one', async () => {
+    const server = new FakeServer();
+    const phone = new SyncEngine(freshStore());
+    const laptop = new SyncEngine(freshStore());
+    await phone.load('u1', server.remote());
+    await laptop.load('u1', server.remote());
+
+    laptop.setStance('Q037', 'Ronaldo');
+    await settle(laptop);
+    vi.setSystemTime(new Date('2026-11-27T10:05:00Z'));
+    phone.setOnline(false);
+    phone.setStance('Q037', 'Messi');
+    phone.setOnline(true);
+    await settle(phone);
+    await laptop.pull();
+    expect(server.rows.get('Q037')?.choice).toBe('Messi');
+    expect(laptop.getState().stances.Q037).toBe('Messi');
+  });
+
+  it('does not lose a pick changed while the previous one was being sent', async () => {
+    const server = new FakeServer();
+    const remote = server.remote();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow: Remote = { ...remote, pushStances: async (rows) => (await gate, remote.pushStances(rows)) };
+    const e = new SyncEngine(freshStore());
+    await e.load('u1', slow);
+    e.setStance('Q052', 'Dark mode');
+    await vi.advanceTimersByTimeAsync(300);
+    const inFlight = e.push();
+    vi.setSystemTime(new Date('2026-11-27T10:00:01Z'));
+    e.setStance('Q052', 'Light mode');
+    release();
+    await inFlight;
+    await settle(e);
+    expect(e.getState().stances.Q052).toBe('Light mode');
+    expect(server.rows.get('Q052')?.choice).toBe('Light mode');
+    expect(e.getState().status.pending).toBe(0);
+  });
+
+  it('sends removed picks so other devices drop them too', async () => {
+    const server = new FakeServer();
+    const a = new SyncEngine(freshStore());
+    const b = new SyncEngine(freshStore());
+    await a.load('u1', server.remote());
+    await b.load('u1', server.remote());
+    a.setStance('Q060', 'Coffee');
+    await settle(a);
+    await b.pull();
+    expect(b.getState().stances.Q060).toBe('Coffee');
+    vi.setSystemTime(new Date('2026-11-27T10:01:00Z'));
+    a.setStance('Q060', null);
+    await settle(a);
+    expect(server.rows.get('Q060')?.deleted).toBe(true);
+    await b.pull();
+    expect(b.getState().stances.Q060).toBeUndefined();
+  });
+
+  it('a pull never overwrites a pick the server has not confirmed', async () => {
+    const server = new FakeServer();
+    server.rows.set('Q001', { question_id: 'Q001', choice: 'Team Cap', deleted: false, client_updated_at: '2026-11-27T09:00:00.000Z' });
+    const e = new SyncEngine(freshStore());
+    await e.load('u1', server.remote());
+    e.setOnline(false);
+    e.setStance('Q001', 'Team Iron Man');
+    e.online = true;
+    await e.pull();
+    expect(e.getState().stances.Q001).toBe('Team Iron Man');
+    await settle(e);
+    expect(server.rows.get('Q001')?.choice).toBe('Team Iron Man');
+  });
+
+  it('retries after a failed send and keeps the pick queued meanwhile', async () => {
+    const server = new FakeServer();
+    server.failNext = 2;
+    const e = new SyncEngine(freshStore());
+    await e.load('u1', server.remote());
+    e.setStance('Q072', 'Night owl');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(e.getState().status.pending).toBe(1);
+    expect(e.getState().status.error).toBe('network down');
+    await vi.advanceTimersByTimeAsync(5000);
+    await e.flushDisk();
+    expect(server.rows.get('Q072')?.choice).toBe('Night owl');
+    expect(e.getState().status.pending).toBe(0);
+    expect(e.getState().status.error).toBeNull();
+  });
+
+  it('accepts a device clock that runs ahead without getting stuck', async () => {
+    const server = new FakeServer();
+    server.now = () => new Date('2026-11-27T09:00:00Z').getTime(); // device is an hour fast
+    const e = new SyncEngine(freshStore());
+    await e.load('u1', server.remote());
+    e.setStance('Q096', 'More wheels');
+    await settle(e);
+    expect(e.getState().status.pending).toBe(0);
+    expect(server.rows.get('Q096')?.client_updated_at).toBe('2026-11-27T09:00:00.000Z');
+  });
+
+  it('removes confirmed picks the server no longer has', async () => {
+    const server = new FakeServer();
+    const e = new SyncEngine(freshStore());
+    await e.load('u1', server.remote());
+    e.setStance('Q098', 'Cereal first');
+    await settle(e);
+    server.rows.clear();
+    await e.pull();
+    expect(e.getState().stances.Q098).toBeUndefined();
+  });
+
+  it('moves guest picks onto the account without beating newer account picks', async () => {
+    const server = new FakeServer();
+    const store = freshStore();
+    const e = new SyncEngine(store);
+    await e.load('u1', server.remote());
+    vi.setSystemTime(new Date('2026-11-27T11:00:00Z'));
+    e.setStance('Q001', 'Team Cap');
+    await settle(e);
+
+    await e.load(GUEST, null);
+    vi.setSystemTime(new Date('2026-11-27T10:00:00Z'));
+    e.setStance('Q001', 'Team Iron Man'); // older than the account pick
+    e.setStance('Q002', 'Slytherin');
+    await e.flushDisk();
+    expect(e.getState().status.pending).toBe(0); // guests have nothing to send
+
+    await e.adoptGuestData('u1');
+    await e.load('u1', server.remote());
+    await e.syncNow();
+    expect(e.getState().stances).toEqual({ Q001: 'Team Cap', Q002: 'Slytherin' });
+    expect(server.rows.get('Q002')?.choice).toBe('Slytherin');
+    expect(await store.loadStances(GUEST)).toEqual([]);
+  });
+
+  it('queues account picks made before the server connection attaches', async () => {
+    const server = new FakeServer();
+    const store = freshStore();
+    const e = new SyncEngine(store);
+    await e.load('u1', null); // app opened offline as the last signed-in player
+    e.setStance('Q084', 'Brutal honesty');
+    await e.flushDisk();
+    expect(e.getState().status.pending).toBe(1);
+    await e.load('u1', server.remote());
+    await e.syncNow();
+    expect(server.rows.get('Q084')?.choice).toBe('Brutal honesty');
+    expect(e.getState().status.pending).toBe(0);
+  });
+
+  it('uploads custom questions once and marks them confirmed', async () => {
+    const server = new FakeServer();
+    const e = new SyncEngine(freshStore());
+    await e.load('u1', server.remote());
+    const q = { id: 'CABCD', question: 'Tea or coffee', options: ['Tea', 'Coffee'], category: 'Custom' } as StanceQuestion;
+    e.addCustom(q, 'mine');
+    e.addCustom(q, 'mine');
+    await settle(e);
+    expect(server.customs.size).toBe(1);
+    expect(e.getState().customs[0].dirty).toBe(false);
+  });
+
+  it('keeps picks of different accounts apart on one device', async () => {
+    const server = new FakeServer();
+    const store = freshStore();
+    const e = new SyncEngine(store);
+    await e.load('u1', server.remote());
+    e.setStance('Q001', 'Team Cap');
+    await settle(e);
+    await e.load('u2', new FakeServer().remote());
+    expect(e.getState().stances).toEqual({});
+    await store.clearOwner('u1');
+    await e.load('u1', null);
+    expect(e.getState().stances).toEqual({});
+  });
+
+  describe('hard cases', () => {
+    const hold = (server: FakeServer) => {
+      let release!: () => void;
+      server.gate = new Promise<void>((r) => (release = r));
+      return () => {
+        server.gate = null;
+        release();
+      };
+    };
+
+    it('a pull that started before a push finished never undoes the pick', async () => {
+      const server = new FakeServer();
+      const e = new SyncEngine(freshStore());
+      await e.load('u1', server.remote());
+      e.setStance('Q001', 'Team Cap');
+      await settle(e);
+      vi.setSystemTime(new Date('2026-11-27T10:01:00Z'));
+      e.setStance('Q001', 'Team Iron Man');
+      const release = hold(server);
+      const pulling = e.pull(); // reads the server before the new pick lands
+      release();
+      await e.push();
+      await pulling;
+      await e.flushDisk();
+      expect(e.getState().stances.Q001).toBe('Team Iron Man');
+      const reopened = new SyncEngine(e['store']);
+      await reopened.load('u1', null);
+      expect(reopened.getState().stances.Q001).toBe('Team Iron Man');
+    });
+
+    it('a pull that misses a brand-new pick does not delete it', async () => {
+      const server = new FakeServer();
+      const e = new SyncEngine(freshStore());
+      await e.load('u1', server.remote());
+      const release = hold(server);
+      const pulling = e.pull();
+      e.setStance('Q050', 'Yes');
+      release();
+      await e.push();
+      await pulling;
+      await e.flushDisk();
+      expect(e.getState().stances.Q050).toBe('Yes');
+      expect(server.rows.get('Q050')?.choice).toBe('Yes');
+    });
+
+    it('a pull requested during a pull runs again afterwards', async () => {
+      const server = new FakeServer();
+      const e = new SyncEngine(freshStore());
+      await e.load('u1', server.remote());
+      const release = hold(server);
+      const first = e.pull();
+      server.rows.set('Q002', { question_id: 'Q002', choice: 'Slytherin', deleted: false, client_updated_at: '2026-11-27T09:00:00.000Z' });
+      void e.pull(); // e.g. a realtime event while the first is still running
+      release();
+      await first;
+      await vi.runAllTimersAsync();
+      await e.pull();
+      expect(e.getState().stances.Q002).toBe('Slytherin');
+    });
+
+    it('keeps a tap made while the same player is being reloaded from disk', async () => {
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load('u1', null);
+      const reloading = e.reloadFromDisk();
+      e.setStance('Q003', 'Superman');
+      await reloading;
+      await e.flushDisk();
+      expect(e.getState().stances.Q003).toBe('Superman');
+      expect((await store.loadStances('u1')).map((r) => r.choice)).toEqual(['Superman']);
+    });
+
+    it('two tabs on one device never overwrite each other with older picks', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      const tabA = new SyncEngine(store);
+      const tabB = new SyncEngine(store);
+      await tabA.load('u1', server.remote());
+      await tabB.load('u1', server.remote());
+      tabB.setStance('Q004', 'Tobey');
+      const release = hold(server);
+      const pushingB = tabB.push(); // B is sending "Tobey"
+      vi.setSystemTime(new Date('2026-11-27T10:02:00Z'));
+      tabA.setStance('Q004', 'Andrew'); // A picks again, newer, not sent yet
+      await tabA.flushDisk();
+      release();
+      await pushingB;
+      await tabB.flushDisk();
+      // B's confirmation of the older pick must not replace A's newer one on disk.
+      const disk = await store.loadStances('u1');
+      expect(disk.find((r) => r.questionId === 'Q004')).toMatchObject({ choice: 'Andrew', dirty: true });
+      await tabB.reloadFromDisk();
+      expect(tabB.getState().stances.Q004).toBe('Andrew');
+      await settle(tabA);
+      expect(server.rows.get('Q004')?.choice).toBe('Andrew');
+    });
+
+    it('refuses picks the server would never accept, so they cannot block others', async () => {
+      const server = new FakeServer();
+      const e = new SyncEngine(freshStore());
+      await e.load('u1', server.remote());
+      expect(e.setStance('Q005', 'x'.repeat(121))).toBe(false);
+      expect(e.setStance('Q006', '   ')).toBe(false);
+      e.setStance('Q007', 'Sith');
+      await settle(e);
+      expect(e.getState().status.pending).toBe(0);
+      expect([...server.rows.keys()]).toEqual(['Q007']);
+    });
+
+    it('drops a row the server skipped instead of retrying it forever', async () => {
+      const server = new FakeServer();
+      const store = openMemoryStore();
+      // A bad row written by an older build.
+      await store.putStances([{ owner: 'u1', questionId: 'Q008', choice: 'y'.repeat(130), at: 5, dirty: true }]);
+      const e = new SyncEngine(store);
+      await e.load('u1', server.remote());
+      e.setStance('Q009', 'Ok');
+      await settle(e);
+      expect(e.getState().status.pending).toBe(0);
+      expect(e.getState().stances.Q008).toBeUndefined();
+      expect(server.rows.get('Q009')?.choice).toBe('Ok');
+      expect((await store.loadStances('u1')).map((r) => r.questionId)).toEqual(['Q009']);
+    });
+
+    it('a question the server refuses stays on the device and never blocks picks', async () => {
+      const server = new FakeServer();
+      server.refuseCustoms.add('CBADQ');
+      const e = new SyncEngine(freshStore());
+      await e.load('u1', server.remote());
+      e.addCustom({ id: 'CBADQ', question: 'Odd one', options: ['A', 'B'], category: 'Custom' } as StanceQuestion, 'mine');
+      e.setStance('Q010', 'Yes');
+      await settle(e);
+      expect(server.rows.get('Q010')?.choice).toBe('Yes');
+      expect(e.getState().status.pending).toBe(0);
+      expect(e.getState().customs.find((c) => c.question.id === 'CBADQ')).toMatchObject({ source: 'imported', dirty: false });
+    });
+
+    it('ignores malformed questions from links, including fake built-in ids', () => {
+      const e = new SyncEngine(openMemoryStore());
+      expect(e.addCustom({ id: 'Q001', question: 'Hijack', options: ['A', 'B'], category: 'Custom' } as StanceQuestion, 'imported')).toBe(false);
+      expect(e.addCustom({ id: 'CLONG1', question: 'Long side', options: ['A', 'z'.repeat(121)], category: 'Custom' } as StanceQuestion, 'imported')).toBe(false);
+      expect(e.addCustom({ id: 'COK12', question: 'Fine one', options: ['A', 'B'], category: 'Custom' } as StanceQuestion, 'imported')).toBe(true);
+      expect(e.getState().customs.map((c) => c.question.id)).toEqual(['COK12']);
+    });
+
+    it('never sends one account\'s picks under another account\'s login', async () => {
+      const server = new FakeServer();
+      const e = new SyncEngine(freshStore());
+      await e.load('u1', server.remote('u1'));
+      server.session = 'u2'; // another tab switched the shared login
+      e.setStance('Q011', 'Mine');
+      await vi.advanceTimersByTimeAsync(300);
+      expect(server.rows.size).toBe(0);
+      expect(e.getState().status.pending).toBe(1); // kept, will go once u1 is back
+      server.session = 'u1';
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(server.rows.get('Q011')?.choice).toBe('Mine');
+    });
+
+    it('stamps picks with server time, so a slow device clock cannot lose a newer pick', async () => {
+      const server = new FakeServer();
+      server.now = () => Date.now() + 60 * 60_000; // this device runs an hour slow
+      const phone = new SyncEngine(freshStore());
+      const laptop = new SyncEngine(freshStore());
+      await phone.load('u1', server.remote());
+      await laptop.load('u1', server.remote());
+      laptop.setStance('Q012', 'Old');
+      await laptop.syncNow();
+      vi.setSystemTime(new Date('2026-11-27T10:00:30Z'));
+      await phone.syncClock();
+      phone.setStance('Q012', 'New'); // made later, on the slow phone
+      await settle(phone);
+      expect(server.rows.get('Q012')?.choice).toBe('New');
+    });
+
+    it('old saved picks never beat picks the account made elsewhere', async () => {
+      const server = new FakeServer();
+      server.rows.set('Q013', { question_id: 'Q013', choice: 'DC', deleted: false, client_updated_at: '2020-01-01T00:00:00.000Z' });
+      const store = freshStore();
+      await store.putStances([{ owner: GUEST, questionId: 'Q013', choice: 'Marvel', at: 1, dirty: false }]); // from legacy storage
+      const e = new SyncEngine(store);
+      await e.adoptGuestData('u1');
+      await e.load('u1', server.remote());
+      await e.syncNow();
+      expect(e.getState().stances.Q013).toBe('DC');
+    });
+
+    it('a tap during sign-in lands on the account and is sent', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load(GUEST, null);
+      e.setStance('Q020', 'Before');
+      const switching = e.switchOwner('u1', server.remote(), { adoptGuest: true });
+      e.setStance('Q021', 'During'); // tapped while the switch is reading disk
+      await switching;
+      expect(e.owner).toBe('u1');
+      expect(e.getState().stances).toMatchObject({ Q020: 'Before', Q021: 'During' });
+      await settle(e);
+      expect(server.rows.get('Q021')?.choice).toBe('During');
+      expect(server.rows.get('Q020')?.choice).toBe('Before');
+      expect(await store.loadStances(GUEST)).toEqual([]);
+    });
+
+    it('moving guest picks never loses a guest pick another tab made meanwhile', async () => {
+      for (const delayed of [false, true]) {
+        const store = openMemoryStore();
+        await store.putStances([{ owner: GUEST, questionId: 'Q022', choice: 'A', at: 10, dirty: false }]);
+        const realLoad = store.loadStances.bind(store);
+        // Make the other tab's write land just after adoption has read the guest picks.
+        store.loadStances = async (o) => {
+          const rows = await realLoad(o);
+          if (delayed && o === GUEST) await store.putStances([{ owner: GUEST, questionId: 'Q023', choice: 'B', at: 20, dirty: false }]);
+          return rows;
+        };
+        if (!delayed) await store.putStances([{ owner: GUEST, questionId: 'Q023', choice: 'B', at: 20, dirty: false }]);
+        await new SyncEngine(store).adoptGuestData('u1');
+        const guest = (await realLoad(GUEST)).map((r) => r.questionId);
+        const account = (await realLoad('u1')).map((r) => r.questionId);
+        expect(account).toContain('Q022');
+        expect(guest).not.toContain('Q022');
+        expect([...guest, ...account]).toContain('Q023');
+        if (delayed) expect(guest).toEqual(['Q023']); // left for the next move, not wiped
+      }
+    });
+
+    it('counts unsent picks from disk, including ones another tab made', async () => {
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load('u1', null);
+      await store.putStances([{ owner: 'u1', questionId: 'Q024', choice: 'Other tab', at: 30, dirty: true }]);
+      expect(e.pendingCount()).toBe(0);
+      expect(await e.pendingOnDisk()).toBe(1);
+    });
+
+    it('clearing a signed-out player can keep picks that never reached the server', async () => {
+      const store = freshStore();
+      await store.putStances([
+        { owner: 'u1', questionId: 'Q030', choice: 'Sent', at: 1, dirty: false },
+        { owner: 'u1', questionId: 'Q031', choice: 'Unsent', at: 2, dirty: true },
+      ]);
+      await store.clearOwner('u1', { keepUnsent: true });
+      expect((await store.loadStances('u1')).map((r) => r.questionId)).toEqual(['Q031']);
+      await store.clearOwner('u1');
+      expect(await store.loadStances('u1')).toEqual([]);
+    });
+
+    it('works without IndexedDB, on memory', async () => {
+      const store = openMemoryStore();
+      const e = new SyncEngine(store);
+      await e.load(GUEST, null);
+      e.setStance('Q014', 'Goku');
+      expect(e.getState().stances.Q014).toBe('Goku');
+      expect(e.getState().status.persistent).toBe(false);
+    });
+  });
+});

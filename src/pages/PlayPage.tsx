@@ -55,7 +55,10 @@ export function PlayPage() {
   const pick = useCallback(
     (choice: string) => {
       if (!q || locked) return;
-      setStance(q.id, choice);
+      if (!setStance(q.id, choice)) {
+        toast.error('That answer is too long to save. Ask the creator to shorten it.');
+        return;
+      }
       setLocked(choice);
       navigator.vibrate?.(12);
       timer.current = window.setTimeout(() => {
