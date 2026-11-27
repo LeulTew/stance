@@ -23,12 +23,14 @@ Generates `src/data/questions.json` (106 validated questions with explicit `allo
 
 ## Routes
 
-- `/auth`: Sign-up-first profile gate with `@handle`, monogram color swatch, and returning sign-in toggle.
+- `/auth`: Sign-up (name, `@handle`, password, color) shown on first open, sign-in, and password reset with the recovery code. Every other page needs an account; signed-out visitors are sent here and return to the page they opened (invite and verdict links included).
 - `/`: Editorial Deck Picker (`Quick 15`, `Closest Friends`, `Fandom & Anime`, `2 AM Chaos`, `All 106`, Category Filter, and Friends' Custom Decks).
 - `/play/:deckId`: Tactile swipeable & keyboard-enabled (`A` / `B` / `C` / Arrow keys) versus stage with category-adaptive color blocking and custom SVG artwork.
 - `/discover`: Circle cards (ranking, who-matches-who grid, closest pair, rivals, splits, unanimous picks, lone wolves) plus personal "Did u know" insights.
 - `/card/:id`: One card full screen, made to screenshot, with Send to group (share sheet) and Save (1080x1350 PNG).
-- `/friends` & `/friends/:handle`: Friend directory with live compatibility `%` and per-category side-by-side comparison.
+- `/friends`: Circle (match `%`, search for big circles), Requests (accept, decline, cancel; count shown on the nav) and Add (by handle, or copy ur handle and share an invite link).
+- `/friends/:handle`: Side-by-side picks with one friend, their card, and remove.
+- `/me`: Ur account: sync status, recovery code, install the app, sign out.
 - `/create`: Custom question builder with explicit `Allow "Both"` / `Allow "Neither"` switches (default off) and Telegram challenge link export.
 - `/verdict/:payload` & `/compare/:handle`: Compact URL-decoded challenge comparison and 9:16 (`1080x1920`) PNG verdict card download.
 

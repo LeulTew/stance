@@ -2,6 +2,7 @@ import { ConvexError } from 'convex/values';
 import type { ConvexReactClient } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import type { FriendRecord, HeatLevel, QuestionCategory, StanceQuestion, UserProfile } from '../types/stance';
+import { debug } from './debug';
 import { PermanentError, type Remote } from './sync';
 
 type ProfileRow = { id: string; handle: string; displayName: string; color: string; createdAt: number };
@@ -120,9 +121,11 @@ export function watchCircle(client: ConvexReactClient, onChange: () => void): ()
     let v: string | undefined;
     try {
       v = watch.localQueryResult();
-    } catch {
+    } catch (e) {
+      debug('version watch error', (e as Error).message);
       return; // signed out mid-flight; the store switches away
     }
+    debug('version', v === last ? 'same' : 'changed', v === undefined ? 'pending' : '');
     if (v !== undefined && v !== last) {
       last = v;
       onChange();

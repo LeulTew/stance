@@ -32,7 +32,7 @@ function Fan({ srcs, size, spread = 10 }: { srcs: string[]; size: number; spread
 }
 
 export function HomePage() {
-  const { user, packs, stances, getDeckQuestions, baseQuestions, customQuestions } = useAppStore();
+  const { user, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode } = useAppStore();
   const deck = (id: string) => getDeckQuestions(id).questions;
   const count = (qs: StanceQuestion[]) => qs.filter((q) => stances[q.id]).length;
   const quick = deck('quick-15');
@@ -45,7 +45,7 @@ export function HomePage() {
       <div className="flex items-center justify-between pb-2">
         <span className="poster text-lg text-dust">Stance</span>
         {user ? (
-          <Link to="/friends" aria-label="Ur profile" className="rounded-full active:scale-95">
+          <Link to="/me" aria-label="Ur account" className="rounded-full active:scale-95">
             <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} size={40} />
           </Link>
         ) : (
@@ -54,6 +54,13 @@ export function HomePage() {
           </Link>
         )}
       </div>
+
+      {needsRecoveryCode && (
+        <Link to="/me" className="lift mt-2 flex items-center justify-between gap-3 rounded-[20px] bg-hot/15 p-4">
+          <span className="text-sm font-semibold text-bone">Ur account has no recovery code yet. Make one so a forgotten password can't lock u out.</span>
+          <span className="poster shrink-0 text-lg text-hot">Fix</span>
+        </Link>
+      )}
 
       <motion.h1
         className="poster pb-6 pt-3 text-[clamp(60px,18vw,104px)]"

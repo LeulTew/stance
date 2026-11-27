@@ -157,8 +157,8 @@ export function AuthPage() {
 
   return (
     <div className="mx-auto flex min-h-[100svh] w-full max-w-[480px] flex-col px-4 pb-10" style={{ paddingTop: 'max(14px, env(safe-area-inset-top))' }}>
-      <BackButton />
-      <div className="relative mt-6">
+      {user && <BackButton />}
+      <div className={`relative ${user ? 'mt-6' : 'mt-4'}`}>
         <h1 className="poster pr-16 text-[clamp(54px,16vw,84px)]">
           I wanna know where <span className="text-volt">u</span> stand?
         </h1>
@@ -188,6 +188,9 @@ export function AuthPage() {
         />
       ) : (
         <>
+          {mode === 'up' && !user && (
+            <p className="mt-4 text-lg text-dust">Make an account to play. It takes 20 seconds, and ur friends find u by ur handle.</p>
+          )}
           <div aria-label="Account" className="mt-8 grid grid-cols-2 gap-1.5 rounded-[18px] bg-ink-2 p-1.5">
             {(
               [

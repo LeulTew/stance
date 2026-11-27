@@ -1,5 +1,6 @@
 import type { StanceQuestion } from '../types/stance';
 import { GUEST, type Confirmation, type LocalCustom, type LocalStance, type LocalStore, type SocialSnapshot } from './localDb';
+import { debug } from './debug';
 import { isValidChoice, isValidCustomQuestion } from './validate';
 
 /** A pick as the server stores it. `at` is when it was made, in server-aligned ms. */
@@ -358,6 +359,7 @@ export class SyncEngine {
     this.emit();
     try {
       const [own, social] = await Promise.all([remote.pullOwnStances(), remote.pullSocial()]);
+      debug('pulled', own.length, 'picks,', social.friends.map((f) => `${f.profile.handle}:${f.status}`).join(' '));
       if (this.owner !== owner) return;
 
       const seen = new Set<string>();
@@ -398,6 +400,7 @@ export class SyncEngine {
       this.status.error = null;
       this.status.lastSyncedAt = Date.now();
     } catch (e) {
+      debug('pull failed', (e as Error).message);
       this.status.error = e instanceof Error ? e.message : 'Sync failed';
     } finally {
       this.status.syncing = false;

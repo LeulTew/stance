@@ -17,6 +17,11 @@ const PENDING_PROFILE = 'stance_pending_profile';
 interface AppContextValue {
   ready: boolean;
   accountsEnabled: boolean;
+  /**
+   * 'guest' only when the app runs without a backend. With one, nobody plays signed out:
+   * 'loading' while the account is being checked or set up, then 'signedIn' or 'signedOut'.
+   */
+  authState: 'guest' | 'loading' | 'signedIn' | 'signedOut';
   user: UserProfile | null;
   theme: 'light' | 'dark';
   toggleTheme: () => void;
@@ -41,7 +46,8 @@ interface AppContextValue {
   signIn: (params: { handle: string; password: string }) => Promise<AuthResult>;
   /** Refuses (returns the count) when picks on this device have not reached the server, unless forced. */
   signOut: (opts?: { force?: boolean }) => Promise<{ unsynced: number }>;
-  addFriendByHandle: (handleInput: string) => Promise<{ ok: boolean; message: string }>;
+  /** `friends`: they had already asked u, so u are friends now; `requested`: waiting on them. */
+  addFriendByHandle: (handleInput: string) => Promise<{ ok: boolean; message: string; result?: 'friends' | 'requested' }>;
   acceptFriend: (friendId: string) => Promise<void>;
   declineFriend: (friendId: string) => Promise<void>;
   removeFriend: (friendId: string) => Promise<void>;
@@ -337,9 +343,9 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       }
       switch (result) {
         case 'requested':
-          return { ok: true, message: `Request sent to @${handle}.` };
+          return { ok: true, message: `Request sent to @${handle}.`, result: 'requested' };
         case 'accepted':
-          return { ok: true, message: `U and @${handle} are friends now.` };
+          return { ok: true, message: `U and @${handle} are friends now.`, result: 'friends' };
         case 'already_friends':
           return { ok: false, message: `@${handle} is already in ur circle.` };
         case 'self':
@@ -409,9 +415,18 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     [allQuestions, baseQuestions, customQuestions, packs]
   );
 
+  const authState: AppContextValue['authState'] = !account
+    ? 'guest'
+    : engineState.owner !== GUEST
+      ? 'signedIn'
+      : account.loading || account.authenticated
+        ? 'loading'
+        : 'signedOut';
+
   const value: AppContextValue = {
     ready: booted,
     accountsEnabled: Boolean(account),
+    authState,
     user,
     theme,
     toggleTheme,

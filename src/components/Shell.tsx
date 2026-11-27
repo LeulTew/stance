@@ -22,7 +22,8 @@ const TABS = [
 
 function Dock() {
   const { pathname } = useLocation();
-  const { packs, stances } = useAppStore();
+  const { packs, stances, friends } = useAppStore();
+  const requests = friends.filter((f) => f.status === 'pending_incoming').length;
   const keyboard = useKeyboardOpen();
   const nextDeck = packs.find((p) => p.questionIds.some((id) => !stances[id]))?.id ?? 'all-106';
   const active = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
@@ -66,6 +67,12 @@ function Dock() {
                 )}
                 <span className="relative">
                   <Icon icon={t.icon} size={22} stroke={on ? 2.3 : 1.8} />
+                  {t.to === '/friends' && requests > 0 && (
+                    <span className="tnum absolute -right-2.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hot px-1 font-mono text-[10px] text-ink">
+                      {requests}
+                      <span className="sr-only"> friend requests</span>
+                    </span>
+                  )}
                 </span>
                 <span className="relative whitespace-nowrap">{t.label}</span>
               </Link>
@@ -79,7 +86,9 @@ function Dock() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const immersive = pathname.startsWith('/play') || pathname.startsWith('/auth') || pathname.startsWith('/card');
+  const { authState } = useAppStore();
+  const inApp = authState === 'signedIn' || authState === 'guest';
+  const immersive = !inApp || pathname.startsWith('/play') || pathname.startsWith('/auth') || pathname.startsWith('/card');
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);

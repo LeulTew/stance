@@ -20,13 +20,14 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put('/', r.clone()));
           return r;
         })
-        .catch(() => caches.match('/'))
+        .catch(() => caches.match('/', { ignoreVary: true }))
     );
     return;
   }
   if (url.pathname.startsWith('/assets/')) {
     e.respondWith(
-      caches.match(request).then(
+      // ignoreVary: code-split chunks are requested with an Origin header the precache request lacked.
+      caches.match(request, { ignoreVary: true }).then(
         (hit) =>
           hit ||
           fetch(request).then((r) => {

@@ -91,19 +91,23 @@ export function CardPage() {
         <CircleCardView card={card} questionsById={questionsById} />
       </div>
 
-      <div className="mt-4 grid grid-cols-[48px_1fr_1fr_48px] gap-2">
-        <button type="button" aria-label="Previous card" onClick={() => go(-1)} disabled={all.length < 2} className="grid h-12 place-items-center rounded-full bg-ink-2 active:scale-95 disabled:opacity-40">
-          <Icon icon={ArrowLeft01Icon} />
-        </button>
-        <button type="button" onClick={() => void exportCard('share')} disabled={busy !== null} className="btn btn-volt">
-          <Icon icon={Share08Icon} size={20} /> {busy === 'share' ? 'Making' : 'Send to group'}
-        </button>
+      <button type="button" onClick={() => void exportCard('share')} disabled={busy !== null} className="btn btn-volt mt-4 w-full text-lg">
+        <Icon icon={Share08Icon} size={20} /> {busy === 'share' ? 'Making the image' : 'Send to group'}
+      </button>
+      <div className={`mt-2 grid gap-2 ${all.length > 1 ? 'grid-cols-[48px_1fr_48px]' : 'grid-cols-1'}`}>
+        {all.length > 1 && (
+          <button type="button" aria-label="Previous card" onClick={() => go(-1)} className="grid h-12 place-items-center rounded-full bg-ink-2 active:scale-95">
+            <Icon icon={ArrowLeft01Icon} />
+          </button>
+        )}
         <button type="button" onClick={() => void exportCard('save')} disabled={busy !== null} className="btn btn-ghost">
-          <Icon icon={Download04Icon} size={20} /> {busy === 'save' ? 'Saving' : 'Save'}
+          <Icon icon={Download04Icon} size={20} /> {busy === 'save' ? 'Saving' : 'Save image'}
         </button>
-        <button type="button" aria-label="Next card" onClick={() => go(1)} disabled={all.length < 2} className="grid h-12 place-items-center rounded-full bg-ink-2 active:scale-95 disabled:opacity-40">
-          <Icon icon={ArrowRight01Icon} />
-        </button>
+        {all.length > 1 && (
+          <button type="button" aria-label="Next card" onClick={() => go(1)} className="grid h-12 place-items-center rounded-full bg-ink-2 active:scale-95">
+            <Icon icon={ArrowRight01Icon} />
+          </button>
+        )}
       </div>
       <p className="mt-3 text-center text-sm text-dust">Or just screenshot it. The card is made to fit.</p>
       {card.kind === 'split' && (
