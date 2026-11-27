@@ -13,7 +13,7 @@ describe('source files', () => {
       else if (/\.(ts|tsx|css|json|sql|mjs|html|webmanifest)$/.test(e.name)) files.push(p);
     }
   };
-  ['src', 'supabase', 'scripts', 'public', 'tests'].forEach((d) => walk(path.join(root, d)));
+  ['src', 'convex', 'scripts', 'public', 'tests'].forEach((d) => walk(path.join(root, d)));
   files.push(path.join(root, 'index.html'));
 
   it('are all valid UTF-8', () => {

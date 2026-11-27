@@ -2,18 +2,18 @@ import type { StanceQuestion } from '../types/stance';
 import { GUEST, type Confirmation, type LocalCustom, type LocalStance, type LocalStore, type SocialSnapshot } from './localDb';
 import { isValidChoice, isValidCustomQuestion } from './validate';
 
-/** A pick as the server stores it. */
+/** A pick as the server stores it. `at` is when it was made, in server-aligned ms. */
 export interface ServerStance {
-  question_id: string;
+  questionId: string;
   choice: string | null;
   deleted: boolean;
-  client_updated_at: string;
+  at: number;
 }
 
 /** A failure the server will repeat forever for this data (bad row, broken rule), as opposed to a network blip. */
 export class PermanentError extends Error {}
 
-/** The online half. Implemented by Supabase in production and by a fake in tests. */
+/** The online half. Implemented by Convex in production (convexRemote.ts) and by a fake in tests. */
 export interface Remote {
   /** Server clock in ms, used to stamp picks so device clocks never decide conflicts. */
   serverNow(): Promise<number>;
@@ -44,10 +44,9 @@ export interface EngineState {
 }
 
 const BATCH = 200;
-const toMs = (iso: string) => new Date(iso).getTime();
 
 export function serverToLocal(owner: string, r: ServerStance): LocalStance {
-  return { owner, questionId: r.question_id, choice: r.deleted ? null : r.choice, at: toMs(r.client_updated_at), dirty: false };
+  return { owner, questionId: r.questionId, choice: r.deleted ? null : r.choice, at: r.at, dirty: false };
 }
 
 /** Which of two copies of the same pick this tab should show. Newer wins; a confirmed copy wins a tie. */
@@ -267,10 +266,10 @@ export class SyncEngine {
       for (let i = 0; i < dirty.length; i += BATCH) {
         const batch = dirty.slice(i, i + BATCH);
         const confirmed = await remote.pushStances(
-          batch.map((r) => ({ question_id: r.questionId, choice: r.choice, deleted: r.choice === null, client_updated_at: new Date(r.at).toISOString() }))
+          batch.map((r) => ({ questionId: r.questionId, choice: r.choice, deleted: r.choice === null, at: r.at }))
         );
         if (this.owner !== owner) return;
-        const byId = new Map(confirmed.map((s) => [s.question_id, s]));
+        const byId = new Map(confirmed.map((s) => [s.questionId, s]));
         const confirms: Confirmation[] = [];
         const rejected: LocalStance[] = [];
         for (const sent of batch) {
@@ -364,11 +363,11 @@ export class SyncEngine {
       const seen = new Set<string>();
       const fromServer: LocalStance[] = [];
       for (const s of own) {
-        seen.add(s.question_id);
+        seen.add(s.questionId);
         const server = serverToLocal(owner, s);
         fromServer.push(server);
-        const local = this.rows.get(s.question_id);
-        if (!local || (!local.dirty && server.at > local.at)) this.rows.set(s.question_id, server);
+        const local = this.rows.get(s.questionId);
+        if (!local || (!local.dirty && server.at > local.at)) this.rows.set(s.questionId, server);
       }
       // Confirmed picks the server no longer has were removed there (account reset). Only rows
       // unchanged since the request went out are dropped.

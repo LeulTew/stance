@@ -11,7 +11,8 @@ import { computeComparison } from '../lib/insights';
 import { useAppStore } from '../store/useAppStore';
 
 export function FriendsPage() {
-  const { user, accountsEnabled, friends, stances, allQuestions, addFriendByHandle, acceptFriend, declineFriend, removeFriend, signOut } = useAppStore();
+  const { user, accountsEnabled, friends, stances, allQuestions, addFriendByHandle, acceptFriend, declineFriend, removeFriend, signOut, createRecoveryCode } = useAppStore();
+  const [recovery, setRecovery] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   const invitedBy = sanitizeHandle(params.get('add') ?? '');
   const [handle, setHandle] = useState(invitedBy);
@@ -115,12 +116,13 @@ export function FriendsPage() {
         </div>
       )}
 
-      {!user && (
+      {!user && !accountsEnabled && (
+        <p className="mb-5 rounded-[24px] bg-ink-2 p-4 font-semibold text-dust">Friends open once accounts are on. U can keep playing.</p>
+      )}
+      {!user && accountsEnabled && (
         <Link to={`/auth?next=${encodeURIComponent(`/friends${invitedBy ? `?add=${invitedBy}` : ''}`)}`} className="lift mb-5 flex items-center justify-between gap-3 rounded-[24px] bg-volt p-4 text-ink">
-          <span className="font-semibold">
-            {!accountsEnabled ? 'Friends open once accounts are on. U can keep playing.' : invitedBy ? `Make an account to add @${invitedBy}` : 'Grab a handle so friends can find u'}
-          </span>
-          {accountsEnabled && <span className="poster shrink-0 text-xl">Join</span>}
+          <span className="font-semibold">{invitedBy ? `Make an account to add @${invitedBy}` : 'Grab a handle so friends can find u'}</span>
+          <span className="poster shrink-0 text-xl">Join</span>
         </Link>
       )}
 
@@ -225,6 +227,36 @@ export function FriendsPage() {
 
       <div className="mt-12 space-y-1">
         <InstallButton />
+        {user && !recovery && (
+          <button
+            type="button"
+            onClick={async () => {
+              if (!window.confirm('Make a new recovery code? The old one stops working.')) return;
+              try {
+                setRecovery(await createRecoveryCode());
+              } catch {
+                toast.error('Could not make a code. Try again online.');
+              }
+            }}
+            className="flex min-h-11 items-center text-sm font-semibold text-dust"
+          >
+            New recovery code
+          </button>
+        )}
+        {recovery && (
+          <div className="rounded-[20px] bg-ink-2 p-4" role="status">
+            <p className="text-sm text-dust">Ur new recovery code. Save it now; it is shown only once.</p>
+            <p className="mt-2 select-all break-all font-mono text-lg tracking-wider text-volt">{recovery}</p>
+            <div className="mt-3 flex gap-2">
+              <button type="button" className="btn btn-ghost flex-1" onClick={() => void navigator.clipboard.writeText(recovery).then(() => toast.success('Code copied'), () => toast.error('Could not copy'))}>
+                Copy
+              </button>
+              <button type="button" className="btn btn-volt flex-1" onClick={() => setRecovery(null)}>
+                I saved it
+              </button>
+            </div>
+          </div>
+        )}
         {user && (
           <button type="button" onClick={() => void leave()} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-dust">
             <Icon icon={Logout03Icon} size={18} /> Sign out @{user.handle}

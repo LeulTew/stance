@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { Shell } from './components/Shell';
 import { HomePage } from './pages/HomePage';
-import { AppProvider } from './store/useAppStore';
+import { AccountProvider } from './store/account';
 
 const page = <T extends string>(load: () => Promise<Record<T, React.ComponentType>>, name: T) =>
   lazy(() => load().then((m) => ({ default: m[name] })));
@@ -19,7 +19,7 @@ const CardPage = page(() => import('./pages/CardPage'), 'CardPage');
 
 export function App() {
   return (
-    <AppProvider>
+    <AccountProvider>
       <BrowserRouter>
         <Toaster
           position="top-center"
@@ -45,7 +45,7 @@ export function App() {
           </Suspense>
         </Shell>
       </BrowserRouter>
-    </AppProvider>
+    </AccountProvider>
   );
 }
 

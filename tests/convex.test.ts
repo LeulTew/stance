@@ -1,0 +1,269 @@
+// @vitest-environment edge-runtime
+import { convexTest } from 'convex-test';
+import authTest from '@convex-dev/auth/test';
+import passwordTest from '@convex-dev/auth/components/password/test';
+import usernameTest from '@convex-dev/auth/components/username/test';
+import { describe, expect, it } from 'vitest';
+import { api } from '../convex/_generated/api';
+import schema from '../convex/schema';
+
+/**
+ * Runs the real backend functions (and the real Convex Auth sign-up and sign-in) in memory.
+ * Nothing is installed or started on the machine.
+ */
+const modules = import.meta.glob('../convex/**/*.ts');
+// Convex sets this on real deployments; the in-memory backend needs a stand-in for token issuers.
+process.env.CONVEX_CLOUD_URL ??= 'https://in-memory.convex.cloud';
+
+function backend() {
+  const t = convexTest(schema, modules);
+  authTest.registerCore(t);
+  passwordTest.registerPassword(t, 'authPassword');
+  usernameTest.registerUsername(t, 'authUsername');
+  return t;
+}
+
+type T = ReturnType<typeof backend>;
+const PASSWORD = 'correct horse battery staple';
+
+async function account(t: T, handle: string, name = handle) {
+  const r = await t.mutation(api.auth.signUpWithUsernamePassword, { username: handle, password: PASSWORD });
+  if (r.status !== 'complete') throw new Error(`sign-up failed: ${JSON.stringify(r)}`);
+  const as = t.withIdentity(authTest.sessionIdentity(r.tokens));
+  await as.mutation(api.users.finishSignUp, { displayName: name, color: '#5CA8FF' });
+  const me = await as.query(api.users.me, {});
+  return { as, id: me!.id as string };
+}
+
+const pick = (questionId: string, choice: string | null, at: number) => ({ questionId, choice, deleted: choice === null, at });
+
+describe('accounts', () => {
+  it('signs up with a handle, stores name and color, and signs in again', async () => {
+    const t = backend();
+    const abel = await account(t, 'abel', 'Abel T');
+    expect(await abel.as.query(api.users.me, {})).toMatchObject({ handle: 'abel', displayName: 'Abel T', color: '#5CA8FF' });
+    const again = await t.mutation(api.auth.signInWithUsernamePassword, { username: 'abel', password: PASSWORD });
+    expect(again.status).toBe('complete');
+    const wrong = await t.mutation(api.auth.signInWithUsernamePassword, { username: 'abel', password: 'nope nope nope' });
+    expect(wrong).toMatchObject({ status: 'error', userError: { error: 'INVALID_CREDENTIALS' } });
+  });
+
+  it('refuses a taken handle and reports availability', async () => {
+    const t = backend();
+    await account(t, 'abel');
+    const dup = await t.mutation(api.auth.signUpWithUsernamePassword, { username: 'abel', password: PASSWORD });
+    expect(dup).toMatchObject({ status: 'error', userError: { error: 'USERNAME_TAKEN' } });
+    expect(await t.query(api.users.handleAvailable, { handle: 'abel' })).toBe(false);
+    expect(await t.query(api.users.handleAvailable, { handle: 'fresh_one' })).toBe(true);
+    expect(await t.query(api.users.handleAvailable, { handle: 'Bad Name' })).toBe(false);
+  });
+
+  it('refuses everything to signed-out callers', async () => {
+    const t = backend();
+    await expect(t.query(api.stances.mine, {})).rejects.toThrow(/Sign in/);
+    await expect(t.mutation(api.friends.request, { handle: 'abel' })).rejects.toThrow(/Sign in/);
+    expect(await t.query(api.users.me, {})).toBeNull();
+  });
+});
+
+describe('picks', () => {
+  it('stores picks, keeps the newest, and returns what it stored', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const r1 = await a.as.mutation(api.stances.push, { rows: [pick('Q001', 'Team Iron Man', 1000)], expectedUser: a.id });
+    expect(r1).toEqual([pick('Q001', 'Team Iron Man', 1000)]);
+    const older = await a.as.mutation(api.stances.push, { rows: [pick('Q001', 'Team Cap', 500)], expectedUser: a.id });
+    expect(older[0].choice).toBe('Team Iron Man');
+    const newer = await a.as.mutation(api.stances.push, { rows: [pick('Q001', 'Team Cap', 2000)], expectedUser: a.id });
+    expect(newer[0].choice).toBe('Team Cap');
+    const removed = await a.as.mutation(api.stances.push, { rows: [pick('Q001', null, 3000)], expectedUser: a.id });
+    expect(removed[0]).toMatchObject({ choice: null, deleted: true });
+    expect(await a.as.query(api.stances.mine, {})).toEqual([pick('Q001', null, 3000)]);
+  });
+
+  it('caps times from the future at the server clock', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const r = await a.as.mutation(api.stances.push, { rows: [pick('Q002', 'x', 9e15)], expectedUser: a.id });
+    expect(r[0].at).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('skips malformed rows and keeps the good ones', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const r = await a.as.mutation(api.stances.push, {
+      rows: [pick('Q003', 'x'.repeat(121), 1), pick('bad id', 'x', 1), pick('Q004', '  ', 1), pick('Q005', 'Marvel', 1)],
+      expectedUser: a.id,
+    });
+    expect(r.map((x) => x.questionId)).toEqual(['Q005']);
+  });
+
+  it('refuses a batch meant for another account', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    await expect(a.as.mutation(api.stances.push, { rows: [pick('Q006', 'x', 1)], expectedUser: b.id })).rejects.toThrow(/different account/);
+  });
+
+  it('tells the time', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    expect(Math.abs((await a.as.mutation(api.stances.serverNow, {})) - Date.now())).toBeLessThan(60_000);
+  });
+});
+
+describe('friends', () => {
+  it('keeps picks private until the other person accepts', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    await a.as.mutation(api.stances.push, { rows: [pick('Q001', 'Team Cap', 1)], expectedUser: a.id });
+    expect(await b.as.query(api.circle.picksOf, { userId: a.id })).toEqual([]);
+
+    expect(await a.as.mutation(api.friends.request, { handle: '@BETHEL' })).toBe('requested');
+    expect(await b.as.query(api.circle.picksOf, { userId: a.id })).toEqual([]);
+    // The requester cannot accept their own request.
+    expect(await a.as.mutation(api.friends.respond, { peerId: b.id, accept: true })).toBe('gone');
+
+    const incoming = await b.as.query(api.circle.snapshot, {});
+    expect(incoming.friends).toEqual([expect.objectContaining({ status: 'pending_incoming', profile: expect.objectContaining({ handle: 'abel' }) })]);
+    expect(await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true })).toBe('accepted');
+    expect(await b.as.query(api.circle.picksOf, { userId: a.id })).toEqual([{ questionId: 'Q001', choice: 'Team Cap' }]);
+    expect((await a.as.query(api.circle.snapshot, {})).friends[0].status).toBe('accepted');
+  });
+
+  it('asking back accepts, unknown and self are reported', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    await account(t, 'caleb');
+    const c = await t.mutation(api.auth.signInWithUsernamePassword, { username: 'caleb', password: PASSWORD });
+    if (c.status !== 'complete') throw new Error('sign-in failed');
+    const cAs = t.withIdentity(authTest.sessionIdentity(c.tokens));
+    expect(await cAs.mutation(api.friends.request, { handle: 'abel' })).toBe('requested');
+    expect(await a.as.mutation(api.friends.request, { handle: 'caleb' })).toBe('accepted');
+    expect(await a.as.mutation(api.friends.request, { handle: 'caleb' })).toBe('already_friends');
+    expect(await a.as.mutation(api.friends.request, { handle: 'nobody' })).toBe('not_found');
+    expect(await a.as.mutation(api.friends.request, { handle: 'abel' })).toBe('self');
+  });
+
+  it('removing ends access both ways, and either can ask again', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    await b.as.mutation(api.stances.push, { rows: [pick('Q010', 'Yes', 1)], expectedUser: b.id });
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    expect(await a.as.query(api.circle.picksOf, { userId: b.id })).toEqual([{ questionId: 'Q010', choice: 'Yes' }]);
+    await b.as.mutation(api.friends.remove, { peerId: a.id });
+    expect(await a.as.query(api.circle.picksOf, { userId: b.id })).toEqual([]);
+    expect((await a.as.query(api.circle.snapshot, {})).friends).toEqual([]);
+    expect(await b.as.mutation(api.friends.request, { handle: 'abel' })).toBe('requested');
+  });
+
+  it('a declined person cannot ask again for a week, but the decliner can', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    expect(await b.as.mutation(api.friends.respond, { peerId: a.id, accept: false })).toBe('declined');
+    expect(await a.as.mutation(api.friends.request, { handle: 'bethel' })).toBe('requested');
+    expect((await b.as.query(api.circle.snapshot, {})).friends).toEqual([]); // nothing new reached Bethel
+    expect(await b.as.mutation(api.friends.request, { handle: 'abel' })).toBe('requested');
+    expect((await a.as.query(api.circle.snapshot, {})).friends[0].status).toBe('pending_incoming');
+  });
+});
+
+describe('questions and live updates', () => {
+  const q = {
+    id: 'CTEA1',
+    question: 'Tea or coffee',
+    category: 'Custom',
+    options: ['Tea', 'Coffee'],
+    allowBoth: false,
+    allowNeither: false,
+    heatLevel: 'Debate',
+    audienceTags: ['Friends'],
+    visualAssetConcept: '',
+  };
+
+  it('only friends see a player’s questions; bad ones are refused for good', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    await a.as.mutation(api.questions.push, { q });
+    await a.as.mutation(api.questions.push, { q }); // sending again is harmless
+    expect(await b.as.query(api.circle.questionsOf, { userId: a.id })).toEqual([]);
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    expect((await b.as.query(api.circle.questionsOf, { userId: a.id })).map((x) => x.id)).toEqual(['CTEA1']);
+    await expect(a.as.mutation(api.questions.push, { q: { ...q, id: 'Q001' } })).rejects.toThrow(/breaks the rules/);
+    await expect(a.as.mutation(api.questions.push, { q: { ...q, id: 'CONE1', options: ['Only'] } })).rejects.toThrow(/breaks the rules/);
+    await expect(b.as.mutation(api.questions.push, { q })).rejects.toThrow(/already uses/);
+  });
+
+  it('the version moves when a friend picks, and not for strangers', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    const c = await account(t, 'caleb');
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    const v1 = await a.as.query(api.circle.version, {});
+    await c.as.mutation(api.stances.push, { rows: [pick('Q001', 'x', 1)], expectedUser: c.id });
+    expect(await a.as.query(api.circle.version, {})).toBe(v1);
+    await b.as.mutation(api.stances.push, { rows: [pick('Q001', 'y', 1)], expectedUser: b.id });
+    expect(await a.as.query(api.circle.version, {})).not.toBe(v1);
+  });
+});
+
+describe('recovery codes', () => {
+  it('reset a forgotten password once, then the code is used up', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const code = await a.as.mutation(api.recovery.createCode, {});
+    expect(code).toMatch(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){4}$/);
+    const r = await t.mutation(api.recovery.resetPassword, { handle: '@Abel', code: code.toLowerCase().replace(/-/g, ' '), newPassword: 'a brand new passphrase' });
+    expect(r).toMatchObject({ ok: true });
+    const signed = await t.mutation(api.auth.signInWithUsernamePassword, { username: 'abel', password: 'a brand new passphrase' });
+    expect(signed.status).toBe('complete');
+    const again = await t.mutation(api.recovery.resetPassword, { handle: 'abel', code, newPassword: 'another new passphrase' });
+    expect(again).toMatchObject({ ok: false });
+  });
+
+  it('a new code replaces the old one, and weak passwords are refused', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const old = await a.as.mutation(api.recovery.createCode, {});
+    const fresh = await a.as.mutation(api.recovery.createCode, {});
+    expect((await t.mutation(api.recovery.resetPassword, { handle: 'abel', code: old, newPassword: 'a brand new passphrase' })).ok).toBe(false);
+    const weak = await t.mutation(api.recovery.resetPassword, { handle: 'abel', code: fresh, newPassword: 'short' });
+    expect(weak).toMatchObject({ ok: false, error: 'PASSWORD_TOO_SHORT' });
+  });
+
+  it('locks recovery after 5 wrong codes', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const code = await a.as.mutation(api.recovery.createCode, {});
+    for (let i = 0; i < 5; i++) await t.mutation(api.recovery.resetPassword, { handle: 'abel', code: 'AAAA-AAAA-AAAA-AAAA-AAAA', newPassword: 'whatever passphrase' });
+    const locked = await t.mutation(api.recovery.resetPassword, { handle: 'abel', code, newPassword: 'a brand new passphrase' });
+    expect(locked).toMatchObject({ ok: false, error: expect.stringMatching(/Too many wrong codes/) });
+  });
+
+  it('gives the same answer for unknown handles and wrong codes', async () => {
+    const t = backend();
+    await account(t, 'abel');
+    const unknown = await t.mutation(api.recovery.resetPassword, { handle: 'nobody', code: 'AAAA-AAAA-AAAA-AAAA-AAAA', newPassword: 'x' });
+    const wrong = await t.mutation(api.recovery.resetPassword, { handle: 'abel', code: 'AAAA-AAAA-AAAA-AAAA-AAAA', newPassword: 'x' });
+    expect(unknown).toEqual(wrong);
+  });
+});
+
+describe('question images', () => {
+  it('accepts images made in the app and refuses outside links', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const base = { question: 'Tea or coffee', category: 'Custom', options: ['Tea', 'Coffee'], allowBoth: false, allowNeither: false, heatLevel: 'Debate', audienceTags: [], visualAssetConcept: '' };
+    await a.as.mutation(api.questions.push, { q: { ...base, id: 'CIMG1', customImageUrl: 'data:image/webp;base64,UklGRg==' } });
+    await expect(a.as.mutation(api.questions.push, { q: { ...base, id: 'CIMG2', customImageUrl: 'https://tracker.example/pixel.png' } })).rejects.toThrow(/breaks the rules/);
+  });
+});

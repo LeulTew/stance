@@ -20,7 +20,7 @@ export function isValidCustomQuestion(q: unknown): q is StanceQuestion {
   if (!x.options.every(isValidChoice)) return false;
   if (new Set(x.options.map((o) => o.trim().toLowerCase())).size !== x.options.length) return false;
   if (typeof x.category !== 'string' || x.category.length > 60) return false;
-  if (x.customImageUrl !== undefined && (typeof x.customImageUrl !== 'string' || !/^(https:|data:image\/)/.test(x.customImageUrl))) return false;
+  if (x.customImageUrl !== undefined && (typeof x.customImageUrl !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(x.customImageUrl) || x.customImageUrl.length > 300_000)) return false;
   return true;
 }
 

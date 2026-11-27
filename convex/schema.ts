@@ -1,0 +1,62 @@
+import { defineSchema, defineTable } from 'convex/server';
+import { v } from 'convex/values';
+
+export default defineSchema({
+  /** One row per account. `handle` is the sign-in username, lowercase; empty until sign-up finishes. */
+  users: defineTable({
+    handle: v.string(),
+    displayName: v.string(),
+    color: v.string(),
+    createdAt: v.number(),
+    /** Bumped on every change to this player's picks or questions, so friends' screens refresh. */
+    rev: v.number(),
+    /** SHA-256 of the player's recovery code. The code itself is shown once and never stored. */
+    recoveryHash: v.optional(v.string()),
+    recoveryFails: v.optional(v.number()),
+    recoveryLockedUntil: v.optional(v.number()),
+  }).index('by_handle', ['handle']),
+
+  /** A player's pick. Removed picks stay as `deleted` so other devices learn about the removal. */
+  stances: defineTable({
+    userId: v.id('users'),
+    questionId: v.string(),
+    choice: v.union(v.string(), v.null()),
+    deleted: v.boolean(),
+    /** When the pick was made (server-aligned ms). Newest wins. */
+    at: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_user_question', ['userId', 'questionId'])
+    .index('by_user', ['userId']),
+
+  /** One row per pair of players; `a` < `b` so the pair is found from either side. */
+  friendships: defineTable({
+    a: v.id('users'),
+    b: v.id('users'),
+    requesterId: v.id('users'),
+    addresseeId: v.id('users'),
+    status: v.union(v.literal('pending'), v.literal('accepted'), v.literal('declined'), v.literal('removed')),
+    updatedAt: v.number(),
+  })
+    .index('by_pair', ['a', 'b'])
+    .index('by_a', ['a'])
+    .index('by_b', ['b']),
+
+  customQuestions: defineTable({
+    qid: v.string(),
+    creatorId: v.id('users'),
+    question: v.string(),
+    category: v.string(),
+    options: v.array(v.string()),
+    allowBoth: v.boolean(),
+    allowNeither: v.boolean(),
+    heatLevel: v.string(),
+    audienceTags: v.array(v.string()),
+    visualAssetConcept: v.string(),
+    visualBadgeId: v.optional(v.string()),
+    customImageUrl: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index('by_qid', ['qid'])
+    .index('by_creator', ['creatorId']),
+});

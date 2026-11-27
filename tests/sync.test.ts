@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withTimeout } from '../src/lib/convexRemote';
 import { GUEST, openLocalStore, openMemoryStore } from '../src/lib/localDb';
 import { PermanentError, SyncEngine, type Remote, type ServerStance } from '../src/lib/sync';
 import type { StanceQuestion } from '../src/types/stance';
@@ -30,13 +31,13 @@ class FakeServer {
         if (user !== this.session) throw new Error('signed in as a different account');
         for (const r of rows) {
           if (!r.deleted && (!r.choice || r.choice.length > 120)) continue;
-          const at = Math.min(new Date(r.client_updated_at).getTime(), this.now());
-          const cur = this.rows.get(r.question_id);
-          if (!cur || new Date(cur.client_updated_at).getTime() < at) {
-            this.rows.set(r.question_id, { question_id: r.question_id, choice: r.deleted ? null : r.choice, deleted: r.deleted, client_updated_at: new Date(at).toISOString() });
+          const at = Math.min(r.at, this.now());
+          const cur = this.rows.get(r.questionId);
+          if (!cur || cur.at < at) {
+            this.rows.set(r.questionId, { questionId: r.questionId, choice: r.deleted ? null : r.choice, deleted: r.deleted, at });
           }
         }
-        return rows.filter((r) => this.rows.has(r.question_id)).map((r) => ({ ...this.rows.get(r.question_id)! }));
+        return rows.filter((r) => this.rows.has(r.questionId)).map((r) => ({ ...this.rows.get(r.questionId)! }));
       },
       pullOwnStances: async () => {
         const snap = [...this.rows.values()].map((r) => ({ ...r }));
@@ -179,7 +180,7 @@ describe('SyncEngine', () => {
 
   it('a pull never overwrites a pick the server has not confirmed', async () => {
     const server = new FakeServer();
-    server.rows.set('Q001', { question_id: 'Q001', choice: 'Team Cap', deleted: false, client_updated_at: '2026-11-27T09:00:00.000Z' });
+    server.rows.set('Q001', { questionId: 'Q001', choice: 'Team Cap', deleted: false, at: Date.parse('2026-11-27T09:00:00.000Z') });
     const e = new SyncEngine(freshStore());
     await e.load('u1', server.remote());
     e.setOnline(false);
@@ -215,7 +216,7 @@ describe('SyncEngine', () => {
     e.setStance('Q096', 'More wheels');
     await settle(e);
     expect(e.getState().status.pending).toBe(0);
-    expect(server.rows.get('Q096')?.client_updated_at).toBe('2026-11-27T09:00:00.000Z');
+    expect(server.rows.get('Q096')?.at).toBe(Date.parse('2026-11-27T09:00:00.000Z'));
   });
 
   it('removes confirmed picks the server no longer has', async () => {
@@ -344,7 +345,7 @@ describe('SyncEngine', () => {
       await e.load('u1', server.remote());
       const release = hold(server);
       const first = e.pull();
-      server.rows.set('Q002', { question_id: 'Q002', choice: 'Slytherin', deleted: false, client_updated_at: '2026-11-27T09:00:00.000Z' });
+      server.rows.set('Q002', { questionId: 'Q002', choice: 'Slytherin', deleted: false, at: Date.parse('2026-11-27T09:00:00.000Z') });
       void e.pull(); // e.g. a realtime event while the first is still running
       release();
       await first;
@@ -470,7 +471,7 @@ describe('SyncEngine', () => {
 
     it('old saved picks never beat picks the account made elsewhere', async () => {
       const server = new FakeServer();
-      server.rows.set('Q013', { question_id: 'Q013', choice: 'DC', deleted: false, client_updated_at: '2020-01-01T00:00:00.000Z' });
+      server.rows.set('Q013', { questionId: 'Q013', choice: 'DC', deleted: false, at: Date.parse('2020-01-01T00:00:00.000Z') });
       const store = freshStore();
       await store.putStances([{ owner: GUEST, questionId: 'Q013', choice: 'Marvel', at: 1, dirty: false }]); // from legacy storage
       const e = new SyncEngine(store);
@@ -538,6 +539,19 @@ describe('SyncEngine', () => {
       expect((await store.loadStances('u1')).map((r) => r.questionId)).toEqual(['Q031']);
       await store.clearOwner('u1');
       expect(await store.loadStances('u1')).toEqual([]);
+    });
+
+    it('a server call that never answers gives up, and the pick stays queued', async () => {
+      const server = new FakeServer();
+      const stuck: Remote = { ...server.remote(), pushStances: () => withTimeout(new Promise<never>(() => {}), 15_000) };
+      const e = new SyncEngine(freshStore());
+      await e.load('u1', stuck);
+      e.setStance('Q040', 'Yes');
+      const pushing = e.push();
+      await vi.advanceTimersByTimeAsync(15_100);
+      await pushing;
+      expect(e.getState().status.error).toMatch(/took too long/);
+      expect(e.getState().status.pending).toBe(1); // kept; the scheduled retry is already running
     });
 
     it('works without IndexedDB, on memory', async () => {

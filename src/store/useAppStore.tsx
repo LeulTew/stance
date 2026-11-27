@@ -1,19 +1,18 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { Session } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 import questionsData from '../data/questions.json';
 import packsData from '../data/packs.json';
+import type { AccountBridge, AuthResult } from './account';
 import { formatPlural, sanitizeHandle } from '../lib/format';
 import { migrateLegacyStorage } from '../lib/legacy';
 import { GUEST, openLocalStore } from '../lib/localDb';
 import { SyncEngine, type SyncStatus } from '../lib/sync';
 import type { CuratedPack, FriendRecord, StanceQuestion, UserProfile } from '../types/stance';
 
-const ACCOUNTS_ENABLED = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
-const loadSupabase = () => import('../lib/supabase');
-
 /** Old pack ids that still appear in shared links. */
 const DECK_ALIASES: Record<string, string> = { 'gf-close': 'closest-friends' };
+/** Name and color picked at sign-up, kept until the server has them (survives a reload mid sign-up). */
+const PENDING_PROFILE = 'stance_pending_profile';
 
 interface AppContextValue {
   ready: boolean;
@@ -32,48 +31,47 @@ interface AppContextValue {
   /** False when the pick could not be saved (too long or empty). */
   setStance: (questionId: string, choice: string) => boolean;
   clearStance: (questionId: string) => void;
-  signUp: (params: {
-    displayName: string;
-    handle: string;
-    monogramColor: string;
-    email: string;
-    password: string;
-  }) => Promise<{ error: string | null; needsConfirm?: boolean }>;
-  signIn: (params: { email: string; password: string }) => Promise<{ error: string | null }>;
+  isHandleAvailable: (handle: string) => Promise<boolean | null>;
+  /** Makes a new recovery code for the signed-in player and returns it (shown once). */
+  createRecoveryCode: () => Promise<string>;
+  resetPassword: (handle: string, code: string, newPassword: string) => Promise<{ error: string | null; newCode?: string }>;
+  signUp: (params: { displayName: string; handle: string; monogramColor: string; password: string }) => Promise<AuthResult>;
+  signIn: (params: { handle: string; password: string }) => Promise<AuthResult>;
   /** Refuses (returns the count) when picks on this device have not reached the server, unless forced. */
   signOut: (opts?: { force?: boolean }) => Promise<{ unsynced: number }>;
   addFriendByHandle: (handleInput: string) => Promise<{ ok: boolean; message: string }>;
   acceptFriend: (friendId: string) => Promise<void>;
   declineFriend: (friendId: string) => Promise<void>;
   removeFriend: (friendId: string) => Promise<void>;
-  publishCustomQuestion: (
-    q: Omit<StanceQuestion, 'id' | 'isCustom' | 'creatorHandle'>,
-    initialChoice?: string
-  ) => Promise<StanceQuestion>;
+  publishCustomQuestion: (q: Omit<StanceQuestion, 'id' | 'isCustom' | 'creatorHandle'>, initialChoice?: string) => Promise<StanceQuestion>;
   importExternalCustomQuestions: (questions: StanceQuestion[]) => void;
   getDeckQuestions: (deckId: string) => { title: string; subtitle: string; questions: StanceQuestion[] };
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-function profileFromSession(session: Session): UserProfile {
-  const m = session.user.user_metadata ?? {};
-  const handle = sanitizeHandle(String(m.handle ?? session.user.email?.split('@')[0] ?? 'me'));
-  return {
-    id: session.user.id,
-    handle,
-    displayName: String(m.display_name ?? handle),
-    monogramColor: String(m.monogram_color ?? '#D6F84A'),
-    createdAt: session.user.created_at,
-  };
-}
-
 function newCustomId() {
-  const rand = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID().replace(/-/g, '') : Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const rand =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID().replace(/-/g, '')
+      : Math.random().toString(36).slice(2) + Date.now().toString(36);
   return `C${rand.slice(0, 16).toUpperCase()}`;
 }
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+function readPending(): { displayName: string; color: string } | null {
+  try {
+    const raw = localStorage.getItem(PENDING_PROFILE);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * App state. `account` is the bridge to Convex accounts (see account.tsx); it is null when the
+ * app runs without a backend, in which case everything works as a guest on this device.
+ */
+export function AppProvider({ account, children }: { account: AccountBridge | null; children: React.ReactNode }) {
   const localStore = useMemo(() => openLocalStore(), []);
   const channel = useMemo(() => (typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('stance-sync') : null), []);
   const engine = useMemo(() => new SyncEngine(localStore, () => channel?.postMessage('changed')), [localStore, channel]);
@@ -81,10 +79,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     useCallback((fn) => engine.subscribe(fn), [engine]),
     () => engine.getState()
   );
-  const [ready, setReady] = useState(false);
-  const [sessionProfile, setSessionProfile] = useState<UserProfile | null>(null);
+  const [booted, setBooted] = useState(false);
   const [liveUser, setLiveUser] = useState<string | null>(null);
   const switching = useRef<Promise<void>>(Promise.resolve());
+  const accountRef = useRef(account);
+  accountRef.current = account;
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
     typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
@@ -95,23 +94,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /** Points the engine at a player (or the guest) and starts syncing. Calls run one at a time. */
   const switchTo = useCallback(
-    (session: Session | null) => {
+    (uid: string | null) => {
       const run = async () => {
-        const uid = session?.user.id ?? GUEST;
-        if (uid === engine.owner && (uid === GUEST || engine.remote)) return;
+        const owner = uid ?? GUEST;
+        if (owner === engine.owner && (owner === GUEST || engine.remote)) return;
         setLiveUser(null);
-        if (!session) {
-          setSessionProfile(null);
+        if (!uid) {
           await localStore.setKv('lastOwner', GUEST);
           await engine.switchOwner(GUEST, null);
           return;
         }
+        const acc = accountRef.current;
+        if (!acc) return;
         await localStore.setKv('lastOwner', uid);
-        setSessionProfile(profileFromSession(session));
-        const m = await loadSupabase();
-        await engine.switchOwner(uid, m.createSupabaseRemote(uid), { adoptGuest: engine.owner === GUEST });
+        await engine.switchOwner(uid, acc.remote(uid), { adoptGuest: engine.owner === GUEST });
         setLiveUser(uid);
-        await engine.syncNow();
+        // Not awaited: a slow network must never hold up the next account switch.
+        void engine.syncNow();
       };
       switching.current = switching.current.then(run, run);
       return switching.current;
@@ -119,85 +118,99 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [engine, localStore]
   );
 
-  // Boot: old storage, then this device's data, then the account if there is one.
+  // Boot: old storage, then this device's last player, shown at once (works offline).
   useEffect(() => {
     let cancelled = false;
-    let unsubAuth: (() => void) | null = null;
     void (async () => {
       try {
         await migrateLegacyStorage(localStore);
       } catch (e) {
         console.error(e);
       }
-      // Show the last player's own data right away; the server connection attaches below.
-      const last = ACCOUNTS_ENABLED ? ((await localStore.getKv<string>('lastOwner')) ?? GUEST) : GUEST;
+      const last = accountRef.current ? ((await localStore.getKv<string>('lastOwner')) ?? GUEST) : GUEST;
       await engine.load(last, null);
-      if (!cancelled) setReady(true);
+      if (cancelled) return;
+      setBooted(true);
       if (!engine.status.persistent) {
         toast.warning('This browser is blocking storage, so picks vanish when u close it. Make an account to keep them.', { duration: 8000 });
-      }
-      if (ACCOUNTS_ENABLED) {
-        const m = await loadSupabase();
-        const { data } = await m.supabase!.auth.getSession();
-        if (cancelled) return;
-        await switchTo(data.session);
-        const sub = m.supabase!.auth.onAuthStateChange((_event, session) => {
-          // Supabase asks callers not to await its own calls inside this callback.
-          setTimeout(() => void switchTo(session), 0);
-        });
-        unsubAuth = () => sub.data.subscription.unsubscribe();
       }
     })();
     return () => {
       cancelled = true;
-      unsubAuth?.();
     };
-  }, [engine, localStore, switchTo]);
+  }, [engine, localStore]);
 
-  // Live updates for this player's circle. Re-subscribes when the circle changes.
-  const friendKey = (engineState.snapshot?.friends ?? [])
-    .filter((f) => f.status === 'accepted')
-    .map((f) => f.profile.id)
-    .sort()
-    .join(',');
+  // Follow the account: signed in (with a finished profile) or signed out.
+  const meId = account?.me?.id ?? null;
+  const meHandle = account?.me?.handle ?? null;
+  const authKnown = account ? !account.loading : true;
+  const authenticated = account?.authenticated ?? false;
+  const online = engineState.status.online;
   useEffect(() => {
-    if (!liveUser) return;
-    let unsub: (() => void) | null = null;
+    const acc = accountRef.current;
+    if (!booted || !acc || !authKnown) return;
+    if (!authenticated) {
+      // Offline, an expired token can't be refreshed; keep showing this player's own data until we know.
+      if (!online && engine.owner !== GUEST) return;
+      void switchTo(null);
+      return;
+    }
+    if (!meId) return;
+    if (!meHandle) {
+      // Account made, profile not saved yet (first sign-in, or a reload mid sign-up).
+      const pending = readPending();
+      void acc
+        .finishSignUp(pending ?? { displayName: '', color: '#D6F84A' })
+        .then(() => {
+          try {
+            localStorage.removeItem(PENDING_PROFILE);
+          } catch {
+            // ignore
+          }
+        })
+        .catch((e) => {
+          console.error(e);
+          toast.error('Could not finish setting up ur account. We will try again when u reopen the app.');
+        });
+      return;
+    }
+    void switchTo(meId);
+  }, [booted, authKnown, authenticated, meId, meHandle, online, engine, switchTo]);
+
+  // Live updates for this player's circle.
+  useEffect(() => {
+    const acc = accountRef.current;
+    if (!liveUser || !acc) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    let dead = false;
-    void loadSupabase().then((m) => {
-      if (dead) return;
-      unsub = m.subscribeToChanges(liveUser, friendKey ? friendKey.split(',') : [], () => {
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(() => void engine.pull(), 400);
-      });
+    const stop = acc.watch(() => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => void engine.pull(), 300);
     });
     return () => {
-      dead = true;
       if (timer) clearTimeout(timer);
-      unsub?.();
+      stop();
     };
-  }, [engine, liveUser, friendKey]);
+  }, [engine, liveUser]);
 
   // Keep in step with other tabs, the network, and the app coming back to the front.
   useEffect(() => {
     const onMessage = () => void engine.reloadFromDisk();
     channel?.addEventListener('message', onMessage);
-    const online = () => engine.setOnline(true);
-    const offline = () => engine.setOnline(false);
+    const goOnline = () => engine.setOnline(true);
+    const goOffline = () => engine.setOnline(false);
     const visible = () => {
       if (document.visibilityState === 'visible') void engine.syncNow();
     };
-    window.addEventListener('online', online);
-    window.addEventListener('offline', offline);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
     document.addEventListener('visibilitychange', visible);
     const tick = window.setInterval(() => {
       if (document.visibilityState === 'visible') void engine.pull();
     }, 60_000);
     return () => {
       channel?.removeEventListener('message', onMessage);
-      window.removeEventListener('online', online);
-      window.removeEventListener('offline', offline);
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
       document.removeEventListener('visibilitychange', visible);
       window.clearInterval(tick);
     };
@@ -217,7 +230,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = useCallback(() => setTheme((p) => (p === 'light' ? 'dark' : 'light')), []);
 
   const signedIn = engineState.owner !== GUEST;
-  const user: UserProfile | null = signedIn ? engineState.snapshot?.profile ?? sessionProfile : null;
+  const live = account?.me && account.me.handle && account.me.id === engineState.owner ? account.me : null;
+  const user: UserProfile | null = signedIn
+    ? live
+      ? { id: live.id, handle: live.handle, displayName: live.displayName, monogramColor: live.color, createdAt: new Date(live.createdAt).toISOString() }
+      : engineState.snapshot?.profile ?? null
+    : null;
   const friends = useMemo(() => (signedIn ? engineState.snapshot?.friends ?? [] : []), [signedIn, engineState.snapshot]);
 
   const customQuestions = useMemo(() => {
@@ -230,34 +248,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const allQuestions = useMemo(() => [...baseQuestions, ...customQuestions], [baseQuestions, customQuestions]);
 
   const setStance = useCallback((questionId: string, choice: string) => engine.setStance(questionId, choice), [engine]);
-  const clearStance = useCallback((questionId: string) => engine.setStance(questionId, null), [engine]);
+  const clearStance = useCallback((questionId: string) => void engine.setStance(questionId, null), [engine]);
   const syncNow = useCallback(() => engine.syncNow(), [engine]);
 
-  const signUp = useCallback<AppContextValue['signUp']>(
-    async (p) => {
-      if (!ACCOUNTS_ENABLED) return { error: 'Accounts are not switched on yet.' };
-      const name = p.displayName.trim();
-      const handle = sanitizeHandle(p.handle);
-      if (!name) return { error: 'Enter a name.' };
-      if (handle.length < 3) return { error: 'Handle needs 3+ letters, numbers or _.' };
-      const m = await loadSupabase();
-      const res = await m.remoteSignUp({ email: p.email.trim(), password: p.password, displayName: name, handle, monogramColor: p.monogramColor });
-      if (res.error) return { error: res.error };
-      // With email confirmation off, Supabase fires SIGNED_IN and switchTo takes over.
-      return { error: null, needsConfirm: res.needsConfirm };
-    },
-    []
-  );
+  const isHandleAvailable = useCallback(async (handle: string) => {
+    const acc = accountRef.current;
+    if (!acc) return null;
+    try {
+      return await acc.handleAvailable(handle);
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const createRecoveryCode = useCallback(async () => {
+    const acc = accountRef.current;
+    if (!acc) throw new Error('Accounts are not switched on yet.');
+    return acc.createRecoveryCode();
+  }, []);
+
+  const resetPassword = useCallback<AppContextValue['resetPassword']>(async (handle, code, newPassword) => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    return acc.resetPassword(sanitizeHandle(handle), code, newPassword);
+  }, []);
+
+  const signUp = useCallback<AppContextValue['signUp']>(async (p) => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    const handle = sanitizeHandle(p.handle);
+    if (!p.displayName.trim()) return { error: 'Enter a name.' };
+    if (handle.length < 3) return { error: 'Handle needs 3+ letters, numbers or _.' };
+    try {
+      localStorage.setItem(PENDING_PROFILE, JSON.stringify({ displayName: p.displayName.trim(), color: p.monogramColor }));
+    } catch {
+      // the profile falls back to the handle and default color
+    }
+    return acc.signUp(handle, p.password);
+  }, []);
 
   const signIn = useCallback<AppContextValue['signIn']>(async (p) => {
-    if (!ACCOUNTS_ENABLED) return { error: 'Accounts are not switched on yet.' };
-    const m = await loadSupabase();
-    const res = await m.remoteSignIn({ email: p.email.trim(), password: p.password });
-    if (res.error) return res;
-    const { data } = await m.supabase!.auth.getSession();
-    await switchTo(data.session);
-    return { error: null };
-  }, [switchTo]);
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    return acc.signIn(sanitizeHandle(p.handle), p.password);
+  }, []);
 
   const signOut = useCallback<AppContextValue['signOut']>(
     async (opts) => {
@@ -266,10 +300,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const unsynced = await engine.pendingOnDisk();
       if (unsynced > 0 && !opts?.force) return { unsynced };
       const owner = engine.owner;
-      const m = await loadSupabase();
-      await m.supabase!.auth.signOut({ scope: 'local' });
+      await accountRef.current?.signOut();
       await switchTo(null);
-      // Picks stay on the server; clear this device so the next person starts clean.
       // A pick another tab made in the last instant stays for the next sign-in, unless forced.
       await localStore.clearOwner(owner, { keepUnsent: !opts?.force });
       return { unsynced: 0 };
@@ -278,11 +310,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const friendAction = useCallback(
-    async (fn: (m: Awaited<ReturnType<typeof loadSupabase>>) => Promise<unknown>) => {
+    async <T,>(fn: (acc: AccountBridge) => Promise<T>): Promise<T> => {
+      const acc = accountRef.current;
+      if (!acc) throw new Error('Accounts are not switched on yet.');
       if (!navigator.onLine) throw new Error('U are offline. Friend changes need a connection.');
-      const m = await loadSupabase();
-      await fn(m);
+      const out = await fn(acc);
       await engine.pull();
+      return out;
     },
     [engine]
   );
@@ -293,11 +327,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (handle.length < 2) return { ok: false, message: 'Type their @handle.' };
       if (!signedIn) return { ok: false, message: 'Make an account first so friends can find u.' };
       if (user && handle === user.handle) return { ok: false, message: 'That is u.' };
-      let result = '';
+      let result: string;
       try {
-        await friendAction(async (m) => {
-          result = await m.requestFriend(handle);
-        });
+        result = await friendAction((acc) => acc.requestFriend(handle));
       } catch (e) {
         return { ok: false, message: (e as Error).message };
       }
@@ -317,9 +349,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [friendAction, signedIn, user]
   );
 
-  const acceptFriend = useCallback((id: string) => friendAction((m) => m.respondFriend(id, true)), [friendAction]);
-  const declineFriend = useCallback((id: string) => friendAction((m) => m.respondFriend(id, false)), [friendAction]);
-  const removeFriend = useCallback((id: string) => friendAction((m) => m.removeFriend(id)), [friendAction]);
+  const acceptFriend = useCallback(async (id: string) => void (await friendAction((acc) => acc.respondFriend(id, true))), [friendAction]);
+  const declineFriend = useCallback(async (id: string) => void (await friendAction((acc) => acc.respondFriend(id, false))), [friendAction]);
+  const removeFriend = useCallback(async (id: string) => void (await friendAction((acc) => acc.removeFriend(id))), [friendAction]);
 
   const publishCustomQuestion = useCallback<AppContextValue['publishCustomQuestion']>(
     async (q, initialChoice) => {
@@ -376,8 +408,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value: AppContextValue = {
-    ready,
-    accountsEnabled: ACCOUNTS_ENABLED,
+    ready: booted,
+    accountsEnabled: Boolean(account),
     user,
     theme,
     toggleTheme,
@@ -391,6 +423,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     syncNow,
     setStance,
     clearStance,
+    isHandleAvailable,
+    createRecoveryCode,
+    resetPassword,
     signUp,
     signIn,
     signOut,
@@ -403,11 +438,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     getDeckQuestions,
   };
 
-  return (
-    <AppContext.Provider value={value}>
-      {ready ? children : <div className="min-h-[100svh]" aria-busy="true" />}
-    </AppContext.Provider>
-  );
+  return <AppContext.Provider value={value}>{booted ? children : <div className="min-h-[100svh]" aria-busy="true" />}</AppContext.Provider>;
 }
 
 export function useAppStore(): AppContextValue {

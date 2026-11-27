@@ -1,1 +1,4 @@
-{ "rewrites": [{ "source": "/((?!assets/|sw.js|manifest|icon-|og-card).*)", "destination": "/index.html" }] }
+{
+  "buildCommand": "npx convex deploy --cmd \"npm run build\" --cmd-url-env-var-name VITE_CONVEX_URL",
+  "rewrites": [{ "source": "/((?!assets/|sw.js|manifest|icon-|og-card|screenshots/).*)", "destination": "/index.html" }]
+}

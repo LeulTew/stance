@@ -4,7 +4,7 @@ Pick a side on 106 questions, see where ur friends land, send the verdict on Tel
 
 **Play it:** https://where-u-stand.vercel.app (installable PWA)
 
-Built with Vite, React, TypeScript, Tailwind CSS v4, Motion, IndexedDB and Supabase.
+Built with Vite, React, TypeScript, Tailwind CSS v4, Motion, IndexedDB and Convex.
 
 ## More games
 
@@ -42,15 +42,13 @@ npm run build
 
 ## Accounts and sync
 
-Picks are saved on the device first (IndexedDB), then sent to Supabase. Every pick carries the time it was made, and the server keeps the newest one per question, so phones and laptops always end up with the same answers, including picks made offline. Friends' picks, requests and custom questions refresh live through Supabase Realtime.
+Accounts are a handle and a password (Convex Auth); no email is needed. Picks are saved on the device first (IndexedDB), then sent to Convex. Each pick is stamped with server-aligned time and the server keeps the newest one per question, so every device ends up with the same answers, including picks made offline. Friends' picks, requests and questions update live.
 
-Without Supabase env vars the app runs as a guest: play works and picks stay on the device; friends and cards need accounts. Guest picks move to the account on sign-up.
+Without `VITE_CONVEX_URL` the app runs as a guest: play works and picks stay on the device. Guest picks move to the account on sign-up.
 
-Setup:
+There is no email, so each account gets a recovery code at sign-up (shown once; a new one can be made on the Friends page). It resets a forgotten password.
 
-1. Create a Supabase project and run `supabase/migrations/001_initial_schema.sql`, then `002_real_users_and_sync.sql`.
-2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (locally in `.env`, on Vercel as environment variables).
-3. In Supabase Auth, add the site URL and `<site>/auth` as redirect URLs for email confirmation.
+Backend code is in `convex/`. On Vercel, the build runs `npx convex deploy` with the project's `CONVEX_DEPLOY_KEY` (set by the Convex integration) and passes the deployment URL to the app as `VITE_CONVEX_URL`. Preview builds deploy to a separate Convex preview deployment, so they never touch production data.
 
 ## Tests
 
@@ -58,4 +56,4 @@ Setup:
 npm test
 ```
 
-Covers the sync engine (offline, two devices, in-flight edits, removals, retries, clock skew), the circle cards, the old-storage migration, and the SQL migrations on Postgres (PGlite) with row security.
+Covers the sync engine (offline, two devices, two tabs, in-flight edits, removals, retries, clock skew, account switches), the circle cards, the old-storage migration, and the Convex backend (real sign-up and sign-in, newest-wins picks, friend rules, privacy) running in memory with `convex-test`.

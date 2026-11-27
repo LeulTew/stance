@@ -12,13 +12,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@convex-dev/auth": "^2.1.0",
     "@fontsource-variable/big-shoulders-display": "^5.3.0",
     "@fontsource-variable/martian-mono": "^5.3.0",
     "@fontsource-variable/onest": "^5.3.1",
     "@hugeicons/core-free-icons": "^4.4.0",
     "@hugeicons/react": "^1.1.10",
     "@number-flow/react": "^0.5.10",
-    "@supabase/supabase-js": "^2.119.2",
+    "convex": "^1.51.0",
     "idb": "^8.0.4",
     "lz-string": "^1.5.0",
     "motion": "^12.16.0",
@@ -28,12 +29,13 @@
     "sonner": "^2.0.8"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.1",
+    "@edge-runtime/vm": "^5.0.0",
     "@tailwindcss/vite": "^4.1.8",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.7.0",
+    "convex-test": "^0.0.75",
     "fake-indexeddb": "^6.2.8",
     "playwright-core": "^1.52.0",
     "tailwindcss": "^4.1.8",
