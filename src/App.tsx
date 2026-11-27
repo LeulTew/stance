@@ -71,7 +71,7 @@ export function App() {
         />
         <ReturnAfterShare />
         <Shell>
-          <Suspense fallback={<div className="min-h-[60svh]" aria-busy="true" />}>
+          <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
             <Routes>
               <Route path="/auth" element={<AuthPage />} />
               <Route element={<RequireAccount />}>

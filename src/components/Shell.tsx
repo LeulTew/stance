@@ -6,7 +6,7 @@ import {
   UserGroupIcon,
 } from '@hugeicons/core-free-icons';
 import { MotionConfig } from 'motion/react';
-import { useCallback, useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { closestNavTarget, navDragTargetAt, navGestureIntent, navTargetAt } from '../lib/navGesture';
 import {
@@ -97,16 +97,36 @@ function measureDock(dock: HTMLElement): Geometry | null {
 
 function sameGeometry(before: Geometry | null, after: Geometry | null): boolean {
   if (!before || !after) return before === after;
-  if (before.originX !== after.originX || before.originY !== after.originY) return false;
-  const prev = [before.bounds, before.dock, ...(before.centerObstacle ? [before.centerObstacle] : []), ...before.targets];
-  const next = [after.bounds, after.dock, ...(after.centerObstacle ? [after.centerObstacle] : []), ...after.targets];
-  return (
-    prev.length === next.length &&
-    prev.every((b, i) => {
-      const c = next[i];
-      return c !== undefined && b.left === c.left && b.right === c.right && b.top === c.top && b.bottom === c.bottom;
-    })
-  );
+  if (
+    before.dock.width !== after.dock.width ||
+    before.dock.height !== after.dock.height ||
+    before.bounds.left !== after.bounds.left ||
+    before.bounds.top !== after.bounds.top ||
+    before.bounds.right !== after.bounds.right ||
+    before.bounds.bottom !== after.bounds.bottom ||
+    before.targets.length !== after.targets.length
+  ) {
+    return false;
+  }
+  const sameObstacle =
+    Boolean(before.centerObstacle) === Boolean(after.centerObstacle) &&
+    (!before.centerObstacle ||
+      !after.centerObstacle ||
+      (before.centerObstacle.left - before.originX === after.centerObstacle.left - after.originX &&
+        before.centerObstacle.top - before.originY === after.centerObstacle.top - after.originY &&
+        before.centerObstacle.width === after.centerObstacle.width &&
+        before.centerObstacle.height === after.centerObstacle.height));
+  if (!sameObstacle) return false;
+  return before.targets.every((b, i) => {
+    const a = after.targets[i];
+    return (
+      a !== undefined &&
+      b.pose.x === a.pose.x &&
+      b.pose.y === a.pose.y &&
+      b.pose.width === a.pose.width &&
+      b.pose.height === a.pose.height
+    );
+  });
 }
 
 function draggedPose(current: Gesture, x: number, velocity = current.velocity): LensPose {
@@ -136,7 +156,7 @@ function dragTarget(current: Gesture, x: number, y: number): number | null {
   );
 }
 
-function DockBar() {
+function DockBar({ onPointerNavigate }: { onPointerNavigate?: () => void }) {
   const { pathname } = useLocation();
   const routerNavigate = useNavigate();
   const { packs, stances, friends } = useAppStore();
@@ -154,6 +174,8 @@ function DockBar() {
   const gesture = useRef<Gesture | null>(null);
   const frame = useRef(0);
   const stopTimer = useRef(0);
+  const pendingRestoreFrame = useRef(0);
+  const pendingNav = useRef<number | null>(null);
   const suppressClickUntil = useRef(0);
   const cancelledPress = useRef(false);
   const selection = useRef(selectedIndex);
@@ -175,6 +197,8 @@ function DockBar() {
     const current = gesture.current;
     cancelAnimationFrame(frame.current);
     frame.current = 0;
+    cancelAnimationFrame(pendingRestoreFrame.current);
+    pendingRestoreFrame.current = 0;
     window.clearTimeout(stopTimer.current);
     stopTimer.current = 0;
     gesture.current = null;
@@ -300,11 +324,20 @@ function DockBar() {
 
   useLayoutEffect(() => {
     selection.current = selectedIndex;
+    if (pendingNav.current === selectedIndex) {
+      pendingNav.current = null;
+      const dock = dockRef.current;
+      if (dock) delete dock.dataset.preview;
+      return;
+    }
+    pendingNav.current = null;
     if (!gesture.current) restoreSelection();
   }, [selectedIndex, pathname, restoreSelection]);
 
   const navigate = useCallback(
-    (index: number, current?: Gesture) => {
+    (index: number, current?: Gesture, fromPointer = false) => {
+      cancelAnimationFrame(pendingRestoreFrame.current);
+      pendingRestoreFrame.current = 0;
       const dock = dockRef.current;
       if (dock) dock.dataset.preview = String(index);
       settle(index, {
@@ -317,9 +350,11 @@ function DockBar() {
         restoreSelection();
         return;
       }
+      pendingNav.current = index;
       routerNavigate(to);
+      if (fromPointer) onPointerNavigate?.();
     },
-    [pathname, restoreSelection, routerNavigate, settle]
+    [onPointerNavigate, pathname, restoreSelection, routerNavigate, settle]
   );
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -438,7 +473,12 @@ function DockBar() {
       const resolved = target ?? closestNavTarget(current.layout.targets, event.clientX, current.layout.originX);
       const idle = Math.max(0, event.timeStamp - current.previousTime);
       current.velocity *= Math.exp(-idle / 40);
-      navigate(resolved, current);
+      navigate(resolved, current, true);
+    } else if (target !== null && target !== selection.current) {
+      pendingRestoreFrame.current = requestAnimationFrame(() => {
+        pendingRestoreFrame.current = 0;
+        if (!gesture.current && pendingNav.current === null) restoreSelection();
+      });
     } else {
       restoreSelection();
     }
@@ -447,7 +487,7 @@ function DockBar() {
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3"
+      className="stance-dock-nav pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3"
       style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
     >
       <div
@@ -509,7 +549,7 @@ function DockBar() {
                   onClick={(event) => {
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
                     event.preventDefault();
-                    navigate(t.navIndex);
+                    navigate(t.navIndex, undefined, event.detail !== 0);
                   }}
                   className="stance-dock-link relative mx-auto flex h-14 max-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-semibold"
                 >
@@ -533,34 +573,62 @@ function DockBar() {
   );
 }
 
-function Dock() {
+function Dock({ onPointerNavigate }: { onPointerNavigate?: () => void }) {
   const keyboard = useKeyboardOpen();
   if (keyboard) return null;
-  return <DockBar />;
+  return <DockBar onPointerNavigate={onPointerNavigate} />;
 }
 
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const { authState } = useAppStore();
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const inApp = authState === 'signedIn' || authState === 'guest';
-  const immersive = !inApp || pathname.startsWith('/play') || pathname.startsWith('/auth') || pathname.startsWith('/card');
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  const playing = pathname.startsWith('/play');
+  const immersive = !inApp || playing || pathname.startsWith('/auth') || pathname.startsWith('/card');
+
+  useLayoutEffect(() => {
+    const vp = viewportRef.current;
+    if (vp && (vp.scrollTop !== 0 || vp.scrollLeft !== 0)) {
+      vp.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }
+    if (window.scrollY !== 0 || window.scrollX !== 0) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }
   }, [pathname]);
+
+  const handlePointerNavigate = useCallback(() => {
+    requestAnimationFrame(() => {
+      mainRef.current?.focus({ preventScroll: true });
+    });
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-volt focus:px-4 focus:py-3 focus:text-ink">
         Skip to content
       </a>
-      <main
-        id="main"
-        className={immersive ? '' : 'mx-auto w-full max-w-[640px] px-4 pb-32'}
-        style={immersive ? undefined : { paddingTop: 'max(16px, env(safe-area-inset-top))' }}
+      <div
+        ref={viewportRef}
+        className={
+          playing
+            ? 'fixed inset-0 overflow-hidden'
+            : 'stance-viewport fixed inset-0 overflow-y-auto overflow-x-clip overscroll-y-contain'
+        }
       >
-        {children}
-      </main>
+        <main
+          id="main"
+          ref={mainRef}
+          tabIndex={-1}
+          className={immersive ? 'focus:outline-none' : 'mx-auto w-full max-w-[640px] px-4 pb-32 focus:outline-none'}
+          style={immersive ? undefined : { paddingTop: 'max(16px, env(safe-area-inset-top))' }}
+        >
+          {children}
+        </main>
+      </div>
       {!immersive && <InstallPrompt />}
-      {!immersive && <Dock />}
+      {!immersive && <Dock onPointerNavigate={handlePointerNavigate} />}
     </MotionConfig>
   );
 }

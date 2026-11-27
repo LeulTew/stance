@@ -28,6 +28,7 @@
 }
 
 html {
+  scrollbar-gutter: stable;
   background: var(--color-ink);
   color: var(--color-bone);
   font-family: var(--font-sans);
@@ -38,10 +39,22 @@ html {
 }
 html,
 body {
+  height: 100%;
+  overflow: hidden;
+  overflow-x: clip;
   overscroll-behavior: none;
 }
 body {
-  min-height: 100svh;
+  min-height: 100dvh;
+}
+.stance-viewport {
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+.stance-dock-nav {
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  contain: layout style;
 }
 button,
 a,

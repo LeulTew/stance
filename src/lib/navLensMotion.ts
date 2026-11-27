@@ -2,7 +2,7 @@ export type LensPose = { x: number; y: number; width: number; height: number };
 export type LensBounds = { left: number; top: number; right: number; bottom: number };
 
 /** Pill expansion tuned for Stance's 64px bordered dock and 56px rounded-[18px] tabs. */
-export const NAV_HELD_EXPANSION = { width: 14, height: 4 } as const;
+export const NAV_HELD_EXPANSION = { width: 12, height: 2 } as const;
 export const NAV_MEDIUM_EXPANSION_RATIO = 0.35;
 export const NAV_BRISK_SPEED_THRESHOLD = 150;
 export const NAV_MAX_BRISK_SPEED = 900;
