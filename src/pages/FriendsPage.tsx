@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Avatar, Empty, Icon, PageHead } from '../components/kit';
-import { buildTelegramShareLink } from '../lib/challenge';
 import { formatPlural, sanitizeHandle } from '../lib/format';
 import { computeComparison } from '../lib/insights';
+import { shareLink } from '../lib/share';
 import { useAppStore } from '../store/useAppStore';
 import type { FriendRecord } from '../types/stance';
 
@@ -100,18 +100,9 @@ export function FriendsPage() {
     }
   };
 
-  const inviteUrl = user ? `${location.origin}/friends?add=${user.handle}` : location.origin;
+  const inviteUrl = user ? `${location.origin}/i/${user.handle}` : location.origin;
   const inviteText = user ? `Add me on Stance, I'm @${user.handle}. I wanna know where u stand?` : 'I wanna know where u stand?';
-  const shareInvite = async () => {
-    try {
-      if (navigator.share) return void (await navigator.share({ title: 'Stance', text: inviteText, url: inviteUrl }));
-      await navigator.clipboard.writeText(`${inviteText} ${inviteUrl}`);
-      toast.success('Invite link copied');
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return;
-      window.open(buildTelegramShareLink(inviteUrl, inviteText), '_blank', 'noopener');
-    }
-  };
+  const shareInvite = () => shareLink({ url: inviteUrl, text: inviteText });
   const copyHandle = async () => {
     if (!user) return;
     try {

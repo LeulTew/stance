@@ -39,6 +39,10 @@ interface AppContextValue {
   isHandleAvailable: (handle: string) => Promise<boolean | null>;
   /** Signed in, but no recovery code was ever made (e.g. sign-up finished after the app gave up). */
   needsRecoveryCode: boolean;
+  /** A short `/v/<code>` link for a long challenge link, or the long link if that fails. */
+  shortenChallengeUrl: (longUrl: string) => Promise<string>;
+  /** The challenge text behind a short code, or null if there is none. */
+  resolveShortLink: (code: string) => Promise<string | null>;
   /** Makes a new recovery code for the signed-in player and returns it (shown once). */
   createRecoveryCode: () => Promise<string>;
   resetPassword: (handle: string, code: string, newPassword: string) => Promise<{ error: string | null; newCode?: string }>;
@@ -269,6 +273,25 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     }
   }, []);
 
+  const shortenChallengeUrl = useCallback(async (longUrl: string) => {
+    const acc = accountRef.current;
+    const marker = '/verdict/';
+    const at = longUrl.indexOf(marker);
+    if (!acc || at === -1 || !navigator.onLine) return longUrl;
+    try {
+      const code = await acc.createShortLink(longUrl.slice(at + marker.length));
+      return `${longUrl.slice(0, at)}/v/${code}`;
+    } catch {
+      return longUrl;
+    }
+  }, []);
+
+  const resolveShortLink = useCallback(async (code: string) => {
+    const acc = accountRef.current;
+    if (!acc) return null;
+    return acc.getShortLink(code);
+  }, []);
+
   const createRecoveryCode = useCallback(async () => {
     const acc = accountRef.current;
     if (!acc) throw new Error('Accounts are not switched on yet.');
@@ -444,6 +467,8 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     needsRecoveryCode: Boolean(live && !live.hasRecovery),
     createRecoveryCode,
     resetPassword,
+    shortenChallengeUrl,
+    resolveShortLink,
     signUp,
     signIn,
     signOut,

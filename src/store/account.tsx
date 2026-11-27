@@ -23,6 +23,8 @@ export interface AccountBridge {
   signOut: () => Promise<void>;
   finishSignUp: (p: { displayName: string; color: string }) => Promise<void>;
   createRecoveryCode: () => Promise<string>;
+  createShortLink: (payload: string) => Promise<string>;
+  getShortLink: (code: string) => Promise<string | null>;
   resetPassword: (handle: string, code: string, newPassword: string) => Promise<{ error: string | null; newCode?: string }>;
   requestFriend: (handle: string) => Promise<string>;
   respondFriend: (peerId: string, accept: boolean) => Promise<string>;
@@ -101,6 +103,8 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
         await withTimeout(client.mutation(api.users.finishSignUp, p));
       },
       createRecoveryCode: () => withTimeout(client.mutation(api.recovery.createCode, {})),
+      createShortLink: (payload) => withTimeout(client.mutation(api.challenges.create, { payload }), 8000),
+      getShortLink: (code) => withTimeout(client.query(api.challenges.get, { code })),
       async resetPassword(handle, code, newPassword) {
         if (!navigator.onLine) return { error: OFFLINE };
         try {

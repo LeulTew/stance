@@ -42,6 +42,19 @@ export default defineSchema({
     .index('by_a', ['a'])
     .index('by_b', ['b']),
 
+  /** Short share links: `/v/<code>` opens the challenge stored here. */
+  challenges: defineTable({
+    code: v.string(),
+    creatorId: v.id('users'),
+    /** SHA-256 of the payload, so sharing the same challenge again reuses its code. */
+    hash: v.string(),
+    payload: v.string(),
+    createdAt: v.number(),
+  })
+    .index('by_code', ['code'])
+    .index('by_creator_hash', ['creatorId', 'hash'])
+    .index('by_creator', ['creatorId']),
+
   customQuestions: defineTable({
     qid: v.string(),
     creatorId: v.id('users'),

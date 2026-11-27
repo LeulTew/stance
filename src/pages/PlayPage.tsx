@@ -5,7 +5,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner';
 import { Avatar, AvatarStack, Icon, Sticker, Stamp } from '../components/kit';
 import { centerArt, optionArt } from '../lib/art';
-import { buildChallengeShareUrl, buildTelegramCopyText, buildTelegramShareLink } from '../lib/challenge';
+import { buildChallengeShareUrl } from '../lib/challenge';
+import { shareLink } from '../lib/share';
+import { useShortLink } from '../lib/useShortLink';
 import { capitalizePrompt } from '../lib/format';
 import { computeComparison } from '../lib/insights';
 import { useAppStore } from '../store/useAppStore';
@@ -433,30 +435,33 @@ function DeckDone({
     .filter((s): s is string => Boolean(s))
     .slice(0, 5);
 
+  // Built (and shortened) as soon as this screen shows, so Share opens the sheet at once.
+  const longUrl = useMemo(
+    () =>
+      user
+        ? buildChallengeShareUrl({
+            senderName: user.displayName,
+            senderHandle: user.handle,
+            senderColor: user.monogramColor,
+            deckTitle: title,
+            deckId,
+            questionIds: ids,
+            myStances: stances,
+            customQuestions: customQuestions.filter((q) => ids.includes(q.id)),
+          })
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user, title, deckId, ids.join(','), stances, customQuestions]
+  );
+  const shareUrl = useShortLink(longUrl);
+
   const share = async () => {
-    if (!user) {
+    if (!user || !shareUrl) {
       toast('Add ur name first so they know who sent it');
       nav(`/auth?next=${encodeURIComponent(`/play/${deckId}`)}`);
       return;
     }
-    const url = buildChallengeShareUrl({
-      senderName: user.displayName,
-      senderHandle: user.handle,
-      senderColor: user.monogramColor,
-      deckTitle: title,
-      deckId,
-      questionIds: ids,
-      myStances: stances,
-      customQuestions: customQuestions.filter((q) => ids.includes(q.id)),
-    });
-    const text = buildTelegramCopyText(url, title);
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success('Link copied');
-    } catch {
-      /* clipboard can be blocked inside some webviews */
-    }
-    window.open(buildTelegramShareLink(url, 'I wanna know where u stand?'), '_blank', 'noopener');
+    await shareLink({ url: shareUrl, text: `I wanna know where u stand? (${title})` });
   };
 
   return (

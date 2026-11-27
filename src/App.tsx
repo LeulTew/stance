@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { RequireAccount } from './components/RequireAccount';
+import { forgetReturn, isStandalone, takeReturnPath } from './lib/share';
 import { Shell } from './components/Shell';
 import { HomePage } from './pages/HomePage';
 import { AccountProvider } from './store/account';
@@ -37,6 +38,26 @@ const FriendProfilePage = page(() => import('./pages/FriendProfilePage'), 'Frien
 const VerdictPage = page(() => import('./pages/VerdictPage'), 'VerdictPage');
 const CardPage = page(() => import('./pages/CardPage'), 'CardPage');
 const MePage = page(() => import('./pages/MePage'), 'MePage');
+const ShortLinkPage = page(() => import('./pages/ShortLinkPage'), 'ShortLinkPage');
+const InvitePage = page(() => import('./pages/ShortLinkPage'), 'InvitePage');
+
+/**
+ * If the phone closed the installed app while the player was sharing, it reopens on Home.
+ * This puts them back on the page they shared from. A normal return just forgets it.
+ */
+function ReturnAfterShare() {
+  const nav = useNavigate();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const path = takeReturnPath();
+    if (path && isStandalone() && pathname === '/' && path !== '/') nav(path, { replace: true });
+    const back = () => document.visibilityState === 'visible' && window.setTimeout(forgetReturn, 2000);
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
 
 export function App() {
   return (
@@ -48,6 +69,7 @@ export function App() {
           offset={{ top: 'max(16px, env(safe-area-inset-top))' }}
           toastOptions={{ style: { background: '#2b2621', border: '1.5px solid #3a332c', color: '#f4eee4', borderRadius: 16, fontFamily: 'var(--font-sans)' } }}
         />
+        <ReturnAfterShare />
         <Shell>
           <Suspense fallback={<div className="min-h-[60svh]" aria-busy="true" />}>
             <Routes>
@@ -63,6 +85,8 @@ export function App() {
                 <Route path="/verdict/:payload" element={<VerdictPage />} />
                 <Route path="/compare/:handle" element={<VerdictPage />} />
                 <Route path="/card/:id" element={<CardPage />} />
+                <Route path="/v/:code" element={<ShortLinkPage />} />
+                <Route path="/i/:handle" element={<InvitePage />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

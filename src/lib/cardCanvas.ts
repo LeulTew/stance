@@ -3,6 +3,7 @@ import type { StanceQuestion } from '../types/stance';
 import { optionArt } from './art';
 import type { CircleCard, Person } from './circleCards';
 import { capitalizePrompt, getInitials } from './format';
+import { rememberReturn } from './share';
 
 const W = 1080;
 const H = 1350;
@@ -284,6 +285,7 @@ export function downloadBlob(blob: Blob, filename: string) {
 export async function shareCardImage(blob: Blob, filename: string, text: string) {
   const file = new File([blob], filename, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
+    rememberReturn();
     await navigator.share({ files: [file], text });
     return 'shared' as const;
   }

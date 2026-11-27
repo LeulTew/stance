@@ -1,10 +1,12 @@
 import { Cancel01Icon, Image01Icon, PlusSignIcon, TelegramIcon } from '@hugeicons/core-free-icons';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Icon, PageHead, Sticker } from '../components/kit';
 import { BADGE_CHOICES, badgeArt } from '../lib/art';
-import { buildChallengeShareUrl, buildTelegramCopyText, buildTelegramShareLink } from '../lib/challenge';
+import { buildChallengeShareUrl } from '../lib/challenge';
+import { shareLink } from '../lib/share';
+import { useShortLink } from '../lib/useShortLink';
 import { useAppStore } from '../store/useAppStore';
 import { CATEGORY_ORDER, tone, TONES } from '../theme/palette';
 import type { HeatLevel, QuestionCategory, StanceQuestion } from '../types/stance';
@@ -87,29 +89,31 @@ export function CreatePage() {
     toast.success('Posted to ur friends');
   };
 
-  const share = async (q: StanceQuestion) => {
-    if (!user) {
+  // Built (and shortened) as soon as the question is made, so Share opens the sheet at once.
+  const madeUrl = useMemo(
+    () =>
+      made && user
+        ? buildChallengeShareUrl({
+            senderName: user.displayName,
+            senderHandle: user.handle,
+            senderColor: user.monogramColor,
+            deckTitle: 'Custom',
+            deckId: 'challenge',
+            questionIds: [made.id],
+            myStances: stances,
+            customQuestions: [{ ...made, customImageUrl: undefined }],
+          })
+        : null,
+    [made, user, stances]
+  );
+  const madeShareUrl = useShortLink(madeUrl);
+
+  const share = async (_q: StanceQuestion) => {
+    if (!user || !madeShareUrl) {
       nav('/auth?next=/create');
       return;
     }
-    const slim = { ...q, customImageUrl: undefined };
-    const url = buildChallengeShareUrl({
-      senderName: user.displayName,
-      senderHandle: user.handle,
-      senderColor: user.monogramColor,
-      deckTitle: 'Custom',
-      deckId: 'challenge',
-      questionIds: [q.id],
-      myStances: stances,
-      customQuestions: [slim],
-    });
-    try {
-      await navigator.clipboard.writeText(buildTelegramCopyText(url, 'Custom'));
-      toast.success('Link copied');
-    } catch {
-      /* webviews can block clipboard */
-    }
-    window.open(buildTelegramShareLink(url, 'I wanna know where u stand?'), '_blank', 'noopener');
+    await shareLink({ url: madeShareUrl, text: 'I wanna know where u stand? (Custom)' });
   };
 
   if (made) {

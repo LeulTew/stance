@@ -8,20 +8,22 @@ import { Avatar, BackButton, Empty, Icon, Sticker, Stamp } from '../components/k
 import { optionArt } from '../lib/art';
 import {
   buildChallengeShareUrl,
-  buildTelegramCopyText,
-  buildTelegramShareLink,
   decodeChallengePayload,
 } from '../lib/challenge';
 import { capitalizePrompt, formatPlural } from '../lib/format';
 import { computeComparison } from '../lib/insights';
 import { isValidCustomQuestion } from '../lib/validate';
+import { rememberReturn, shareLink } from '../lib/share';
+import { useShortLink } from '../lib/useShortLink';
 import { renderVerdictPngBlob } from '../lib/verdictCanvas';
 import { useAppStore } from '../store/useAppStore';
 import { tone } from '../theme/palette';
 import type { StanceQuestion, VerdictComparison } from '../types/stance';
 
-export function VerdictPage() {
-  const { payload, handle } = useParams();
+export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: string; backPath?: string } = {}) {
+  const params = useParams();
+  const payload = payloadOverride ?? params.payload;
+  const handle = params.handle;
   const { user, stances, friends, allQuestions, importExternalCustomQuestions, customQuestions } = useAppStore();
   const decoded = useMemo(() => (payload ? decodeChallengePayload(payload) : null), [payload]);
 
@@ -71,7 +73,7 @@ export function VerdictPage() {
 
   if (needsAnswers) {
     const ids = comparison.unansweredByMe.slice(0, 15).map((q) => q.id).join(',');
-    const back = payload ? `/verdict/${payload}` : `/compare/${handle}`;
+    const back = backPath ?? (payload ? `/verdict/${payload}` : `/compare/${handle}`);
     const art = comparison.unansweredByMe.flatMap((q) => optionArt(q)).filter((s): s is string => Boolean(s)).slice(0, 3);
     return (
       <section className="flex min-h-[80svh] flex-col justify-center pt-6">
@@ -133,6 +135,7 @@ function Verdict({
       const blob = await renderVerdictPngBlob({ myName, myHandle, myColor, comparison: c });
       const file = new File([blob], `stance-${c.targetHandle}.png`, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
+        rememberReturn();
         await navigator.share({ files: [file] });
       } else {
         const a = document.createElement('a');
@@ -148,25 +151,30 @@ function Verdict({
     }
   };
 
+  // Built (and shortened) as soon as the verdict shows, so Send back opens the sheet at once.
+  const ids = [...c.sameWavelength, ...c.instantWarZone].map((r) => r.question.id);
+  const longUrl = useMemo(
+    () =>
+      user
+        ? buildChallengeShareUrl({
+            senderName: myName,
+            senderHandle: myHandle,
+            senderColor: myColor,
+            deckTitle,
+            deckId: 'challenge',
+            questionIds: ids,
+            myStances: stances,
+            customQuestions: customQuestions.filter((q) => ids.includes(q.id)),
+          })
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user, myName, myHandle, myColor, deckTitle, ids.join(','), stances, customQuestions]
+  );
+  const shareUrl = useShortLink(longUrl);
+
   const sendBack = async () => {
-    const ids = [...c.sameWavelength, ...c.instantWarZone].map((r) => r.question.id);
-    const url = buildChallengeShareUrl({
-      senderName: myName,
-      senderHandle: myHandle,
-      senderColor: myColor,
-      deckTitle,
-      deckId: 'challenge',
-      questionIds: ids,
-      myStances: stances,
-      customQuestions: customQuestions.filter((q) => ids.includes(q.id)),
-    });
-    try {
-      await navigator.clipboard.writeText(buildTelegramCopyText(url, deckTitle));
-      toast.success('Link copied');
-    } catch {
-      /* webviews can block clipboard */
-    }
-    window.open(buildTelegramShareLink(url, 'I wanna know where u stand?'), '_blank', 'noopener');
+    if (!shareUrl) return;
+    await shareLink({ url: shareUrl, text: `I wanna know where u stand? (${deckTitle})` });
   };
 
   return (

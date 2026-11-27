@@ -267,3 +267,35 @@ describe('question images', () => {
     await expect(a.as.mutation(api.questions.push, { q: { ...base, id: 'CIMG2', customImageUrl: 'https://tracker.example/pixel.png' } })).rejects.toThrow(/breaks the rules/);
   });
 });
+
+describe('short links', () => {
+  it('stores a challenge under a 7-character code and gives the same code for the same challenge', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    const payload = 'N4IgzgxgFgpgdgFwBYgFwgEoEMB2ATAGwE8QAaEAZwFcwYBhAOxpDIHJ0B3I';
+    const code = await a.as.mutation(api.challenges.create, { payload });
+    expect(code).toMatch(/^[A-Za-z0-9]{7}$/);
+    expect(await a.as.mutation(api.challenges.create, { payload })).toBe(code);
+    expect(await b.as.query(api.challenges.get, { code })).toBe(payload);
+    expect(await b.as.query(api.challenges.get, { code: 'nope123' })).toBeNull();
+    expect(await b.as.query(api.challenges.get, { code: '../etc' })).toBeNull();
+  });
+
+  it('needs an account and refuses junk', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    await expect(t.mutation(api.challenges.create, { payload: 'abc' })).rejects.toThrow(/Sign in/);
+    await expect(t.query(api.challenges.get, { code: 'abcdefg' })).rejects.toThrow(/Sign in/);
+    await expect(a.as.mutation(api.challenges.create, { payload: '<script>' })).rejects.toThrow(/can not be shortened/);
+    await expect(a.as.mutation(api.challenges.create, { payload: 'a'.repeat(20_001) })).rejects.toThrow(/can not be shortened/);
+  });
+
+  it('limits how many links one player makes in an hour', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    for (let i = 0; i < 60; i++) await a.as.mutation(api.challenges.create, { payload: `p${i}` });
+    await expect(a.as.mutation(api.challenges.create, { payload: 'one-too-many' })).rejects.toThrow(/Too many links/);
+  });
+});
+

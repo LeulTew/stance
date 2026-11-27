@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as challenges from "../challenges.js";
 import type * as circle from "../circle.js";
 import type * as friends from "../friends.js";
 import type * as questions from "../questions.js";
@@ -25,6 +26,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  challenges: typeof challenges;
   circle: typeof circle;
   friends: typeof friends;
   questions: typeof questions;
