@@ -80,6 +80,8 @@ export function FriendProfilePage() {
 
   const playedInScope = scopedQuestions.filter((q) => Boolean(friend.stances[q.id]));
   const unplayedInScope = scopedQuestions.filter((q) => !friend.stances[q.id]);
+  const scopedFiltered = activePack !== 'all' || activeCat !== 'all';
+  const showMatchPct = c.overlapCount > 0 && (!scopedFiltered || playedInScope.length >= scopedQuestions.length);
 
   const sourceQuestions =
     filter === 'unplayed'
@@ -151,7 +153,9 @@ export function FriendProfilePage() {
             @{friend.profile.handle} · {playedInScope.length}/{scopedQuestions.length} played · {formatPlural(c.overlapCount, 'shared')}
           </p>
         </div>
-        <span className="poster tnum shrink-0 text-5xl text-volt">{c.overlapCount ? `${c.matchPercent}%` : '?'}</span>
+        <span className={`poster tnum shrink-0 text-5xl ${showMatchPct ? 'text-volt' : 'text-dust'}`}>
+          {showMatchPct ? `${c.matchPercent}%` : '?'}
+        </span>
       </header>
 
       <div className="mt-5 space-y-2.5">

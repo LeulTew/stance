@@ -81,6 +81,8 @@ export function FriendsPage() {
     if (authState === 'signedIn' && sync.online) void refreshCircle();
   }, [authState, sync.online, refreshCircle]);
 
+  const scopedFiltered = activePack !== 'all' || activeCat !== 'all';
+
   const circle = useMemo(
     () =>
       acceptedFriends
@@ -95,10 +97,16 @@ export function FriendsPage() {
             focusQuestionIds: scopedIds,
           });
           const answeredInScope = scopedQuestions.filter((q) => Boolean(f.stances[q.id])).length;
-          return { f, pct: c.overlapCount ? c.matchPercent : null, shared: c.overlapCount, answeredInScope };
+          const fullScope = !scopedFiltered || answeredInScope >= scopedQuestions.length;
+          return {
+            f,
+            pct: c.overlapCount && fullScope ? c.matchPercent : null,
+            shared: c.overlapCount,
+            answeredInScope,
+          };
         })
         .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1) || b.shared - a.shared || b.answeredInScope - a.answeredInScope),
-    [acceptedFriends, stances, allQuestions, scopedIds, scopedQuestions]
+    [acceptedFriends, stances, allQuestions, scopedIds, scopedQuestions, scopedFiltered]
   );
   // The search box only shows for big circles; ignore a leftover search once it is gone.
   const q = circle.length > 6 ? query.trim().toLowerCase().replace(/^@/, '') : '';
@@ -236,7 +244,13 @@ export function FriendsPage() {
                         </span>
                         <span className={`poster tnum shrink-0 text-4xl ${matchTone(pct)}`}>
                           {pct === null ? '?' : `${pct}%`}
-                          <span className="sr-only">{pct === null ? ' no shared picks yet' : ' match'}</span>
+                          <span className="sr-only">
+                            {pct === null
+                              ? shared > 0
+                                ? ' finish filter to unlock percentage'
+                                : ' no shared picks yet'
+                              : ' match'}
+                          </span>
                         </span>
                         <Icon icon={ArrowRight01Icon} size={18} />
                       </Link>
@@ -246,7 +260,9 @@ export function FriendsPage() {
                 {shown.length === 0 && <li className="py-6 text-center text-dust">No friend matches “{query}”.</li>}
               </ul>
               <p className="mt-4 text-center text-sm text-dust">
-                % is how often u pick the same side on shared questions{activePack === 'all' && activeCat === 'all' ? '.' : ' in this filter.'}
+                {scopedFiltered
+                  ? '% unlocks once they finish every question in this filter.'
+                  : '% is how often u pick the same side on shared questions.'}
               </p>
             </>
           )}

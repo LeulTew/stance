@@ -1,4 +1,6 @@
-import type { StanceQuestion } from '../types/stance';
+import { CATEGORY_ORDER } from '../theme/palette';
+import type { CuratedPack, FriendRecord, StanceQuestion, VerdictComparison } from '../types/stance';
+import { computeComparison } from './insights';
 
 export interface PlayNavigationState {
   /** Stack of visited question indices; top equals questions.length when the deck is finished. */
@@ -63,4 +65,64 @@ export function currentPlayIndex(state: PlayNavigationState): number {
 
 export function canRewindPlay(state: PlayNavigationState): boolean {
   return state.history.length > 1;
+}
+
+/**
+ * Selects top accepted friends who have completed every card in `questions` (`ids`) and share
+ * at least one pick, hiding partial overlap (such as Quick 15 cards inside a category deck)
+ * so incomplete progress never shows a misleading percentage.
+ */
+export function selectDeckDoneMatches({
+  friends,
+  myStances,
+  questionPool,
+  questions,
+  limit = 3,
+}: {
+  friends: ReadonlyArray<FriendRecord>;
+  myStances: Readonly<Record<string, string>>;
+  questionPool: ReadonlyArray<StanceQuestion>;
+  questions: ReadonlyArray<StanceQuestion>;
+  limit?: number;
+}): Array<{ f: FriendRecord; c: VerdictComparison }> {
+  if (questions.length === 0) return [];
+  const ids = questions.map((q) => q.id);
+  const pool = [...questionPool];
+
+  return friends
+    .filter((f) => f.status === 'accepted' && ids.every((id) => Boolean(f.stances[id])))
+    .map((f) => ({
+      f,
+      c: computeComparison({
+        myStances,
+        targetName: f.profile.displayName,
+        targetHandle: f.profile.handle,
+        targetColor: f.profile.monogramColor,
+        targetStances: f.stances,
+        questionPool: pool,
+        focusQuestionIds: ids,
+      }),
+    }))
+    .filter((m) => m.c.overlapCount > 0)
+    .sort((a, b) => b.c.matchPercent - a.c.matchPercent)
+    .slice(0, limit);
+}
+
+/** Routes from a finished deck's match row to the friend breakdown matching that deck scope. */
+export function deckComparePath(
+  deckId: string,
+  deckTitle: string,
+  handle: string,
+  packs: ReadonlyArray<Pick<CuratedPack, 'id'>>
+): string {
+  if (packs.some((p) => p.id === deckId)) {
+    return `/friends/${handle}?pack=${encodeURIComponent(deckId)}`;
+  }
+  if (deckId === 'friends-custom') {
+    return `/friends/${handle}?pack=custom`;
+  }
+  if (deckId.startsWith('cat-') || (CATEGORY_ORDER as readonly string[]).includes(deckTitle)) {
+    return `/friends/${handle}?cat=${encodeURIComponent(deckTitle)}`;
+  }
+  return `/compare/${handle}`;
 }

@@ -9,13 +9,14 @@ import { buildChallengeShareUrl } from '../lib/challenge';
 import { shareLink } from '../lib/share';
 import { useShortLink } from '../lib/useShortLink';
 import { capitalizePrompt } from '../lib/format';
-import { computeComparison } from '../lib/insights';
 import {
   advancePlayNavigation,
   canRewindPlay,
   createPlayNavigation,
   currentPlayIndex,
+  deckComparePath,
   rewindPlayNavigation,
+  selectDeckDoneMatches,
 } from '../lib/playDeck';
 import { useAppStore } from '../store/useAppStore';
 import { tone } from '../theme/palette';
@@ -422,7 +423,7 @@ function DeckDone({
   questions: StanceQuestion[];
   thenUrl: string | null;
 }) {
-  const { user, stances, friends, allQuestions, customQuestions } = useAppStore();
+  const { user, stances, friends, packs, allQuestions, customQuestions } = useAppStore();
   const nav = useNavigate();
   const answered = questions.filter((q) => stances[q.id]);
   const ids = questions.map((q) => q.id);
@@ -436,25 +437,13 @@ function DeckDone({
 
   const matches = useMemo(
     () =>
-      friends
-        .filter((f) => f.status === 'accepted')
-        .map((f) => ({
-          f,
-          c: computeComparison({
-            myStances: stances,
-            targetName: f.profile.displayName,
-            targetHandle: f.profile.handle,
-            targetColor: f.profile.monogramColor,
-            targetStances: f.stances,
-            questionPool: allQuestions,
-            focusQuestionIds: ids,
-          }),
-        }))
-        .filter((m) => m.c.overlapCount > 0)
-        .sort((a, b) => b.c.matchPercent - a.c.matchPercent)
-        .slice(0, 3),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [friends, stances, allQuestions]
+      selectDeckDoneMatches({
+        friends,
+        myStances: stances,
+        questionPool: allQuestions,
+        questions,
+      }),
+    [friends, stances, allQuestions, questions]
   );
 
   const stickers = answered
@@ -520,7 +509,7 @@ function DeckDone({
               {matches.map(({ f, c }) => (
                 <li key={f.profile.id}>
                   <Link
-                    to={`/compare/${f.profile.handle}`}
+                    to={deckComparePath(deckId, title, f.profile.handle, packs)}
                     className="flex min-h-14 items-center gap-3 rounded-[18px] bg-ink px-3 text-bone active:scale-[0.98]"
                   >
                     <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} size={36} />

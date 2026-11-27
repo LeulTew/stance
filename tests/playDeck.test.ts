@@ -6,9 +6,11 @@ import {
   canRewindPlay,
   createPlayNavigation,
   currentPlayIndex,
+  deckComparePath,
   rewindPlayNavigation,
+  selectDeckDoneMatches,
 } from '../src/lib/playDeck';
-import type { CuratedPack, StanceQuestion } from '../types/stance';
+import type { CuratedPack, FriendRecord, StanceQuestion } from '../types/stance';
 
 const packs = packsData as CuratedPack[];
 const allQuestions = questionsData as StanceQuestion[];
@@ -84,5 +86,42 @@ describe('playDeck navigation auto-skip', () => {
 
     nav = advancePlayNavigation(nav, quickQs, stances);
     expect(currentPlayIndex(nav)).toBe(1);
+  });
+
+  it('hides friends on DeckDone when they have not played the full category or pack', () => {
+    const quick = packs.find((p) => p.id === 'quick-15')!;
+    const animeQs = allQuestions.filter((q) => q.category === 'Anime & Cartoons');
+    const myStances = Object.fromEntries(animeQs.map((q) => [q.id, q.options[0]]));
+
+    // Quick-15-only friend shares only Q014 out of 12 Anime & Cartoons cards -> must NOT appear at 100%.
+    const quickOnlyFriend: FriendRecord = {
+      status: 'accepted',
+      profile: { id: 'u1', handle: 'sam', displayName: 'Sam', monogramColor: '#5CA8FF', createdAt: '2026-01-01' },
+      stances: Object.fromEntries(quick.questionIds.map((id) => [id, byId.get(id)!.options[0]])),
+    };
+
+    // Friend who completed all 12 Anime & Cartoons cards (agreeing on 9/12 -> 75%) MUST appear.
+    const animeFinisher: FriendRecord = {
+      status: 'accepted',
+      profile: { id: 'u2', handle: 'lee', displayName: 'Lee', monogramColor: '#D6F84A', createdAt: '2026-01-01' },
+      stances: Object.fromEntries(
+        animeQs.map((q, i) => [q.id, i < 9 ? q.options[0] : (q.options[1] ?? q.options[0])])
+      ),
+    };
+
+    const matches = selectDeckDoneMatches({
+      friends: [quickOnlyFriend, animeFinisher],
+      myStances,
+      questionPool: allQuestions,
+      questions: animeQs,
+    });
+
+    expect(matches.map((m) => m.f.profile.handle)).toEqual(['lee']);
+    expect(matches[0].c.matchPercent).toBe(75);
+
+    expect(deckComparePath('cat-anime', 'Anime & Cartoons', 'lee', packs)).toBe('/friends/lee?cat=Anime%20%26%20Cartoons');
+    expect(deckComparePath('closest-friends', 'Closest Friends', 'lee', packs)).toBe('/friends/lee?pack=closest-friends');
+    expect(deckComparePath('friends-custom', 'Friend Questions', 'lee', packs)).toBe('/friends/lee?pack=custom');
+    expect(deckComparePath('all-106', 'All 106', 'lee', packs)).toBe('/compare/lee');
   });
 });
