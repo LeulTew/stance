@@ -1,18 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { FriendFilterBar } from '../components/FriendFilterBar';
 import { Avatar, BackButton, Empty } from '../components/kit';
 import { MIN_SHARED } from '../lib/circleCards';
 import { formatPlural } from '../lib/format';
-import {
-  buildCategoryScopes,
-  buildPackScopes,
-  normalizeCategoryFilter,
-  normalizePackFilter,
-  questionsInPack,
-  type CategoryFilterId,
-  type PackFilterId,
-} from '../lib/friendFilters';
+import { resolveFriendScope, type CategoryFilterId, type PackFilterId } from '../lib/friendFilters';
 import { computeComparison } from '../lib/insights';
 import { useAppStore } from '../store/useAppStore';
 import { CATEGORY_ORDER, tone } from '../theme/palette';
@@ -33,20 +26,20 @@ export function FriendProfilePage() {
   }, [authState, sync.online, refreshCircle]);
 
   const friend = friends.find((f) => f.profile.handle === handle && f.status === 'accepted');
+  const pairStanceSets = useMemo(() => (friend ? [stances, friend.stances] : [stances]), [stances, friend]);
 
-  const packScopes = useMemo(() => buildPackScopes(packs, allQuestions, customQuestions), [packs, allQuestions, customQuestions]);
-  const activePack = normalizePackFilter(params.get('pack'), packScopes);
-  const packQuestions = useMemo(
-    () => questionsInPack(activePack, packs, allQuestions, customQuestions),
-    [activePack, packs, allQuestions, customQuestions]
+  const { packScopes, activePack, categoryScopes, activeCat, scopedQuestions, scopedIds } = useMemo(
+    () =>
+      resolveFriendScope({
+        rawPack: params.get('pack'),
+        rawCat: params.get('cat'),
+        packs,
+        allQuestions,
+        customQuestions,
+        stanceSets: pairStanceSets,
+      }),
+    [params, packs, allQuestions, customQuestions, pairStanceSets]
   );
-  const categoryScopes = useMemo(() => buildCategoryScopes(packQuestions), [packQuestions]);
-  const activeCat = normalizeCategoryFilter(params.get('cat'), categoryScopes);
-  const scopedQuestions = useMemo(
-    () => (activeCat === 'all' ? packQuestions : (categoryScopes.find((s) => s.id === activeCat)?.questions ?? packQuestions)),
-    [activeCat, categoryScopes, packQuestions]
-  );
-  const scopedIds = useMemo(() => scopedQuestions.map((q) => q.id), [scopedQuestions]);
 
   const setScope = (nextPack: PackFilterId, nextCat: CategoryFilterId) => {
     const next = new URLSearchParams();
@@ -119,6 +112,13 @@ export function FriendProfilePage() {
   const backSuffix = location.search;
   const missingIds = c.unansweredByMe.slice(0, 15).map((q) => q.id).join(',');
 
+  const formatScopedLabel = (label: string, questionIds: string[]) => {
+    const theirs = questionIds.filter((id) => Boolean(friend.stances[id])).length;
+    if (theirs > 0) return `${label} (${theirs}/${questionIds.length})`;
+    const mine = questionIds.filter((id) => Boolean(stances[id])).length;
+    return `${label} (0/${questionIds.length} · u ${mine})`;
+  };
+
   return (
     <div>
       <div className="flex items-center justify-between gap-2 pb-4">
@@ -154,54 +154,22 @@ export function FriendProfilePage() {
         <span className="poster tnum shrink-0 text-5xl text-volt">{c.overlapCount ? `${c.matchPercent}%` : '?'}</span>
       </header>
 
-      <div className="mt-5 space-y-2">
-        <div role="tablist" aria-label="Filter by pack" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5">
-          {packScopes.map((s) => {
-            const count = s.questionIds.filter((id) => Boolean(friend.stances[id])).length;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                role="tab"
-                aria-selected={activePack === s.id}
-                onClick={() => setScope(s.id, 'all')}
-                className="chip tnum"
-              >
-                <span>{s.label}</span>
-                <span className="font-mono text-xs opacity-70">
-                  {count}/{s.questionIds.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div role="tablist" aria-label="Filter by category" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5">
-          {categoryScopes.map((s) => {
-            const count = s.questions.filter((q) => Boolean(friend.stances[q.id])).length;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                role="tab"
-                aria-selected={activeCat === s.id}
-                onClick={() => setScope(activePack, s.id)}
-                className="chip tnum"
-              >
-                {s.color && <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: s.color }} aria-hidden="true" />}
-                <span>{s.label}</span>
-                <span className="font-mono text-xs opacity-70">
-                  {count}/{s.questions.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      <div className="mt-5 space-y-2.5">
+        <FriendFilterBar
+          packScopes={packScopes}
+          activePack={activePack}
+          categoryScopes={categoryScopes}
+          activeCat={activeCat}
+          onPackChange={(nextPack) => setScope(nextPack, 'all')}
+          onCategoryChange={(nextCat) => setScope(activePack, nextCat)}
+          formatPackLabel={(s) => formatScopedLabel(s.label, s.questionIds)}
+          formatCategoryLabel={(s) => formatScopedLabel(s.label, s.questions.map((q) => q.id))}
+        />
 
         <div role="tablist" aria-label="Filter picks" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {(
             [
-              ['all', 'All'],
+              ['all', activePack === 'all' ? `Picked ${playedInScope.length}` : `In pack ${scopedQuestions.length}`],
               ['same', `Same ${c.sameWavelength.length}`],
               ['war', `War zone ${c.instantWarZone.length}`],
               ['unplayed', `Not yet ${unplayedInScope.length}`],
