@@ -33,6 +33,7 @@ interface AppContextValue {
   friends: FriendRecord[];
   sync: SyncStatus;
   syncNow: () => Promise<void>;
+  refreshCircle: () => Promise<void>;
   /** False when the pick could not be saved (too long or empty). */
   setStance: (questionId: string, choice: string) => boolean;
   clearStance: (questionId: string) => void;
@@ -262,6 +263,10 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   const setStance = useCallback((questionId: string, choice: string) => engine.setStance(questionId, choice), [engine]);
   const clearStance = useCallback((questionId: string) => void engine.setStance(questionId, null), [engine]);
   const syncNow = useCallback(() => engine.syncNow(), [engine]);
+  const refreshCircle = useCallback(async () => {
+    if (engine.pendingCount() > 0) await engine.push();
+    await engine.pull();
+  }, [engine]);
 
   const isHandleAvailable = useCallback(async (handle: string) => {
     const acc = accountRef.current;
@@ -461,6 +466,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     friends,
     sync: engineState.status,
     syncNow,
+    refreshCircle,
     setStance,
     clearStance,
     isHandleAvailable,

@@ -3,7 +3,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Avatar, Empty, Icon, PageHead } from '../components/kit';
-import { formatPlural, sanitizeHandle } from '../lib/format';
+import { sanitizeHandle } from '../lib/format';
+import {
+  buildCategoryScopes,
+  buildPackScopes,
+  normalizeCategoryFilter,
+  normalizePackFilter,
+  questionsInPack,
+  type CategoryFilterId,
+  type PackFilterId,
+} from '../lib/friendFilters';
 import { computeComparison } from '../lib/insights';
 import { shareLink } from '../lib/share';
 import { useAppStore } from '../store/useAppStore';
@@ -33,7 +42,7 @@ function PersonRow({ f, sub, children }: { f: FriendRecord; sub: string; childre
 }
 
 export function FriendsPage() {
-  const { user, friends, stances, allQuestions, addFriendByHandle, acceptFriend, declineFriend, removeFriend } = useAppStore();
+  const { user, authState, sync, friends, stances, packs, allQuestions, customQuestions, refreshCircle, addFriendByHandle, acceptFriend, declineFriend, removeFriend } = useAppStore();
   const [params, setParams] = useSearchParams();
   const invitedBy = sanitizeHandle(params.get('add') ?? '');
   const incoming = friends.filter((f) => f.status === 'pending_incoming');
@@ -41,7 +50,28 @@ export function FriendsPage() {
   const raw = params.get('tab');
   const requested: Tab | null = raw === 'circle' || raw === 'requests' || raw === 'add' ? raw : null;
   const tab: Tab = requested ?? (invitedBy ? 'add' : incoming.length ? 'requests' : 'circle');
+
+  const packScopes = useMemo(() => buildPackScopes(packs, allQuestions, customQuestions), [packs, allQuestions, customQuestions]);
+  const activePack = normalizePackFilter(params.get('pack'), packScopes);
+  const packQuestions = useMemo(
+    () => questionsInPack(activePack, packs, allQuestions, customQuestions),
+    [activePack, packs, allQuestions, customQuestions]
+  );
+  const categoryScopes = useMemo(() => buildCategoryScopes(packQuestions), [packQuestions]);
+  const activeCat = normalizeCategoryFilter(params.get('cat'), categoryScopes);
+  const scopedQuestions = useMemo(
+    () => (activeCat === 'all' ? packQuestions : (categoryScopes.find((s) => s.id === activeCat)?.questions ?? packQuestions)),
+    [activeCat, categoryScopes, packQuestions]
+  );
+  const scopedIds = useMemo(() => scopedQuestions.map((q) => q.id), [scopedQuestions]);
+
   const setTab = (t: Tab) => setParams(new URLSearchParams({ tab: t }), { replace: true });
+  const setScope = (nextPack: PackFilterId, nextCat: CategoryFilterId) => {
+    const next = new URLSearchParams({ tab: 'circle' });
+    if (nextPack !== 'all') next.set('pack', nextPack);
+    if (nextCat !== 'all') next.set('cat', nextCat);
+    setParams(next, { replace: true });
+  };
 
   const [handle, setHandle] = useState(invitedBy);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +82,10 @@ export function FriendsPage() {
   useEffect(() => {
     if (invitedBy) setHandle(invitedBy);
   }, [invitedBy]);
+
+  useEffect(() => {
+    if (authState === 'signedIn' && sync.online) void refreshCircle();
+  }, [authState, sync.online, refreshCircle]);
 
   const circle = useMemo(
     () =>
@@ -65,11 +99,13 @@ export function FriendsPage() {
             targetColor: f.profile.monogramColor,
             targetStances: f.stances,
             questionPool: allQuestions,
+            focusQuestionIds: scopedIds,
           });
-          return { f, pct: c.overlapCount ? c.matchPercent : null, answered: Object.keys(f.stances).length };
+          const answeredInScope = scopedQuestions.filter((q) => Boolean(f.stances[q.id])).length;
+          return { f, pct: c.overlapCount ? c.matchPercent : null, shared: c.overlapCount, answeredInScope };
         })
-        .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1)),
-    [friends, stances, allQuestions]
+        .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1) || b.shared - a.shared || b.answeredInScope - a.answeredInScope),
+    [friends, stances, allQuestions, scopedIds, scopedQuestions]
   );
   // The search box only shows for big circles; ignore a leftover search once it is gone.
   const q = circle.length > 6 ? query.trim().toLowerCase().replace(/^@/, '') : '';
@@ -177,28 +213,68 @@ export function FriendsPage() {
                   <input className="field pl-11" placeholder="Find a friend" value={query} onChange={(e) => setQuery(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
                 </label>
               )}
+              <div className="mb-4 space-y-2">
+                <div role="tablist" aria-label="Filter circle by pack" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5">
+                  {packScopes.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activePack === s.id}
+                      onClick={() => setScope(s.id, 'all')}
+                      className="chip tnum"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+                <div role="tablist" aria-label="Filter circle by category" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5">
+                  {categoryScopes.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeCat === s.id}
+                      onClick={() => setScope(activePack, s.id)}
+                      className="chip tnum"
+                    >
+                      {s.color && <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: s.color }} aria-hidden="true" />}
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <ul className="space-y-2">
-                {shown.map(({ f, pct, answered }) => (
-                  <li key={f.profile.id}>
-                    <Link to={`/friends/${f.profile.handle}`} className="lift flex min-h-[76px] items-center gap-3 rounded-[22px] bg-ink-2 px-3 py-3">
-                      <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} size={48} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{f.profile.displayName}</span>
-                        <span className="tnum block truncate text-sm text-dust">
-                          @{f.profile.handle} · {formatPlural(answered, 'pick')}
+                {shown.map(({ f, pct, shared, answeredInScope }) => {
+                  const nextQuery = new URLSearchParams();
+                  if (activePack !== 'all') nextQuery.set('pack', activePack);
+                  if (activeCat !== 'all') nextQuery.set('cat', activeCat);
+                  const suffix = nextQuery.toString() ? `?${nextQuery.toString()}` : '';
+                  return (
+                    <li key={f.profile.id}>
+                      <Link to={`/friends/${f.profile.handle}${suffix}`} className="lift flex min-h-[76px] items-center gap-3 rounded-[22px] bg-ink-2 px-3 py-3">
+                        <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} size={48} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold">{f.profile.displayName}</span>
+                          <span className="tnum block truncate text-sm text-dust">
+                            @{f.profile.handle} · {shared > 0 ? `${shared} shared · ` : ''}
+                            {answeredInScope}/{scopedQuestions.length} played
+                          </span>
                         </span>
-                      </span>
-                      <span className={`poster tnum shrink-0 text-4xl ${matchTone(pct)}`}>
-                        {pct === null ? '?' : `${pct}%`}
-                        <span className="sr-only">{pct === null ? ' no shared picks yet' : ' match'}</span>
-                      </span>
-                      <Icon icon={ArrowRight01Icon} size={18} />
-                    </Link>
-                  </li>
-                ))}
+                        <span className={`poster tnum shrink-0 text-4xl ${matchTone(pct)}`}>
+                          {pct === null ? '?' : `${pct}%`}
+                          <span className="sr-only">{pct === null ? ' no shared picks yet' : ' match'}</span>
+                        </span>
+                        <Icon icon={ArrowRight01Icon} size={18} />
+                      </Link>
+                    </li>
+                  );
+                })}
                 {shown.length === 0 && <li className="py-6 text-center text-dust">No friend matches “{query}”.</li>}
               </ul>
-              <p className="mt-4 text-center text-sm text-dust">% is how often u pick the same side on questions u both answered.</p>
+              <p className="mt-4 text-center text-sm text-dust">
+                % is how often u pick the same side on shared questions{activePack === 'all' && activeCat === 'all' ? '.' : ' in this filter.'}
+              </p>
             </>
           )}
         </section>

@@ -5,83 +5,538 @@ import {
   SparklesIcon,
   UserGroupIcon,
 } from '@hugeicons/core-free-icons';
-import { motion } from 'motion/react';
-import { useEffect, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { closestNavTarget, navDragTargetAt, navGestureIntent, navTargetAt } from '../lib/navGesture';
+import {
+  constrainLensPose,
+  createInstantLensMotion,
+  dynamicDragLensPose,
+  heldLensPose,
+  lensCornerRadius,
+  type LensBounds,
+  type LensPose,
+  type NavLensMotion,
+} from '../lib/navLensMotion';
+import { createNavLensMotion } from '../lib/navLensSpring';
 import { useAppStore } from '../store/useAppStore';
 import { InstallPrompt, useKeyboardOpen } from './InstallPrompt';
 import { Icon } from './kit';
 
 const TABS = [
-  { to: '/', label: 'Decks', icon: Home09Icon },
-  { to: '/discover', label: 'Did u know', icon: SparklesIcon },
-  { to: 'PLAY', label: 'Play', icon: GameController03Icon },
-  { to: '/friends', label: 'Friends', icon: UserGroupIcon },
-  { to: '/create', label: 'Create', icon: PlusSignIcon },
+  { to: '/', label: 'Decks', icon: Home09Icon, navIndex: 0 },
+  { to: '/discover', label: 'Did u know', icon: SparklesIcon, navIndex: 1 },
+  { to: 'PLAY', label: 'Play', icon: GameController03Icon, navIndex: -1 },
+  { to: '/friends', label: 'Friends', icon: UserGroupIcon, navIndex: 2 },
+  { to: '/create', label: 'Create', icon: PlusSignIcon, navIndex: 3 },
 ] as const;
 
-function Dock() {
+const NAV_TABS = TABS.filter((t): t is Exclude<(typeof TABS)[number], { to: 'PLAY' }> => t.to !== 'PLAY');
+
+type Target = DOMRect & { index: number; pose: LensPose };
+type Geometry = {
+  originX: number;
+  originY: number;
+  targets: Target[];
+  width: number;
+  height: number;
+  bounds: LensBounds;
+  dock: DOMRect;
+  centerObstacle: DOMRect | null;
+};
+type Gesture = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  previousX: number;
+  previousTime: number;
+  velocity: number;
+  dragging: boolean;
+  layout: Geometry;
+  rest: LensPose;
+  held: LensPose;
+};
+
+function measureDock(dock: HTMLElement): Geometry | null {
+  const bar = dock.getBoundingClientRect();
+  const originX = bar.left + dock.clientLeft;
+  const originY = bar.top + dock.clientTop;
+  const targets = Array.from(dock.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')).map((link, index) => {
+    const rect = link.getBoundingClientRect();
+    return Object.assign(rect, {
+      index,
+      pose: {
+        x: rect.left - originX + rect.width / 2,
+        y: rect.top - originY + rect.height / 2,
+        width: rect.width,
+        height: rect.height,
+      },
+    });
+  });
+  if (targets.length === 0 || dock.clientWidth === 0 || dock.clientHeight === 0) return null;
+  const centerObstacle = dock.querySelector<HTMLElement>('[data-nav-center]')?.getBoundingClientRect() ?? null;
+  return {
+    originX,
+    originY,
+    targets,
+    width: targets[0].width,
+    height: targets[0].height,
+    dock: bar,
+    centerObstacle,
+    bounds: {
+      left: 2,
+      top: 0.5,
+      right: Math.max(2, dock.clientWidth - 2),
+      bottom: Math.max(0.5, dock.clientHeight - 0.5),
+    },
+  };
+}
+
+function sameGeometry(before: Geometry | null, after: Geometry | null): boolean {
+  if (!before || !after) return before === after;
+  if (before.originX !== after.originX || before.originY !== after.originY) return false;
+  const prev = [before.bounds, before.dock, ...(before.centerObstacle ? [before.centerObstacle] : []), ...before.targets];
+  const next = [after.bounds, after.dock, ...(after.centerObstacle ? [after.centerObstacle] : []), ...after.targets];
+  return (
+    prev.length === next.length &&
+    prev.every((b, i) => {
+      const c = next[i];
+      return c !== undefined && b.left === c.left && b.right === c.right && b.top === c.top && b.bottom === c.bottom;
+    })
+  );
+}
+
+function draggedPose(current: Gesture, x: number, velocity = current.velocity): LensPose {
+  const { targets, originX } = current.layout;
+  const dynamic = dynamicDragLensPose(current.rest, current.held, velocity);
+  return {
+    ...dynamic,
+    x: Math.max(targets[0].pose.x - 4, Math.min(targets[targets.length - 1].pose.x + 4, x - originX)),
+  };
+}
+
+function dragTarget(current: Gesture, x: number, y: number): number | null {
+  const layout = current.layout;
+  const pose = constrainLensPose(draggedPose(current, x), layout.bounds);
+  return navDragTargetAt(
+    layout.targets,
+    x,
+    y,
+    {
+      left: layout.originX + pose.x - pose.width / 2,
+      right: layout.originX + pose.x + pose.width / 2,
+      top: layout.originY + pose.y - pose.height / 2,
+      bottom: layout.originY + pose.y + pose.height / 2,
+    },
+    layout.dock,
+    layout.centerObstacle
+  );
+}
+
+function DockBar() {
   const { pathname } = useLocation();
+  const routerNavigate = useNavigate();
   const { packs, stances, friends } = useAppStore();
   const requests = friends.filter((f) => f.status === 'pending_incoming').length;
-  const keyboard = useKeyboardOpen();
   const nextDeck = packs.find((p) => p.questionIds.some((id) => !stances[id]))?.id ?? 'all-106';
   const active = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
+  const selectedIndex = NAV_TABS.findIndex((t) => active(t.to));
 
-  if (keyboard) return null;
+  const dockRef = useRef<HTMLDivElement>(null);
+  const lensRef = useRef<HTMLSpanElement>(null);
+  const motion = useRef<NavLensMotion | null>(null);
+  const observer = useRef<ResizeObserver | null>(null);
+  const geometry = useRef<Geometry | null>(null);
+  const reduced = useRef(false);
+  const gesture = useRef<Gesture | null>(null);
+  const frame = useRef(0);
+  const stopTimer = useRef(0);
+  const suppressClickUntil = useRef(0);
+  const cancelledPress = useRef(false);
+  const selection = useRef(selectedIndex);
+
+  const applyGeometry = useCallback((layout: Geometry | null, lens: HTMLSpanElement) => {
+    const changed = !sameGeometry(geometry.current, layout);
+    if (changed) {
+      geometry.current = layout;
+      if (layout) {
+        lens.style.width = `${layout.width}px`;
+        lens.style.height = `${layout.height}px`;
+      }
+    }
+    return changed;
+  }, []);
+
+  const finishGesture = useCallback(() => {
+    const dock = dockRef.current;
+    const current = gesture.current;
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    window.clearTimeout(stopTimer.current);
+    stopTimer.current = 0;
+    gesture.current = null;
+    if (current?.dragging) suppressClickUntil.current = performance.now() + 500;
+    if (dock) {
+      if (current && dock.hasPointerCapture?.(current.pointerId)) dock.releasePointerCapture(current.pointerId);
+      delete dock.dataset.scrubbing;
+      delete dock.dataset.pressed;
+    }
+    return current;
+  }, []);
+
+  const settle = useCallback((index: number, options: { immediate?: boolean; pulse?: boolean; releaseVelocity?: number } = {}) => {
+    const lens = lensRef.current;
+    const layout = geometry.current;
+    const controller = motion.current;
+    if (!lens || !layout || !controller) return;
+    const pose = layout.targets[index]?.pose;
+    const wasHidden = lens.hidden;
+    lens.hidden = !pose;
+    if (!pose) {
+      controller.jump(layout.targets[0].pose);
+      return;
+    }
+    if (reduced.current || options.immediate || wasHidden) controller.jump(pose);
+    else controller.settle(pose, options);
+  }, []);
+
+  const restoreSelection = useCallback(
+    (immediate = false) => {
+      const dock = dockRef.current;
+      if (dock) delete dock.dataset.preview;
+      settle(selection.current, { immediate });
+    },
+    [settle]
+  );
+
+  const cancel = useCallback(
+    (immediate = false) => {
+      if (finishGesture()) cancelledPress.current = true;
+      restoreSelection(immediate);
+    },
+    [finishGesture, restoreSelection]
+  );
+
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    const lens = lensRef.current;
+    if (!dock || !lens) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reduced.current = preference.matches;
+
+    const paint = (next: LensPose) => {
+      const layout = geometry.current;
+      if (!layout) return;
+      const pose = constrainLensPose(next, layout.bounds);
+      lens.style.transform = `translate3d(${pose.x - layout.width / 2}px, ${pose.y - layout.height / 2}px, 0) scale(${pose.width / layout.width}, ${pose.height / layout.height})`;
+      lens.style.borderRadius = lensCornerRadius(pose, layout.width, layout.height);
+    };
+
+    const activity = (active: boolean) => {
+      if (active) dock.dataset.animating = 'true';
+      else delete dock.dataset.animating;
+    };
+
+    let controller: NavLensMotion = reduced.current ? createInstantLensMotion(paint) : createNavLensMotion(paint, activity);
+    motion.current = controller;
+
+    const updateLayout = () => {
+      if (dock.clientWidth === 0) {
+        cancel(true);
+        geometry.current = null;
+        lens.hidden = true;
+        return;
+      }
+      if (applyGeometry(measureDock(dock), lens)) cancel(true);
+    };
+
+    const onPreference = () => {
+      reduced.current = preference.matches;
+      const last = geometry.current?.targets[selection.current]?.pose;
+      controller.destroy();
+      controller = reduced.current ? createInstantLensMotion(paint) : createNavLensMotion(paint, activity);
+      motion.current = controller;
+      if (last && !lens.hidden) controller.jump(last);
+      cancel(true);
+    };
+    const onBlur = () => cancel(true);
+    const onVisibility = () => {
+      if (document.hidden) cancel(true);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && gesture.current) cancel();
+    };
+
+    const resize = new ResizeObserver(updateLayout);
+    resize.observe(dock);
+    observer.current = resize;
+    // Place the lens synchronously before first paint so returning from immersive routes never flashes.
+    updateLayout();
+    preference.addEventListener('change', onPreference);
+    window.addEventListener('resize', updateLayout);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('popstate', onBlur);
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      finishGesture();
+      controller.destroy();
+      motion.current = null;
+      geometry.current = null;
+      observer.current = null;
+      resize.disconnect();
+      preference.removeEventListener('change', onPreference);
+      window.removeEventListener('resize', updateLayout);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('popstate', onBlur);
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [applyGeometry, cancel, finishGesture]);
+
+  useLayoutEffect(() => {
+    selection.current = selectedIndex;
+    if (!gesture.current) restoreSelection();
+  }, [selectedIndex, pathname, restoreSelection]);
+
+  const navigate = useCallback(
+    (index: number, current?: Gesture) => {
+      const dock = dockRef.current;
+      if (dock) dock.dataset.preview = String(index);
+      settle(index, {
+        pulse: !current?.dragging,
+        releaseVelocity: current?.dragging ? current.velocity : undefined,
+      });
+      const to = NAV_TABS[index]?.to;
+      if (!to) return;
+      if (pathname === to) {
+        restoreSelection();
+        return;
+      }
+      routerNavigate(to);
+    },
+    [pathname, restoreSelection, routerNavigate, settle]
+  );
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary) {
+      cancel();
+      return;
+    }
+    cancelledPress.current = false;
+    suppressClickUntil.current = 0;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const dock = event.currentTarget;
+    if (!(event.target instanceof Element) || !event.target.closest('[data-nav-link]')) return;
+    const lens = lensRef.current;
+    if (!motion.current || !lens) return;
+    const layout = measureDock(dock);
+    if (!layout) return;
+    const index = navTargetAt(layout.targets, event.clientX, event.clientY);
+    if (index === null) return;
+    const changed = applyGeometry(layout, lens);
+    if (changed) {
+      observer.current?.unobserve(dock);
+      observer.current?.observe(dock);
+    }
+    const rest = layout.targets[index].pose;
+    const held = heldLensPose(rest);
+    gesture.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      previousX: event.clientX,
+      previousTime: event.timeStamp,
+      velocity: 0,
+      dragging: false,
+      layout,
+      rest,
+      held,
+    };
+    dock.dataset.pressed = 'true';
+    dock.dataset.preview = String(index);
+    if (lens.hidden || changed) {
+      motion.current.jump(rest);
+      lens.hidden = false;
+    }
+    if (reduced.current) motion.current.jump(rest);
+    else motion.current.hold(held);
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const current = gesture.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    if (!current.dragging) {
+      const intent = navGestureIntent(event.clientX - current.startX, event.clientY - current.startY);
+      if (intent === 'cancel') {
+        suppressClickUntil.current = performance.now() + 500;
+        cancel();
+        return;
+      }
+      if (intent === 'pending') return;
+      current.dragging = true;
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+      event.currentTarget.dataset.scrubbing = 'true';
+    }
+    event.preventDefault();
+    window.clearTimeout(stopTimer.current);
+    const elapsed = Math.max(1, event.timeStamp - current.previousTime);
+    const speed = Math.max(-2000, Math.min(2000, ((event.clientX - current.previousX) * 1000) / elapsed));
+    if (current.velocity === 0 && current.previousX === current.startX) {
+      current.velocity = speed;
+    } else {
+      current.velocity += (speed - current.velocity) * (1 - Math.exp(-elapsed / 40));
+    }
+    current.previousX = event.clientX;
+    current.previousTime = event.timeStamp;
+    current.x = event.clientX;
+    current.y = event.clientY;
+
+    stopTimer.current = window.setTimeout(() => {
+      const activeGesture = gesture.current;
+      if (!activeGesture || !activeGesture.dragging || reduced.current) return;
+      activeGesture.velocity = 0;
+      motion.current?.follow(draggedPose(activeGesture, activeGesture.x, 0), 0);
+    }, 80);
+
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const dock = dockRef.current;
+      if (!dock || gesture.current !== current) return;
+      const target = dragTarget(current, current.x, current.y);
+      const preview = target === null ? 'none' : String(target);
+      if (dock.dataset.preview !== preview) dock.dataset.preview = preview;
+      if (reduced.current) settle(target ?? selection.current, { immediate: true });
+      else motion.current?.follow(draggedPose(current, current.x), current.velocity);
+    });
+  };
+
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const current = gesture.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    if (!current.dragging) {
+      const releaseIntent = navGestureIntent(event.clientX - current.startX, event.clientY - current.startY);
+      if (releaseIntent === 'cancel') {
+        cancel();
+        return;
+      }
+      current.dragging = releaseIntent === 'drag';
+    }
+    const target = current.dragging
+      ? dragTarget(current, event.clientX, event.clientY)
+      : navTargetAt(current.layout.targets, event.clientX, event.clientY);
+    finishGesture();
+    if (current.dragging) {
+      event.preventDefault();
+      const resolved = target ?? closestNavTarget(current.layout.targets, event.clientX, current.layout.originX);
+      const idle = Math.max(0, event.timeStamp - current.previousTime);
+      current.velocity *= Math.exp(-idle / 40);
+      navigate(resolved, current);
+    } else {
+      restoreSelection();
+    }
+  };
+
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3"
       style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
     >
-      <ul className="flex h-16 w-full max-w-[440px] items-center justify-between rounded-[24px] border-[1.5px] border-line bg-ink-2 px-1.5">
-        {TABS.map((t) => {
-          if (t.to === 'PLAY') {
+      <div
+        ref={dockRef}
+        className="stance-dock pointer-events-auto relative flex h-16 w-full max-w-[440px] items-center rounded-[24px] border-[1.5px] border-line bg-ink-2 px-1.5"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={(event) => {
+          if (gesture.current?.pointerId === event.pointerId) cancel();
+        }}
+        onLostPointerCapture={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            gesture.current?.dragging &&
+            gesture.current.pointerId === event.pointerId &&
+            !event.currentTarget.hasPointerCapture?.(event.pointerId)
+          ) {
+            cancel();
+          }
+        }}
+        onClickCapture={(event) => {
+          if (event.detail !== 0 && (cancelledPress.current || performance.now() < suppressClickUntil.current)) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+      >
+        <span className="stance-dock-track" aria-hidden="true">
+          <span ref={lensRef} className="stance-dock-lens" hidden />
+        </span>
+        <ul className="relative z-10 flex w-full items-center justify-between">
+          {TABS.map((t) => {
+            if (t.to === 'PLAY') {
+              return (
+                <li key="play" data-nav-center="true" className="relative z-20 -mt-7">
+                  <Link
+                    to={`/play/${nextDeck}`}
+                    aria-label="Play next deck"
+                    tabIndex={0}
+                    draggable={false}
+                    className="grid h-[62px] w-[62px] -rotate-6 place-items-center rounded-[20px] bg-volt text-ink shadow-[0_5px_0_#8aa60b] transition-transform duration-150 active:translate-y-1 active:shadow-[0_1px_0_#8aa60b]"
+                  >
+                    <Icon icon={t.icon} size={30} stroke={2.2} />
+                  </Link>
+                </li>
+              );
+            }
+            const on = active(t.to);
             return (
-              <li key="play" className="-mt-7">
+              <li key={t.to} className="relative z-10 flex-1">
                 <Link
-                  to={`/play/${nextDeck}`}
-                  aria-label="Play next deck"
-                  className="grid h-[62px] w-[62px] -rotate-6 place-items-center rounded-[20px] bg-volt text-ink shadow-[0_5px_0_#8aa60b] transition-transform duration-150 active:translate-y-1 active:shadow-[0_1px_0_#8aa60b]"
+                  to={t.to}
+                  data-nav-link="true"
+                  data-nav-index={t.navIndex}
+                  aria-current={on ? 'page' : undefined}
+                  tabIndex={0}
+                  draggable={false}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                    event.preventDefault();
+                    navigate(t.navIndex);
+                  }}
+                  className="stance-dock-link relative mx-auto flex h-14 max-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-semibold"
                 >
-                  <Icon icon={t.icon} size={30} stroke={2.2} />
+                  <span className="stance-dock-icon relative">
+                    <Icon icon={t.icon} size={22} stroke={on ? 2.3 : 1.8} />
+                    {t.to === '/friends' && requests > 0 && (
+                      <span className="tnum absolute -right-2.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hot px-1 font-mono text-[10px] text-ink">
+                        {requests}
+                        <span className="sr-only"> friend requests</span>
+                      </span>
+                    )}
+                  </span>
+                  <span className="relative whitespace-nowrap">{t.label}</span>
                 </Link>
               </li>
             );
-          }
-          const on = active(t.to);
-          return (
-            <li key={t.to} className="flex-1">
-              <Link
-                to={t.to}
-                aria-current={on ? 'page' : undefined}
-                className={`relative mx-auto flex h-14 max-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-semibold transition-colors ${on ? 'text-bone' : 'text-dust'}`}
-              >
-                {on && (
-                  <motion.span
-                    layoutId="dock-pill"
-                    className="absolute inset-0 rounded-[18px] bg-ink-3"
-                    transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
-                  />
-                )}
-                <span className="relative">
-                  <Icon icon={t.icon} size={22} stroke={on ? 2.3 : 1.8} />
-                  {t.to === '/friends' && requests > 0 && (
-                    <span className="tnum absolute -right-2.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hot px-1 font-mono text-[10px] text-ink">
-                      {requests}
-                      <span className="sr-only"> friend requests</span>
-                    </span>
-                  )}
-                </span>
-                <span className="relative whitespace-nowrap">{t.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+          })}
+        </ul>
+      </div>
     </nav>
   );
+}
+
+function Dock() {
+  const keyboard = useKeyboardOpen();
+  if (keyboard) return null;
+  return <DockBar />;
 }
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -93,7 +548,7 @@ export function Shell({ children }: { children: ReactNode }) {
     window.scrollTo(0, 0);
   }, [pathname]);
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-volt focus:px-4 focus:py-3 focus:text-ink">
         Skip to content
       </a>
@@ -106,6 +561,6 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
       {!immersive && <InstallPrompt />}
       {!immersive && <Dock />}
-    </>
+    </MotionConfig>
   );
 }

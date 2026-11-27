@@ -248,11 +248,11 @@ function Verdict({
   );
 }
 
-export function PickRow({ q, left, right, rightName }: { q: StanceQuestion; left?: string; right: string; rightName: string }) {
+export function PickRow({ q, left, right, rightName }: { q: StanceQuestion; left?: string; right?: string; rightName: string }) {
   const arts = optionArt(q);
   const art = (c?: string) => (c ? arts[q.options.indexOf(c)] : null);
   const t = tone(q.category);
-  const same = left === right;
+  const same = Boolean(left && right && left === right);
   return (
     <li className="rounded-[22px] border-[1.5px] border-line bg-ink-2 p-3.5">
       <p className="flex items-center gap-2 text-sm text-dust">

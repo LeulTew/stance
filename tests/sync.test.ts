@@ -554,6 +554,40 @@ describe('SyncEngine', () => {
       expect(e.getState().status.pending).toBe(1); // kept; the scheduled retry is already running
     });
 
+    it('retries a failed pull automatically so updated friend picks are never dropped', async () => {
+      const server = new FakeServer();
+      let failSocial = true;
+      const flaky: Remote = {
+        ...server.remote(),
+        pullSocial: async () => {
+          if (failSocial) {
+            failSocial = false;
+            throw new Error('temporary network blip');
+          }
+          return {
+            profile: null,
+            friends: [
+              {
+                profile: { id: 'f1', handle: 'bethel', displayName: 'Bethel', monogramColor: '#5CA8FF', createdAt: '2026-11-27T00:00:00Z' },
+                status: 'accepted',
+                stances: { Q001: 'Team Iron Man', Q086: 'Solutions' },
+              },
+            ],
+            customQuestions: [],
+          };
+        },
+      };
+      const e = new SyncEngine(freshStore());
+      await e.load('u1', flaky);
+      await e.pull();
+      expect(e.getState().status.error).toBe('temporary network blip');
+      expect(e.getState().snapshot).toBeNull();
+      await vi.advanceTimersByTimeAsync(1100);
+      await e.flushDisk();
+      expect(e.getState().status.error).toBeNull();
+      expect(e.getState().snapshot?.friends[0].stances).toEqual({ Q001: 'Team Iron Man', Q086: 'Solutions' });
+    });
+
     it('works without IndexedDB, on memory', async () => {
       const store = openMemoryStore();
       const e = new SyncEngine(store);

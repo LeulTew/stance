@@ -76,7 +76,9 @@ export class SyncEngine {
   private pushAgain = false;
   private pullAgain = false;
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
+  private pullTimer: ReturnType<typeof setTimeout> | null = null;
   private retryMs = 1000;
+  private pullRetryMs = 1000;
   private state: EngineState;
   /** Server time minus device time, in ms. */
   private offset = 0;
@@ -143,6 +145,11 @@ export class SyncEngine {
    */
   async load(owner: string, remote: Remote | null) {
     const seq = ++this.loadSeq;
+    if (this.pullTimer) {
+      clearTimeout(this.pullTimer);
+      this.pullTimer = null;
+    }
+    this.pullRetryMs = 1000;
     await this.flushDisk();
     const same = owner === this.owner;
     this.owner = owner;
@@ -333,8 +340,21 @@ export class SyncEngine {
     this.emit();
   }
 
+  schedulePull(delay = 250) {
+    if (!this.remote || !this.online) return;
+    if (this.pullTimer) clearTimeout(this.pullTimer);
+    this.pullTimer = setTimeout(() => {
+      this.pullTimer = null;
+      void this.pull();
+    }, delay);
+  }
+
   /** Fetches the server copy of this player's picks, friends and questions. */
   async pull(): Promise<void> {
+    if (this.pullTimer) {
+      clearTimeout(this.pullTimer);
+      this.pullTimer = null;
+    }
     if (this.pulling) {
       this.pullAgain = true;
       return this.pulling;
@@ -399,9 +419,15 @@ export class SyncEngine {
       });
       this.status.error = null;
       this.status.lastSyncedAt = Date.now();
+      this.pullRetryMs = 1000;
     } catch (e) {
       debug('pull failed', (e as Error).message);
       this.status.error = e instanceof Error ? e.message : 'Sync failed';
+      if (this.owner === owner && this.online && this.remote === remote) {
+        const wait = this.pullRetryMs;
+        this.pullRetryMs = Math.min(this.pullRetryMs * 2, 60_000);
+        this.schedulePull(wait);
+      }
     } finally {
       this.status.syncing = false;
       this.emit();
