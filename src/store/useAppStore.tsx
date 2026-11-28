@@ -502,8 +502,14 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
 
   const deleteCustomQuestion = useCallback<AppContextValue['deleteCustomQuestion']>(
     async (questionId) => {
+      if (signedIn && canMutateServer && navigator.onLine) {
+        await engine.flushPush();
+      }
       const unsynced = engine.isCustomDirty(questionId);
       if (signedIn && !unsynced) {
+        if (!navigator.onLine) {
+          return { ok: false, error: 'Go online to delete a posted question.' };
+        }
         const acc = accountRef.current;
         if (!acc || !canMutateServer) {
           return { ok: false, error: 'Sign in online to delete this question.' };

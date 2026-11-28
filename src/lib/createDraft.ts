@@ -40,7 +40,7 @@ function sanitizeDraft(raw: unknown): CreateDraft | null {
       ? (obj.heat as HeatLevel)
       : 'Debate';
 
-  const badge = sanitizeToken(obj.badge) ?? 'fire';
+  const badge = sanitizeToken(obj.badge) ?? 'obj:fire';
   const optionArtIds = Array.isArray(obj.optionArtIds)
     ? obj.optionArtIds.slice(0, 4).map(sanitizeToken)
     : [];

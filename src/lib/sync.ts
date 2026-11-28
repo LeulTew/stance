@@ -140,6 +140,13 @@ export class SyncEngine {
     return this.disk;
   }
 
+  /** Waits for any active push (plus queued follow-up) to finish cleanly. */
+  async flushPush(): Promise<void> {
+    while (this.pushing) {
+      await this.pushing;
+    }
+  }
+
   /**
    * Loads a player's data from disk. When reloading the same player, picks made in this tab
    * while the read was running are kept if they are newer.
@@ -153,6 +160,9 @@ export class SyncEngine {
     this.pullRetryMs = 1000;
     await this.flushDisk();
     const same = owner === this.owner;
+    const knownCustomsBeforeLoad = new Set(
+      [...this.customs.values()].filter((c) => c.owner === owner).map((c) => c.question.id)
+    );
     this.owner = owner;
     this.remote = remote;
     const [stances, customs, snap, offset, persistent] = await Promise.all([
@@ -163,13 +173,17 @@ export class SyncEngine {
       this.store.persistent(),
     ]);
     if (seq !== this.loadSeq || owner !== this.owner) return;
-    // Keep anything this tab holds for this player that disk does not have yet.
+    // Keep anything added in this tab while reading disk, without resurrecting items deleted on disk.
     const merged = new Map<string, LocalStance>();
     for (const r of stances) merged.set(r.questionId, r);
     for (const r of this.rows.values()) if (r.owner === owner) merged.set(r.questionId, newer(merged.get(r.questionId), r));
     this.rows = merged;
     const mergedCustoms = new Map(customs.map((c) => [c.question.id, c]));
-    for (const c of this.customs.values()) if (c.owner === owner && !mergedCustoms.has(c.question.id)) mergedCustoms.set(c.question.id, c);
+    for (const c of this.customs.values()) {
+      if (c.owner === owner && !mergedCustoms.has(c.question.id) && !knownCustomsBeforeLoad.has(c.question.id)) {
+        mergedCustoms.set(c.question.id, c);
+      }
+    }
     this.customs = mergedCustoms;
     this.snapshot = snap ?? (same ? this.snapshot : null);
     if (typeof offset === 'number') this.offset = offset;

@@ -722,5 +722,81 @@ describe('SyncEngine', () => {
         optionArtIds: ['obj:sun', 'item:moon'],
       });
     });
+
+    it('reloadFromDisk does not resurrect a custom question deleted by another tab', async () => {
+      const store = freshStore();
+      const tabA = new SyncEngine(store);
+      const tabB = new SyncEngine(store);
+      await tabA.load('u1', null);
+      const q: StanceQuestion = {
+        id: 'CTAB1',
+        question: 'Cross tab delete',
+        category: 'Custom',
+        audienceRaw: 'Custom',
+        audienceTags: [],
+        heatLevel: 'Debate',
+        options: ['Yes', 'No'],
+        allowBoth: false,
+        allowNeither: false,
+        visualAssetConcept: '',
+        isCustom: true,
+      };
+      tabA.addCustom(q, 'mine');
+      await tabA.flushDisk();
+      await tabB.load('u1', null);
+      expect(tabB.getState().customs.map((c) => c.question.id)).toEqual(['CTAB1']);
+
+      tabA.removeLocalCustom('CTAB1');
+      await tabA.flushDisk();
+      await tabB.reloadFromDisk();
+      expect(tabB.getState().customs).toEqual([]);
+    });
+
+    it('flushPush waits for in-flight custom question uploads before checking dirty state', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      let resolvePush!: () => void;
+      const base = server.remote();
+      const slowRemote: Remote = {
+        ...base,
+        pushCustomQuestion: async (q) => {
+          await new Promise<void>((resolve) => {
+            resolvePush = resolve;
+          });
+          await base.pushCustomQuestion(q);
+        },
+      };
+      const e = new SyncEngine(store);
+      await e.load('u1', slowRemote);
+      const q: StanceQuestion = {
+        id: 'CINF1',
+        question: 'In flight push',
+        category: 'Custom',
+        audienceRaw: 'Custom',
+        audienceTags: [],
+        heatLevel: 'Debate',
+        options: ['A', 'B'],
+        allowBoth: false,
+        allowNeither: false,
+        visualAssetConcept: '',
+        isCustom: true,
+      };
+      e.addCustom(q, 'mine');
+      const pushing = e.push();
+      expect(e.isCustomDirty('CINF1')).toBe(true);
+
+      let flushed = false;
+      const waitFlush = e.flushPush().then(() => {
+        flushed = true;
+      });
+      await Promise.resolve();
+      expect(flushed).toBe(false);
+
+      resolvePush();
+      await pushing;
+      await waitFlush;
+      expect(flushed).toBe(true);
+      expect(e.isCustomDirty('CINF1')).toBe(false);
+    });
   });
 });

@@ -228,7 +228,7 @@ describe('createDraft persistence & scoping', () => {
       neither: false,
       cat: 'Custom',
       heat: 'Debate',
-      badge: 'fire',
+      badge: 'obj:fire',
       optionArtIds: ['item:pizza', null, null],
       myPick: null,
     });

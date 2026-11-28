@@ -19,6 +19,7 @@ import { buildChallengeShareUrl } from '../lib/challenge';
 import { clearCreateDraft, loadCreateDraft, saveCreateDraft } from '../lib/createDraft';
 import { CREATE_SPARKS, type CreateSpark } from '../lib/createSparks';
 import { capitalizePrompt, formatPlural } from '../lib/format';
+import { getRuntime } from '../lib/runtime';
 import { copyTextSafe, shareLink } from '../lib/share';
 import { confirmDialog } from '../lib/telegram';
 import { useShortLink } from '../lib/useShortLink';
@@ -189,6 +190,7 @@ function normalizePick(
 
 export function CreatePage() {
   const {
+    ready,
     user,
     friends,
     stances,
@@ -215,7 +217,7 @@ export function CreatePage() {
   const [neither, setNeither] = useState(() => initialDraft?.neither ?? false);
   const [cat, setCat] = useState<QuestionCategory>(() => initialDraft?.cat ?? 'Custom');
   const [heat, setHeat] = useState<HeatLevel>(() => initialDraft?.heat ?? 'Debate');
-  const [badge, setBadge] = useState(() => initialDraft?.badge ?? 'fire');
+  const [badge, setBadge] = useState(() => initialDraft?.badge ?? 'obj:fire');
   const [optionArtIds, setOptionArtIds] = useState<Array<string | null>>(() =>
     padOptionArts(initialDraft?.optionArtIds ?? [], initialDraft?.opts.length || 2)
   );
@@ -246,6 +248,11 @@ export function CreatePage() {
     );
   }, [madeId, myCustomQuestions, customQuestions, justMade]);
 
+  useEffect(() => {
+    if (!ready || !madeId || made) return;
+    setSearchParams({}, { replace: true });
+  }, [ready, madeId, made, setSearchParams]);
+
   const effectivePick = useMemo(
     () => normalizePick(myPick, opts, both, neither),
     [myPick, opts, both, neither]
@@ -256,14 +263,14 @@ export function CreatePage() {
     opts.every((o) => !o.trim()) &&
     !image &&
     optionArtIds.every((x) => !x) &&
-    badge === 'fire' &&
+    resolveArtToken(badge) === resolveArtToken('obj:fire') &&
     cat === 'Custom' &&
     heat === 'Debate' &&
     !both &&
     !neither;
 
   useEffect(() => {
-    if (madeId) return;
+    if (made) return;
     if (isBlank) {
       clearCreateDraft();
       return;
@@ -279,7 +286,7 @@ export function CreatePage() {
       optionArtIds: padOptionArts(optionArtIds, opts.length),
       myPick: effectivePick,
     });
-  }, [madeId, isBlank, text, opts, both, neither, cat, heat, badge, optionArtIds, effectivePick]);
+  }, [made, isBlank, text, opts, both, neither, cat, heat, badge, optionArtIds, effectivePick]);
 
   const normalizedArts = useMemo(() => {
     const padded = padOptionArts(optionArtIds, opts.length);
@@ -317,7 +324,7 @@ export function CreatePage() {
     setNeither(false);
     setCat('Custom');
     setHeat('Debate');
-    setBadge('fire');
+    setBadge('obj:fire');
     setOptionArtIds([null, null]);
     setMyPick(null);
     setImage(null);
@@ -335,9 +342,11 @@ export function CreatePage() {
     setNeither(false);
     setCat(spark.category);
     setHeat(spark.heatLevel);
+    setBadge('obj:fire');
     setOptionArtIds([...spark.optionArtIds]);
     setImage(null);
     setMyPick(null);
+    setArtTarget('card');
     setErrors({});
     setShowSparks(false);
   };
@@ -497,27 +506,32 @@ export function CreatePage() {
       return;
     }
     if (!stances[q.id]) {
-      toast.info('Pick ur side to share');
+      toast.info('Pick ur side');
       setSearchParams({ made: q.id }, { replace: true });
       return;
     }
+    const raw = buildChallengeShareUrl({
+      senderName: user.displayName,
+      senderHandle: user.handle,
+      senderColor: user.monogramColor,
+      deckTitle: tone(q.category).short,
+      deckId: 'challenge',
+      questionIds: [q.id],
+      myStances: stances,
+      customQuestions: [{ ...q, customImageUrl: undefined }],
+    });
+    const text = `I wanna know where u stand? (${tone(q.category).short})`;
+
+    // Awaiting network shortening before navigator.share loses iOS Safari transient activation.
+    if (!getRuntime().isTma) {
+      await shareLink({ url: raw, text });
+      return;
+    }
+
     setSharingId(q.id);
     try {
-      const raw = buildChallengeShareUrl({
-        senderName: user.displayName,
-        senderHandle: user.handle,
-        senderColor: user.monogramColor,
-        deckTitle: tone(q.category).short,
-        deckId: 'challenge',
-        questionIds: [q.id],
-        myStances: stances,
-        customQuestions: [{ ...q, customImageUrl: undefined }],
-      });
       const short = await shortenChallengeUrl(raw);
-      await shareLink({
-        url: short,
-        text: `I wanna know where u stand? (${tone(q.category).short})`,
-      });
+      await shareLink({ url: short, text });
     } finally {
       setSharingId(null);
     }
@@ -530,7 +544,7 @@ export function CreatePage() {
     setNeither(q.allowNeither);
     setCat(q.category);
     setHeat(q.heatLevel);
-    setBadge(q.visualBadgeId ?? 'fire');
+    setBadge(q.visualBadgeId ?? 'obj:fire');
     setOptionArtIds(padOptionArts(q.optionArtIds ?? [], Math.min(3, q.options.length)));
     setImage(q.customImageUrl ?? null);
     setMyPick(null);
@@ -579,7 +593,7 @@ export function CreatePage() {
         <div className="flex flex-col gap-2.5">
           {!user ? (
             <button type="button" onClick={() => void shareMade()} className="btn btn-volt">
-              Sign in to share
+              Join to share
             </button>
           ) : (
             <button
@@ -589,7 +603,7 @@ export function CreatePage() {
               className={`btn btn-volt ${!madePick ? 'opacity-50' : ''}`}
             >
               <Icon icon={TelegramIcon} />
-              {madePick ? 'Send to Telegram' : 'Pick ur side first'}
+              {madePick ? 'Send to Telegram' : 'Pick ur side'}
             </button>
           )}
 
@@ -722,7 +736,7 @@ export function CreatePage() {
                         Ur pick: {myChoice}
                       </span>
                     ) : (
-                      <span className="text-xs font-medium text-dust">Pick ur side first</span>
+                      <span className="text-xs font-medium text-dust">Pick ur side</span>
                     )}
 
                     {voters.length > 0 && (
@@ -743,7 +757,7 @@ export function CreatePage() {
                     )}
                   </div>
 
-                  <div className="mt-3 grid grid-cols-4 gap-1.5">
+                  <div className="mt-3 grid grid-cols-[1fr_1fr_1fr_44px] gap-1.5">
                     <button
                       type="button"
                       disabled={sharingId === q.id}
@@ -770,12 +784,12 @@ export function CreatePage() {
                     </button>
                     <button
                       type="button"
+                      aria-label="Delete question"
                       disabled={deletingId === q.id}
                       onClick={() => void handleDeleteAsked(q)}
-                      className="flex min-h-11 items-center justify-center gap-1 rounded-[13px] bg-ink-3 px-2 text-xs font-semibold text-hot transition-transform active:scale-95 disabled:opacity-50"
+                      className="grid min-h-11 w-11 place-items-center rounded-[13px] bg-ink-3 text-hot transition-transform active:scale-95 disabled:opacity-50"
                     >
-                      <Icon icon={Delete02Icon} size={15} />
-                      Delete
+                      <Icon icon={Delete02Icon} size={17} />
                     </button>
                   </div>
                 </article>
@@ -906,7 +920,7 @@ export function CreatePage() {
                         maxLength={SIDE_MAX}
                         value={o}
                         onChange={(e) => updateSide(i, e.target.value)}
-                        enterKeyHint="next"
+                        enterKeyHint={i === opts.length - 1 ? 'done' : 'next'}
                         placeholder={`Side ${'ABC'[i]}`}
                         aria-invalid={Boolean(errors[`o${i}`])}
                         aria-describedby={errors[`o${i}`] ? `e-o${i}` : undefined}
