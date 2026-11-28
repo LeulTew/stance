@@ -7,6 +7,7 @@ import { MIN_SHARED } from '../lib/circleCards';
 import { formatPlural } from '../lib/format';
 import { resolveFriendScope, type CategoryFilterId, type PackFilterId } from '../lib/friendFilters';
 import { computeComparison } from '../lib/insights';
+import { confirmDialog } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
 import { CATEGORY_ORDER, tone } from '../theme/palette';
 import { PickRow } from './VerdictPage';
@@ -20,6 +21,7 @@ export function FriendProfilePage() {
   const { authState, sync, friends, stances, packs, allQuestions, customQuestions, refreshCircle, removeFriend } = useAppStore();
   const nav = useNavigate();
   const [filter, setFilter] = useState<Filter>('all');
+  const [removing, setRemoving] = useState(false);
 
   useEffect(() => {
     if (authState === 'signedIn' && sync.online) void refreshCircle();
@@ -227,17 +229,23 @@ export function FriendProfilePage() {
 
       <button
         type="button"
+        disabled={removing}
         onClick={async () => {
-          if (!window.confirm(`Remove ${friend.profile.displayName} from ur circle? U both stop seeing each other's picks.`)) return;
+          if (removing) return;
+          setRemoving(true);
           try {
+            const ok = await confirmDialog(`Remove ${friend.profile.displayName} from ur circle? U both stop seeing each other's picks.`);
+            if (!ok) return;
             await removeFriend(friend.profile.id);
             toast.success('Removed');
             nav('/friends', { replace: true });
           } catch (e) {
             toast.error((e as Error).message);
+          } finally {
+            setRemoving(false);
           }
         }}
-        className="mt-12 min-h-11 text-sm font-semibold text-dust"
+        className="mt-12 min-h-11 text-sm font-semibold text-dust disabled:opacity-50"
       >
         Remove from circle
       </button>

@@ -1,10 +1,12 @@
-import { ArrowLeft01Icon, ArrowRight01Icon, Download04Icon, Share08Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, ArrowRight01Icon, Download04Icon, Share08Icon, TelegramIcon } from '@hugeicons/core-free-icons';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CircleCardView } from '../components/CircleCardView';
 import { BackButton, Empty, Icon } from '../components/kit';
 import { downloadBlob, renderCardPng, shareCardImage } from '../lib/cardCanvas';
+import { getRuntime } from '../lib/runtime';
+import { shareLink } from '../lib/share';
 import { useCircle } from '../lib/useCircle';
 
 /** One circle card, full screen, ready to screenshot or send to the group chat. */
@@ -12,20 +14,25 @@ export function CardPage() {
   const { id } = useParams();
   const nav = useNavigate();
   const { all: deck, friendDuos, questionsById } = useCircle();
+  const isTma = getRuntime().isTma;
   const duo = friendDuos.find((c) => c.id === id);
-  // A friend's card stands alone; everything else pages through the circle deck.
   const all = duo ? [duo] : deck;
   const [busy, setBusy] = useState<'share' | 'save' | null>(null);
+  const [cleanView, setCleanView] = useState(false);
   const index = all.findIndex((c) => c.id === id);
   const card = all[index];
   const [png, setPng] = useState<{ sig: string; blob: Blob } | null>(null);
-  // What the image shows (picks included). Live updates rebuild card objects; the image is only redone if this changes.
   const sig = useMemo(() => (card ? JSON.stringify(card) : ''), [card]);
 
-  // Make the image as soon as the card opens, so tapping Send opens the share sheet straight
-  // from the tap. Safari refuses to share when the tap is followed by slow async work.
   useEffect(() => {
-    if (!card || png?.sig === sig) return;
+    if (!cleanView) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setCleanView(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cleanView]);
+
+  useEffect(() => {
+    if (isTma || !card || png?.sig === sig) return;
     let live = true;
     renderCardPng(card, questionsById)
       .then((blob) => live && setPng({ sig, blob }))
@@ -34,7 +41,7 @@ export function CardPage() {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig]);
+  }, [sig, isTma]);
 
   if (!card) {
     return (
@@ -49,6 +56,14 @@ export function CardPage() {
   const name = `stance-${card.id}.png`;
 
   const exportCard = async (mode: 'share' | 'save') => {
+    if (isTma) {
+      const targetUrl =
+        card.kind === 'split'
+          ? `${window.location.origin}/play/${card.question.id}`
+          : window.location.origin;
+      await shareLink({ url: targetUrl, text: `${card.title}. Where do u stand?` });
+      return;
+    }
     setBusy(mode);
     let blob = ready;
     try {
@@ -62,7 +77,6 @@ export function CardPage() {
       }
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
-      // Sharing was refused (old browser, webview, lost tap): save the image instead.
       if (blob) {
         downloadBlob(blob, name);
         toast.success('Saved instead. Drop it in the group chat.');
@@ -77,8 +91,30 @@ export function CardPage() {
     nav(`/card/${next.id}`, { replace: true });
   };
 
+  if (cleanView) {
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label="Exit clean view"
+        onClick={() => setCleanView(false)}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setCleanView(false)}
+        className="mx-auto flex min-h-[var(--app-vh)] w-full max-w-[560px] flex-col items-center justify-center px-4 pb-6"
+        style={{ paddingTop: 'max(12px, var(--safe-top))', paddingBottom: 'max(16px, var(--safe-bottom))' }}
+      >
+        <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, calc((var(--app-vh) - 110px) * 0.8))' }}>
+          <CircleCardView card={card} questionsById={questionsById} />
+        </div>
+        <p className="mt-4 font-mono text-xs text-dust">Tap to close</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto flex min-h-[100svh] w-full max-w-[560px] flex-col px-4 pb-6" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}>
+    <div
+      className="mx-auto flex min-h-[var(--app-vh)] w-full max-w-[560px] flex-col px-4 pb-6"
+      style={{ paddingTop: 'max(12px, var(--safe-top))', paddingBottom: 'max(20px, var(--safe-bottom))' }}
+    >
       <div className="flex items-center justify-between pb-3">
         <BackButton to={duo ? undefined : '/discover'} />
         <span className="tnum font-mono text-xs text-dust">
@@ -87,12 +123,12 @@ export function CardPage() {
         <span className="w-11" />
       </div>
 
-      <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, calc((100svh - 210px) * 0.8))' }}>
+      <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, calc((var(--app-vh) - 210px) * 0.8))' }}>
         <CircleCardView card={card} questionsById={questionsById} />
       </div>
 
       <button type="button" onClick={() => void exportCard('share')} disabled={busy !== null} className="btn btn-volt mt-4 w-full text-lg">
-        <Icon icon={Share08Icon} size={20} /> {busy === 'share' ? 'Making the image' : 'Send to group'}
+        <Icon icon={isTma ? TelegramIcon : Share08Icon} size={20} /> {isTma ? 'Share link' : busy === 'share' ? 'Making the image' : 'Send to group'}
       </button>
       <div className={`mt-2 grid gap-2 ${all.length > 1 ? 'grid-cols-[48px_1fr_48px]' : 'grid-cols-1'}`}>
         {all.length > 1 && (
@@ -100,9 +136,15 @@ export function CardPage() {
             <Icon icon={ArrowLeft01Icon} />
           </button>
         )}
-        <button type="button" onClick={() => void exportCard('save')} disabled={busy !== null} className="btn btn-ghost">
-          <Icon icon={Download04Icon} size={20} /> {busy === 'save' ? 'Saving' : 'Save image'}
-        </button>
+        {isTma ? (
+          <button type="button" onClick={() => setCleanView(true)} className="btn btn-ghost">
+            Clean view
+          </button>
+        ) : (
+          <button type="button" onClick={() => void exportCard('save')} disabled={busy !== null} className="btn btn-ghost">
+            <Icon icon={Download04Icon} size={20} /> {busy === 'save' ? 'Saving' : 'Save image'}
+          </button>
+        )}
         {all.length > 1 && (
           <button type="button" aria-label="Next card" onClick={() => go(1)} className="grid h-12 place-items-center rounded-full bg-ink-2 active:scale-95">
             <Icon icon={ArrowRight01Icon} />

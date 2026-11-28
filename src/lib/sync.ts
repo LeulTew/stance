@@ -86,12 +86,13 @@ export class SyncEngine {
   /** Taps made while the player is being switched; replayed once the switch is done. */
   private queued: Array<() => void> | null = null;
 
-  owner = GUEST;
+  owner: string;
   remote: Remote | null = null;
   online = typeof navigator === 'undefined' || navigator.onLine !== false;
   status: SyncStatus = { online: this.online, syncing: false, pending: 0, lastSyncedAt: null, error: null, persistent: true };
 
-  constructor(private store: LocalStore, private broadcast?: () => void) {
+  constructor(private store: LocalStore, private broadcast?: () => void, private guestOwner = GUEST) {
+    this.owner = guestOwner;
     this.state = this.buildState();
   }
 
@@ -202,7 +203,7 @@ export class SyncEngine {
       // Strictly increasing per question, so two quick taps never tie.
       at: Math.max(this.now(), (prev?.at ?? 0) + 1),
       // Account picks always wait for the server, even before the connection is attached.
-      dirty: this.owner !== GUEST,
+      dirty: this.owner !== this.guestOwner,
     };
     this.rows.set(questionId, row);
     this.emit();
@@ -219,7 +220,7 @@ export class SyncEngine {
       return true;
     }
     if (this.customs.has(question.id)) return true;
-    const row: LocalCustom = { owner: this.owner, question, source, dirty: source === 'mine' && this.owner !== GUEST };
+    const row: LocalCustom = { owner: this.owner, question, source, dirty: source === 'mine' && this.owner !== this.guestOwner };
     this.customs.set(question.id, row);
     this.emit();
     void this.save(() => this.store.putCustoms([row]));
@@ -486,7 +487,10 @@ export class SyncEngine {
    */
   async adoptGuestData(owner: string) {
     await this.flushDisk();
-    const [guestRows, guestCustoms] = await Promise.all([this.store.loadStances(GUEST), this.store.loadCustoms(GUEST)]);
+    const [guestRows, guestCustoms] = await Promise.all([
+      this.store.loadStances(this.guestOwner),
+      this.store.loadCustoms(this.guestOwner),
+    ]);
     const moved = guestRows.filter((g) => g.choice !== null).map((g) => ({ ...g, owner, dirty: true }));
     const movedCustoms = guestCustoms.map((c) => ({ ...c, owner, dirty: c.source === 'mine' }));
     // putStances never replaces a newer account pick already on this device.
@@ -494,7 +498,7 @@ export class SyncEngine {
     await this.store.putCustoms(movedCustoms);
     // Remove exactly what was moved; a guest pick made meanwhile in another tab stays put.
     await this.store.deleteStances(guestRows);
-    await this.store.deleteCustoms(GUEST, guestCustoms.map((c) => c.question.id));
+    await this.store.deleteCustoms(this.guestOwner, guestCustoms.map((c) => c.question.id));
     return moved.length;
   }
 

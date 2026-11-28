@@ -156,7 +156,13 @@ function dragTarget(current: Gesture, x: number, y: number): number | null {
   );
 }
 
-function DockBar({ onPointerNavigate }: { onPointerNavigate?: () => void }) {
+function DockBar({
+  onPointerNavigate,
+  keyboardHidden = false,
+}: {
+  onPointerNavigate?: () => void;
+  keyboardHidden?: boolean;
+}) {
   const { pathname } = useLocation();
   const routerNavigate = useNavigate();
   const { packs, stances, friends } = useAppStore();
@@ -487,8 +493,10 @@ function DockBar({ onPointerNavigate }: { onPointerNavigate?: () => void }) {
   return (
     <nav
       aria-label="Main"
-      className="stance-dock-nav pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3"
-      style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
+      aria-hidden={keyboardHidden || undefined}
+      inert={keyboardHidden ? true : undefined}
+      className={`stance-dock-nav pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 ${keyboardHidden ? 'keyboard-hidden' : ''}`}
+      style={{ paddingBottom: 'max(10px, var(--safe-bottom))' }}
     >
       <div
         ref={dockRef}
@@ -575,8 +583,7 @@ function DockBar({ onPointerNavigate }: { onPointerNavigate?: () => void }) {
 
 function Dock({ onPointerNavigate }: { onPointerNavigate?: () => void }) {
   const keyboard = useKeyboardOpen();
-  if (keyboard) return null;
-  return <DockBar onPointerNavigate={onPointerNavigate} />;
+  return <DockBar keyboardHidden={keyboard} onPointerNavigate={onPointerNavigate} />;
 }
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -622,7 +629,7 @@ export function Shell({ children }: { children: ReactNode }) {
           ref={mainRef}
           tabIndex={-1}
           className={immersive ? 'focus:outline-none' : 'mx-auto w-full max-w-[640px] px-4 pb-32 focus:outline-none'}
-          style={immersive ? undefined : { paddingTop: 'max(16px, env(safe-area-inset-top))' }}
+          style={immersive ? undefined : { paddingTop: 'max(16px, var(--safe-top))' }}
         >
           {children}
         </main>

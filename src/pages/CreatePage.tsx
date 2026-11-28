@@ -1,5 +1,5 @@
 import { Cancel01Icon, Image01Icon, PlusSignIcon, TelegramIcon } from '@hugeicons/core-free-icons';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Icon, PageHead, Sticker } from '../components/kit';
@@ -7,11 +7,24 @@ import { BADGE_CHOICES, badgeArt } from '../lib/art';
 import { buildChallengeShareUrl } from '../lib/challenge';
 import { shareLink } from '../lib/share';
 import { useShortLink } from '../lib/useShortLink';
+import { isValidCustomQuestion } from '../lib/validate';
 import { useAppStore } from '../store/useAppStore';
 import { CATEGORY_ORDER, tone, TONES } from '../theme/palette';
 import type { HeatLevel, QuestionCategory, StanceQuestion } from '../types/stance';
 
 const HEATS: HeatLevel[] = ['Chill', 'Debate', 'War Zone'];
+const IMAGE_SOFT_MAX = 250_000;
+const IMAGE_HARD_MAX = 260_000;
+const IMAGE_SERVER_MAX = 300_000;
+const JPEG_QUALITIES = [0.82, 0.7, 0.58, 0.45] as const;
+const MAX_SIDES = [360, 270, 200, 144] as const;
+
+interface DecodedImage {
+  width: number;
+  height: number;
+  draw: (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
+  cleanup: () => void;
+}
 
 function Switch({ id, label, on, set }: { id: string; label: string; on: boolean; set: (v: boolean) => void }) {
   return (
@@ -31,14 +44,105 @@ function Switch({ id, label, on, set }: { id: string; label: string; on: boolean
   );
 }
 
+async function decodeImage(file: File): Promise<DecodedImage> {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bmp = await createImageBitmap(file);
+      if (bmp.width > 0 && bmp.height > 0) {
+        return {
+          width: bmp.width,
+          height: bmp.height,
+          draw: (ctx, w, h) => ctx.drawImage(bmp, 0, 0, w, h),
+          cleanup: () => bmp.close?.(),
+        };
+      }
+      bmp.close?.();
+    } catch {
+      // Fallback for WebViews/codecs where createImageBitmap rejects.
+    }
+  }
+
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('That image did not load'));
+      el.src = url;
+    });
+    const width = img.naturalWidth || img.width;
+    const height = img.naturalHeight || img.height;
+    if (width <= 0 || height <= 0) {
+      throw new Error('That image did not load');
+    }
+    return {
+      width,
+      height,
+      draw: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+      cleanup: () => URL.revokeObjectURL(url),
+    };
+  } catch (err) {
+    URL.revokeObjectURL(url);
+    throw err;
+  }
+}
+
+function renderToCanvas(img: DecodedImage, maxSide: number, fillInk: boolean): HTMLCanvasElement {
+  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Image processing is unavailable');
+  if (fillInk) {
+    ctx.fillStyle = '#15120f';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  img.draw(ctx, canvas.width, canvas.height);
+  return canvas;
+}
+
+function releaseCanvas(canvas: HTMLCanvasElement) {
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
+/**
+ * Resizes and compresses a picked image below the server's 300k-char cap.
+ * Detects WebP -> PNG fallback (iOS WKWebView) and steps JPEG quality/dimensions down cleanly.
+ */
 async function shrinkImage(file: File): Promise<string> {
-  const bmp = await createImageBitmap(file);
-  const s = Math.min(1, 360 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * s);
-  c.height = Math.round(bmp.height * s);
-  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL('image/webp', 0.82);
+  const decoded = await decodeImage(file);
+  try {
+    const initialCanvas = renderToCanvas(decoded, MAX_SIDES[0], false);
+    let webp: string;
+    try {
+      webp = initialCanvas.toDataURL('image/webp', 0.82);
+    } finally {
+      releaseCanvas(initialCanvas);
+    }
+    if (webp.startsWith('data:image/webp;base64,') && webp.length <= IMAGE_SOFT_MAX) {
+      return webp;
+    }
+
+    for (const maxSide of MAX_SIDES) {
+      const jpegCanvas = renderToCanvas(decoded, maxSide, true);
+      try {
+        for (const quality of JPEG_QUALITIES) {
+          const jpeg = jpegCanvas.toDataURL('image/jpeg', quality);
+          if (jpeg.startsWith('data:image/jpeg;base64,') && jpeg.length <= IMAGE_HARD_MAX) {
+            return jpeg;
+          }
+        }
+      } finally {
+        releaseCanvas(jpegCanvas);
+      }
+    }
+
+    throw new Error('Image is too big, pick a smaller one');
+  } finally {
+    decoded.cleanup();
+  }
 }
 
 export function CreatePage() {
@@ -53,40 +157,66 @@ export function CreatePage() {
   const [badge, setBadge] = useState('fire');
   const [image, setImage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
   const [made, setMade] = useState<StanceQuestion | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const t = tone(cat);
   const art = image ?? badgeArt(badge);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+
     const errs: Record<string, string> = {};
     if (text.trim().length < 6) errs.q = 'Ask something a bit longer';
+    const seen = new Set<string>();
     opts.forEach((o, i) => {
-      if (!o.trim()) errs[`o${i}`] = 'Fill this side';
+      const trimmed = o.trim();
+      if (!trimmed) {
+        errs[`o${i}`] = 'Fill this side';
+        return;
+      }
+      const key = trimmed.toLowerCase();
+      if (seen.has(key)) errs[`o${i}`] = 'Sides need to be different';
+      seen.add(key);
     });
-    if (new Set(opts.map((o) => o.trim().toLowerCase())).size < opts.length) errs.o1 = 'Sides need to be different';
     setErrors(errs);
     const first = Object.keys(errs)[0];
     if (first) {
       document.getElementById(first === 'q' ? 'c-q' : `c-${first}`)?.focus();
       return;
     }
-    const q = await publishCustomQuestion({
-      question: text.trim(),
-      category: cat,
-      audienceRaw: 'Friends',
-      audienceTags: ['Friends'],
-      heatLevel: heat,
-      options: opts.map((o) => o.trim()),
-      allowBoth: both,
-      allowNeither: neither,
-      visualAssetConcept: '',
-      visualBadgeId: image ? undefined : badge,
-      customImageUrl: image ?? undefined,
-    });
-    setMade(q);
-    toast.success('Posted to ur friends');
+
+    if (image && (!/^data:image\/(png|jpeg|webp);base64,/.test(image) || image.length > IMAGE_SERVER_MAX)) {
+      toast.error('Image is too big, pick a smaller one');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const q: StanceQuestion | null | undefined = await publishCustomQuestion({
+        question: text.trim(),
+        category: cat,
+        audienceRaw: 'Friends',
+        audienceTags: ['Friends'],
+        heatLevel: heat,
+        options: opts.map((o) => o.trim()),
+        allowBoth: both,
+        allowNeither: neither,
+        visualAssetConcept: '',
+        visualBadgeId: image ? undefined : badge,
+        customImageUrl: image ?? undefined,
+      });
+      if (!q || !isValidCustomQuestion(q)) {
+        toast.error('Could not save that question. Check ur text and image.');
+        return;
+      }
+      setMade(q);
+      toast.success('Posted to ur friends');
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : 'Could not post that question');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Built (and shortened) as soon as the question is made, so Share opens the sheet at once.
@@ -108,7 +238,7 @@ export function CreatePage() {
   );
   const madeShareUrl = useShortLink(madeUrl);
 
-  const share = async (_q: StanceQuestion) => {
+  const share = async () => {
     if (!user || !madeShareUrl) {
       nav('/auth?next=/create');
       return;
@@ -128,7 +258,7 @@ export function CreatePage() {
           <Link to={`/play/${made.id}`} className="btn btn-volt">
             Answer it first
           </Link>
-          <button type="button" onClick={() => share(made)} className="btn btn-ghost">
+          <button type="button" onClick={() => void share()} className="btn btn-ghost">
             <Icon icon={TelegramIcon} /> Send to Telegram
           </button>
           <button
@@ -138,6 +268,7 @@ export function CreatePage() {
               setText('');
               setOpts(['', '']);
               setImage(null);
+              setErrors({});
             }}
             className="min-h-11 font-semibold text-dust"
           >
@@ -255,41 +386,41 @@ export function CreatePage() {
                   setBadge(b);
                   setImage(null);
                 }}
-                className={`grid aspect-square place-items-center rounded-[16px] transition-transform active:scale-95 ${!image && badge === b ? 'bg-bone' : 'bg-ink-2'}`}
+                className={`grid aspect-square min-h-11 place-items-center rounded-[16px] transition-transform active:scale-95 ${!image && badge === b ? 'bg-bone' : 'bg-ink-2'}`}
               >
                 <img src={badgeArt(b)} alt="" width={40} height={40} className="h-10 w-10" />
               </button>
             ))}
-            <button
-              type="button"
-              aria-label="Upload a picture"
-              aria-pressed={Boolean(image)}
-              onClick={() => fileRef.current?.click()}
-              className={`grid aspect-square place-items-center rounded-[16px] ${image ? 'bg-bone text-ink' : 'border-[1.5px] border-dashed border-line'}`}
+            <label
+              htmlFor="c-file"
+              className={`relative grid aspect-square min-h-11 cursor-pointer place-items-center rounded-[16px] transition-transform active:scale-95 focus-within:ring-[3px] focus-within:ring-volt focus-within:ring-offset-2 focus-within:ring-offset-ink ${image ? 'bg-bone text-ink' : 'border-[1.5px] border-dashed border-line'}`}
             >
               <Icon icon={Image01Icon} />
-            </button>
+              <span className="sr-only">{image ? 'Change uploaded picture' : 'Upload a picture'}</span>
+              <input
+                id="c-file"
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={async (e) => {
+                  const input = e.currentTarget;
+                  const f = input.files?.[0];
+                  if (!f) return;
+                  try {
+                    setImage(await shrinkImage(f));
+                  } catch (err) {
+                    toast.error(err instanceof Error && err.message ? err.message : 'That image did not load');
+                  } finally {
+                    input.value = '';
+                  }
+                }}
+              />
+            </label>
           </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            tabIndex={-1}
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              try {
-                setImage(await shrinkImage(f));
-              } catch {
-                toast.error('That image did not load');
-              }
-            }}
-          />
         </fieldset>
 
-        <button type="submit" className="btn btn-volt w-full text-lg">
-          Post it
+        <button type="submit" disabled={submitting} className="btn btn-volt w-full text-lg">
+          {submitting ? 'Posting' : 'Post it'}
         </button>
       </form>
     </div>

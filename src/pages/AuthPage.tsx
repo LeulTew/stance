@@ -1,8 +1,12 @@
+import { TelegramIcon } from '@hugeicons/core-free-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { BackButton, Sticker } from '../components/kit';
+import { BackButton, Icon, Sticker } from '../components/kit';
 import { sanitizeHandle } from '../lib/format';
+import { buildTelegramMiniAppUrl, getRuntime, nextPathToStartParam } from '../lib/runtime';
+import { copyTextSafe } from '../lib/share';
+import { isMobileDevice } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
 import { AVATAR_SWATCHES } from '../theme/palette';
 
@@ -13,10 +17,9 @@ type Mode = 'up' | 'in' | 'reset';
 /** Shows a recovery code once, with copy. The player must confirm they saved it. */
 function RecoveryCode({ code, onDone, title }: { code: string; onDone: () => void; title: string }) {
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
+    if (await copyTextSafe(code)) {
       toast.success('Code copied');
-    } catch {
+    } else {
       toast.error('Could not copy. Write it down instead.');
     }
   };
@@ -38,11 +41,28 @@ function RecoveryCode({ code, onDone, title }: { code: string; onDone: () => voi
 }
 
 export function AuthPage() {
-  const { signUp, signIn, accountsEnabled, user, isHandleAvailable, createRecoveryCode, resetPassword } = useAppStore();
+  const {
+    signUp,
+    signIn,
+    accountsEnabled,
+    user,
+    isHandleAvailable,
+    createRecoveryCode,
+    resetPassword,
+    tgBootState,
+    tgHint,
+    tgError,
+    bootTelegram,
+    completeTelegramSignUp,
+    signInAndLinkTelegram,
+  } = useAppStore();
+  const runtime = getRuntime();
   const nav = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get('next')?.startsWith('/') ? params.get('next')! : '/';
+  const rawNext = params.get('next');
+  const next = rawNext?.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
   const [mode, setMode] = useState<Mode>('up');
+  const [showManualTma, setShowManualTma] = useState(false);
   const [name, setName] = useState('');
   const [handle, setHandle] = useState('');
   const [password, setPassword] = useState('');
@@ -52,17 +72,29 @@ export function AuthPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [taken, setTaken] = useState<boolean | null>(null);
-  /** After sign-up or a reset, the code to show before leaving this page. */
   const [newCode, setNewCode] = useState<string | null>(null);
   const [wantCode, setWantCode] = useState(false);
+  const prefilledHintRef = useRef(false);
 
-  // Leave once signed in, except while a fresh account still has to see its recovery code.
+  const isTmaUnlinked = runtime.isTma && tgBootState === 'unlinked' && Boolean(tgHint);
+  const needsPasswordField = !(isTmaUnlinked && mode === 'up');
+
+  const openMiniAppUrl = !runtime.isTma ? buildTelegramMiniAppUrl(nextPathToStartParam(next)) : null;
+  const mobileLinkProps = isMobileDevice() ? {} : { target: '_blank' as const, rel: 'noopener noreferrer' };
+
+  useEffect(() => {
+    if (isTmaUnlinked && tgHint && !prefilledHintRef.current) {
+      prefilledHintRef.current = true;
+      setName((prev) => prev || tgHint.firstName);
+      setHandle((prev) => prev || tgHint.suggestedHandle);
+    }
+  }, [isTmaUnlinked, tgHint]);
+
+  // Leave once signed in, except while a fresh password account still has to see its recovery code.
   useEffect(() => {
     if (user && !wantCode && !newCode) nav(next, { replace: true });
   }, [user, wantCode, newCode, next, nav]);
 
-  // A new account gets its recovery code as soon as the account is ready. `wantCode` stays set
-  // until the code is shown, so the redirect above can't fire in between.
   const asked = useRef(false);
   useEffect(() => {
     if (!user || !wantCode || asked.current) return;
@@ -73,7 +105,7 @@ export function AuthPage() {
         setWantCode(false);
       })
       .catch(() => {
-        toast.error('Could not make a recovery code. Make one later on the Friends page.');
+        toast.error('Could not make a recovery code. Make one later on ur account page.');
         nav(next, { replace: true });
       });
   }, [user, wantCode, createRecoveryCode, nav, next]);
@@ -96,7 +128,7 @@ export function AuthPage() {
       if (!name.trim()) errs.name = 'What do ur friends call u?';
       if (h.length < 3) errs.handle = '3+ letters, numbers or _';
       else if (taken) errs.handle = 'Taken. Try another.';
-      if (password.length < 10) errs.password = '10+ characters';
+      if (needsPasswordField && password.length < 10) errs.password = '10+ characters';
     } else {
       if (h.length < 3) errs.handle = 'Type ur handle';
       if (mode === 'reset' && code.replace(/[^a-z0-9]/gi, '').length < 20) errs.code = 'The code has 20 letters and numbers';
@@ -109,26 +141,33 @@ export function AuthPage() {
     setBusy(true);
     try {
       if (mode === 'up') {
-        // Set first: the account can become ready before signUp returns, and the page must not leave without the code.
+        if (isTmaUnlinked) {
+          const res = await completeTelegramSignUp({ displayName: name.trim(), handle: h, monogramColor: color });
+          if (res.error) return setErrors({ form: res.error });
+          toast.success(`U're in, @${h}`);
+          return;
+        }
         setWantCode(true);
         const res = await signUp({ displayName: name.trim(), handle: h, monogramColor: color, password });
         if (res.error) {
-          // A slow sign-up may still finish on the server; keep waiting to show its code if it does.
           if (!res.timedOut) setWantCode(false);
           return setErrors({ form: res.error });
         }
         toast.success(`U're in, @${h}`);
       } else if (mode === 'in') {
-        const res = await signIn({ handle: h, password });
+        const res = isTmaUnlinked
+          ? await signInAndLinkTelegram({ handle: h, password })
+          : await signIn({ handle: h, password });
         if (res.error) return setErrors({ form: res.error });
-        toast.success('Welcome back');
+        toast.success(isTmaUnlinked ? `Linked @${h}` : 'Welcome back');
       } else {
         const res = await resetPassword(h, code, password);
         if (res.error) return setErrors({ form: res.error });
-        // The old code is used up: show the new one even if signing in right after fails.
         setNewCode(res.newCode!);
         toast.success('Password changed');
-        const signed = await signIn({ handle: h, password });
+        const signed = isTmaUnlinked
+          ? await signInAndLinkTelegram({ handle: h, password })
+          : await signIn({ handle: h, password });
         if (signed.error) toast.error(`Password changed, but signing in failed: ${signed.error} Sign in after saving ur code.`);
       }
     } finally {
@@ -155,8 +194,22 @@ export function AuthPage() {
     setErrors({});
   };
 
+  const showTmaBootLoading = runtime.isTma && tgBootState === 'booting';
+  const showTmaQuickReturn =
+    runtime.isTma &&
+    !user &&
+    !isTmaUnlinked &&
+    tgBootState !== 'booting' &&
+    tgBootState !== 'expired' &&
+    tgBootState !== 'unavailable' &&
+    Boolean(runtime.telegram?.initData) &&
+    !showManualTma;
+
   return (
-    <div className="mx-auto flex min-h-[100svh] w-full max-w-[480px] flex-col px-4 pb-10" style={{ paddingTop: 'max(14px, env(safe-area-inset-top))' }}>
+    <div
+      className="mx-auto flex min-h-[var(--app-vh)] w-full max-w-[480px] flex-col px-4 pb-10"
+      style={{ paddingTop: 'max(14px, var(--safe-top))', paddingBottom: 'max(40px, var(--safe-bottom))' }}
+    >
       {user && <BackButton />}
       <div className={`relative ${user ? 'mt-6' : 'mt-4'}`}>
         <h1 className="poster pr-16 text-[clamp(54px,16vw,84px)]">
@@ -186,16 +239,71 @@ export function AuthPage() {
             switchMode('in');
           }}
         />
+      ) : showTmaBootLoading ? (
+        <div className="flex min-h-[45svh] flex-col items-center justify-center text-center" aria-busy="true" aria-live="polite">
+          <span className="animate-pulse">
+            <Sticker src="/assets/obj/crossed-swords.png" size={72} tilt={-6} eager />
+          </span>
+          <p className="poster mt-5 text-3xl">Getting ur Telegram</p>
+        </div>
+      ) : showTmaQuickReturn ? (
+        <div className="mt-8 space-y-3 rounded-[24px] bg-ink-2 p-5">
+          <h2 className="poster text-3xl">Jump back in</h2>
+          {tgError ? (
+            <p role="alert" className="rounded-[14px] bg-hot/15 p-3 text-sm text-hot">
+              {tgError}
+            </p>
+          ) : (
+            <p className="text-sm text-dust">Pick up right where u left off with Telegram.</p>
+          )}
+          <button
+            type="button"
+            onClick={() => void bootTelegram({ force: true })}
+            className="btn btn-volt w-full text-lg"
+          >
+            Back in
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowManualTma(true);
+              switchMode('in');
+            }}
+            className="btn btn-ghost w-full"
+          >
+            Use another handle
+          </button>
+        </div>
       ) : (
         <>
-          {mode === 'up' && !user && (
-            <p className="mt-4 text-lg text-dust">Make an account to play. It takes 20 seconds, and ur friends find u by ur handle.</p>
+          {openMiniAppUrl && runtime.isTgInApp && (
+            <div className="mt-6 rounded-[22px] bg-ink-2 p-4">
+              <p className="text-sm font-semibold text-dust">Faster with 1 tap inside Telegram.</p>
+              <a href={openMiniAppUrl} {...mobileLinkProps} className="btn btn-volt mt-3 w-full">
+                <Icon icon={TelegramIcon} size={20} /> Open mini app
+              </a>
+            </div>
           )}
-          <div aria-label="Account" className="mt-8 grid grid-cols-2 gap-1.5 rounded-[18px] bg-ink-2 p-1.5">
+
+          {tgError && (
+            <p role="alert" className="mt-5 rounded-[14px] bg-ink-2 px-4 py-3 text-sm text-dust">
+              {tgError}
+            </p>
+          )}
+
+          {mode === 'up' && !user && (
+            <p className="mt-4 text-lg text-dust">
+              {isTmaUnlinked
+                ? 'Pick a name and handle so ur friends find u.'
+                : 'Make an account to play. It takes 20 seconds, and ur friends find u by ur handle.'}
+            </p>
+          )}
+
+          <div aria-label="Account" className="mt-6 grid grid-cols-2 gap-1.5 rounded-[18px] bg-ink-2 p-1.5">
             {(
               [
-                ['up', 'New here'],
-                ['in', 'Been here'],
+                ['up', isTmaUnlinked ? 'Start fresh' : 'New here'],
+                ['in', isTmaUnlinked ? 'Link @handle' : 'Been here'],
               ] as const
             ).map(([k, l]) => (
               <button
@@ -235,25 +343,26 @@ export function AuthPage() {
                 'Recovery code',
                 <input id="a-code" className="field font-mono uppercase" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="one-time-code" value={code} maxLength={40} onChange={(e) => setCode(e.target.value)} {...aria('code')} />
               )}
-            {field(
-              'password',
-              mode === 'up' ? 'Password (10+ characters)' : mode === 'reset' ? 'New password (10+ characters)' : 'Password',
-              <div className="relative">
-                <input
-                  id="a-password"
-                  name="password"
-                  type={show ? 'text' : 'password'}
-                  autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-                  className="field pr-20"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  {...aria('password')}
-                />
-                <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} className="absolute right-1.5 top-1/2 min-h-11 -translate-y-1/2 rounded-[12px] px-3 text-sm font-semibold text-dust">
-                  {show ? 'Hide' : 'Show'}
-                </button>
-              </div>
-            )}
+            {needsPasswordField &&
+              field(
+                'password',
+                mode === 'up' ? 'Password (10+ characters)' : mode === 'reset' ? 'New password (10+ characters)' : 'Password',
+                <div className="relative">
+                  <input
+                    id="a-password"
+                    name="password"
+                    type={show ? 'text' : 'password'}
+                    autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+                    className="field pr-20"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    {...aria('password')}
+                  />
+                  <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} className="absolute right-1.5 top-1/2 min-h-11 -translate-y-1/2 rounded-[12px] px-3 text-sm font-semibold text-dust">
+                    {show ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              )}
             {mode === 'up' && (
               <fieldset>
                 <legend className="mb-2 text-sm font-semibold text-dust">Ur color</legend>
@@ -283,10 +392,19 @@ export function AuthPage() {
               </button>
             )}
           </form>
+
+          {openMiniAppUrl && !runtime.isTgInApp && (
+            <a href={openMiniAppUrl} {...mobileLinkProps} className="btn btn-ghost mt-4 w-full">
+              <Icon icon={TelegramIcon} size={18} /> Open mini app
+            </a>
+          )}
+
           <p className="mt-5 text-center text-sm text-dust">
             {mode === 'reset'
               ? 'Use the recovery code u saved when u made ur account.'
-              : 'Ur handle is how friends find u and how u sign in. No email needed. Picks u made before signing in move to ur account.'}
+              : isTmaUnlinked && mode === 'up'
+                ? 'U can add a web password later in Ur account.'
+                : 'Ur handle is how friends find u and how u sign in. No email needed. Picks u made before signing in move to ur account.'}
           </p>
         </>
       )}

@@ -6,7 +6,9 @@ import { toast } from 'sonner';
 import { Avatar, AvatarStack, Icon, Sticker, Stamp } from '../components/kit';
 import { centerArt, optionArt } from '../lib/art';
 import { buildChallengeShareUrl } from '../lib/challenge';
+import { getRuntime } from '../lib/runtime';
 import { shareLink } from '../lib/share';
+import { haptic, registerTelegramBackButton, resetChromeColor, setChromeColor, setVerticalSwipesEnabled } from '../lib/telegram';
 import { useShortLink } from '../lib/useShortLink';
 import { capitalizePrompt } from '../lib/format';
 import {
@@ -44,7 +46,7 @@ export function PlayPage() {
   }, [deckId, idsParam, allQuestions.length]);
 
   if (!ready) {
-    return <div className="h-[100dvh] bg-ink" aria-busy="true" />;
+    return <div className="h-[var(--app-vh)] bg-ink" aria-busy="true" />;
   }
 
   return <PlayDeckSession key={`${deckId}:${idsParam ?? ''}`} deckId={deckId} deck={deck} thenUrl={params.get('then')} />;
@@ -60,6 +62,7 @@ function PlayDeckSession({
   thenUrl: string | null;
 }) {
   const { stances, setStance, clearStance, friends } = useAppStore();
+  const nav = useNavigate();
   const questions = deck.questions;
   const [navState, setNavState] = useState(() => createPlayNavigation(questions, stances));
   const stancesRef = useRef(stances);
@@ -81,8 +84,17 @@ function PlayDeckSession({
 
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.bg);
-    return () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#15120f');
+    setChromeColor(theme.bg);
   }, [theme.bg]);
+
+  useEffect(() => {
+    setVerticalSwipesEnabled(false);
+    return () => {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#15120f');
+      resetChromeColor();
+      setVerticalSwipesEnabled(true);
+    };
+  }, []);
 
   const pick = useCallback(
     (choice: string) => {
@@ -92,7 +104,8 @@ function PlayDeckSession({
         return;
       }
       setLocked(choice);
-      navigator.vibrate?.(12);
+      if (getRuntime().isTma) haptic('pick');
+      else navigator.vibrate?.(12);
       timer.current = window.setTimeout(() => {
         setLocked(null);
         setNavState((s) => advancePlayNavigation(s, questions, stancesRef.current));
@@ -105,6 +118,14 @@ function PlayDeckSession({
     if (!canBack || locked) return;
     setNavState((s) => rewindPlayNavigation(s));
   }, [canBack, locked]);
+
+  useEffect(() => {
+    return registerTelegramBackButton(() => {
+      if (pickerOpen) setPickerOpen(false);
+      else if (!done && canBack && !locked) back();
+      else nav('/');
+    });
+  }, [pickerOpen, done, canBack, locked, back, nav]);
 
   const jumpTo = useCallback(
     (targetIdx: number) => {
@@ -148,7 +169,7 @@ function PlayDeckSession({
 
   return (
     <div
-      className="relative flex h-[100dvh] flex-col overflow-hidden transition-[background-color,color] duration-500"
+      className="relative flex h-[var(--app-vh)] flex-col overflow-hidden transition-[background-color,color] duration-500"
       style={{ backgroundColor: theme.bg, color: theme.fg, ['--fg' as string]: theme.fg, ['--bg' as string]: theme.bg }}
     >
       {pickerOpen && (
@@ -161,7 +182,7 @@ function PlayDeckSession({
 
       <header
         className="relative z-30 mx-auto flex w-full max-w-[640px] items-center justify-between gap-2 px-4"
-        style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}
+        style={{ paddingTop: 'max(12px, var(--safe-top))' }}
       >
         <Link to="/" aria-label="Quit deck" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-bone active:scale-95" style={{ background: pill }}>
           <Icon icon={Cancel01Icon} />
@@ -196,7 +217,7 @@ function PlayDeckSession({
           <div
             role="dialog"
             aria-label="Jump to question"
-            className="absolute left-4 right-4 top-full z-30 mt-2 overflow-hidden rounded-[22px] border-[1.5px] border-line bg-ink-2 text-bone shadow-[0_18px_48px_rgb(0_0_0/0.6)]"
+            className="absolute left-4 right-4 top-full z-30 mt-2 overflow-hidden rounded-[22px] border-2 border-line bg-ink-2 text-bone"
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <span className="poster text-xl tracking-wide">{deck.title}</span>
@@ -291,7 +312,7 @@ function PlayDeckSession({
       {!done && (
         <footer
           className="relative z-10 mx-auto flex w-full max-w-[640px] items-center justify-between px-4"
-          style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}
+          style={{ paddingBottom: 'max(14px, var(--safe-bottom))' }}
         >
           <button
             type="button"

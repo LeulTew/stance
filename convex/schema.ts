@@ -14,7 +14,33 @@ export default defineSchema({
     recoveryHash: v.optional(v.string()),
     recoveryFails: v.optional(v.number()),
     recoveryLockedUntil: v.optional(v.number()),
-  }).index('by_handle', ['handle']),
+    /** Linked Telegram user ID (stringified numeric id) for Mini App silent sign-in. */
+    telegramId: v.optional(v.string()),
+    telegramLinkedAt: v.optional(v.number()),
+    /** False only for Telegram-first accounts that have not yet added a web password. */
+    hasPassword: v.optional(v.boolean()),
+  })
+    .index('by_handle', ['handle'])
+    .index('by_telegramId', ['telegramId']),
+
+  /** One-time hashed link tokens minted during unlinked Telegram Mini App boot. */
+  telegramLinkTokens: defineTable({
+    tokenHash: v.string(),
+    telegramId: v.string(),
+    firstName: v.string(),
+    tgUsername: v.optional(v.string()),
+    createdAt: v.number(),
+    expiresAt: v.number(),
+    consumedAt: v.optional(v.number()),
+  })
+    .index('by_tokenHash', ['tokenHash'])
+    .index('by_telegramId', ['telegramId']),
+
+  /** Per-Telegram-user boot attempt timestamps for sliding-window rate limiting. */
+  telegramAuthAttempts: defineTable({
+    telegramId: v.string(),
+    at: v.number(),
+  }).index('by_telegramId_at', ['telegramId', 'at']),
 
   /** A player's pick. Removed picks stay as `deleted` so other devices learn about the removal. */
   stances: defineTable({

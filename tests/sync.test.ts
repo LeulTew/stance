@@ -596,5 +596,23 @@ describe('SyncEngine', () => {
       expect(e.getState().stances.Q014).toBe('Goku');
       expect(e.getState().status.persistent).toBe(false);
     });
+
+    it('isolates scoped TMA guest picks from browser guest picks across adoptGuest', async () => {
+      const store = openMemoryStore();
+      await store.putStances([{ owner: GUEST, questionId: 'Q001', choice: 'Team Cap', at: 500, dirty: false }]);
+      const server = new FakeServer();
+      server.session = 'u_tg';
+      const tgGuest = 'guest:tg:123';
+      const e = new SyncEngine(store, undefined, tgGuest);
+      await e.load(tgGuest, null);
+      e.setStance('Q014', 'Goku');
+      expect(e.pendingCount()).toBe(0);
+
+      await e.switchOwner('u_tg', server.remote('u_tg'), { adoptGuest: true });
+      await settle(e);
+      expect(server.rows.get('Q014')?.choice).toBe('Goku');
+      expect(server.rows.has('Q001')).toBe(false);
+      expect((await store.loadStances(GUEST)).map((r) => r.questionId)).toEqual(['Q001']);
+    });
   });
 });

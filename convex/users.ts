@@ -13,7 +13,16 @@ export const createUser = internalMutation({
   },
 });
 
-export type Me = { id: string; handle: string; displayName: string; color: string; createdAt: number } | null;
+export type Me = {
+  id: string;
+  handle: string;
+  displayName: string;
+  color: string;
+  createdAt: number;
+  hasRecovery: boolean;
+  hasPassword: boolean;
+  telegramLinked: boolean;
+} | null;
 
 /** The signed-in player, or null. `handle` is empty until finishSignUp has run. */
 export const me = query({
@@ -23,7 +32,16 @@ export const me = query({
     if (id === null) return null;
     const u = await ctx.db.get(id);
     if (!u) return null;
-    return { id: u._id, handle: u.handle, displayName: u.displayName, color: u.color, createdAt: u.createdAt, hasRecovery: Boolean(u.recoveryHash) };
+    return {
+      id: u._id,
+      handle: u.handle,
+      displayName: u.displayName,
+      color: u.color,
+      createdAt: u.createdAt,
+      hasRecovery: Boolean(u.recoveryHash),
+      hasPassword: u.hasPassword ?? true,
+      telegramLinked: Boolean(u.telegramId),
+    };
   },
 });
 
@@ -52,6 +70,11 @@ export const handleAvailable = query({
   handler: async (ctx, { handle }) => {
     if (!HANDLE.test(handle)) return false;
     const taken = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, { username: handle });
-    return taken === null;
+    if (taken !== null) return false;
+    const existing = await ctx.db
+      .query('users')
+      .withIndex('by_handle', (q) => q.eq('handle', handle))
+      .first();
+    return existing === null;
   },
 });

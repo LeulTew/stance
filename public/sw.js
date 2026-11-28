@@ -17,7 +17,10 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(request)
         .then((r) => {
-          caches.open(CACHE).then((c) => c.put('/', r.clone()));
+          if (r.ok && r.type === 'basic' && (r.headers.get('content-type') || '').includes('text/html')) {
+            const copy = r.clone();
+            caches.open(CACHE).then((c) => c.put('/', copy));
+          }
           return r;
         })
         .catch(() => caches.match('/', { ignoreVary: true }))

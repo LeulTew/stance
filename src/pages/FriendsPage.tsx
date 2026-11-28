@@ -7,7 +7,7 @@ import { Avatar, Empty, Icon, PageHead } from '../components/kit';
 import { sanitizeHandle } from '../lib/format';
 import { resolveFriendScope, type CategoryFilterId, type PackFilterId } from '../lib/friendFilters';
 import { computeComparison } from '../lib/insights';
-import { shareLink } from '../lib/share';
+import { copyTextSafe, shareLink } from '../lib/share';
 import { useAppStore } from '../store/useAppStore';
 import type { FriendRecord } from '../types/stance';
 
@@ -142,10 +142,9 @@ export function FriendsPage() {
   const shareInvite = () => shareLink({ url: inviteUrl, text: inviteText });
   const copyHandle = async () => {
     if (!user) return;
-    try {
-      await navigator.clipboard.writeText(`@${user.handle}`);
+    if (await copyTextSafe(`@${user.handle}`)) {
       toast.success('Handle copied');
-    } catch {
+    } else {
       toast.error('Could not copy');
     }
   };

@@ -16,6 +16,7 @@ import type * as questions from "../questions.js";
 import type * as recovery from "../recovery.js";
 import type * as rules from "../rules.js";
 import type * as stances from "../stances.js";
+import type * as telegram from "../telegram.js";
 import type * as users from "../users.js";
 
 import type {
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   recovery: typeof recovery;
   rules: typeof rules;
   stances: typeof stances;
+  telegram: typeof telegram;
   users: typeof users;
 }>;
 

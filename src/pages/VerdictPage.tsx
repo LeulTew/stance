@@ -13,6 +13,7 @@ import {
 import { capitalizePrompt, formatPlural } from '../lib/format';
 import { computeComparison } from '../lib/insights';
 import { isValidCustomQuestion } from '../lib/validate';
+import { getRuntime } from '../lib/runtime';
 import { rememberReturn, shareLink } from '../lib/share';
 import { useShortLink } from '../lib/useShortLink';
 import { renderVerdictPngBlob } from '../lib/verdictCanvas';
@@ -128,6 +129,8 @@ function Verdict({
   }, [c.matchPercent]);
 
   const rows = tab === 'same' ? c.sameWavelength : c.instantWarZone;
+  const isTma = getRuntime().isTma;
+  const [cleanView, setCleanView] = useState(false);
 
   const save = async () => {
     setSaving(true);
@@ -177,6 +180,36 @@ function Verdict({
     await shareLink({ url: shareUrl, text: `I wanna know where u stand? (${deckTitle})` });
   };
 
+  if (cleanView) {
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label="Exit clean view"
+        onClick={() => setCleanView(false)}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setCleanView(false)}
+        className="flex min-h-[75svh] flex-col justify-center py-4"
+      >
+        <section className="relative overflow-hidden rounded-[30px] bg-volt px-5 pb-6 pt-5 text-ink" aria-live="polite">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2">
+              <Avatar name={myName} handle={myHandle} color={myColor} size={40} ring="#15120f" />
+              <span className="poster text-xl">vs</span>
+              <Avatar name={c.targetName} handle={c.targetHandle} color={c.targetColor} size={40} ring="#15120f" />
+            </span>
+            <span className="max-w-[45%] truncate font-semibold" dir="auto">{c.targetName}</span>
+          </div>
+          <p className="poster tnum mt-4 text-[clamp(120px,40vw,200px)] leading-[0.8]">
+            {c.matchPercent}%
+          </p>
+          <Stamp className="mt-3 text-[28px]">{c.verdictStamp}</Stamp>
+          <p className="mt-3 max-w-[34ch] font-medium">{c.verdictNote}</p>
+        </section>
+        <p className="mt-4 text-center font-mono text-xs text-dust">Tap to close</p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between pb-2">
@@ -192,7 +225,7 @@ function Verdict({
             <span className="poster text-xl">vs</span>
             <Avatar name={c.targetName} handle={c.targetHandle} color={c.targetColor} size={40} ring="#15120f" />
           </span>
-          <span className="max-w-[45%] truncate font-semibold">{c.targetName}</span>
+          <span className="max-w-[45%] truncate font-semibold" dir="auto">{c.targetName}</span>
         </div>
         <p className="poster tnum mt-4 text-[clamp(120px,40vw,200px)] leading-[0.8]">
           <NumberFlow value={shown} suffix="%" />
@@ -204,9 +237,15 @@ function Verdict({
       </section>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <button type="button" onClick={save} disabled={saving} className="btn btn-ghost">
-          <Icon icon={Download04Icon} size={20} /> {saving ? 'Saving' : 'Save image'}
-        </button>
+        {isTma ? (
+          <button type="button" onClick={() => setCleanView(true)} className="btn btn-ghost">
+            Clean view
+          </button>
+        ) : (
+          <button type="button" onClick={save} disabled={saving} className="btn btn-ghost">
+            <Icon icon={Download04Icon} size={20} /> {saving ? 'Saving' : 'Save image'}
+          </button>
+        )}
         {user ? (
           <button type="button" onClick={sendBack} className="btn btn-ghost">
             <Icon icon={TelegramIcon} size={20} /> Send back

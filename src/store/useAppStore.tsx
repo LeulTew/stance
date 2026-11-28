@@ -2,10 +2,11 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { toast } from 'sonner';
 import questionsData from '../data/questions.json';
 import packsData from '../data/packs.json';
-import type { AccountBridge, AuthResult } from './account';
+import type { AccountBridge, AuthResult, TgBootState, TgHint } from './account';
 import { formatPlural, sanitizeHandle } from '../lib/format';
 import { migrateLegacyStorage } from '../lib/legacy';
-import { GUEST, openLocalStore } from '../lib/localDb';
+import { openLocalStore } from '../lib/localDb';
+import { getRuntime } from '../lib/runtime';
 import { SyncEngine, type SyncStatus } from '../lib/sync';
 import type { CuratedPack, FriendRecord, StanceQuestion, UserProfile } from '../types/stance';
 
@@ -22,8 +23,15 @@ interface AppContextValue {
    * 'loading' while the account is being checked or set up, then 'signedIn' or 'signedOut'.
    */
   authState: 'guest' | 'loading' | 'signedIn' | 'signedOut';
+  /** True only when Convex server auth and loaded profile match the active player. */
+  canMutateServer: boolean;
+  hasPassword: boolean;
+  telegramLinked: boolean;
+  tgBootState: TgBootState;
+  tgHint: TgHint | null;
+  tgError: string | null;
   user: UserProfile | null;
-  theme: 'light' | 'dark';
+  theme: 'dark';
   toggleTheme: () => void;
   baseQuestions: StanceQuestion[];
   customQuestions: StanceQuestion[];
@@ -38,7 +46,7 @@ interface AppContextValue {
   setStance: (questionId: string, choice: string) => boolean;
   clearStance: (questionId: string) => void;
   isHandleAvailable: (handle: string) => Promise<boolean | null>;
-  /** Signed in, but no recovery code was ever made (e.g. sign-up finished after the app gave up). */
+  /** Signed in with password auth, but no recovery code was ever made. */
   needsRecoveryCode: boolean;
   /** A short `/v/<code>` link for a long challenge link, or the long link if that fails. */
   shortenChallengeUrl: (longUrl: string) => Promise<string>;
@@ -50,7 +58,12 @@ interface AppContextValue {
   signUp: (params: { displayName: string; handle: string; monogramColor: string; password: string }) => Promise<AuthResult>;
   signIn: (params: { handle: string; password: string }) => Promise<AuthResult>;
   /** Refuses (returns the count) when picks on this device have not reached the server, unless forced. */
-  signOut: (opts?: { force?: boolean }) => Promise<{ unsynced: number }>;
+  signOut: (opts?: { force?: boolean; skipSuppressBoot?: boolean }) => Promise<{ unsynced: number }>;
+  bootTelegram: (opts?: { force?: boolean }) => Promise<void>;
+  completeTelegramSignUp: (params: { displayName: string; handle: string; monogramColor: string }) => Promise<AuthResult>;
+  signInAndLinkTelegram: (params: { handle: string; password: string }) => Promise<AuthResult>;
+  setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
+  unlinkTelegram: () => Promise<{ error: string | null }>;
   /** `friends`: they had already asked u, so u are friends now; `requested`: waiting on them. */
   addFriendByHandle: (handleInput: string) => Promise<{ ok: boolean; message: string; result?: 'friends' | 'requested' }>;
   acceptFriend: (friendId: string) => Promise<void>;
@@ -71,9 +84,14 @@ function newCustomId() {
   return `C${rand.slice(0, 16).toUpperCase()}`;
 }
 
+function pendingProfileKey() {
+  const ns = getRuntime().authNamespace;
+  return ns ? `${PENDING_PROFILE}:${ns}` : PENDING_PROFILE;
+}
+
 function readPending(): { displayName: string; color: string } | null {
   try {
-    const raw = localStorage.getItem(PENDING_PROFILE);
+    const raw = localStorage.getItem(pendingProfileKey());
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -85,9 +103,16 @@ function readPending(): { displayName: string; color: string } | null {
  * app runs without a backend, in which case everything works as a guest on this device.
  */
 export function AppProvider({ account, children }: { account: AccountBridge | null; children: React.ReactNode }) {
+  const runtime = getRuntime();
+  const guestOwner = runtime.guestOwnerKey;
+  const lastOwnerKey = runtime.lastOwnerKey;
   const localStore = useMemo(() => openLocalStore(), []);
-  const channel = useMemo(() => (typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('stance-sync') : null), []);
-  const engine = useMemo(() => new SyncEngine(localStore, () => channel?.postMessage('changed')), [localStore, channel]);
+  const channel = useMemo(() => {
+    if (typeof BroadcastChannel === 'undefined') return null;
+    const ch = runtime.authNamespace ? `stance-sync:${runtime.authNamespace}` : 'stance-sync';
+    return new BroadcastChannel(ch);
+  }, [runtime.authNamespace]);
+  const engine = useMemo(() => new SyncEngine(localStore, () => channel?.postMessage('changed'), guestOwner), [localStore, channel, guestOwner]);
   const engineState = useSyncExternalStore(
     useCallback((fn) => engine.subscribe(fn), [engine]),
     () => engine.getState()
@@ -98,10 +123,6 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   const accountRef = useRef(account);
   accountRef.current = account;
 
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
-  );
-
   const baseQuestions = useMemo(() => questionsData as StanceQuestion[], []);
   const packs = useMemo(() => packsData as CuratedPack[], []);
 
@@ -109,18 +130,18 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   const switchTo = useCallback(
     (uid: string | null) => {
       const run = async () => {
-        const owner = uid ?? GUEST;
-        if (owner === engine.owner && (owner === GUEST || engine.remote)) return;
+        const owner = uid ?? guestOwner;
+        if (owner === engine.owner && (owner === guestOwner || engine.remote)) return;
         setLiveUser(null);
         if (!uid) {
-          await localStore.setKv('lastOwner', GUEST);
-          await engine.switchOwner(GUEST, null);
+          await localStore.setKv(lastOwnerKey, guestOwner);
+          await engine.switchOwner(guestOwner, null);
           return;
         }
         const acc = accountRef.current;
         if (!acc) return;
-        await localStore.setKv('lastOwner', uid);
-        await engine.switchOwner(uid, acc.remote(uid), { adoptGuest: engine.owner === GUEST });
+        await localStore.setKv(lastOwnerKey, uid);
+        await engine.switchOwner(uid, acc.remote(uid), { adoptGuest: engine.owner === guestOwner });
         setLiveUser(uid);
         // Not awaited: a slow network must never hold up the next account switch.
         void engine.syncNow();
@@ -128,19 +149,21 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       switching.current = switching.current.then(run, run);
       return switching.current;
     },
-    [engine, localStore]
+    [engine, localStore, guestOwner, lastOwnerKey]
   );
 
-  // Boot: old storage, then this device's last player, shown at once (works offline).
+  // Boot: old storage (Web/PWA only), then this runtime's last player, shown at once (works offline).
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      try {
-        await migrateLegacyStorage(localStore);
-      } catch (e) {
-        console.error(e);
+      if (!runtime.isTma) {
+        try {
+          await migrateLegacyStorage(localStore);
+        } catch (e) {
+          console.error(e);
+        }
       }
-      const last = accountRef.current ? ((await localStore.getKv<string>('lastOwner')) ?? GUEST) : GUEST;
+      const last = accountRef.current ? ((await localStore.getKv<string>(lastOwnerKey)) ?? guestOwner) : guestOwner;
       await engine.load(last, null);
       if (cancelled) return;
       setBooted(true);
@@ -151,7 +174,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     return () => {
       cancelled = true;
     };
-  }, [engine, localStore]);
+  }, [engine, localStore, runtime.isTma, guestOwner, lastOwnerKey]);
 
   // Follow the account: signed in (with a finished profile) or signed out.
   const meId = account?.me?.id ?? null;
@@ -164,7 +187,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     if (!booted || !acc || !authKnown) return;
     if (!authenticated) {
       // Offline, an expired token can't be refreshed; keep showing this player's own data until we know.
-      if (!online && engine.owner !== GUEST) return;
+      if (!online && engine.owner !== guestOwner) return;
       void switchTo(null);
       return;
     }
@@ -176,7 +199,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
         .finishSignUp(pending ?? { displayName: '', color: '#D6F84A' })
         .then(() => {
           try {
-            localStorage.removeItem(PENDING_PROFILE);
+            localStorage.removeItem(pendingProfileKey());
           } catch {
             // ignore
           }
@@ -188,7 +211,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       return;
     }
     void switchTo(meId);
-  }, [booted, authKnown, authenticated, meId, meHandle, online, engine, switchTo]);
+  }, [booted, authKnown, authenticated, meId, meHandle, online, engine, guestOwner, switchTo]);
 
   // Live updates for this player's circle.
   useEffect(() => {
@@ -230,20 +253,14 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   }, [engine, channel]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-theme-meta]');
-    if (meta) meta.content = theme === 'dark' ? '#0C0E12' : '#F6F5F1';
-    try {
-      localStorage.setItem('stance_theme', theme);
-    } catch {
-      // storage can be blocked
-    }
-  }, [theme]);
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }, []);
 
-  const toggleTheme = useCallback(() => setTheme((p) => (p === 'light' ? 'dark' : 'light')), []);
+  const toggleTheme = useCallback(() => {}, []);
 
-  const signedIn = engineState.owner !== GUEST;
+  const signedIn = engineState.owner !== guestOwner;
   const live = account?.me && account.me.handle && account.me.id === engineState.owner ? account.me : null;
+  const canMutateServer = Boolean(live);
   const user: UserProfile | null = signedIn
     ? live
       ? { id: live.id, handle: live.handle, displayName: live.displayName, monogramColor: live.color, createdAt: new Date(live.createdAt).toISOString() }
@@ -282,14 +299,16 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     const acc = accountRef.current;
     const marker = '/verdict/';
     const at = longUrl.indexOf(marker);
-    if (!acc || at === -1 || !navigator.onLine) return longUrl;
+    if (!acc || !acc.authenticated || !acc.me?.handle || acc.me.id !== engine.owner || at === -1 || !navigator.onLine) {
+      return longUrl;
+    }
     try {
       const code = await acc.createShortLink(longUrl.slice(at + marker.length));
       return `${longUrl.slice(0, at)}/v/${code}`;
     } catch {
       return longUrl;
     }
-  }, []);
+  }, [engine]);
 
   const resolveShortLink = useCallback(async (code: string) => {
     const acc = accountRef.current;
@@ -316,7 +335,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     if (!p.displayName.trim()) return { error: 'Enter a name.' };
     if (handle.length < 3) return { error: 'Handle needs 3+ letters, numbers or _.' };
     try {
-      localStorage.setItem(PENDING_PROFILE, JSON.stringify({ displayName: p.displayName.trim(), color: p.monogramColor }));
+      localStorage.setItem(pendingProfileKey(), JSON.stringify({ displayName: p.displayName.trim(), color: p.monogramColor }));
     } catch {
       // the profile falls back to the handle and default color
     }
@@ -331,19 +350,65 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
 
   const signOut = useCallback<AppContextValue['signOut']>(
     async (opts) => {
-      if (engine.owner === GUEST) return { unsynced: 0 };
+      if (engine.owner === guestOwner) return { unsynced: 0 };
       await engine.push();
       const unsynced = await engine.pendingOnDisk();
       if (unsynced > 0 && !opts?.force) return { unsynced };
       const owner = engine.owner;
+      if (runtime.isTma && !opts?.skipSuppressBoot) {
+        accountRef.current?.suppressTgAutoBoot();
+      }
       await accountRef.current?.signOut();
       await switchTo(null);
       // A pick another tab made in the last instant stays for the next sign-in, unless forced.
       await localStore.clearOwner(owner, { keepUnsent: !opts?.force });
       return { unsynced: 0 };
     },
-    [engine, localStore, switchTo]
+    [engine, guestOwner, localStore, runtime.isTma, switchTo]
   );
+
+  const bootTelegram = useCallback<AppContextValue['bootTelegram']>(async (opts) => {
+    const acc = accountRef.current;
+    if (!acc) return;
+    await acc.bootTelegram(opts);
+  }, []);
+
+  const completeTelegramSignUp = useCallback<AppContextValue['completeTelegramSignUp']>(async (p) => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    const cleanHandle = sanitizeHandle(p.handle);
+    if (!p.displayName.trim()) return { error: 'Enter a name.' };
+    if (cleanHandle.length < 3) return { error: 'Handle needs 3+ letters, numbers or _.' };
+    return acc.completeTelegramSignUp({
+      handle: cleanHandle,
+      displayName: p.displayName.trim(),
+      color: p.monogramColor,
+    });
+  }, []);
+
+  const signInAndLinkTelegram = useCallback<AppContextValue['signInAndLinkTelegram']>(async (p) => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    const cleanHandle = sanitizeHandle(p.handle);
+    if (cleanHandle.length < 3) return { error: 'Type ur handle.' };
+    return acc.signInAndLinkTelegram({ handle: cleanHandle, password: p.password });
+  }, []);
+
+  const setWebPassword = useCallback<AppContextValue['setWebPassword']>(async (password) => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    return acc.setWebPassword(password);
+  }, []);
+
+  const unlinkTelegram = useCallback<AppContextValue['unlinkTelegram']>(async () => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    const res = await acc.unlinkTelegram();
+    if (!res.error && runtime.isTma) {
+      await signOut({ force: true, skipSuppressBoot: true });
+    }
+    return res;
+  }, [runtime.isTma, signOut]);
 
   const friendAction = useCallback(
     async <T,>(fn: (acc: AccountBridge) => Promise<T>): Promise<T> => {
@@ -392,7 +457,8 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   const publishCustomQuestion = useCallback<AppContextValue['publishCustomQuestion']>(
     async (q, initialChoice) => {
       const created: StanceQuestion = { ...q, id: newCustomId(), isCustom: true, creatorHandle: user?.handle ?? 'u' };
-      engine.addCustom(created, 'mine');
+      const saved = engine.addCustom(created, 'mine');
+      if (!saved) throw new Error('That question could not be saved.');
       if (initialChoice) engine.setStance(created.id, initialChoice);
       return created;
     },
@@ -445,7 +511,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
 
   const authState: AppContextValue['authState'] = !account
     ? 'guest'
-    : engineState.owner !== GUEST
+    : engineState.owner !== guestOwner
       ? 'signedIn'
       : account.loading || account.authenticated
         ? 'loading'
@@ -455,8 +521,14 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     ready: booted,
     accountsEnabled: Boolean(account),
     authState,
+    canMutateServer,
+    hasPassword: live ? live.hasPassword : true,
+    telegramLinked: live ? live.telegramLinked : false,
+    tgBootState: account?.tgBootState ?? 'idle',
+    tgHint: account?.tgHint ?? null,
+    tgError: account?.tgError ?? null,
     user,
-    theme,
+    theme: 'dark',
     toggleTheme,
     baseQuestions,
     customQuestions,
@@ -470,7 +542,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     setStance,
     clearStance,
     isHandleAvailable,
-    needsRecoveryCode: Boolean(live && !live.hasRecovery),
+    needsRecoveryCode: Boolean(live && (live.hasPassword ?? true) && !live.hasRecovery),
     createRecoveryCode,
     resetPassword,
     shortenChallengeUrl,
@@ -478,6 +550,11 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     signUp,
     signIn,
     signOut,
+    bootTelegram,
+    completeTelegramSignUp,
+    signInAndLinkTelegram,
+    setWebPassword,
+    unlinkTelegram,
     addFriendByHandle,
     acceptFriend,
     declineFriend,

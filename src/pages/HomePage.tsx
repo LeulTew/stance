@@ -3,6 +3,8 @@ import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Avatar, Icon, Sticker } from '../components/kit';
 import { coverArt } from '../lib/art';
+import { getRuntime } from '../lib/runtime';
+import { openExternalLink } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
 import { CATEGORY_ORDER, TONES } from '../theme/palette';
 import type { StanceQuestion } from '../types/stance';
@@ -170,7 +172,20 @@ export function HomePage() {
           { name: 'Kitefew', note: 'Slice it', href: 'https://kitefew.vercel.app', bg: '#ff5a47' },
           { name: 'Play 100', note: '100 games', href: 'https://play-100-collection.vercel.app', bg: '#5ca8ff' },
         ].map((g) => (
-          <a key={g.name} href={g.href} target="_blank" rel="noopener" className="lift flex min-h-[96px] flex-col justify-between rounded-[24px] p-4 text-ink" style={{ background: g.bg }}>
+          <a
+            key={g.name}
+            href={g.href}
+            target="_blank"
+            rel="noopener"
+            onClick={(e) => {
+              if (getRuntime().isTma) {
+                e.preventDefault();
+                openExternalLink(g.href);
+              }
+            }}
+            className="lift flex min-h-[96px] flex-col justify-between rounded-[24px] p-4 text-ink"
+            style={{ background: g.bg }}
+          >
             <span className="poster text-[30px]">{g.name}</span>
             <span className="text-sm font-semibold">{g.note}</span>
           </a>
