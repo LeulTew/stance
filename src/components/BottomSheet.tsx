@@ -3,6 +3,7 @@ import {
   animate,
   motion,
   useDragControls,
+  useIsPresent,
   useMotionValue,
   useReducedMotion,
   useTransform,
@@ -50,16 +51,18 @@ function SheetPanel({
   children,
 }: Omit<BottomSheetProps, 'open'>) {
   const reduce = useReducedMotion();
+  const isPresent = useIsPresent();
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const dismissingRef = useRef(false);
-  const [flingExited, setFlingExited] = useState(false);
+  const exitDurationRef = useRef(0.22);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   const triggerClose = () => {
     if (dismissingRef.current) return;
     dismissingRef.current = true;
+    exitDurationRef.current = 0.22;
     onCloseRef.current();
   };
 
@@ -142,13 +145,18 @@ function SheetPanel({
       : 'calc(var(--app-vh) - 20px)';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div
+      className={`fixed inset-0 z-50 flex items-end justify-center ${
+        isPresent ? '' : 'pointer-events-none'
+      }`}
+    >
       <motion.div
         aria-hidden="true"
         onClick={() => triggerClose()}
         initial={reduce ? { opacity: 0 } : undefined}
         animate={reduce ? { opacity: 1 } : undefined}
-        exit={{ opacity: 0, transition: { duration: flingExited || reduce ? 0.01 : 0.2 } }}
+        exit={reduce ? { opacity: 0, transition: { duration: 0.01 } } : { opacity: 0 }}
+        transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
         style={reduce ? undefined : { opacity: overlayOpacity }}
         className="fixed inset-0 touch-none bg-ink/75"
       />
@@ -162,9 +170,12 @@ function SheetPanel({
         initial={reduce ? { opacity: 0 } : { y: enterY }}
         animate={reduce ? { opacity: 1 } : { y: 0 }}
         exit={
-          reduce || flingExited
+          reduce
             ? { opacity: 0, transition: { duration: 0.01 } }
-            : { y: sheetRef.current?.offsetHeight || enterY, transition: { duration: 0.26, ease: [0.23, 1, 0.32, 1] } }
+            : {
+                y: sheetRef.current?.offsetHeight || enterY,
+                transition: { duration: exitDurationRef.current, ease: [0.23, 1, 0.32, 1] },
+              }
         }
         transition={
           reduce ? { duration: 0.01 } : { type: 'spring', duration: 0.36, bounce: 0 }
@@ -179,19 +190,13 @@ function SheetPanel({
           if (dismissingRef.current) return;
           if (info.offset.y > DISMISS_OFFSET || info.velocity.y > DISMISS_VELOCITY) {
             dismissingRef.current = true;
-            setFlingExited(true);
             if (getRuntime().isTma) haptic('tap');
             const targetY = sheetRef.current?.offsetHeight || enterY;
-            if (reduce) {
-              onCloseRef.current();
-              return;
-            }
-            void animate(y, targetY, {
-              type: 'spring',
-              stiffness: 420,
-              damping: 36,
-              velocity: Math.max(400, info.velocity.y),
-            }).then(() => onCloseRef.current());
+            const remaining = Math.max(40, targetY - y.get());
+            exitDurationRef.current = reduce
+              ? 0.01
+              : Math.max(0.12, Math.min(0.22, remaining / Math.max(850, info.velocity.y)));
+            onCloseRef.current();
             return;
           }
           animate(
