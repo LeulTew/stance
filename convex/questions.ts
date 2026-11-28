@@ -1,8 +1,8 @@
 import { v } from 'convex/values';
 import { mutation } from './_generated/server';
-import { CHOICE_MAX, CUSTOM_ID, refuse, requireUser } from './rules';
+import { CHOICE_MAX, CUSTOM_ID, refuse, requireUser, SIDE_IMAGE_MAX, TOTAL_IMAGE_MAX } from './rules';
 
-const IMAGE_MAX = 300_000;
+const DATA_IMAGE_URL = /^data:image\/(png|jpeg|webp);base64,/;
 const CUSTOM_ART_TOKEN = /^(obj|item):[a-z0-9-]{1,40}$/;
 
 export const questionArg = v.object({
@@ -17,6 +17,7 @@ export const questionArg = v.object({
   visualAssetConcept: v.string(),
   visualBadgeId: v.optional(v.string()),
   optionArtIds: v.optional(v.array(v.union(v.string(), v.null()))),
+  optionImages: v.optional(v.array(v.union(v.string(), v.null()))),
   customImageUrl: v.optional(v.string()),
 });
 
@@ -26,6 +27,8 @@ export const push = mutation({
   handler: async (ctx, { q }) => {
     const me = await requireUser(ctx);
     const options = q.options.map((o) => o.trim());
+    const sideImagesLength = (q.optionImages ?? []).reduce((sum, img) => sum + (img ? img.length : 0), 0);
+    const totalImagesLength = (q.customImageUrl?.length ?? 0) + sideImagesLength;
     const valid =
       CUSTOM_ID.test(q.id) &&
       q.question.trim().length >= 4 &&
@@ -38,8 +41,12 @@ export const push = mutation({
       (!q.optionArtIds ||
         (q.optionArtIds.length <= options.length &&
           q.optionArtIds.every((id) => id === null || CUSTOM_ART_TOKEN.test(id)))) &&
+      (!q.optionImages ||
+        (q.optionImages.length <= options.length &&
+          q.optionImages.every((img) => img === null || (DATA_IMAGE_URL.test(img) && img.length <= SIDE_IMAGE_MAX)))) &&
       // Only images made in the app. An outside link would let a question track who opens it.
-      (!q.customImageUrl || (q.customImageUrl.length <= IMAGE_MAX && /^data:image\/(png|jpeg|webp);base64,/.test(q.customImageUrl)));
+      (!q.customImageUrl || DATA_IMAGE_URL.test(q.customImageUrl)) &&
+      totalImagesLength <= TOTAL_IMAGE_MAX;
     if (!valid) refuse('BAD_QUESTION', 'That question breaks the rules.');
 
     const existing = await ctx.db.query('customQuestions').withIndex('by_qid', (x) => x.eq('qid', q.id)).unique();
@@ -60,6 +67,7 @@ export const push = mutation({
       visualAssetConcept: q.visualAssetConcept.slice(0, 200),
       visualBadgeId: q.visualBadgeId?.slice(0, 60),
       ...(q.optionArtIds !== undefined ? { optionArtIds: q.optionArtIds } : {}),
+      ...(q.optionImages !== undefined ? { optionImages: q.optionImages } : {}),
       customImageUrl: q.customImageUrl,
       createdAt: Date.now(),
     });
@@ -91,6 +99,20 @@ export const remove = mutation({
         at: Math.max(now, myStance.at + 1),
         updatedAt: now,
       });
+    }
+    const myStacks = await ctx.db
+      .query('customStacks')
+      .withIndex('by_creator', (q) => q.eq('creatorId', me._id))
+      .collect();
+    const cascadeNow = Date.now();
+    for (const stack of myStacks) {
+      if (!stack.questionIds.includes(id)) continue;
+      const nextIds = stack.questionIds.filter((qid) => qid !== id);
+      if (nextIds.length === 0) {
+        await ctx.db.delete(stack._id);
+      } else {
+        await ctx.db.patch(stack._id, { questionIds: nextIds, updatedAt: cascadeNow });
+      }
     }
     await ctx.db.patch(me._id, { rev: me.rev + 1 });
     return { removed: true };

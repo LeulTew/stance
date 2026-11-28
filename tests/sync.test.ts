@@ -1,20 +1,25 @@
 import 'fake-indexeddb/auto';
+import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTimeout } from '../src/lib/convexRemote';
 import { GUEST, openLocalStore, openMemoryStore } from '../src/lib/localDb';
 import { PermanentError, SyncEngine, type Remote, type ServerStance } from '../src/lib/sync';
-import type { StanceQuestion } from '../src/types/stance';
+import { isValidCustomQuestion, isValidCustomStack, newStackId, SIDE_IMAGE_MAX, TOTAL_IMAGE_MAX } from '../src/lib/validate';
+import type { CustomStack, StanceQuestion } from '../src/types/stance';
 
 /** In-memory server with the same rules as push_stances in 002_real_users_and_sync.sql. */
 class FakeServer {
   rows = new Map<string, ServerStance>();
   customs = new Map<string, StanceQuestion>();
+  stacks = new Map<string, CustomStack>();
   now = () => Date.now();
   failNext = 0;
   pushes = 0;
+  pushOrder: string[] = [];
   /** Who the server thinks is signed in; push_stances refuses batches for anyone else. */
   session = 'u1';
   refuseCustoms = new Set<string>();
+  refuseStacks = new Set<string>();
   /** Lets a test hold a request open to interleave other work. */
   gate: Promise<void> | null = null;
 
@@ -45,9 +50,19 @@ class FakeServer {
         return snap;
       },
       pushCustomQuestion: async (q) => {
+        this.pushOrder.push(`custom:${q.id}`);
         if (this.refuseCustoms.has(q.id)) throw new PermanentError('violates check constraint');
         if (!this.customs.has(q.id)) this.customs.set(q.id, q);
       },
+      pushStack: async (s) => {
+        this.pushOrder.push(`stack:${s.id}`);
+        if (this.refuseStacks.has(s.id)) throw new PermanentError('bad stack');
+        const cur = this.stacks.get(s.id);
+        if (!cur || s.updatedAt >= cur.updatedAt) {
+          this.stacks.set(s.id, structuredClone(s));
+        }
+      },
+      pullOwnStacks: async () => [...this.stacks.values()].map((s) => structuredClone(s)),
       pullSocial: async () => ({ profile: null, friends: [], customQuestions: [...this.customs.values()] }),
     };
   }
@@ -797,6 +812,246 @@ describe('SyncEngine', () => {
       await waitFlush;
       expect(flushed).toBe(true);
       expect(e.isCustomDirty('CINF1')).toBe(false);
+    });
+  });
+
+  describe('stacks and v2 storage', () => {
+    it('validates newStackId, CustomStack, and optionImages bounds', () => {
+      const sid = newStackId();
+      expect(sid).toMatch(/^S[0-9A-Z]{4,32}$/);
+      expect(
+        isValidCustomStack({ id: sid, name: 'Late Night', questionIds: ['Q001'], createdAt: 1, updatedAt: 1 })
+      ).toBe(true);
+      expect(
+        isValidCustomStack({ id: sid, name: 'A', questionIds: ['Q001', 'Q002'], createdAt: 1, updatedAt: 1 })
+      ).toBe(false);
+      expect(
+        isValidCustomStack({ id: sid, name: 'Dupes', questionIds: ['Q001', 'Q001'], createdAt: 1, updatedAt: 1 })
+      ).toBe(false);
+
+      const qBase = {
+        id: 'CVAL1',
+        question: 'Valid question',
+        category: 'Custom',
+        options: ['A', 'B'],
+      };
+      const sideOk = 'data:image/png;base64,' + 'A'.repeat(SIDE_IMAGE_MAX - 22);
+      expect(isValidCustomQuestion({ ...qBase, optionImages: [sideOk, null] })).toBe(true);
+      expect(isValidCustomQuestion({ ...qBase, optionImages: [sideOk + 'X', null] })).toBe(false);
+      const cover250k = 'data:image/jpeg;base64,' + 'B'.repeat(TOTAL_IMAGE_MAX - 50_000);
+      expect(isValidCustomQuestion({ ...qBase, customImageUrl: cover250k, optionImages: [sideOk, null] })).toBe(false);
+    });
+
+    it('upgrades IndexedDB from v1 to v2 preserving stances, customs, and kv', async () => {
+      const dbName = `upgrade-v1-v2-${++n}`;
+      const v1 = await openDB(dbName, 1, {
+        upgrade(d) {
+          d.createObjectStore('stances', { keyPath: ['owner', 'questionId'] }).createIndex('byOwner', 'owner');
+          d.createObjectStore('customs', { keyPath: ['owner', 'id'] }).createIndex('byOwner', 'owner');
+          d.createObjectStore('kv');
+        },
+      });
+      await v1.put('stances', { owner: 'u1', questionId: 'Q001', choice: 'Team Cap', at: 100, dirty: false });
+      await v1.put('customs', {
+        owner: 'u1',
+        id: 'CUPG1',
+        question: {
+          id: 'CUPG1',
+          question: 'Kept after upgrade?',
+          category: 'Custom',
+          audienceRaw: 'Custom',
+          audienceTags: [],
+          heatLevel: 'Debate',
+          options: ['Yes', 'No'],
+          allowBoth: false,
+          allowNeither: false,
+          visualAssetConcept: '',
+          isCustom: true,
+        },
+        source: 'mine',
+        dirty: false,
+      });
+      await v1.put('kv', 1234, 'clockOffset');
+      v1.close();
+
+      const store = openLocalStore(dbName);
+      expect(await store.persistent()).toBe(true);
+      expect((await store.loadStances('u1')).map((s) => s.choice)).toEqual(['Team Cap']);
+      expect((await store.loadCustoms('u1')).map((c) => c.question.id)).toEqual(['CUPG1']);
+      expect(await store.getKv<number>('clockOffset')).toBe(1234);
+
+      const stack: CustomStack = {
+        id: 'SUPG1',
+        name: 'Upgraded Stack',
+        questionIds: ['Q001', 'CUPG1'],
+        createdAt: 10,
+        updatedAt: 10,
+      };
+      await store.putStacks([{ owner: 'u1', stack, dirty: true }]);
+      expect(await store.loadStacks('u1')).toEqual([{ owner: 'u1', stack, dirty: true }]);
+    });
+
+    it('reloadFromDisk does not resurrect a stack deleted by another tab', async () => {
+      const store = freshStore();
+      const tabA = new SyncEngine(store);
+      const tabB = new SyncEngine(store);
+      await tabA.load('u1', null);
+      const stack: CustomStack = {
+        id: 'STAB1',
+        name: 'Cross Tab Stack',
+        questionIds: ['Q001', 'Q002'],
+        createdAt: 100,
+        updatedAt: 100,
+      };
+      expect(tabA.upsertStack(stack)).toBe(true);
+      await tabA.flushDisk();
+
+      await tabB.load('u1', null);
+      expect(tabB.getState().stacks.map((s) => s.stack.id)).toEqual(['STAB1']);
+
+      expect(tabA.removeLocalStack('STAB1')).toBe(true);
+      await tabA.flushDisk();
+      await tabB.reloadFromDisk();
+      expect(tabB.getState().stacks).toEqual([]);
+    });
+
+    it('pushes dirtyCustoms strictly before dirtyStacks and flushPush waits for stack push', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      let resolveStackPush!: () => void;
+      const base = server.remote();
+      const slowRemote: Remote = {
+        ...base,
+        pushStack: async (s) => {
+          await new Promise<void>((resolve) => {
+            resolveStackPush = resolve;
+          });
+          await base.pushStack!(s);
+        },
+      };
+
+      const e = new SyncEngine(store);
+      await e.load('u1', slowRemote);
+      const q = {
+        id: 'CORD1',
+        question: 'Order test card',
+        options: ['A', 'B'],
+        category: 'Custom',
+      } as StanceQuestion;
+      e.addCustom(q, 'mine');
+      const s: CustomStack = {
+        id: 'SORD1',
+        name: 'Order Stack',
+        questionIds: ['CORD1', 'Q001'],
+        createdAt: 100,
+        updatedAt: 100,
+      };
+      expect(e.upsertStack(s)).toBe(true);
+      expect(e.isStackDirty('SORD1')).toBe(true);
+
+      const pushing = e.push();
+      await Promise.resolve();
+      await Promise.resolve();
+      // Custom must have already run before stack resolves
+      expect(server.customs.has('CORD1')).toBe(true);
+
+      let flushed = false;
+      const waiting = e.flushPush().then(() => {
+        flushed = true;
+      });
+      await Promise.resolve();
+      expect(flushed).toBe(false);
+
+      resolveStackPush();
+      await pushing;
+      await waiting;
+      expect(flushed).toBe(true);
+      expect(e.isStackDirty('SORD1')).toBe(false);
+      expect(server.pushOrder).toEqual(['custom:CORD1', 'stack:SORD1']);
+    });
+
+    it('removeLocalCustom cascades onto local stacks (2->1 updated, 1->0 deleted)', async () => {
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load('u1', null);
+      e.addCustom({ id: 'CCAS1', question: 'Card one', options: ['A', 'B'], category: 'Custom' } as StanceQuestion, 'mine');
+      e.addCustom({ id: 'CCAS2', question: 'Card two', options: ['A', 'B'], category: 'Custom' } as StanceQuestion, 'mine');
+
+      e.upsertStack({ id: 'SCAS1', name: 'Only Customs', questionIds: ['CCAS1', 'CCAS2'], createdAt: 10, updatedAt: 10 });
+      e.upsertStack({ id: 'SCAS2', name: 'With Builtin', questionIds: ['CCAS1', 'Q001'], createdAt: 10, updatedAt: 10 });
+
+      expect(e.removeLocalCustom('CCAS1')).toBe(true);
+      expect(e.getState().stacks.find((s) => s.stack.id === 'SCAS1')).toMatchObject({
+        dirty: true,
+        stack: { questionIds: ['CCAS2'] },
+      });
+      expect(e.getState().stacks.find((s) => s.stack.id === 'SCAS2')).toMatchObject({
+        dirty: true,
+        stack: { questionIds: ['Q001'] },
+      });
+
+      expect(e.removeLocalCustom('CCAS2')).toBe(true);
+      expect(e.getState().stacks.map((s) => s.stack.id)).toEqual(['SCAS2']);
+      await e.flushDisk();
+      expect((await store.loadStacks('u1')).map((s) => s.stack.id)).toEqual(['SCAS2']);
+    });
+
+    it('adoptGuestData migrates guest stacks as dirty and pushes them to server', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load(GUEST, null);
+
+      const s: CustomStack = {
+        id: 'SGUE1',
+        name: 'Guest Stack',
+        questionIds: ['Q001', 'Q002'],
+        createdAt: 100,
+        updatedAt: 100,
+      };
+      expect(e.upsertStack(s)).toBe(true);
+      expect(e.isStackDirty('SGUE1')).toBe(false);
+      await e.flushDisk();
+
+      await e.switchOwner('u1', server.remote(), { adoptGuest: true });
+      expect(e.getState().stacks.map((x) => x.stack.id)).toEqual(['SGUE1']);
+      expect(e.isStackDirty('SGUE1')).toBe(true);
+      expect(await store.loadStacks(GUEST)).toEqual([]);
+
+      await settle(e);
+      expect(e.isStackDirty('SGUE1')).toBe(false);
+      expect(server.stacks.get('SGUE1')?.name).toBe('Guest Stack');
+    });
+
+    it('runPull merges server stacks by updatedAt without overwriting dirty stacks and prunes removed ones', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load('u1', server.remote());
+
+      e.upsertStack({ id: 'SPRN1', name: 'Confirmed', questionIds: ['Q001', 'Q002'], createdAt: 10, updatedAt: 10 });
+      e.upsertStack({ id: 'SLWW1', name: 'Local Old', questionIds: ['Q001', 'Q002'], createdAt: 10, updatedAt: 10 });
+      await settle(e);
+
+      // Server updates SLWW1 and deletes SPRN1, plus adds SNEW1
+      server.stacks.delete('SPRN1');
+      server.stacks.set('SLWW1', { id: 'SLWW1', name: 'Server New', questionIds: ['Q001', 'Q003'], createdAt: 10, updatedAt: 50 });
+      server.stacks.set('SNEW1', { id: 'SNEW1', name: 'Remote Only', questionIds: ['Q004', 'Q005'], createdAt: 20, updatedAt: 20 });
+
+      // Local has an unsent dirty stack that must not be pruned or overwritten
+      e.setOnline(false);
+      e.upsertStack({ id: 'SDIR1', name: 'Local Dirty', questionIds: ['Q001', 'Q002'], createdAt: 30, updatedAt: 30 });
+      server.stacks.set('SDIR1', { id: 'SDIR1', name: 'Older Server', questionIds: ['Q001', 'Q002'], createdAt: 30, updatedAt: 99 });
+
+      e.online = true;
+      await e.pull();
+      await e.flushDisk();
+
+      const byId = new Map(e.getState().stacks.map((s) => [s.stack.id, s]));
+      expect(byId.has('SPRN1')).toBe(false);
+      expect(byId.get('SLWW1')?.stack.name).toBe('Server New');
+      expect(byId.get('SNEW1')?.stack.name).toBe('Remote Only');
+      expect(byId.get('SDIR1')).toMatchObject({ dirty: true, stack: { name: 'Local Dirty' } });
     });
   });
 });

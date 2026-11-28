@@ -35,6 +35,8 @@ const page = <T extends string>(load: () => Promise<Record<T, React.ComponentTyp
 const AuthPage = page(() => import('./pages/AuthPage'), 'AuthPage');
 const PlayPage = page(() => import('./pages/PlayPage'), 'PlayPage');
 const CreatePage = page(() => import('./pages/CreatePage'), 'CreatePage');
+const CreateOnePage = page(() => import('./pages/CreateOnePage'), 'CreateOnePage');
+const CreateStackPage = page(() => import('./pages/CreateStackPage'), 'CreateStackPage');
 const DiscoverPage = page(() => import('./pages/DiscoverPage'), 'DiscoverPage');
 const FriendsPage = page(() => import('./pages/FriendsPage'), 'FriendsPage');
 const FriendProfilePage = page(() => import('./pages/FriendProfilePage'), 'FriendProfilePage');
@@ -118,6 +120,9 @@ export function App() {
                   <Route path="/friends/:handle" element={<FriendProfilePage />} />
                   <Route path="/me" element={<MePage />} />
                   <Route path="/create" element={<CreatePage />} />
+                  <Route path="/create/one" element={<CreateOnePage />} />
+                  <Route path="/create/stack" element={<CreateStackPage />} />
+                  <Route path="/create/stack/:stackId" element={<CreateStackPage />} />
                   <Route path="/verdict/:payload" element={<VerdictPage />} />
                   <Route path="/compare/:handle" element={<VerdictPage />} />
                   <Route path="/card/:id" element={<CardPage />} />

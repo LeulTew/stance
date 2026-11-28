@@ -25,8 +25,18 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
   const params = useParams();
   const payload = payloadOverride ?? params.payload;
   const handle = params.handle;
-  const { user, stances, friends, allQuestions, importExternalCustomQuestions, customQuestions } = useAppStore();
+  const {
+    user,
+    stances,
+    friends,
+    allQuestions,
+    importExternalCustomQuestions,
+    customQuestions,
+    myStacks,
+    saveStack,
+  } = useAppStore();
   const decoded = useMemo(() => (payload ? decodeChallengePayload(payload) : null), [payload]);
+  const [savedStackId, setSavedStackId] = useState<string | null>(null);
 
   useEffect(() => {
     if (decoded?.customQuestions?.length) importExternalCustomQuestions(decoded.customQuestions);
@@ -40,6 +50,37 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
     return [...map.values()];
   }, [allQuestions, decoded]);
 
+  const poolById = useMemo(() => new Map(pool.map((q) => [q.id, q])), [pool]);
+  const stackQuestions = useMemo(
+    () =>
+      decoded?.questionIds?.length
+        ? decoded.questionIds.map((id) => poolById.get(id)).filter((q): q is StanceQuestion => Boolean(q))
+        : [],
+    [decoded, poolById]
+  );
+  const isOpenStack = Boolean(decoded && decoded.answers.length === 0 && stackQuestions.length > 0);
+  const focusIds = useMemo(() => {
+    if (!decoded) return undefined;
+    return decoded.questionIds?.length ? decoded.questionIds : decoded.answers.map(([id]) => id);
+  }, [decoded]);
+
+  const openStackReplyLongUrl = useMemo(() => {
+    if (!isOpenStack || !decoded || !user) return null;
+    const ids = stackQuestions.map((q) => q.id);
+    if (!ids.every((id) => Boolean(stances[id]))) return null;
+    return buildChallengeShareUrl({
+      senderName: user.displayName,
+      senderHandle: user.handle,
+      senderColor: user.monogramColor,
+      deckTitle: decoded.deckTitle,
+      deckId: decoded.deckId,
+      questionIds: ids,
+      myStances: stances,
+      customQuestions: stackQuestions.filter((q) => q.isCustom),
+    });
+  }, [isOpenStack, decoded, user, stackQuestions, stances]);
+  const openStackShareUrl = useShortLink(openStackReplyLongUrl);
+
   const comparison = useMemo<VerdictComparison | null>(() => {
     if (decoded) {
       return computeComparison({
@@ -49,7 +90,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
         targetColor: decoded.senderColor,
         targetStances: Object.fromEntries(decoded.answers),
         questionPool: pool,
-        focusQuestionIds: decoded.answers.map(([id]) => id),
+        focusQuestionIds: focusIds,
       });
     }
     if (friend) {
@@ -63,18 +104,137 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
       });
     }
     return null;
-  }, [decoded, friend, stances, pool]);
+  }, [decoded, friend, stances, pool, focusIds]);
+
+  const canSaveSharedStack =
+    Boolean(decoded && stackQuestions.length >= 2) &&
+    !myStacks.some(
+      (s) =>
+        s.id === savedStackId ||
+        (decoded &&
+          (s.id === decoded.deckId ||
+            (s.name === decoded.deckTitle &&
+              s.questionIds.join(',') === stackQuestions.map((q) => q.id).join(','))))
+    );
+
+  const handleSaveSharedStack = async () => {
+    if (!decoded || stackQuestions.length < 2) return;
+    try {
+      const saved = await saveStack({
+        name: decoded.deckTitle || 'Friend stack',
+        questionIds: stackQuestions.map((q) => q.id),
+      });
+      setSavedStackId(saved.id);
+      toast.success('Stack saved');
+    } catch {
+      toast.error('Could not save stack');
+    }
+  };
+
+  if (isOpenStack && decoded) {
+    const unansweredStack = stackQuestions.filter((q) => !stances[q.id]);
+    const back = backPath ?? (payload ? `/verdict/${payload}` : '/');
+    const titleQuery = decoded.deckTitle ? `&title=${encodeURIComponent(decoded.deckTitle)}` : '';
+
+    if (unansweredStack.length > 0) {
+      const ids = stackQuestions.map((q) => q.id).join(',');
+      const art = stackQuestions.flatMap((q) => optionArt(q)).filter((s): s is string => Boolean(s)).slice(0, 3);
+      return (
+        <section className="flex min-h-[80svh] flex-col justify-center pt-6">
+          <Avatar name={decoded.senderName} handle={decoded.senderHandle} color={decoded.senderColor} size={64} />
+          <h1 className="poster mt-5 text-[clamp(48px,14vw,84px)]">
+            {decoded.senderName.split(' ')[0]} shared <span className="text-volt">{decoded.deckTitle}</span>
+          </h1>
+          <p className="mt-2 font-mono text-sm text-dust">{formatPlural(stackQuestions.length, 'card')}</p>
+          <div className="mt-5 flex items-end">
+            {art.map((s, i) => (
+              <span key={s} style={{ marginLeft: i ? -24 : 0 }}>
+                <Sticker src={s} size={86} tilt={(i - 1) * 10} eager />
+              </span>
+            ))}
+          </div>
+          <Link
+            to={`/play/challenge?ids=${ids}${titleQuery}&then=${encodeURIComponent(back)}`}
+            className="btn btn-volt mt-8 w-full text-lg"
+          >
+            Play stack
+          </Link>
+          {canSaveSharedStack && (
+            <button type="button" onClick={() => void handleSaveSharedStack()} className="btn btn-ghost mt-2.5 w-full">
+              Save stack
+            </button>
+          )}
+        </section>
+      );
+    }
+
+    return (
+      <section className="space-y-5 pb-6 pt-4">
+        <div className="flex items-center justify-between">
+          <BackButton to="/" />
+          <span className="poster text-lg text-dust">{decoded.deckTitle}</span>
+          <span className="w-11" />
+        </div>
+
+        <div className="rounded-[28px] bg-volt p-5 text-ink">
+          <Stamp className="text-2xl">Locked in</Stamp>
+          <h1 className="poster mt-3 text-[clamp(40px,12vw,60px)]">{decoded.deckTitle}</h1>
+          <p className="mt-1 font-medium">U answered all {formatPlural(stackQuestions.length, 'card')}.</p>
+        </div>
+
+        <ul className="space-y-2">
+          {stackQuestions.map((q) => (
+            <li key={q.id} className="flex items-center justify-between gap-3 rounded-[18px] bg-ink-2 px-4 py-3">
+              <span className="min-w-0 flex-1 text-sm font-medium text-dust [overflow-wrap:anywhere]" dir="auto">
+                {capitalizePrompt(q.question)}
+              </span>
+              <span className="shrink-0 rounded-full bg-volt/15 px-3 py-1 text-xs font-semibold text-volt">
+                {stances[q.id]}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex flex-col gap-2.5">
+          {user && openStackShareUrl ? (
+            <button
+              type="button"
+              onClick={() =>
+                void shareLink({
+                  url: openStackShareUrl,
+                  text: `I wanna know where u stand? (${decoded.deckTitle})`,
+                })
+              }
+              className="btn btn-volt w-full"
+            >
+              <Icon icon={TelegramIcon} size={20} /> Send back
+            </button>
+          ) : (
+            <Link to={`/auth?next=${encodeURIComponent(back)}`} className="btn btn-volt w-full">
+              Join to share
+            </Link>
+          )}
+          {canSaveSharedStack && (
+            <button type="button" onClick={() => void handleSaveSharedStack()} className="btn btn-ghost w-full">
+              Save stack
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   if (!comparison) {
     return <Empty art="/assets/obj/ghost.png" title="Link broke" body="This verdict link is cut off or expired. Ask them to send it again." action={<Link to="/" className="btn btn-volt">Go home</Link>} />;
   }
 
-  const total = decoded ? decoded.answers.length : Object.keys(friend?.stances ?? {}).length;
+  const total = decoded ? (focusIds?.length ?? decoded.answers.length) : Object.keys(friend?.stances ?? {}).length;
   const needsAnswers = comparison.unansweredByMe.length > 0 && comparison.overlapCount < Math.ceil(total / 2);
 
   if (needsAnswers) {
     const ids = comparison.unansweredByMe.slice(0, 15).map((q) => q.id).join(',');
     const back = backPath ?? (payload ? `/verdict/${payload}` : `/compare/${handle}`);
+    const titleQuery = decoded?.deckTitle ? `&title=${encodeURIComponent(decoded.deckTitle)}` : '';
     const art = comparison.unansweredByMe.flatMap((q) => optionArt(q)).filter((s): s is string => Boolean(s)).slice(0, 3);
     return (
       <section className="flex min-h-[80svh] flex-col justify-center pt-6">
@@ -89,7 +249,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
             </span>
           ))}
         </div>
-        <Link to={`/play/challenge?ids=${ids}&then=${encodeURIComponent(back)}`} className="btn btn-volt mt-8 w-full text-lg">
+        <Link to={`/play/challenge?ids=${ids}${titleQuery}&then=${encodeURIComponent(back)}`} className="btn btn-volt mt-8 w-full text-lg">
           Answer {formatPlural(Math.min(15, comparison.unansweredByMe.length), 'question')}
         </Link>
         <p className="mt-3 text-center text-sm text-dust">Their picks stay hidden till u lock urs.</p>
@@ -97,12 +257,28 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
     );
   }
 
-  return <Verdict c={comparison} payload={payload} deckTitle={decoded?.deckTitle ?? 'Stance'} myName={user?.displayName ?? 'U'} myHandle={user?.handle ?? 'u'} myColor={user?.monogramColor ?? '#D6F84A'} user={Boolean(user)} stances={stances} customQuestions={customQuestions} />;
+  return (
+    <Verdict
+      c={comparison}
+      payload={payload}
+      deckTitle={decoded?.deckTitle ?? 'Stance'}
+      questionIds={decoded?.questionIds}
+      onSaveStack={canSaveSharedStack ? () => void handleSaveSharedStack() : undefined}
+      myName={user?.displayName ?? 'U'}
+      myHandle={user?.handle ?? 'u'}
+      myColor={user?.monogramColor ?? '#D6F84A'}
+      user={Boolean(user)}
+      stances={stances}
+      customQuestions={customQuestions}
+    />
+  );
 }
 
 function Verdict({
   c,
   deckTitle,
+  questionIds,
+  onSaveStack,
   myName,
   myHandle,
   myColor,
@@ -113,6 +289,8 @@ function Verdict({
   c: VerdictComparison;
   payload?: string;
   deckTitle: string;
+  questionIds?: string[];
+  onSaveStack?: () => void;
   myName: string;
   myHandle: string;
   myColor: string;
@@ -155,7 +333,7 @@ function Verdict({
   };
 
   // Built (and shortened) as soon as the verdict shows, so Send back opens the sheet at once.
-  const ids = [...c.sameWavelength, ...c.instantWarZone].map((r) => r.question.id);
+  const ids = questionIds?.length ? questionIds : [...c.sameWavelength, ...c.instantWarZone].map((r) => r.question.id);
   const longUrl = useMemo(
     () =>
       user
@@ -256,6 +434,12 @@ function Verdict({
           </Link>
         )}
       </div>
+
+      {onSaveStack && (
+        <button type="button" onClick={onSaveStack} className="btn btn-ghost mt-2.5 w-full">
+          Save stack
+        </button>
+      )}
 
       <div role="tablist" aria-label="Breakdown" className="mt-8 grid grid-cols-2 gap-2 rounded-[20px] bg-ink-2 p-1.5">
         {(

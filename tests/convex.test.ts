@@ -315,6 +315,158 @@ describe('question images', () => {
     await a.as.mutation(api.questions.push, { q: { ...base, id: 'CIMG1', customImageUrl: 'data:image/webp;base64,UklGRg==' } });
     await expect(a.as.mutation(api.questions.push, { q: { ...base, id: 'CIMG2', customImageUrl: 'https://tracker.example/pixel.png' } })).rejects.toThrow(/breaks the rules/);
   });
+
+  it('validates optionImages per-side and combined image size limits', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const base = { question: 'Tea or coffee', category: 'Custom', options: ['Tea', 'Coffee'], allowBoth: false, allowNeither: false, heatLevel: 'Debate', audienceTags: [], visualAssetConcept: '' };
+    const pngSide = 'data:image/png;base64,' + 'A'.repeat(100);
+    const jpegSide = 'data:image/jpeg;base64,' + 'B'.repeat(100);
+
+    await a.as.mutation(api.questions.push, {
+      q: { ...base, id: 'COPT1', optionImages: [pngSide, null] },
+    });
+    const stored = await a.as.query(api.circle.questionsOf, { userId: a.id });
+    expect(stored.find((x) => x.id === 'COPT1')?.optionImages).toEqual([pngSide, null]);
+
+    // Rejects external URL in optionImages
+    await expect(
+      a.as.mutation(api.questions.push, { q: { ...base, id: 'CBADOPT1', optionImages: ['https://evil.example/a.png', null] } })
+    ).rejects.toThrow(/breaks the rules/);
+
+    // Rejects optionImages longer than options
+    await expect(
+      a.as.mutation(api.questions.push, { q: { ...base, id: 'CBADOPT2', optionImages: [pngSide, jpegSide, null] } })
+    ).rejects.toThrow(/breaks the rules/);
+
+    // Rejects single side image > 90_000 chars
+    const tooBigSide = 'data:image/webp;base64,' + 'A'.repeat(90_000);
+    await expect(
+      a.as.mutation(api.questions.push, { q: { ...base, id: 'CBADOPT3', optionImages: [tooBigSide, null] } })
+    ).rejects.toThrow(/breaks the rules/);
+
+    // Rejects combined customImageUrl + optionImages > 300_000 chars even when each fits individually
+    const bigCover = 'data:image/webp;base64,' + 'A'.repeat(200_000);
+    const side60k = 'data:image/webp;base64,' + 'B'.repeat(60_000);
+    await expect(
+      a.as.mutation(api.questions.push, {
+        q: { ...base, id: 'CBADOPT4', customImageUrl: bigCover, optionImages: [side60k, side60k] },
+      })
+    ).rejects.toThrow(/breaks the rules/);
+  });
+});
+
+describe('custom stacks', () => {
+  const baseQ = {
+    question: 'Stack card',
+    category: 'Custom',
+    options: ['Left', 'Right'],
+    allowBoth: false,
+    allowNeither: false,
+    heatLevel: 'Debate',
+    audienceTags: [],
+    visualAssetConcept: '',
+  };
+
+  it('validates, upserts with LWW, enforces ownership, lists mine, and removes cleanly', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+
+    // Validation failures
+    await expect(
+      a.as.mutation(api.stacks.upsert, {
+        stack: { id: 'BAD1', name: 'Valid Name', questionIds: ['Q001', 'Q002'], createdAt: 10, updatedAt: 10 },
+      })
+    ).rejects.toThrow(/breaks the rules/);
+    await expect(
+      a.as.mutation(api.stacks.upsert, {
+        stack: { id: 'STCK1', name: 'A', questionIds: ['Q001', 'Q002'], createdAt: 10, updatedAt: 10 },
+      })
+    ).rejects.toThrow(/breaks the rules/);
+    await expect(
+      a.as.mutation(api.stacks.upsert, {
+        stack: { id: 'STCK1', name: 'Too Short', questionIds: ['Q001', 'Q001'], createdAt: 10, updatedAt: 10 },
+      })
+    ).rejects.toThrow(/breaks the rules/);
+    await expect(
+      a.as.mutation(api.stacks.upsert, {
+        stack: {
+          id: 'STCK1',
+          name: 'Too Many',
+          questionIds: Array.from({ length: 16 }, (_, i) => `Q${String(i + 1).padStart(3, '0')}`),
+          createdAt: 10,
+          updatedAt: 10,
+        },
+      })
+    ).rejects.toThrow(/breaks the rules/);
+
+    // Insert
+    await a.as.mutation(api.stacks.upsert, {
+      stack: { id: 'STCK1', name: '  Late Night  ', questionIds: ['Q001', 'Q002'], createdAt: 100, updatedAt: 100 },
+    });
+    expect(await a.as.query(api.stacks.mine, {})).toEqual([
+      { id: 'STCK1', name: 'Late Night', questionIds: ['Q001', 'Q002'], createdAt: 100, updatedAt: 100 },
+    ]);
+
+    // Stale LWW update ignored
+    await a.as.mutation(api.stacks.upsert, {
+      stack: { id: 'STCK1', name: 'Stale Name', questionIds: ['Q003', 'Q004'], createdAt: 100, updatedAt: 50 },
+    });
+    expect((await a.as.query(api.stacks.mine, {}))[0].name).toBe('Late Night');
+
+    // Newer LWW update applied & version bumped
+    const v1 = await a.as.query(api.circle.version, {});
+    await a.as.mutation(api.stacks.upsert, {
+      stack: { id: 'STCK1', name: 'Fresh Name', questionIds: ['Q001', 'Q003', 'Q004'], createdAt: 100, updatedAt: 200 },
+    });
+    expect(await a.as.query(api.circle.version, {})).not.toBe(v1);
+    expect(await a.as.query(api.stacks.mine, {})).toEqual([
+      { id: 'STCK1', name: 'Fresh Name', questionIds: ['Q001', 'Q003', 'Q004'], createdAt: 100, updatedAt: 200 },
+    ]);
+
+    // Ownership checks
+    await expect(
+      b.as.mutation(api.stacks.upsert, {
+        stack: { id: 'STCK1', name: 'Hijack', questionIds: ['Q001', 'Q002'], createdAt: 100, updatedAt: 300 },
+      })
+    ).rejects.toThrow(/already uses/);
+    await expect(b.as.mutation(api.stacks.remove, { id: 'STCK1' })).rejects.toThrow(/Only the creator/);
+    await expect(a.as.mutation(api.stacks.remove, { id: 'BAD' })).rejects.toThrow(/Invalid stack id/);
+
+    // Remove & idempotency
+    const v2 = await a.as.query(api.circle.version, {});
+    expect(await a.as.mutation(api.stacks.remove, { id: 'STCK1' })).toEqual({ removed: true });
+    expect(await a.as.query(api.circle.version, {})).not.toBe(v2);
+    expect(await a.as.query(api.stacks.mine, {})).toEqual([]);
+    expect(await a.as.mutation(api.stacks.remove, { id: 'STCK1' })).toEqual({ removed: false });
+  });
+
+  it('cascades custom question removal onto customStacks (2->1 kept, 1->0 deleted)', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    await a.as.mutation(api.questions.push, { q: { ...baseQ, id: 'CCAS1', question: 'Card one?' } });
+    await a.as.mutation(api.questions.push, { q: { ...baseQ, id: 'CCAS2', question: 'Card two?' } });
+
+    await a.as.mutation(api.stacks.upsert, {
+      stack: { id: 'SCAS1', name: 'Two Customs', questionIds: ['CCAS1', 'CCAS2'], createdAt: 100, updatedAt: 100 },
+    });
+    await a.as.mutation(api.stacks.upsert, {
+      stack: { id: 'SCAS2', name: 'Mixed Stack', questionIds: ['CCAS1', 'Q001'], createdAt: 100, updatedAt: 100 },
+    });
+
+    // Remove CCAS1 -> both stacks shrink from 2 to 1 and remain kept
+    await a.as.mutation(api.questions.remove, { id: 'CCAS1' });
+    const afterFirst = await a.as.query(api.stacks.mine, {});
+    expect(afterFirst.find((s) => s.id === 'SCAS1')?.questionIds).toEqual(['CCAS2']);
+    expect(afterFirst.find((s) => s.id === 'SCAS2')?.questionIds).toEqual(['Q001']);
+
+    // Remove CCAS2 -> SCAS1 goes 1->0 and is deleted; SCAS2 remains
+    await a.as.mutation(api.questions.remove, { id: 'CCAS2' });
+    const afterSecond = await a.as.query(api.stacks.mine, {});
+    expect(afterSecond.map((s) => s.id)).toEqual(['SCAS2']);
+    expect(afterSecond[0].questionIds).toEqual(['Q001']);
+  });
 });
 
 describe('short links', () => {

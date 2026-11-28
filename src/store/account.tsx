@@ -57,6 +57,7 @@ export interface AccountBridge {
   unlinkTelegram: () => Promise<{ error: string | null }>;
   setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
   removeCustomQuestion: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  removeCustomStack: (id: string) => Promise<{ ok: boolean; error?: string }>;
   suppressTgAutoBoot: () => void;
   clearTgAutoBootSuppression: () => void;
 }
@@ -393,6 +394,18 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
           const msg = e instanceof Error ? e.message : '';
           if (msg.includes('NOT_OWNER')) return { ok: false, error: 'Only the creator can delete this question.' };
           if (msg.includes('BAD_ID')) return { ok: false, error: 'Invalid question id.' };
+          return { ok: false, error: SLOW };
+        }
+      },
+      async removeCustomStack(id) {
+        if (!navigator.onLine) return { ok: false, error: OFFLINE };
+        try {
+          await withTimeout(client.mutation(api.stacks.remove, { id }));
+          return { ok: true };
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : '';
+          if (msg.includes('NOT_OWNER')) return { ok: false, error: 'Only the creator can delete this stack.' };
+          if (msg.includes('BAD_ID')) return { ok: false, error: 'Invalid stack id.' };
           return { ok: false, error: SLOW };
         }
       },

@@ -27,8 +27,17 @@ export interface StanceQuestion {
   creatorHandle?: string;
   visualBadgeId?: string;
   optionArtIds?: Array<string | null>;
+  optionImages?: Array<string | null>;
   customImageUrl?: string;
   createdAt?: number;
+}
+
+export interface CustomStack {
+  id: string;
+  name: string;
+  questionIds: string[];
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface CuratedPack {
@@ -97,6 +106,7 @@ export interface ChallengePayloadV1 {
   senderColor: string;
   deckTitle: string;
   deckId: string;
+  questionIds?: string[];
   answers: Array<[string, string]>;
   customQuestions?: StanceQuestion[];
 }

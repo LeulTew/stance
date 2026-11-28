@@ -8,7 +8,8 @@ import { migrateLegacyStorage } from '../lib/legacy';
 import { openLocalStore } from '../lib/localDb';
 import { getRuntime } from '../lib/runtime';
 import { SyncEngine, type SyncStatus } from '../lib/sync';
-import type { CuratedPack, FriendRecord, StanceQuestion, UserProfile } from '../types/stance';
+import { newStackId } from '../lib/validate';
+import type { CuratedPack, CustomStack, FriendRecord, StanceQuestion, UserProfile } from '../types/stance';
 
 /** Old pack ids that still appear in shared links. */
 const DECK_ALIASES: Record<string, string> = { 'gf-close': 'closest-friends' };
@@ -37,6 +38,7 @@ interface AppContextValue {
   baseQuestions: StanceQuestion[];
   customQuestions: StanceQuestion[];
   myCustomQuestions: StanceQuestion[];
+  myStacks: CustomStack[];
   allQuestions: StanceQuestion[];
   packs: CuratedPack[];
   stances: Record<string, string>;
@@ -75,6 +77,9 @@ interface AppContextValue {
   publishCustomQuestion: (q: Omit<StanceQuestion, 'id' | 'isCustom' | 'creatorHandle'>, initialChoice?: string) => Promise<StanceQuestion>;
   deleteCustomQuestion: (questionId: string) => Promise<{ ok: boolean; error?: string }>;
   isCustomUnsynced: (questionId: string) => boolean;
+  saveStack: (input: { id?: string; name: string; questionIds: string[]; createdAt?: number }) => Promise<CustomStack>;
+  deleteStack: (stackId: string) => Promise<{ ok: boolean; error?: string }>;
+  isStackUnsynced: (stackId: string) => boolean;
   importExternalCustomQuestions: (questions: StanceQuestion[]) => void;
   getDeckQuestions: (deckId: string) => { title: string; subtitle: string; questions: StanceQuestion[] };
 }
@@ -292,6 +297,14 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     }
     return [...byId.values()].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   }, [engineState.snapshot, engineState.customs, user]);
+
+  const myStacks = useMemo(
+    () =>
+      engineState.stacks
+        .map((s) => s.stack)
+        .sort((a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt),
+    [engineState.stacks]
+  );
 
   const allQuestions = useMemo(() => [...baseQuestions, ...customQuestions], [baseQuestions, customQuestions]);
 
@@ -527,6 +540,53 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     [engine, signedIn, canMutateServer]
   );
 
+  const saveStack = useCallback<AppContextValue['saveStack']>(
+    async (input) => {
+      const now = Date.now();
+      const stack: CustomStack = {
+        id: input.id ?? newStackId(),
+        name: input.name.trim(),
+        questionIds: [...new Set(input.questionIds)],
+        createdAt: input.createdAt ?? now,
+        updatedAt: now,
+      };
+      if (!engine.upsertStack(stack)) throw new Error('That stack could not be saved.');
+      return stack;
+    },
+    [engine]
+  );
+
+  const isStackUnsynced = useCallback(
+    (stackId: string) => engine.isStackDirty(stackId),
+    [engine, engineState.stacks]
+  );
+
+  const deleteStack = useCallback<AppContextValue['deleteStack']>(
+    async (stackId) => {
+      if (signedIn && canMutateServer && navigator.onLine) {
+        await engine.flushPush();
+      }
+      const unsynced = engine.isStackDirty(stackId);
+      if (signedIn && !unsynced) {
+        if (!navigator.onLine) {
+          return { ok: false, error: 'Go online to delete a saved stack.' };
+        }
+        const acc = accountRef.current;
+        if (!acc || !canMutateServer) {
+          return { ok: false, error: 'Sign in online to delete this stack.' };
+        }
+        const res = await acc.removeCustomStack(stackId);
+        if (!res.ok) return res;
+      }
+      engine.removeLocalStack(stackId);
+      if (signedIn && canMutateServer && navigator.onLine) {
+        void engine.pull();
+      }
+      return { ok: true };
+    },
+    [engine, signedIn, canMutateServer]
+  );
+
   const importExternalCustomQuestions = useCallback(
     (questions: StanceQuestion[]) => {
       for (const q of questions) engine.addCustom(q, 'imported');
@@ -542,6 +602,12 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
 
       const single = byId.get(deckId);
       if (single) return { title: single.category, subtitle: 'Single question', questions: [single] };
+
+      const stack = myStacks.find((s) => s.id === deckId);
+      if (stack) {
+        const qs = fromIds(stack.questionIds);
+        return { title: stack.name, subtitle: formatPlural(qs.length, 'card'), questions: qs };
+      }
 
       const pack = packs.find((p) => p.id === deckId);
       if (pack) return { title: pack.name, subtitle: pack.bestFor, questions: fromIds(pack.questionIds) };
@@ -568,7 +634,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       const fallback = packs[0];
       return { title: fallback.name, subtitle: fallback.bestFor, questions: fromIds(fallback.questionIds) };
     },
-    [allQuestions, baseQuestions, customQuestions, packs]
+    [allQuestions, baseQuestions, customQuestions, myStacks, packs]
   );
 
   const authState: AppContextValue['authState'] = !account
@@ -596,6 +662,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     baseQuestions,
     customQuestions,
     myCustomQuestions,
+    myStacks,
     allQuestions,
     packs,
     stances: engineState.stances,
@@ -627,6 +694,9 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     publishCustomQuestion,
     deleteCustomQuestion,
     isCustomUnsynced,
+    saveStack,
+    deleteStack,
+    isStackUnsynced,
     importExternalCustomQuestions,
     getDeckQuestions,
   };

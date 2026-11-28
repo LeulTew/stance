@@ -72,6 +72,7 @@ export const questionsOf = query({
       visualAssetConcept: c.visualAssetConcept,
       visualBadgeId: c.visualBadgeId,
       optionArtIds: c.optionArtIds,
+      optionImages: c.optionImages,
       customImageUrl: c.customImageUrl,
       creatorHandle: creator?.handle ?? 'friend',
       createdAt: c.createdAt,

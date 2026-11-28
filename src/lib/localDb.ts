@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { FriendRecord, StanceQuestion, UserProfile } from '../types/stance';
+import type { CustomStack, FriendRecord, StanceQuestion, UserProfile } from '../types/stance';
 
 /** One pick on this device. `choice: null` is a removed pick that still has to reach the server. */
 export interface LocalStance {
@@ -20,6 +20,12 @@ export interface LocalCustom {
   dirty: boolean;
 }
 
+export interface LocalStack {
+  owner: string;
+  stack: CustomStack;
+  dirty: boolean;
+}
+
 export interface SocialSnapshot {
   profile: UserProfile | null;
   friends: FriendRecord[];
@@ -36,11 +42,13 @@ export interface Confirmation {
 interface StanceDB extends DBSchema {
   stances: { key: [string, string]; value: LocalStance; indexes: { byOwner: string } };
   customs: { key: [string, string]; value: LocalCustom & { id: string }; indexes: { byOwner: string } };
+  stacks: { key: [string, string]; value: LocalStack & { id: string }; indexes: { byOwner: string } };
   kv: { key: string; value: unknown };
 }
 
 export const GUEST = 'guest';
 const DB_NAME = 'stance';
+const DB_VERSION = 2;
 
 /**
  * Device storage. Every stance write is guarded inside one transaction so that a write based on
@@ -61,6 +69,9 @@ export interface LocalStore {
   loadCustoms(owner: string): Promise<LocalCustom[]>;
   putCustoms(rows: LocalCustom[]): Promise<void>;
   deleteCustoms(owner: string, ids: string[]): Promise<void>;
+  loadStacks(owner: string): Promise<LocalStack[]>;
+  putStacks(rows: LocalStack[]): Promise<void>;
+  deleteStacks(owner: string, ids: string[]): Promise<void>;
   getKv<T>(key: string): Promise<T | undefined>;
   setKv(key: string, value: unknown): Promise<void>;
   /** With keepUnsent, picks and questions not yet on the server stay for the next sign-in. */
@@ -90,6 +101,7 @@ export function resolveConfirm(existing: LocalStance | undefined, c: Confirmatio
 export function openMemoryStore(): LocalStore {
   const stances = new Map<string, LocalStance>();
   const customs = new Map<string, LocalCustom>();
+  const stacks = new Map<string, LocalStack>();
   const kv = new Map<string, unknown>();
   const k = (owner: string, id: string) => `${owner}\u0000${id}`;
   const clone = <T,>(v: T): T => (v === undefined ? v : structuredClone(v));
@@ -129,6 +141,15 @@ export function openMemoryStore(): LocalStore {
     async deleteCustoms(owner, ids) {
       for (const id of ids) customs.delete(k(owner, id));
     },
+    async loadStacks(owner) {
+      return [...stacks.values()].filter((s) => s.owner === owner).map(clone);
+    },
+    async putStacks(rows) {
+      for (const r of rows) stacks.set(k(r.owner, r.stack.id), clone(r));
+    },
+    async deleteStacks(owner, ids) {
+      for (const id of ids) stacks.delete(k(owner, id));
+    },
     async getKv<T>(key: string) {
       return clone(kv.get(key)) as T | undefined;
     },
@@ -138,6 +159,7 @@ export function openMemoryStore(): LocalStore {
     async clearOwner(owner, opts) {
       for (const [key, r] of stances) if (r.owner === owner && !(opts?.keepUnsent && r.dirty)) stances.delete(key);
       for (const [key, c] of customs) if (c.owner === owner && !(opts?.keepUnsent && c.dirty)) customs.delete(key);
+      for (const [key, s] of stacks) if (s.owner === owner && !(opts?.keepUnsent && s.dirty)) stacks.delete(key);
       kv.delete(`snapshot:${owner}`);
     },
   };
@@ -145,13 +167,31 @@ export function openMemoryStore(): LocalStore {
 
 function openIdbStore(name: string): LocalStore {
   let dbp: Promise<IDBPDatabase<StanceDB>> | null = null;
+  let openedDb: IDBPDatabase<StanceDB> | null = null;
   const db = () =>
-    (dbp ??= openDB<StanceDB>(name, 1, {
-      upgrade(d) {
-        d.createObjectStore('stances', { keyPath: ['owner', 'questionId'] }).createIndex('byOwner', 'owner');
-        d.createObjectStore('customs', { keyPath: ['owner', 'id'] }).createIndex('byOwner', 'owner');
-        d.createObjectStore('kv');
+    (dbp ??= openDB<StanceDB>(name, DB_VERSION, {
+      upgrade(d, oldVersion) {
+        if (oldVersion < 1) {
+          d.createObjectStore('stances', { keyPath: ['owner', 'questionId'] }).createIndex('byOwner', 'owner');
+          d.createObjectStore('customs', { keyPath: ['owner', 'id'] }).createIndex('byOwner', 'owner');
+          d.createObjectStore('kv');
+        }
+        if (oldVersion < 2 && !d.objectStoreNames.contains('stacks')) {
+          d.createObjectStore('stacks', { keyPath: ['owner', 'id'] }).createIndex('byOwner', 'owner');
+        }
       },
+      blocking() {
+        openedDb?.close();
+        openedDb = null;
+        dbp = null;
+      },
+      terminated() {
+        openedDb = null;
+        dbp = null;
+      },
+    }).then((d) => {
+      openedDb = d;
+      return d;
     }));
 
   /** Reads and rewrites rows in one transaction so no other tab can write in between. */
@@ -199,6 +239,20 @@ function openIdbStore(name: string): LocalStore {
       const tx = (await db()).transaction('customs', 'readwrite');
       await Promise.all([...ids.map((id) => tx.store.delete([owner, id])), tx.done]);
     },
+    async loadStacks(owner) {
+      const rows = await (await db()).getAllFromIndex('stacks', 'byOwner', owner);
+      return rows.map(({ id: _id, ...rest }) => rest);
+    },
+    async putStacks(rows) {
+      if (!rows.length) return;
+      const tx = (await db()).transaction('stacks', 'readwrite');
+      await Promise.all([...rows.map((r) => tx.store.put({ ...r, id: r.stack.id })), tx.done]);
+    },
+    async deleteStacks(owner, ids) {
+      if (!ids.length) return;
+      const tx = (await db()).transaction('stacks', 'readwrite');
+      await Promise.all([...ids.map((id) => tx.store.delete([owner, id])), tx.done]);
+    },
     async getKv<T>(key: string) {
       return (await (await db()).get('kv', key)) as T | undefined;
     },
@@ -207,15 +261,18 @@ function openIdbStore(name: string): LocalStore {
     },
     async clearOwner(owner, opts) {
       const d = await db();
-      const tx = d.transaction(['stances', 'customs', 'kv'], 'readwrite');
+      const tx = d.transaction(['stances', 'customs', 'stacks', 'kv'], 'readwrite');
       const s = tx.objectStore('stances');
       const c = tx.objectStore('customs');
+      const st = tx.objectStore('stacks');
       const keep = Boolean(opts?.keepUnsent);
       const sr = await s.index('byOwner').getAll(owner);
       const cr = await c.index('byOwner').getAll(owner);
+      const str = await st.index('byOwner').getAll(owner);
       await Promise.all([
         ...sr.filter((r) => !(keep && r.dirty)).map((r) => s.delete([r.owner, r.questionId])),
         ...cr.filter((r) => !(keep && r.dirty)).map((r) => c.delete([r.owner, r.id])),
+        ...str.filter((r) => !(keep && r.dirty)).map((r) => st.delete([r.owner, r.id])),
         tx.objectStore('kv').delete(`snapshot:${owner}`),
         tx.done,
       ]);
@@ -252,6 +309,9 @@ export function openLocalStore(name = DB_NAME): LocalStore {
     loadCustoms: async (o) => (await use()).loadCustoms(o),
     putCustoms: async (r) => (await use()).putCustoms(r),
     deleteCustoms: async (o, ids) => (await use()).deleteCustoms(o, ids),
+    loadStacks: async (o) => (await use()).loadStacks(o),
+    putStacks: async (r) => (await use()).putStacks(r),
+    deleteStacks: async (o, ids) => (await use()).deleteStacks(o, ids),
     getKv: async <T,>(k: string) => (await use()).getKv<T>(k),
     setKv: async (k, v) => (await use()).setKv(k, v),
     clearOwner: async (o, opts) => (await use()).clearOwner(o, opts),

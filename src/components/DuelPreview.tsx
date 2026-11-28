@@ -25,6 +25,32 @@ function optionFontSize(label: string): string {
   return `clamp(${minPx}px, ${vw}vw, ${maxPx}px)`;
 }
 
+function ArtThumb({
+  src,
+  photoClassName,
+  stickerSize,
+  tilt = 0,
+  className = '',
+}: {
+  src: string;
+  photoClassName: string;
+  stickerSize: number;
+  tilt?: number;
+  className?: string;
+}) {
+  if (src.startsWith('data:')) {
+    return (
+      <img
+        src={src}
+        alt=""
+        draggable={false}
+        className={`${photoClassName} rounded-[14px] object-cover ring-2 ring-bone/85 ${className}`}
+      />
+    );
+  }
+  return <Sticker src={src} size={stickerSize} tilt={tilt} eager className={className} />;
+}
+
 function UrPickStamp({
   color,
   reduce,
@@ -110,7 +136,12 @@ export function DuelPreview({
           >
             <span className={`grid ${compact ? 'min-h-[48px]' : 'min-h-[76px]'} w-full flex-1 place-items-center py-0.5`}>
               {art ? (
-                <Sticker src={art} size={compact ? 52 : 74} tilt={i ? 5 : -5} eager />
+                <ArtThumb
+                  src={art}
+                  photoClassName={compact ? 'h-[50px] w-[50px]' : 'h-[68px] w-[68px]'}
+                  stickerSize={compact ? 52 : 74}
+                  tilt={i ? 5 : -5}
+                />
               ) : (
                 <span aria-hidden="true" className={`poster ${compact ? 'text-[36px]' : 'text-[52px]'} leading-none opacity-20`}>
                   {isPlaceholderOpt ? ('ABC'[i] ?? 'A') : firstGrapheme(displayLabel)}
@@ -166,7 +197,7 @@ export function DuelPreview({
         >
           <span className="grid h-11 w-11 shrink-0 place-items-center">
             {art ? (
-              <Sticker src={art} size={42} tilt={-4} eager />
+              <ArtThumb src={art} photoClassName="h-11 w-11" stickerSize={42} tilt={-4} />
             ) : (
               <span aria-hidden="true" className="poster text-3xl leading-none opacity-25">
                 {firstGrapheme(displayLabel)}
@@ -239,10 +270,21 @@ export function DuelPreview({
                 aria-label="Change card art"
                 className="mb-1 inline-grid min-h-11 min-w-11 place-items-center rounded-2xl p-1 transition-transform active:scale-95"
               >
-                <Sticker src={heroArt} size={compact ? 50 : 72} tilt={-6} eager />
+                <ArtThumb
+                  src={heroArt}
+                  photoClassName={compact ? 'h-[50px] w-[50px]' : 'h-[68px] w-[68px]'}
+                  stickerSize={compact ? 50 : 72}
+                  tilt={-6}
+                />
               </button>
             ) : (
-              <Sticker src={heroArt} size={compact ? 50 : 72} tilt={-6} eager className="mb-1.5" />
+              <ArtThumb
+                src={heroArt}
+                photoClassName={compact ? 'h-[50px] w-[50px]' : 'h-[68px] w-[68px]'}
+                stickerSize={compact ? 50 : 72}
+                tilt={-6}
+                className="mb-1.5"
+              />
             ))}
           <h2
             dir="auto"

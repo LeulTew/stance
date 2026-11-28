@@ -1,7 +1,7 @@
-import type { StanceQuestion } from '../types/stance';
-import { GUEST, type Confirmation, type LocalCustom, type LocalStance, type LocalStore, type SocialSnapshot } from './localDb';
+import type { CustomStack, StanceQuestion } from '../types/stance';
+import { GUEST, type Confirmation, type LocalCustom, type LocalStack, type LocalStance, type LocalStore, type SocialSnapshot } from './localDb';
 import { debug } from './debug';
-import { isValidChoice, isValidCustomQuestion } from './validate';
+import { isValidChoice, isValidCustomQuestion, isValidCustomStack, STACK_MIN_CARDS } from './validate';
 
 /** A pick as the server stores it. `at` is when it was made, in server-aligned ms. */
 export interface ServerStance {
@@ -23,6 +23,8 @@ export interface Remote {
   pullOwnStances(): Promise<ServerStance[]>;
   pushCustomQuestion(q: StanceQuestion): Promise<void>;
   pullSocial(): Promise<Omit<SocialSnapshot, 'pulledAt'>>;
+  pushStack?(s: CustomStack): Promise<void>;
+  pullOwnStacks?(): Promise<CustomStack[]>;
 }
 
 export interface SyncStatus {
@@ -40,6 +42,7 @@ export interface EngineState {
   owner: string;
   stances: Record<string, string>;
   customs: LocalCustom[];
+  stacks: LocalStack[];
   snapshot: SocialSnapshot | null;
   status: SyncStatus;
 }
@@ -68,6 +71,7 @@ function newer(a: LocalStance | undefined, b: LocalStance): LocalStance {
 export class SyncEngine {
   private rows = new Map<string, LocalStance>();
   private customs = new Map<string, LocalCustom>();
+  private stacks = new Map<string, LocalStack>();
   private snapshot: SocialSnapshot | null = null;
   private listeners = new Set<() => void>();
   private disk: Promise<unknown> = Promise.resolve();
@@ -112,11 +116,21 @@ export class SyncEngine {
   private buildState(): EngineState {
     const stances: Record<string, string> = {};
     for (const r of this.rows.values()) if (r.choice !== null) stances[r.questionId] = r.choice;
-    return { owner: this.owner, stances, customs: [...this.customs.values()], snapshot: this.snapshot, status: { ...this.status } };
+    return {
+      owner: this.owner,
+      stances,
+      customs: [...this.customs.values()],
+      stacks: [...this.stacks.values()],
+      snapshot: this.snapshot,
+      status: { ...this.status },
+    };
   }
 
   private emit() {
-    this.status.pending = [...this.rows.values()].filter((r) => r.dirty).length + [...this.customs.values()].filter((c) => c.dirty).length;
+    this.status.pending =
+      [...this.rows.values()].filter((r) => r.dirty).length +
+      [...this.customs.values()].filter((c) => c.dirty).length +
+      [...this.stacks.values()].filter((s) => s.dirty).length;
     this.status.online = this.online;
     this.state = this.buildState();
     this.listeners.forEach((fn) => fn());
@@ -163,11 +177,15 @@ export class SyncEngine {
     const knownCustomsBeforeLoad = new Set(
       [...this.customs.values()].filter((c) => c.owner === owner).map((c) => c.question.id)
     );
+    const knownStacksBeforeLoad = new Set(
+      [...this.stacks.values()].filter((s) => s.owner === owner).map((s) => s.stack.id)
+    );
     this.owner = owner;
     this.remote = remote;
-    const [stances, customs, snap, offset, persistent] = await Promise.all([
+    const [stances, customs, stacks, snap, offset, persistent] = await Promise.all([
       this.store.loadStances(owner),
       this.store.loadCustoms(owner),
+      this.store.loadStacks(owner),
       this.store.getKv<SocialSnapshot>(`snapshot:${owner}`),
       this.store.getKv<number>('clockOffset'),
       this.store.persistent(),
@@ -185,6 +203,17 @@ export class SyncEngine {
       }
     }
     this.customs = mergedCustoms;
+    const mergedStacks = new Map(stacks.map((s) => [s.stack.id, s]));
+    for (const s of this.stacks.values()) {
+      if (s.owner !== owner) continue;
+      const disk = mergedStacks.get(s.stack.id);
+      if (!disk && !knownStacksBeforeLoad.has(s.stack.id)) {
+        mergedStacks.set(s.stack.id, s);
+      } else if (disk && s.stack.updatedAt > disk.stack.updatedAt) {
+        mergedStacks.set(s.stack.id, s);
+      }
+    }
+    this.stacks = mergedStacks;
     this.snapshot = snap ?? (same ? this.snapshot : null);
     if (typeof offset === 'number') this.offset = offset;
     this.status.persistent = persistent;
@@ -260,14 +289,65 @@ export class SyncEngine {
       };
       snapshotModified = true;
     }
-    if (!hadCustom && !snapshotModified) return false;
+    const updatedStacks: LocalStack[] = [];
+    const deletedStackIds: string[] = [];
+    for (const [sid, entry] of this.stacks) {
+      if (!entry.stack.questionIds.includes(qid)) continue;
+      const nextIds = entry.stack.questionIds.filter((id) => id !== qid);
+      if (nextIds.length === 0) {
+        this.stacks.delete(sid);
+        deletedStackIds.push(sid);
+      } else {
+        const updated: LocalStack = {
+          owner: entry.owner,
+          stack: { ...entry.stack, questionIds: nextIds, updatedAt: Date.now() },
+          dirty: this.owner !== this.guestOwner,
+        };
+        this.stacks.set(sid, updated);
+        updatedStacks.push(updated);
+      }
+    }
+    if (!hadCustom && !snapshotModified && !updatedStacks.length && !deletedStackIds.length) return false;
     const owner = this.owner;
     const snap = snapshotModified ? this.snapshot : null;
     this.emit();
     void this.save(async () => {
       await this.store.deleteCustoms(owner, [qid]);
       if (snap) await this.store.setKv(`snapshot:${owner}`, snap);
+      if (updatedStacks.length) await this.store.putStacks(updatedStacks);
+      if (deletedStackIds.length) await this.store.deleteStacks(owner, deletedStackIds);
     });
+    return true;
+  }
+
+  upsertStack(stack: CustomStack): boolean {
+    if (!isValidCustomStack(stack) || stack.questionIds.length < STACK_MIN_CARDS) return false;
+    if (this.queued) {
+      this.queued.push(() => this.upsertStack(stack));
+      return true;
+    }
+    const clean: CustomStack = { ...stack, name: stack.name.trim() };
+    const row: LocalStack = { owner: this.owner, stack: clean, dirty: this.owner !== this.guestOwner };
+    this.stacks.set(clean.id, row);
+    this.emit();
+    void this.save(() => this.store.putStacks([row]));
+    if (row.dirty) this.schedulePush();
+    return true;
+  }
+
+  isStackDirty(sid: string): boolean {
+    return Boolean(this.stacks.get(sid)?.dirty);
+  }
+
+  removeLocalStack(sid: string): boolean {
+    if (this.queued) {
+      this.queued.push(() => this.removeLocalStack(sid));
+      return true;
+    }
+    if (!this.stacks.delete(sid)) return false;
+    const owner = this.owner;
+    this.emit();
+    void this.save(() => this.store.deleteStacks(owner, [sid]));
     return true;
   }
 
@@ -308,7 +388,8 @@ export class SyncEngine {
     if (!remote || !this.online) return;
     const dirty = [...this.rows.values()].filter((r) => r.dirty);
     const dirtyCustoms = [...this.customs.values()].filter((c) => c.dirty);
-    if (!dirty.length && !dirtyCustoms.length) return;
+    const dirtyStacks = [...this.stacks.values()].filter((s) => s.dirty);
+    if (!dirty.length && !dirtyCustoms.length && !dirtyStacks.length) return;
 
     this.status.syncing = true;
     this.emit();
@@ -365,6 +446,31 @@ export class SyncEngine {
           const done = { ...now, dirty: false };
           this.customs.set(c.question.id, done);
           void this.save(() => this.store.putCustoms([done]));
+        }
+      }
+
+      // Custom questions are always uploaded strictly before stacks that reference them.
+      if (remote.pushStack) {
+        for (const s of dirtyStacks) {
+          try {
+            await remote.pushStack(s.stack);
+          } catch (e) {
+            if (!(e instanceof PermanentError)) throw e;
+            console.error('Stack refused by server', s.stack.id, e);
+            if (this.owner === owner && this.stacks.has(s.stack.id)) {
+              const local = { ...this.stacks.get(s.stack.id)!, dirty: false };
+              this.stacks.set(s.stack.id, local);
+              void this.save(() => this.store.putStacks([local]));
+            }
+            continue;
+          }
+          if (this.owner !== owner) return;
+          const now = this.stacks.get(s.stack.id);
+          if (now && now.stack.updatedAt === s.stack.updatedAt) {
+            const done = { ...now, dirty: false };
+            this.stacks.set(s.stack.id, done);
+            void this.save(() => this.store.putStacks([done]));
+          }
         }
       }
     } catch (e) {
@@ -424,10 +530,17 @@ export class SyncEngine {
     const beforeCustoms = new Set(
       [...this.customs.values()].filter((c) => c.source === 'mine' && !c.dirty).map((c) => c.question.id)
     );
+    const beforeStacks = new Set(
+      [...this.stacks.values()].filter((s) => !s.dirty).map((s) => s.stack.id)
+    );
     this.status.syncing = true;
     this.emit();
     try {
-      const [own, social] = await Promise.all([remote.pullOwnStances(), remote.pullSocial()]);
+      const [own, social, serverStacks] = await Promise.all([
+        remote.pullOwnStances(),
+        remote.pullSocial(),
+        remote.pullOwnStacks ? remote.pullOwnStacks() : Promise.resolve(null),
+      ]);
       debug('pulled', own.length, 'picks,', social.friends.map((f) => `${f.profile.handle}:${f.status}`).join(' '));
       if (this.owner !== owner) return;
 
@@ -469,12 +582,42 @@ export class SyncEngine {
         }
       }
 
+      const putStackRows: LocalStack[] = [];
+      const goneStackIds: string[] = [];
+      if (serverStacks) {
+        const seenStacks = new Set<string>();
+        for (const s of serverStacks) {
+          seenStacks.add(s.id);
+          const local = this.stacks.get(s.id);
+          const sameStampChanged =
+            s.updatedAt === local?.stack.updatedAt &&
+            (s.name !== local.stack.name ||
+              s.questionIds.length !== local.stack.questionIds.length ||
+              s.questionIds.some((id, idx) => id !== local.stack.questionIds[idx]));
+          if (!local || (!local.dirty && (s.updatedAt > local.stack.updatedAt || sameStampChanged))) {
+            const row: LocalStack = { owner, stack: s, dirty: false };
+            this.stacks.set(s.id, row);
+            putStackRows.push(row);
+          }
+        }
+        for (const id of beforeStacks) {
+          if (seenStacks.has(id)) continue;
+          const cur = this.stacks.get(id);
+          if (cur && !cur.dirty) {
+            goneStackIds.push(id);
+            this.stacks.delete(id);
+          }
+        }
+      }
+
       this.snapshot = { ...social, pulledAt: Date.now() };
       const snap = this.snapshot;
       void this.save(async () => {
         await this.store.applyServerStances(fromServer);
         await this.store.deleteStances(gone);
         if (goneCustomIds.length) await this.store.deleteCustoms(owner, goneCustomIds);
+        if (putStackRows.length) await this.store.putStacks(putStackRows);
+        if (goneStackIds.length) await this.store.deleteStacks(owner, goneStackIds);
         await this.store.setKv(`snapshot:${owner}`, snap);
       });
       this.status.error = null;
@@ -533,11 +676,15 @@ export class SyncEngine {
     }
   }
 
-  /** Unsent picks and questions for the current player, read from disk (covers other tabs). */
+  /** Unsent picks, questions, and stacks for the current player, read from disk (covers other tabs). */
   async pendingOnDisk() {
     await this.flushDisk();
-    const [rows, customs] = await Promise.all([this.store.loadStances(this.owner), this.store.loadCustoms(this.owner)]);
-    return rows.filter((r) => r.dirty).length + customs.filter((c) => c.dirty).length;
+    const [rows, customs, stacks] = await Promise.all([
+      this.store.loadStances(this.owner),
+      this.store.loadCustoms(this.owner),
+      this.store.loadStacks(this.owner),
+    ]);
+    return rows.filter((r) => r.dirty).length + customs.filter((c) => c.dirty).length + stacks.filter((s) => s.dirty).length;
   }
 
   /**
@@ -546,18 +693,22 @@ export class SyncEngine {
    */
   async adoptGuestData(owner: string) {
     await this.flushDisk();
-    const [guestRows, guestCustoms] = await Promise.all([
+    const [guestRows, guestCustoms, guestStacks] = await Promise.all([
       this.store.loadStances(this.guestOwner),
       this.store.loadCustoms(this.guestOwner),
+      this.store.loadStacks(this.guestOwner),
     ]);
     const moved = guestRows.filter((g) => g.choice !== null).map((g) => ({ ...g, owner, dirty: true }));
     const movedCustoms = guestCustoms.map((c) => ({ ...c, owner, dirty: c.source === 'mine' }));
+    const movedStacks = guestStacks.map((s) => ({ ...s, owner, dirty: true }));
     // putStances never replaces a newer account pick already on this device.
     await this.store.putStances(moved);
     await this.store.putCustoms(movedCustoms);
+    await this.store.putStacks(movedStacks);
     // Remove exactly what was moved; a guest pick made meanwhile in another tab stays put.
     await this.store.deleteStances(guestRows);
     await this.store.deleteCustoms(this.guestOwner, guestCustoms.map((c) => c.question.id));
+    await this.store.deleteStacks(this.guestOwner, guestStacks.map((s) => s.stack.id));
     return moved.length;
   }
 

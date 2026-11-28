@@ -172,10 +172,7 @@ export function badgeArt(id: string): string {
 export function optionArt(q: StanceQuestion): Array<string | null> {
   const out: Array<string | null> = q.options.map(() => null);
   if (q.isCustom) {
-    if (q.optionArtIds?.length) {
-      return out.map((_, i) => resolveArtToken(q.optionArtIds?.[i]));
-    }
-    return out;
+    return out.map((_, i) => (q.optionImages?.[i] || null) ?? resolveArtToken(q.optionArtIds?.[i]) ?? null);
   }
   const scene = QUESTION_SCENES[q.id];
   if (scene) {
@@ -197,7 +194,10 @@ export function optionArt(q: StanceQuestion): Array<string | null> {
 export function centerArt(q: StanceQuestion): string | null {
   if (q.isCustom) {
     if (q.customImageUrl) return q.customImageUrl;
-    if (q.optionArtIds?.some((id) => Boolean(resolveArtToken(id)))) return null;
+    const hasSideArt =
+      Boolean(q.optionImages?.some(Boolean)) ||
+      Boolean(q.optionArtIds?.some((id) => Boolean(resolveArtToken(id))));
+    if (hasSideArt) return null;
     return q.visualBadgeId ? resolveArtToken(q.visualBadgeId) : null;
   }
   const scene = QUESTION_SCENES[q.id];

@@ -27,13 +27,14 @@ export function buildChallengeShareUrl(params: {
   questionIds: string[];
   myStances: Record<string, string>;
   customQuestions?: StanceQuestion[];
+  allowEmptyAnswers?: boolean;
 }): string {
   const pairs: Array<[string, string]> = [];
   for (const qId of params.questionIds) {
     const pick = params.myStances[qId];
     if (pick) pairs.push([qId, pick]);
   }
-  if (pairs.length === 0) {
+  if (pairs.length === 0 && !params.allowEmptyAnswers) {
     for (const [qId, pick] of Object.entries(params.myStances).slice(0, 15)) {
       pairs.push([qId, pick]);
     }
@@ -42,10 +43,15 @@ export function buildChallengeShareUrl(params: {
   // Strip base64 data URIs before URL encoding so Telegram links stay compact
   const embeddedCustom = (params.customQuestions ?? [])
     .filter((cq) => params.questionIds.includes(cq.id))
-    .map((cq) => ({
-      ...cq,
-      customImageUrl: cq.customImageUrl?.startsWith('data:') ? undefined : cq.customImageUrl,
-    }));
+    .map((cq) => {
+      const cleanedImages = cq.optionImages?.map((u) => (u && !u.startsWith('data:') ? u : null));
+      const hasOptionImages = Boolean(cleanedImages?.some(Boolean));
+      return {
+        ...cq,
+        customImageUrl: cq.customImageUrl?.startsWith('data:') ? undefined : cq.customImageUrl,
+        optionImages: hasOptionImages ? cleanedImages : undefined,
+      };
+    });
 
   const payload: ChallengePayloadV1 = {
     v: 1,
@@ -54,6 +60,7 @@ export function buildChallengeShareUrl(params: {
     senderColor: params.senderColor,
     deckTitle: params.deckTitle,
     deckId: params.deckId,
+    questionIds: params.questionIds.length > 0 ? params.questionIds : undefined,
     answers: pairs,
     customQuestions: embeddedCustom.length > 0 ? embeddedCustom : undefined,
   };

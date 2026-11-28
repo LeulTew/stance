@@ -1,7 +1,7 @@
 import { ConvexError } from 'convex/values';
 import type { ConvexReactClient } from 'convex/react';
 import { api } from '../../convex/_generated/api';
-import type { FriendRecord, HeatLevel, QuestionCategory, StanceQuestion, UserProfile } from '../types/stance';
+import type { CustomStack, FriendRecord, HeatLevel, QuestionCategory, StanceQuestion, UserProfile } from '../types/stance';
 import { debug } from './debug';
 import { PermanentError, type Remote } from './sync';
 
@@ -71,11 +71,28 @@ export function createConvexRemote(client: ConvexReactClient, userId: string): R
             visualAssetConcept: q.visualAssetConcept || 'Custom question',
             visualBadgeId: q.visualBadgeId,
             ...(q.optionArtIds ? { optionArtIds: q.optionArtIds } : {}),
+            ...(q.optionImages !== undefined ? { optionImages: q.optionImages } : {}),
             customImageUrl: q.customImageUrl,
           },
         })
       );
     },
+
+    pushStack: async (s: CustomStack) => {
+      await call(() =>
+        client.mutation(api.stacks.upsert, {
+          stack: {
+            id: s.id,
+            name: s.name,
+            questionIds: s.questionIds,
+            createdAt: s.createdAt,
+            updatedAt: s.updatedAt,
+          },
+        })
+      );
+    },
+
+    pullOwnStacks: () => call(() => client.query(api.stacks.mine, {})),
 
     async pullSocial() {
       const snap = await call(() => client.query(api.circle.snapshot, {}));
@@ -105,6 +122,7 @@ export function createConvexRemote(client: ConvexReactClient, userId: string): R
         creatorHandle: c.creatorHandle,
         visualBadgeId: c.visualBadgeId,
         optionArtIds: c.optionArtIds,
+        optionImages: c.optionImages,
         customImageUrl: c.customImageUrl,
         createdAt: c.createdAt,
       }));

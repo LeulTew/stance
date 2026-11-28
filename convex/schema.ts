@@ -102,10 +102,22 @@ export default defineSchema({
     visualAssetConcept: v.string(),
     visualBadgeId: v.optional(v.string()),
     optionArtIds: v.optional(v.array(v.union(v.string(), v.null()))),
+    optionImages: v.optional(v.array(v.union(v.string(), v.null()))),
     customImageUrl: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index('by_qid', ['qid'])
+    .index('by_creator', ['creatorId']),
+
+  customStacks: defineTable({
+    sid: v.string(),
+    creatorId: v.id('users'),
+    name: v.string(),
+    questionIds: v.array(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_sid', ['sid'])
     .index('by_creator', ['creatorId']),
 
   /** Privacy-safe usage & surface telemetry events for owner engagement reports. */

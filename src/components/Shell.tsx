@@ -593,7 +593,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null);
   const inApp = authState === 'signedIn' || authState === 'guest';
   const playing = pathname.startsWith('/play');
-  const immersive = !inApp || playing || pathname.startsWith('/auth') || pathname.startsWith('/card');
+  const immersive =
+    !inApp ||
+    playing ||
+    pathname.startsWith('/auth') ||
+    pathname.startsWith('/card') ||
+    pathname.startsWith('/create/');
 
   useLayoutEffect(() => {
     const vp = viewportRef.current;

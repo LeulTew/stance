@@ -143,6 +143,25 @@ describe('custom question optionArt & centerArt', () => {
     });
     expect(centerArt(badgeOnly)).toBe('/assets/obj/crown.png');
   });
+
+  it('prefers optionImages[i] over optionArtIds[i] and clears centerArt when optionImages has an entry', () => {
+    const sidePhoto = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/';
+    const withSideImages = makeCustomQuestion({
+      visualBadgeId: 'fire',
+      optionArtIds: ['item:pizza', 'item:burger'],
+      optionImages: [sidePhoto, null],
+    });
+
+    expect(optionArt(withSideImages)).toEqual([sidePhoto, '/assets/items/burger.png']);
+    expect(centerArt(withSideImages)).toBeNull();
+
+    const sideImagesOnly = makeCustomQuestion({
+      visualBadgeId: 'crown',
+      optionImages: [null, sidePhoto],
+    });
+    expect(optionArt(sideImagesOnly)).toEqual([null, sidePhoto]);
+    expect(centerArt(sideImagesOnly)).toBeNull();
+  });
 });
 
 describe('createDraft persistence & scoping', () => {

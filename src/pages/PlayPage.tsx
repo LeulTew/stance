@@ -34,16 +34,17 @@ export function PlayPage() {
   const store = useAppStore();
   const { ready, getDeckQuestions, allQuestions } = store;
   const idsParam = params.get('ids');
+  const titleParam = params.get('title');
 
   const deck = useMemo(() => {
     if (idsParam) {
       const byId = new Map(allQuestions.map((q) => [q.id, q]));
       const qs = idsParam.split(',').map((id) => byId.get(id)).filter((q): q is StanceQuestion => Boolean(q));
-      return { title: 'Their deck', subtitle: '', questions: qs };
+      return { title: titleParam?.trim() || 'Their deck', subtitle: '', questions: qs };
     }
     return getDeckQuestions(deckId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deckId, idsParam, allQuestions.length]);
+  }, [deckId, idsParam, titleParam, allQuestions.length]);
 
   if (!ready) {
     return <div className="h-[var(--app-vh)] bg-ink" aria-busy="true" />;
@@ -473,7 +474,16 @@ function OptionTile({
     >
       <span className="grid min-h-0 w-full flex-1 place-items-center py-2">
         {art ? (
-          <Sticker src={art} size={300} tilt={tilt} eager fluid />
+          art.startsWith('data:') ? (
+            <img
+              src={art}
+              alt=""
+              className="aspect-square max-h-full w-[min(78%,168px)] max-w-full rounded-[22px] object-cover ring-2 ring-bone/85"
+              style={{ transform: `rotate(${tilt}deg)` }}
+            />
+          ) : (
+            <Sticker src={art} size={300} tilt={tilt} eager fluid />
+          )
         ) : (
           <span className="poster text-[96px] opacity-20">{firstGrapheme(label)}</span>
         )}
@@ -538,7 +548,16 @@ function OptionRow({
     >
       <span className={`grid shrink-0 place-items-center ${compact ? 'h-16 w-16' : 'h-24 w-24'}`}>
         {art ? (
-          <Sticker src={art} size={compact ? 60 : 96} tilt={-4} eager />
+          art.startsWith('data:') ? (
+            <img
+              src={art}
+              alt=""
+              className={`rounded-[16px] object-cover ring-2 ring-bone/85 ${compact ? 'h-14 w-14' : 'h-20 w-20'}`}
+              style={{ transform: 'rotate(-4deg)' }}
+            />
+          ) : (
+            <Sticker src={art} size={compact ? 60 : 96} tilt={-4} eager />
+          )
         ) : (
           <span className={`poster opacity-20 ${compact ? 'text-4xl' : 'text-6xl'}`}>{k}</span>
         )}
