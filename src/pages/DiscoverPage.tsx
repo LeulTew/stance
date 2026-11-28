@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { AvatarStack, Empty, Icon, PageHead, Sticker } from '../components/kit';
 import { CircleCardView } from '../components/CircleCardView';
 import { optionArt } from '../lib/art';
+import { getRuntime } from '../lib/runtime';
+import { haptic } from '../lib/telegram';
 import { useCircle } from '../lib/useCircle';
 import { useAppStore } from '../store/useAppStore';
 import { tone } from '../theme/palette';
@@ -62,8 +64,21 @@ export function DiscoverPage() {
         title="Did u know"
         right={
           insights.length > 1 && (
-            <button type="button" aria-label="Shuffle" onClick={() => setSeed((s) => s + 1)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink-2 active:rotate-180 active:scale-95 [transition:transform_300ms_var(--ease-out)]">
-              <Icon icon={ShuffleIcon} />
+            <button
+              type="button"
+              aria-label="Shuffle"
+              onClick={() => {
+                if (getRuntime().isTma) haptic('tap');
+                setSeed((s) => s + 1);
+              }}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink-2 transition-transform duration-150 active:scale-95"
+            >
+              <span
+                className="inline-flex transition-transform duration-300 [transition-timing-function:var(--ease-out)]"
+                style={{ transform: `rotate(${(seed - 7) * 180}deg)` }}
+              >
+                <Icon icon={ShuffleIcon} />
+              </span>
             </button>
           )
         }
@@ -110,7 +125,7 @@ export function DiscoverPage() {
 
           <ul className="space-y-3">
             <AnimatePresence initial={false} mode="popLayout">
-              {shown.map((ins, i) => {
+              {shown.map((ins) => {
                 const q = byId.get(ins.questionId);
                 const t = tone(ins.category);
                 const art = q ? optionArt(q)[q.options.indexOf(ins.choiceLabel)] : null;
@@ -119,10 +134,10 @@ export function DiscoverPage() {
                   <motion.li
                     key={ins.id}
                     layout
-                    initial={{ opacity: 0, y: 24 }}
+                    initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ type: 'spring', duration: 0.45, bounce: 0, delay: Math.min(i, 6) * 0.04 }}
+                    transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                   >
                     <Link
                       to={`/card/insight-${ins.id}`}

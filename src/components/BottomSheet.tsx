@@ -17,7 +17,8 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { registerTelegramBackButton } from '../lib/telegram';
+import { getRuntime } from '../lib/runtime';
+import { haptic, registerTelegramBackButton } from '../lib/telegram';
 
 export interface BottomSheetProps {
   open: boolean;
@@ -28,7 +29,6 @@ export interface BottomSheetProps {
   children: ReactNode;
 }
 
-const ENTER_Y = 520;
 const DISMISS_OFFSET = 110;
 const DISMISS_VELOCITY = 500;
 
@@ -52,8 +52,16 @@ function SheetPanel({
   const reduce = useReducedMotion();
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const dismissingRef = useRef(false);
+  const [flingExited, setFlingExited] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  const triggerClose = () => {
+    if (dismissingRef.current) return;
+    dismissingRef.current = true;
+    onCloseRef.current();
+  };
 
   const y = useMotionValue(0);
   const overlayOpacity = useTransform(y, [0, 320], [1, 0]);
@@ -62,6 +70,7 @@ function SheetPanel({
   const [vvHeight, setVvHeight] = useState<number | null>(() =>
     typeof window !== 'undefined' ? (window.visualViewport?.height ?? window.innerHeight) : null
   );
+  const enterY = Math.min(360, Math.round((vvHeight ?? 590) * 0.6));
 
   useEffect(() => {
     const target = initialFocusRef?.current ?? sheetRef.current;
@@ -72,7 +81,7 @@ function SheetPanel({
   }, [initialFocusRef]);
 
   useEffect(() => {
-    return registerTelegramBackButton(() => onCloseRef.current());
+    return registerTelegramBackButton(() => triggerClose());
   }, []);
 
   useEffect(() => {
@@ -94,7 +103,7 @@ function SheetPanel({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onCloseRef.current();
+        triggerClose();
         return;
       }
       if (e.key !== 'Tab' || !sheetRef.current) return;
@@ -136,11 +145,10 @@ function SheetPanel({
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       <motion.div
         aria-hidden="true"
-        onClick={() => onCloseRef.current()}
+        onClick={() => triggerClose()}
         initial={reduce ? { opacity: 0 } : undefined}
         animate={reduce ? { opacity: 1 } : undefined}
-        exit={reduce ? { opacity: 0 } : undefined}
-        transition={reduce ? { duration: 0.01 } : undefined}
+        exit={{ opacity: 0, transition: { duration: flingExited || reduce ? 0.01 : 0.2 } }}
         style={reduce ? undefined : { opacity: overlayOpacity }}
         className="fixed inset-0 touch-none bg-ink/75"
       />
@@ -151,9 +159,13 @@ function SheetPanel({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        initial={reduce ? { opacity: 0 } : { y: ENTER_Y }}
+        initial={reduce ? { opacity: 0 } : { y: enterY }}
         animate={reduce ? { opacity: 1 } : { y: 0 }}
-        exit={reduce ? { opacity: 0 } : { y: sheetRef.current?.offsetHeight || ENTER_Y }}
+        exit={
+          reduce || flingExited
+            ? { opacity: 0, transition: { duration: 0.01 } }
+            : { y: sheetRef.current?.offsetHeight || enterY, transition: { duration: 0.26, ease: [0.23, 1, 0.32, 1] } }
+        }
         transition={
           reduce ? { duration: 0.01 } : { type: 'spring', duration: 0.36, bounce: 0 }
         }
@@ -164,8 +176,22 @@ function SheetPanel({
         dragElastic={{ top: 0.08, bottom: 0.25 }}
         dragMomentum={false}
         onDragEnd={(_, info) => {
+          if (dismissingRef.current) return;
           if (info.offset.y > DISMISS_OFFSET || info.velocity.y > DISMISS_VELOCITY) {
-            onCloseRef.current();
+            dismissingRef.current = true;
+            setFlingExited(true);
+            if (getRuntime().isTma) haptic('tap');
+            const targetY = sheetRef.current?.offsetHeight || enterY;
+            if (reduce) {
+              onCloseRef.current();
+              return;
+            }
+            void animate(y, targetY, {
+              type: 'spring',
+              stiffness: 420,
+              damping: 36,
+              velocity: Math.max(400, info.velocity.y),
+            }).then(() => onCloseRef.current());
             return;
           }
           animate(

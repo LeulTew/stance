@@ -8,6 +8,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { SegmentedTabs } from '../components/SegmentedTabs';
 import { AvatarStack, ArtThumb, Icon, PageHead, Sticker } from '../components/kit';
 import { badgeArt, coverArt } from '../lib/art';
 import { buildChallengeShareUrl } from '../lib/challenge';
@@ -199,34 +200,16 @@ export function CreatePage() {
       {(hasStacks || hasAsks) && (
         <section aria-label="Ur saved creations" className="space-y-3">
           {hasStacks && hasAsks ? (
-            <div
-              className="grid grid-cols-2 gap-1.5 rounded-[18px] bg-ink-2 p-1.5"
-              role="group"
-              aria-label="Saved sections"
-            >
-              <button
-                type="button"
-                aria-pressed={tab === 'stacks'}
-                onClick={() => setTab('stacks')}
-                className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[13px] text-sm font-semibold transition-colors ${
-                  tab === 'stacks' ? 'bg-bone text-ink' : 'text-dust'
-                }`}
-              >
-                Ur stacks
-                <span className="tnum font-mono text-xs opacity-70">{myStacks.length}</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={tab === 'asks'}
-                onClick={() => setTab('asks')}
-                className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[13px] text-sm font-semibold transition-colors ${
-                  tab === 'asks' ? 'bg-bone text-ink' : 'text-dust'
-                }`}
-              >
-                Ur asks
-                <span className="tnum font-mono text-xs opacity-70">{myCustomQuestions.length}</span>
-              </button>
-            </div>
+            <SegmentedTabs<LibraryTab>
+              mode="group"
+              ariaLabel="Saved sections"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: 'stacks', label: 'Ur stacks', count: myStacks.length, showZeroCount: true },
+                { value: 'asks', label: 'Ur asks', count: myCustomQuestions.length, showZeroCount: true },
+              ]}
+            />
           ) : (
             <div className="flex items-center justify-between">
               <h2 className="poster text-[26px]">{hasStacks ? 'Ur stacks' : 'Ur asks'}</h2>

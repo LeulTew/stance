@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FriendFilterBar } from '../components/FriendFilterBar';
+import { SegmentedTabs, type SegmentedOption } from '../components/SegmentedTabs';
 import { Avatar, Empty, Icon, PageHead } from '../components/kit';
 import { sanitizeHandle } from '../lib/format';
 import { resolveFriendScope, type CategoryFilterId, type PackFilterId } from '../lib/friendFilters';
@@ -149,10 +150,10 @@ export function FriendsPage() {
     }
   };
 
-  const tabs: Array<[Tab, string, number]> = [
-    ['circle', 'Circle', circle.length],
-    ['requests', 'Requests', incoming.length],
-    ['add', 'Add', 0],
+  const tabs: Array<SegmentedOption<Tab>> = [
+    { value: 'circle', label: 'Circle', count: circle.length },
+    { value: 'requests', label: 'Requests', badge: incoming.length, badgeSrText: ' new' },
+    { value: 'add', label: 'Add' },
   ];
 
   return (
@@ -168,26 +169,14 @@ export function FriendsPage() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-[18px] bg-ink-2 p-1.5" role="group" aria-label="Friends sections">
-        {tabs.map(([k, label, n]) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={tab === k}
-            onClick={() => setTab(k)}
-            className={`relative flex min-h-11 items-center justify-center gap-1.5 rounded-[13px] text-sm font-semibold transition-colors ${tab === k ? 'bg-bone text-ink' : 'text-dust'}`}
-          >
-            {label}
-            {k === 'circle' && n > 0 && <span className="tnum font-mono text-xs opacity-70">{n}</span>}
-            {k === 'requests' && n > 0 && (
-              <span className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-hot px-1 font-mono text-[11px] text-ink">
-                {n}
-                <span className="sr-only"> new</span>
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs<Tab>
+        mode="group"
+        ariaLabel="Friends sections"
+        options={tabs}
+        value={tab}
+        onChange={setTab}
+        className="mb-6"
+      />
 
       {tab === 'circle' && (
         <section aria-label="Ur circle">

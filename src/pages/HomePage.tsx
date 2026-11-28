@@ -1,5 +1,6 @@
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { CreatorLinks } from '../components/CreatorLinks';
 import { Avatar, Icon, Sticker } from '../components/kit';
@@ -40,8 +41,17 @@ function Fan({ srcs, size, spread = 10 }: { srcs: string[]; size: number; spread
   );
 }
 
+let heroPlayed = false;
+
 export function HomePage() {
   const { user, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode } = useAppStore();
+  const reduce = useReducedMotion();
+  const shouldReveal = !reduce && !heroPlayed;
+
+  useEffect(() => {
+    heroPlayed = true;
+  }, []);
+
   const deck = (id: string) => getDeckQuestions(id).questions;
   const count = (qs: StanceQuestion[]) => qs.filter((q) => stances[q.id]).length;
   const quick = deck('quick-15');
@@ -71,14 +81,31 @@ export function HomePage() {
         </Link>
       )}
 
-      <motion.h1
+      <h1
+        aria-label="I wanna know where u stand?"
         className="poster pb-6 pt-3 text-[clamp(60px,18vw,104px)]"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', duration: 0.5, bounce: 0 }}
       >
-        I wanna know where <span className="text-volt">u</span> stand?
-      </motion.h1>
+        <span className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
+          <motion.span
+            className="block"
+            initial={shouldReveal ? { y: '105%', opacity: 0.2 } : false}
+            animate={{ y: '0%', opacity: 1 }}
+            transition={{ duration: 0.34, ease: [0.23, 1, 0.32, 1] }}
+          >
+            I wanna know
+          </motion.span>
+        </span>{' '}
+        <span className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
+          <motion.span
+            className="block"
+            initial={shouldReveal ? { y: '105%', opacity: 0.2 } : false}
+            animate={{ y: '0%', opacity: 1 }}
+            transition={{ duration: 0.34, delay: 0.055, ease: [0.23, 1, 0.32, 1] }}
+          >
+            where <span className="text-volt">u</span> stand?
+          </motion.span>
+        </span>
+      </h1>
 
       <Link
         to="/play/quick-15"

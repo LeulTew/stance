@@ -1,4 +1,5 @@
 import { ArrowDown01Icon, Cancel01Icon, Image01Icon, PlusSignIcon, SparklesIcon } from '@hugeicons/core-free-icons';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { BottomSheet } from './BottomSheet';
@@ -9,6 +10,8 @@ import { clearCreateDraft, loadCreateDraft, saveCreateDraft } from '../lib/creat
 import { CREATE_SPARKS, type CreateSpark } from '../lib/createSparks';
 import { firstGrapheme } from '../lib/format';
 import { shrinkImage } from '../lib/image';
+import { getRuntime } from '../lib/runtime';
+import { haptic } from '../lib/telegram';
 import { TOTAL_IMAGE_MAX } from '../lib/validate';
 import { useAppStore } from '../store/useAppStore';
 import { duelTheme } from '../theme/duels';
@@ -64,6 +67,7 @@ export function CardBuilderCanvas({
   onCancel,
 }: CardBuilderCanvasProps) {
   const { user, publishCustomQuestion } = useAppStore();
+  const reduce = useReducedMotion();
   const useDraft = mode === 'standalone' && !initialQuestion;
   const initialDraft = useMemo(() => (useDraft ? loadCreateDraft() : null), [useDraft]);
 
@@ -461,14 +465,24 @@ export function CardBuilderCanvas({
                   >
                     {trimmed || 'Tap to edit'}
                   </span>
-                  {isPicked && (
-                    <Stamp
-                      className="pointer-events-none absolute right-2 top-2 border-2 px-2 pb-0.5 pt-0.5 text-xs"
-                      color={side.fg}
-                    >
-                      Ur pick
-                    </Stamp>
-                  )}
+                  <AnimatePresence>
+                    {isPicked && (
+                      <motion.span
+                        initial={reduce ? false : { scale: 1.45, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.9, opacity: 0 }}
+                        transition={reduce ? { duration: 0 } : { type: 'spring', duration: 0.32, bounce: 0.25 }}
+                        className="pointer-events-none absolute right-2 top-2 inline-block"
+                      >
+                        <Stamp
+                          className="border-2 px-2 pb-0.5 pt-0.5 text-xs"
+                          color={side.fg}
+                        >
+                          Ur pick
+                        </Stamp>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </button>
               );
             })}
@@ -513,11 +527,21 @@ export function CardBuilderCanvas({
                   >
                     {trimmed || `Tap to edit Side ${'ABC'[i]}`}
                   </span>
-                  {isPicked && (
-                    <Stamp className="border-2 px-2 pb-0.5 pt-0.5 text-xs" color={side.fg}>
-                      Ur pick
-                    </Stamp>
-                  )}
+                  <AnimatePresence>
+                    {isPicked && (
+                      <motion.span
+                        initial={reduce ? false : { scale: 1.45, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.9, opacity: 0 }}
+                        transition={reduce ? { duration: 0 } : { type: 'spring', duration: 0.32, bounce: 0.25 }}
+                        className="pointer-events-none inline-block shrink-0"
+                      >
+                        <Stamp className="border-2 px-2 pb-0.5 pt-0.5 text-xs" color={side.fg}>
+                          Ur pick
+                        </Stamp>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </button>
               );
             })}
@@ -587,7 +611,10 @@ export function CardBuilderCanvas({
                   key={choice}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setMyPick((prev) => (prev === choice ? null : choice))}
+                  onClick={() => {
+                    if (getRuntime().isTma) haptic('pick');
+                    setMyPick((prev) => (prev === choice ? null : choice));
+                  }}
                   className={`min-h-11 shrink-0 snap-start rounded-full px-3.5 text-xs font-semibold transition-colors ${
                     active ? 'bg-volt text-ink' : 'bg-ink-2 text-bone'
                   }`}

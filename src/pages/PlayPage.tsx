@@ -1,5 +1,14 @@
 import { ArrowDown01Icon, Cancel01Icon, TelegramIcon, Tick02Icon, UndoIcon } from '@hugeicons/core-free-icons';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import NumberFlow from '@number-flow/react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+} from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -27,6 +36,8 @@ import { duelTheme, type Side } from '../theme/duels';
 import type { StanceQuestion } from '../types/stance';
 
 const SPRING = { type: 'spring', duration: 0.42, bounce: 0 } as const;
+const POPOVER_EASE = [0.23, 1, 0.32, 1] as const;
+const STICKER_DELAYS = [0.04, 0.075, 0.105, 0.13, 0.145] as const;
 
 export function PlayPage() {
   const { deckId = 'quick-15' } = useParams();
@@ -64,6 +75,8 @@ function PlayDeckSession({
 }) {
   const { stances, setStance, clearStance, friends } = useAppStore();
   const nav = useNavigate();
+  const reduce = useReducedMotion();
+  const [dir, setDir] = useState<1 | -1>(1);
   const questions = deck.questions;
   const [navState, setNavState] = useState(() => createPlayNavigation(questions, stances));
   const stancesRef = useRef(stances);
@@ -104,6 +117,7 @@ function PlayDeckSession({
         toast.error('That answer is too long to save. Ask the creator to shorten it.');
         return;
       }
+      setDir(1);
       setLocked(choice);
       if (getRuntime().isTma) haptic('pick');
       else navigator.vibrate?.(12);
@@ -117,6 +131,8 @@ function PlayDeckSession({
 
   const back = useCallback(() => {
     if (!canBack || locked) return;
+    setDir(-1);
+    if (getRuntime().isTma) haptic('tap');
     setNavState((s) => rewindPlayNavigation(s));
   }, [canBack, locked]);
 
@@ -131,11 +147,13 @@ function PlayDeckSession({
   const jumpTo = useCallback(
     (targetIdx: number) => {
       window.clearTimeout(timer.current);
+      setDir(targetIdx < index ? -1 : 1);
+      if (getRuntime().isTma) haptic('tap');
       setLocked(null);
       setPickerOpen(false);
       setNavState((s) => jumpToPlayIndex(s, targetIdx, questions));
     },
-    [questions]
+    [index, questions]
   );
 
   const choices = useMemo(() => {
@@ -168,18 +186,38 @@ function PlayDeckSession({
       .filter((f) => f.status === 'accepted' && q && f.stances[q.id] === choice)
       .map((f) => ({ name: f.profile.displayName, handle: f.profile.handle, color: f.profile.monogramColor }));
 
+  const cardVariants = {
+    enter: (d: 1 | -1) => ({ opacity: 0, x: reduce ? 0 : d * 44 }),
+    center: { opacity: 1, x: 0 },
+    exit: (d: 1 | -1) => ({ opacity: 0, x: reduce ? 0 : d * -44 }),
+  };
+
   return (
     <div
       className="relative flex h-[var(--app-vh)] flex-col overflow-hidden transition-[background-color,color] duration-500"
       style={{ backgroundColor: theme.bg, color: theme.fg, ['--fg' as string]: theme.fg, ['--bg' as string]: theme.bg }}
     >
-      {pickerOpen && (
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[3px] bg-current/12">
         <div
-          className="fixed inset-0 z-20 bg-black/50"
-          aria-hidden="true"
-          onClick={() => setPickerOpen(false)}
+          className="h-full w-full origin-left bg-current transition-transform duration-200 [transition-timing-function:var(--ease-out)]"
+          style={{ transform: `scaleX(${questions.length ? Math.min(1, (index + 1) / questions.length) : 1})` }}
         />
-      )}
+      </div>
+
+      <AnimatePresence>
+        {pickerOpen && (
+          <motion.div
+            key="picker-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: POPOVER_EASE }}
+            className="fixed inset-0 z-20 bg-black/50"
+            aria-hidden="true"
+            onClick={() => setPickerOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <header
         className="relative z-30 mx-auto flex w-full max-w-[640px] items-center justify-between gap-2 px-4"
@@ -203,7 +241,10 @@ function PlayDeckSession({
           aria-haspopup="listbox"
           aria-expanded={pickerOpen}
           aria-label={`Question ${Math.min(index + 1, questions.length)} of ${questions.length}. Jump to any question`}
-          onClick={() => setPickerOpen((o) => !o)}
+          onClick={() => {
+            if (getRuntime().isTma) haptic('tap');
+            setPickerOpen((o) => !o);
+          }}
           className="tnum flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-[13px] font-medium text-bone transition-transform active:scale-95"
           style={{ background: pill }}
         >
@@ -214,65 +255,72 @@ function PlayDeckSession({
           <Icon icon={ArrowDown01Icon} size={14} />
         </button>
 
-        {pickerOpen && (
-          <div
-            role="dialog"
-            aria-label="Jump to question"
-            className="absolute left-4 right-4 top-full z-30 mt-2 overflow-hidden rounded-[22px] border-2 border-line bg-ink-2 text-bone"
-          >
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <span className="poster text-xl tracking-wide">{deck.title}</span>
-              <span className="tnum font-mono text-xs text-dust">
-                {pickedCount}/{questions.length} picked
-              </span>
-            </div>
-            <ul role="listbox" aria-label="Questions in deck" className="max-h-[60dvh] divide-y divide-line/60 overflow-y-auto p-1.5">
-              {questions.map((item, i) => {
-                const chosen = stances[item.id];
-                const active = i === index;
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={active}
-                      onClick={() => jumpTo(i)}
-                      className={`flex min-h-12 w-full items-center gap-3 rounded-[16px] px-3 py-2 text-left transition-colors ${
-                        active ? 'bg-ink-3 ring-1 ring-volt/70' : 'hover:bg-ink-3/60'
-                      }`}
-                    >
-                      <span className={`tnum shrink-0 font-mono text-xs ${active ? 'text-volt' : 'text-dust'}`}>
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                        {capitalizePrompt(item.question)}
-                      </span>
-                      {chosen ? (
-                        <span className="inline-flex max-w-[40%] shrink-0 items-center gap-1 truncate rounded-full bg-volt/15 px-2.5 py-1 text-xs font-semibold text-volt">
-                          <Icon icon={Tick02Icon} size={12} />
-                          <span className="truncate">{chosen}</span>
+        <AnimatePresence>
+          {pickerOpen && (
+            <motion.div
+              key="picker-menu"
+              role="dialog"
+              aria-label="Jump to question"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
+              transition={{ duration: 0.18, ease: POPOVER_EASE }}
+              className="absolute left-4 right-4 top-full z-30 mt-2 origin-top-right overflow-hidden rounded-[22px] border-2 border-line bg-ink-2 text-bone"
+            >
+              <div className="flex items-center justify-between border-b border-line px-4 py-3">
+                <span className="poster text-xl tracking-wide">{deck.title}</span>
+                <span className="tnum font-mono text-xs text-dust">
+                  {pickedCount}/{questions.length} picked
+                </span>
+              </div>
+              <ul role="listbox" aria-label="Questions in deck" className="max-h-[60dvh] divide-y divide-line/60 overflow-y-auto p-1.5">
+                {questions.map((item, i) => {
+                  const chosen = stances[item.id];
+                  const active = i === index;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => jumpTo(i)}
+                        className={`flex min-h-12 w-full items-center gap-3 rounded-[16px] px-3 py-2 text-left transition-colors ${
+                          active ? 'bg-ink-3 ring-1 ring-volt/70' : 'hover:bg-ink-3/60'
+                        }`}
+                      >
+                        <span className={`tnum shrink-0 font-mono text-xs ${active ? 'text-volt' : 'text-dust'}`}>
+                          {String(i + 1).padStart(2, '0')}
                         </span>
-                      ) : (
-                        <span className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-dust">
-                          Unpicked
+                        <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                          {capitalizePrompt(item.question)}
                         </span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+                        {chosen ? (
+                          <span className="inline-flex max-w-[40%] shrink-0 items-center gap-1 truncate rounded-full bg-volt/15 px-2.5 py-1 text-xs font-semibold text-volt">
+                            <Icon icon={Tick02Icon} size={12} />
+                            <span className="truncate">{chosen}</span>
+                          </span>
+                        ) : (
+                          <span className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-dust">
+                            Unpicked
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[640px] min-h-0 flex-1 flex-col px-4">
-        <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatePresence mode="popLayout" initial={false} custom={dir}>
           {done ? (
             <motion.div
               key="done"
               className="flex min-h-0 flex-1 flex-col"
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: reduce ? 1 : 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={SPRING}
             >
@@ -281,11 +329,13 @@ function PlayDeckSession({
           ) : (
             <motion.section
               key={q.id}
+              custom={dir}
+              variants={cardVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
               aria-labelledby="q-title"
               className="flex min-h-0 flex-1 flex-col sm:justify-center"
-              initial={{ opacity: 0, x: 48 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -48 }}
               transition={SPRING}
             >
               <Question q={q} tag={theme.tag} previous={stances[q.id]} />
@@ -326,6 +376,7 @@ function PlayDeckSession({
           <button
             type="button"
             onClick={() => {
+              setDir(1);
               if (stances[q.id]) clearStance(q.id);
               const nextStances = { ...stancesRef.current };
               delete nextStances[q.id];
@@ -380,9 +431,22 @@ function Duel({
   const arts = optionArt(q);
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
+  const crossedRef = useRef<'left' | 'right' | null>(null);
   const leftScale = useTransform(x, [-120, 0], [1.05, 1]);
   const rightScale = useTransform(x, [0, 120], [1, 1.05]);
+  const leftCommitOpacity = useTransform(x, [-70, -24], [1, 0]);
+  const rightCommitOpacity = useTransform(x, [24, 70], [0, 1]);
   const isDuel = q.options.length === 2;
+
+  useMotionValueEvent(x, 'change', (v) => {
+    if (locked || reduce || !isDuel) return;
+    const next = v <= -70 ? 'left' : v >= 70 ? 'right' : Math.abs(v) < 50 ? null : crossedRef.current;
+    if (next && next !== crossedRef.current) {
+      if (getRuntime().isTma) haptic('tap');
+      else navigator.vibrate?.(6);
+    }
+    crossedRef.current = next;
+  });
 
   if (!isDuel) {
     const compact = q.options.length === 4;
@@ -419,7 +483,16 @@ function Duel({
     >
       {q.options.map((o, i) => (
         <motion.div key={o} style={{ scale: i === 0 ? leftScale : rightScale }} className="min-h-0">
-          <OptionTile label={o} art={arts[i]} side={sides[i]} tilt={i ? 5 : -5} state={stateOf(o, locked, previous)} onPick={onPick} friends={friendsOn(o)} />
+          <OptionTile
+            label={o}
+            art={arts[i]}
+            side={sides[i]}
+            tilt={i ? 5 : -5}
+            state={stateOf(o, locked, previous)}
+            onPick={onPick}
+            friends={friendsOn(o)}
+            dragCommitOpacity={locked || reduce ? undefined : i === 0 ? leftCommitOpacity : rightCommitOpacity}
+          />
         </motion.div>
       ))}
       <span
@@ -450,6 +523,7 @@ function OptionTile({
   state,
   onPick,
   friends,
+  dragCommitOpacity,
 }: {
   label: string;
   art: string | null;
@@ -458,6 +532,7 @@ function OptionTile({
   state: TileState;
   onPick: (c: string) => void;
   friends: Array<{ name: string; handle: string; color: string }>;
+  dragCommitOpacity?: MotionValue<number>;
 }) {
   return (
     <motion.button
@@ -507,6 +582,15 @@ function OptionTile({
       </AnimatePresence>
       {state === 'prev' && (
         <Stamp className="absolute right-3 top-3 text-base" color={side.fg}>Ur pick</Stamp>
+      )}
+      {dragCommitOpacity && state !== 'won' && (
+        <motion.span
+          aria-hidden="true"
+          style={{ opacity: dragCommitOpacity }}
+          className="pointer-events-none absolute left-3 top-3"
+        >
+          <Stamp className="text-base" color={side.fg}>Pick</Stamp>
+        </motion.span>
       )}
     </motion.button>
   );
@@ -589,8 +673,20 @@ function DeckDone({
 }) {
   const { user, stances, friends, packs, allQuestions, customQuestions } = useAppStore();
   const nav = useNavigate();
+  const reduce = useReducedMotion();
   const answered = questions.filter((q) => stances[q.id]);
+  const [shownCount, setShownCount] = useState(reduce ? answered.length : 0);
   const ids = questions.map((q) => q.id);
+
+  useEffect(() => {
+    if (getRuntime().isTma) haptic('success');
+    if (reduce) {
+      setShownCount(answered.length);
+      return;
+    }
+    const id = window.setTimeout(() => setShownCount(answered.length), 140);
+    return () => window.clearTimeout(id);
+  }, [answered.length, reduce]);
 
   useEffect(() => {
     if (thenUrl && thenUrl.startsWith('/')) {
@@ -650,18 +746,27 @@ function DeckDone({
         {stickers.map((s, i) => (
           <motion.span
             key={s + i}
-            initial={{ y: 40, opacity: 0, rotate: 0 }}
-            animate={{ y: 0, opacity: 1, rotate: (i - (stickers.length - 1) / 2) * 9 }}
-            transition={{ ...SPRING, delay: 0.08 + i * 0.06 }}
+            initial={reduce ? { opacity: 0 } : { y: 28, scale: 0.92, opacity: 0, rotate: 0 }}
+            animate={{ y: 0, scale: 1, opacity: 1, rotate: (i - (stickers.length - 1) / 2) * 9 }}
+            transition={reduce ? { duration: 0.12 } : { ...SPRING, delay: STICKER_DELAYS[i] ?? 0.145 }}
             style={{ marginLeft: i ? -26 : 0 }}
           >
             <ArtThumb src={s} size={84} photoClassName="h-20 w-20 rounded-[18px]" />
           </motion.span>
         ))}
       </div>
-      <h1 className="poster text-[64px] sm:text-8xl">Locked in</h1>
+      <h1 className="poster overflow-hidden pb-1 text-[64px] sm:text-8xl">
+        <motion.span
+          className="block"
+          initial={reduce ? { opacity: 0 } : { y: '105%', opacity: 0.2 }}
+          animate={{ y: '0%', opacity: 1 }}
+          transition={reduce ? { duration: 0.12 } : { duration: 0.34, ease: POPOVER_EASE }}
+        >
+          Locked in
+        </motion.span>
+      </h1>
       <p className="tnum mt-1 font-mono text-sm">
-        {answered.length} / {questions.length} picked
+        <NumberFlow value={shownCount} /> / {questions.length} picked
       </p>
 
       {thenUrl ? (

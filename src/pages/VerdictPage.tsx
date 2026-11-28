@@ -1,9 +1,10 @@
 import { Download04Icon, TelegramIcon } from '@hugeicons/core-free-icons';
 import NumberFlow from '@number-flow/react';
-import { motion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { SegmentedTabs } from '../components/SegmentedTabs';
 import { ArtThumb, Avatar, BackButton, Empty, Icon, Stamp } from '../components/kit';
 import { optionArt } from '../lib/art';
 import {
@@ -15,6 +16,7 @@ import { computeComparison } from '../lib/insights';
 import { isValidCustomQuestion } from '../lib/validate';
 import { getRuntime } from '../lib/runtime';
 import { rememberReturn, shareLink } from '../lib/share';
+import { haptic } from '../lib/telegram';
 import { useShortLink } from '../lib/useShortLink';
 import { renderVerdictPngBlob } from '../lib/verdictCanvas';
 import { useAppStore } from '../store/useAppStore';
@@ -23,6 +25,7 @@ import type { StanceQuestion, VerdictComparison } from '../types/stance';
 
 export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: string; backPath?: string } = {}) {
   const params = useParams();
+  const nav = useNavigate();
   const [searchParams] = useSearchParams();
   const payload = payloadOverride ?? params.payload;
   const handle = params.handle;
@@ -45,6 +48,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
   }, [decoded, importExternalCustomQuestions]);
 
   const friend = handle ? friends.find((f) => f.profile.handle === handle) : undefined;
+  const acceptedFriends = useMemo(() => friends.filter((f) => f.status === 'accepted'), [friends]);
 
   const pool = useMemo(() => {
     const map = new Map(allQuestions.map((q) => [q.id, q]));
@@ -275,6 +279,43 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
     );
   }
 
+  const friendSwitcher =
+    !decoded && friend && acceptedFriends.length > 1 ? (
+      <nav
+        aria-label="Switch friend"
+        className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 pt-1"
+      >
+        {acceptedFriends.map((f) => {
+          const active = f.profile.handle === handle;
+          return (
+            <button
+              key={f.profile.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                if (active) return;
+                if (getRuntime().isTma) haptic('tap');
+                nav(`/compare/${f.profile.handle}`, { replace: true });
+              }}
+              className={`flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full border-[1.5px] pl-1.5 pr-3 text-xs font-semibold transition-transform active:scale-95 ${
+                active ? 'border-volt bg-ink-3 text-bone' : 'border-line bg-ink-2 text-dust'
+              }`}
+            >
+              <Avatar
+                name={f.profile.displayName}
+                handle={f.profile.handle}
+                color={f.profile.monogramColor}
+                size={28}
+              />
+              <span className="max-w-[10ch] truncate">
+                {f.profile.displayName.split(' ')[0]}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    ) : null;
+
   return (
     <Verdict
       c={comparison}
@@ -282,6 +323,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
       deckTitle={decoded?.deckTitle ?? 'Stance'}
       questionIds={decoded?.questionIds}
       onSaveStack={canSaveSharedStack ? () => void handleSaveSharedStack() : undefined}
+      friendSwitcher={friendSwitcher}
       myName={user?.displayName ?? 'U'}
       myHandle={user?.handle ?? 'u'}
       myColor={user?.monogramColor ?? '#D6F84A'}
@@ -297,6 +339,7 @@ function Verdict({
   deckTitle,
   questionIds,
   onSaveStack,
+  friendSwitcher,
   myName,
   myHandle,
   myColor,
@@ -309,6 +352,7 @@ function Verdict({
   deckTitle: string;
   questionIds?: string[];
   onSaveStack?: () => void;
+  friendSwitcher?: ReactNode;
   myName: string;
   myHandle: string;
   myColor: string;
@@ -316,13 +360,29 @@ function Verdict({
   stances: Record<string, string>;
   customQuestions: StanceQuestion[];
 }) {
-  const [shown, setShown] = useState(0);
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(reduce ? c.matchPercent : 0);
   const [tab, setTab] = useState<'same' | 'war'>(c.instantWarZone.length > c.sameWavelength.length ? 'war' : 'same');
   const [saving, setSaving] = useState(false);
+  const stampDelay = reduce ? 0 : c.matchPercent === 0 ? 0.22 : 0.78;
+
   useEffect(() => {
-    const t = window.setTimeout(() => setShown(c.matchPercent), 250);
+    if (reduce) {
+      setShown(c.matchPercent);
+      return;
+    }
+    const t = window.setTimeout(() => setShown(c.matchPercent), 180);
     return () => window.clearTimeout(t);
-  }, [c.matchPercent]);
+  }, [c.matchPercent, reduce]);
+
+  useEffect(() => {
+    if (!getRuntime().isTma) return;
+    const t = window.setTimeout(
+      () => haptic(c.matchPercent >= 50 ? 'success' : 'error'),
+      Math.round(stampDelay * 1000)
+    );
+    return () => window.clearTimeout(t);
+  }, [c.targetHandle, c.matchPercent, stampDelay]);
 
   const rows = tab === 'same' ? c.sameWavelength : c.instantWarZone;
   const isTma = getRuntime().isTma;
@@ -414,6 +474,8 @@ function Verdict({
         <span className="w-11" />
       </div>
 
+      {friendSwitcher}
+
       <section className="relative mt-2 overflow-hidden rounded-[30px] bg-volt px-5 pb-6 pt-5 text-ink" aria-live="polite">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2">
@@ -426,7 +488,16 @@ function Verdict({
         <p className="poster tnum mt-4 text-[clamp(120px,40vw,200px)] leading-[0.8]">
           <NumberFlow value={shown} suffix="%" />
         </p>
-        <motion.div initial={{ scale: 1.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.1, type: 'spring', duration: 0.35, bounce: 0.3 }}>
+        <motion.div
+          key={`${c.targetHandle}-${c.verdictStamp}`}
+          initial={reduce ? { opacity: 0 } : { scale: 1.45, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={
+            reduce
+              ? { duration: 0.14 }
+              : { delay: stampDelay, type: 'spring', duration: 0.34, bounce: 0.28 }
+          }
+        >
           <Stamp className="mt-3 text-[28px]">{c.verdictStamp}</Stamp>
         </motion.div>
         <p className="mt-3 max-w-[34ch] font-medium">{c.verdictNote}</p>
@@ -459,25 +530,16 @@ function Verdict({
         </button>
       )}
 
-      <div role="tablist" aria-label="Breakdown" className="mt-8 grid grid-cols-2 gap-2 rounded-[20px] bg-ink-2 p-1.5">
-        {(
-          [
-            ['same', 'Same wavelength', c.sameWavelength.length],
-            ['war', 'War zone', c.instantWarZone.length],
-          ] as const
-        ).map(([k, label, n]) => (
-          <button
-            key={k}
-            role="tab"
-            type="button"
-            aria-selected={tab === k}
-            onClick={() => setTab(k)}
-            className={`min-h-12 rounded-[15px] text-sm font-semibold transition-colors ${tab === k ? 'bg-bone text-ink' : 'text-dust'}`}
-          >
-            {label} <span className="tnum font-mono text-xs">{n}</span>
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs<'same' | 'war'>
+        ariaLabel="Breakdown"
+        value={tab}
+        onChange={setTab}
+        className="mt-8"
+        options={[
+          { value: 'same', label: 'Same wavelength', count: c.sameWavelength.length, showZeroCount: true },
+          { value: 'war', label: 'War zone', count: c.instantWarZone.length, showZeroCount: true },
+        ]}
+      />
 
       <ul className="mt-3 space-y-2.5" role="tabpanel">
         {rows.length === 0 && <li className="py-8 text-center text-dust">{tab === 'same' ? 'Zero overlap. Wild.' : 'No fights. Suspicious.'}</li>}
