@@ -581,7 +581,7 @@ describe('4-surface install mode resolution', () => {
         tgHomeReady: false,
         hasTgBotConfig: true,
       })
-    ).toBeNull();
+    ).toBe('tma');
 
     expect(
       resolveInstallMode({

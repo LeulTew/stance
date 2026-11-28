@@ -8,6 +8,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useInstall } from '../lib/install';
+import { openExternalLink } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
 import { Icon, Sticker } from './kit';
 
@@ -182,12 +183,12 @@ export function useKeyboardOpen(): boolean {
 
 /** Floating card that asks to install or switch surfaces once the player has tried the app. */
 export function InstallPrompt() {
-  const { mode, surface, snoozed, visits, install, dismiss, tgMiniAppUrl } = useInstallState();
+  const { mode, surface, snoozed, visits, install, dismiss, tgMiniAppUrl, canAddTgHome, addTgHome } = useInstallState();
   const { stances } = useAppStore();
   const [iosSteps, setIosSteps] = useState(false);
   const keyboard = useKeyboardOpen();
   const engaged = Object.keys(stances).length >= 3 || visits >= 2;
-  const hiddenSurface = mode === null || mode === 'tma' || surface === 'standalone';
+  const hiddenSurface = mode === null || surface === 'standalone';
   const show = !hiddenSurface && !snoozed && engaged && !keyboard;
 
   return (
@@ -242,6 +243,38 @@ export function InstallPrompt() {
             <p className="mt-3 rounded-[14px] border-2 border-ink bg-ink/10 px-3 py-2.5 text-[15px] font-semibold">
               This app&apos;s browser can&apos;t install it. Tap ••• or the compass, open in Safari, then tap Share and Add to Home Screen.
             </p>
+          )}
+
+          {mode === 'tma' && (
+            <>
+              {canAddTgHome && addTgHome && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void addTgHome();
+                    dismiss();
+                  }}
+                  className="btn mt-3 w-full bg-ink text-bone"
+                >
+                  <Icon icon={AddSquareIcon} size={20} /> Add to home screen
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  openExternalLink(window.location.origin);
+                  dismiss();
+                }}
+                className={canAddTgHome ? 'mt-1.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] text-sm font-semibold text-ink/80 active:scale-[0.99]' : 'btn mt-3 w-full bg-ink text-bone'}
+              >
+                <Icon icon={Download04Icon} size={20} /> Install web app (PWA)
+              </button>
+              {!canAddTgHome && (
+                <p className="mt-2 rounded-[14px] bg-ink/10 px-3 py-2 text-xs font-semibold text-ink/80">
+                  Opens in Safari / Chrome so u can add Stance to ur home screen.
+                </p>
+              )}
+            </>
           )}
 
           {mode === 'tg-inapp' && (
@@ -306,15 +339,25 @@ export function InstallButton() {
   if (!mode || surface === 'standalone') return null;
 
   if (mode === 'tma') {
-    if (!canAddTgHome || !addTgHome) return null;
     return (
-      <button
-        type="button"
-        onClick={() => void addTgHome()}
-        className="flex min-h-11 items-center gap-2 text-sm font-semibold text-dust"
-      >
-        <Icon icon={AddSquareIcon} size={18} /> Add home shortcut
-      </button>
+      <div>
+        {canAddTgHome && addTgHome && (
+          <button
+            type="button"
+            onClick={() => void addTgHome()}
+            className="flex min-h-11 items-center gap-2 text-sm font-semibold text-dust"
+          >
+            <Icon icon={AddSquareIcon} size={18} /> Add home shortcut
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => openExternalLink(window.location.origin)}
+          className="flex min-h-11 items-center gap-2 text-sm font-semibold text-dust"
+        >
+          <Icon icon={Download04Icon} size={18} /> Install as web app (PWA)
+        </button>
+      </div>
     );
   }
 

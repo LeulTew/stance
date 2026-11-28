@@ -84,7 +84,7 @@ export function resolveInstallMode(opts: {
   hasTgBotConfig: boolean;
 }): InstallMode {
   if (opts.installed || opts.surface === 'standalone') return null;
-  if (opts.surface === 'tma') return opts.tgHomeReady ? 'tma' : null;
+  if (opts.surface === 'tma') return 'tma';
   if (opts.surface === 'tg-inapp') {
     if (opts.hasTgBotConfig) return 'tg-inapp';
     return opts.ios ? 'ios-inapp' : null;
