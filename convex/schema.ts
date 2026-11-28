@@ -101,6 +101,7 @@ export default defineSchema({
     audienceTags: v.array(v.string()),
     visualAssetConcept: v.string(),
     visualBadgeId: v.optional(v.string()),
+    optionArtIds: v.optional(v.array(v.union(v.string(), v.null()))),
     customImageUrl: v.optional(v.string()),
     createdAt: v.number(),
   })

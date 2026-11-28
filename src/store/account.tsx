@@ -56,6 +56,7 @@ export interface AccountBridge {
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
   setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
+  removeCustomQuestion: (id: string) => Promise<{ ok: boolean; error?: string }>;
   suppressTgAutoBoot: () => void;
   clearTgAutoBootSuppression: () => void;
 }
@@ -381,6 +382,18 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
           return { error: null };
         } catch {
           return { error: SLOW };
+        }
+      },
+      async removeCustomQuestion(id) {
+        if (!navigator.onLine) return { ok: false, error: OFFLINE };
+        try {
+          await withTimeout(client.mutation(api.questions.remove, { id }));
+          return { ok: true };
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : '';
+          if (msg.includes('NOT_OWNER')) return { ok: false, error: 'Only the creator can delete this question.' };
+          if (msg.includes('BAD_ID')) return { ok: false, error: 'Invalid question id.' };
+          return { ok: false, error: SLOW };
         }
       },
     }),

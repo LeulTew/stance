@@ -10,7 +10,7 @@ import { getRuntime } from '../lib/runtime';
 import { shareLink } from '../lib/share';
 import { haptic, registerTelegramBackButton, resetChromeColor, setChromeColor, setVerticalSwipesEnabled } from '../lib/telegram';
 import { useShortLink } from '../lib/useShortLink';
-import { capitalizePrompt } from '../lib/format';
+import { capitalizePrompt, firstGrapheme } from '../lib/format';
 import {
   advancePlayNavigation,
   canRewindPlay,
@@ -151,7 +151,7 @@ function PlayDeckSession({
       if (pickerOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey || !q) return;
       const k = e.key.toLowerCase();
-      const idx = ['a', 'b', 'c'].indexOf(k);
+      const idx = ['a', 'b', 'c', 'd'].indexOf(k);
       if (idx > -1 && q.options[idx]) pick(q.options[idx]);
       else if (k >= '1' && k <= '5' && choices[+k - 1]) pick(choices[+k - 1]);
       else if (k === 'arrowleft' && q.options.length === 2) pick(q.options[0]);
@@ -384,10 +384,21 @@ function Duel({
   const isDuel = q.options.length === 2;
 
   if (!isDuel) {
+    const compact = q.options.length === 4;
     return (
-      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">
+      <div className={`flex min-h-0 flex-1 flex-col justify-center ${compact ? 'gap-2' : 'gap-3'}`}>
         {q.options.map((o, i) => (
-          <OptionRow key={o} label={o} art={arts[i]} k={'ABC'[i]} side={sides[i]} state={stateOf(o, locked, previous)} onPick={onPick} friends={friendsOn(o)} />
+          <OptionRow
+            key={o}
+            label={o}
+            art={arts[i]}
+            k={'ABCD'[i] ?? String(i + 1)}
+            side={sides[i]}
+            state={stateOf(o, locked, previous)}
+            onPick={onPick}
+            friends={friendsOn(o)}
+            compact={compact}
+          />
         ))}
       </div>
     );
@@ -464,7 +475,7 @@ function OptionTile({
         {art ? (
           <Sticker src={art} size={300} tilt={tilt} eager fluid />
         ) : (
-          <span className="poster text-[96px] opacity-20">{label.slice(0, 1)}</span>
+          <span className="poster text-[96px] opacity-20">{firstGrapheme(label)}</span>
         )}
       </span>
       <span
@@ -501,6 +512,7 @@ function OptionRow({
   state,
   onPick,
   friends,
+  compact = false,
 }: {
   label: string;
   art: string | null;
@@ -509,6 +521,7 @@ function OptionRow({
   state: TileState;
   onPick: (c: string) => void;
   friends: Array<{ name: string; handle: string; color: string }>;
+  compact?: boolean;
 }) {
   return (
     <motion.button
@@ -519,14 +532,24 @@ function OptionRow({
       transition={SPRING}
       whileTap={{ scale: 0.97 }}
       style={{ background: side.bg, color: side.fg }}
-      className={`relative flex min-h-[112px] w-full flex-1 max-h-[160px] items-center gap-3 rounded-[26px] py-2 pl-2 pr-4 text-left ${
-        state === 'prev' ? 'outline outline-4 outline-offset-[-4px] outline-current' : ''
-      }`}
+      className={`relative flex w-full flex-1 items-center gap-3 rounded-[26px] pl-2 pr-4 text-left ${
+        compact ? 'min-h-[84px] max-h-[120px] py-1.5' : 'min-h-[104px] max-h-[160px] py-2'
+      } ${state === 'prev' ? 'outline outline-4 outline-offset-[-4px] outline-current' : ''}`}
     >
-      <span className="grid h-28 w-28 shrink-0 place-items-center">
-        {art ? <Sticker src={art} size={108} tilt={-4} eager /> : <span className="poster text-6xl opacity-20">{k}</span>}
+      <span className={`grid shrink-0 place-items-center ${compact ? 'h-16 w-16' : 'h-24 w-24'}`}>
+        {art ? (
+          <Sticker src={art} size={compact ? 60 : 96} tilt={-4} eager />
+        ) : (
+          <span className={`poster opacity-20 ${compact ? 'text-4xl' : 'text-6xl'}`}>{k}</span>
+        )}
       </span>
-      <span className="poster min-w-0 flex-1 text-[clamp(30px,8.6vw,42px)] [overflow-wrap:anywhere]">{label}</span>
+      <span
+        className={`poster min-w-0 flex-1 [overflow-wrap:anywhere] ${
+          compact ? 'text-[clamp(24px,7vw,34px)]' : 'text-[clamp(30px,8.6vw,42px)]'
+        }`}
+      >
+        {label}
+      </span>
       {state === 'won' ? (
         <span className="flex shrink-0 items-center gap-2">
           {friends.length > 0 && <AvatarStack people={friends} size={24} max={3} />}

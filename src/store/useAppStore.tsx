@@ -36,6 +36,7 @@ interface AppContextValue {
   toggleTheme: () => void;
   baseQuestions: StanceQuestion[];
   customQuestions: StanceQuestion[];
+  myCustomQuestions: StanceQuestion[];
   allQuestions: StanceQuestion[];
   packs: CuratedPack[];
   stances: Record<string, string>;
@@ -72,6 +73,8 @@ interface AppContextValue {
   declineFriend: (friendId: string) => Promise<void>;
   removeFriend: (friendId: string) => Promise<void>;
   publishCustomQuestion: (q: Omit<StanceQuestion, 'id' | 'isCustom' | 'creatorHandle'>, initialChoice?: string) => Promise<StanceQuestion>;
+  deleteCustomQuestion: (questionId: string) => Promise<{ ok: boolean; error?: string }>;
+  isCustomUnsynced: (questionId: string) => boolean;
   importExternalCustomQuestions: (questions: StanceQuestion[]) => void;
   getDeckQuestions: (deckId: string) => { title: string; subtitle: string; questions: StanceQuestion[] };
 }
@@ -277,6 +280,19 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     return [...byId.values()];
   }, [engineState.snapshot, engineState.customs]);
 
+  const myCustomQuestions = useMemo(() => {
+    const byId = new Map<string, StanceQuestion>();
+    for (const q of engineState.snapshot?.customQuestions ?? []) {
+      if (user && q.creatorHandle === user.handle) byId.set(q.id, q);
+    }
+    for (const c of engineState.customs) {
+      if (c.source === 'mine' && !byId.has(c.question.id)) {
+        byId.set(c.question.id, c.question);
+      }
+    }
+    return [...byId.values()].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  }, [engineState.snapshot, engineState.customs, user]);
+
   const allQuestions = useMemo(() => [...baseQuestions, ...customQuestions], [baseQuestions, customQuestions]);
 
   const setStance = useCallback((questionId: string, choice: string) => engine.setStance(questionId, choice), [engine]);
@@ -464,13 +480,45 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
 
   const publishCustomQuestion = useCallback<AppContextValue['publishCustomQuestion']>(
     async (q, initialChoice) => {
-      const created: StanceQuestion = { ...q, id: newCustomId(), isCustom: true, creatorHandle: user?.handle ?? 'u' };
+      const created: StanceQuestion = {
+        ...q,
+        id: newCustomId(),
+        isCustom: true,
+        creatorHandle: user?.handle ?? 'u',
+        createdAt: Date.now(),
+      };
       const saved = engine.addCustom(created, 'mine');
       if (!saved) throw new Error('That question could not be saved.');
       if (initialChoice) engine.setStance(created.id, initialChoice);
       return created;
     },
     [engine, user]
+  );
+
+  const isCustomUnsynced = useCallback(
+    (questionId: string) => engine.isCustomDirty(questionId),
+    [engine, engineState.customs]
+  );
+
+  const deleteCustomQuestion = useCallback<AppContextValue['deleteCustomQuestion']>(
+    async (questionId) => {
+      const unsynced = engine.isCustomDirty(questionId);
+      if (signedIn && !unsynced) {
+        const acc = accountRef.current;
+        if (!acc || !canMutateServer) {
+          return { ok: false, error: 'Sign in online to delete this question.' };
+        }
+        const res = await acc.removeCustomQuestion(questionId);
+        if (!res.ok) return res;
+      }
+      engine.removeLocalCustom(questionId);
+      engine.setStance(questionId, null);
+      if (signedIn && canMutateServer && navigator.onLine) {
+        void engine.pull();
+      }
+      return { ok: true };
+    },
+    [engine, signedIn, canMutateServer]
   );
 
   const importExternalCustomQuestions = useCallback(
@@ -541,6 +589,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     toggleTheme,
     baseQuestions,
     customQuestions,
+    myCustomQuestions,
     allQuestions,
     packs,
     stances: engineState.stances,
@@ -570,6 +619,8 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     declineFriend,
     removeFriend,
     publishCustomQuestion,
+    deleteCustomQuestion,
+    isCustomUnsynced,
     importExternalCustomQuestions,
     getDeckQuestions,
   };

@@ -228,6 +228,35 @@ export class SyncEngine {
     return true;
   }
 
+  isCustomDirty(qid: string): boolean {
+    return Boolean(this.customs.get(qid)?.dirty);
+  }
+
+  removeLocalCustom(qid: string): boolean {
+    if (this.queued) {
+      this.queued.push(() => this.removeLocalCustom(qid));
+      return true;
+    }
+    const hadCustom = this.customs.delete(qid);
+    let snapshotModified = false;
+    if (this.snapshot?.customQuestions.some((q) => q.id === qid)) {
+      this.snapshot = {
+        ...this.snapshot,
+        customQuestions: this.snapshot.customQuestions.filter((q) => q.id !== qid),
+      };
+      snapshotModified = true;
+    }
+    if (!hadCustom && !snapshotModified) return false;
+    const owner = this.owner;
+    const snap = snapshotModified ? this.snapshot : null;
+    this.emit();
+    void this.save(async () => {
+      await this.store.deleteCustoms(owner, [qid]);
+      if (snap) await this.store.setKv(`snapshot:${owner}`, snap);
+    });
+    return true;
+  }
+
   setOnline(online: boolean) {
     this.online = online;
     this.emit();
@@ -309,9 +338,11 @@ export class SyncEngine {
           if (!(e instanceof PermanentError)) throw e;
           // The server will never take this question; keep it on this device only.
           console.error('Question refused by server', c.question.id, e);
-          const local = { ...c, source: 'imported' as const, dirty: false };
-          this.customs.set(c.question.id, local);
-          void this.save(() => this.store.putCustoms([local]));
+          if (this.owner === owner && this.customs.has(c.question.id)) {
+            const local = { ...c, source: 'imported' as const, dirty: false };
+            this.customs.set(c.question.id, local);
+            void this.save(() => this.store.putCustoms([local]));
+          }
           continue;
         }
         if (this.owner !== owner) return;
@@ -376,6 +407,9 @@ export class SyncEngine {
     if (!remote || !this.online) return;
     // What this tab held when the request went out, so rows that change meanwhile are left alone.
     const before = new Map([...this.rows.values()].map((r) => [r.questionId, { at: r.at, dirty: r.dirty }]));
+    const beforeCustoms = new Set(
+      [...this.customs.values()].filter((c) => c.source === 'mine' && !c.dirty).map((c) => c.question.id)
+    );
     this.status.syncing = true;
     this.emit();
     try {
@@ -402,6 +436,7 @@ export class SyncEngine {
       gone.forEach((r) => this.rows.delete(r.questionId));
 
       // Questions the server has are confirmed.
+      const seenCustoms = new Set(social.customQuestions.map((q) => q.id));
       for (const q of social.customQuestions) {
         const c = this.customs.get(q.id);
         if (c?.dirty) {
@@ -410,12 +445,22 @@ export class SyncEngine {
           void this.save(() => this.store.putCustoms([done]), false);
         }
       }
+      const goneCustomIds: string[] = [];
+      for (const id of beforeCustoms) {
+        if (seenCustoms.has(id)) continue;
+        const cur = this.customs.get(id);
+        if (cur && !cur.dirty) {
+          goneCustomIds.push(id);
+          this.customs.delete(id);
+        }
+      }
 
       this.snapshot = { ...social, pulledAt: Date.now() };
       const snap = this.snapshot;
       void this.save(async () => {
         await this.store.applyServerStances(fromServer);
         await this.store.deleteStances(gone);
+        if (goneCustomIds.length) await this.store.deleteCustoms(owner, goneCustomIds);
         await this.store.setKv(`snapshot:${owner}`, snap);
       });
       this.status.error = null;

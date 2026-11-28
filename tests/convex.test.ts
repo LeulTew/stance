@@ -201,6 +201,55 @@ describe('questions and live updates', () => {
     await expect(b.as.mutation(api.questions.push, { q })).rejects.toThrow(/already uses/);
   });
 
+  it('stores valid optionArtIds and rejects traversal or count mismatches', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    await a.as.mutation(api.questions.push, {
+      q: { ...q, id: 'CART1', optionArtIds: ['obj:tea-cup', 'item:coffee-mug'] },
+    });
+    await a.as.mutation(api.questions.push, {
+      q: { ...q, id: 'CART2', optionArtIds: ['obj:tea-cup', null] },
+    });
+    const stored = await a.as.query(api.circle.questionsOf, { userId: a.id });
+    const cart1 = stored.find((x) => x.id === 'CART1');
+    const cart2 = stored.find((x) => x.id === 'CART2');
+    expect(cart1?.optionArtIds).toEqual(['obj:tea-cup', 'item:coffee-mug']);
+    expect(typeof cart1?.createdAt).toBe('number');
+    expect(cart2?.optionArtIds).toEqual(['obj:tea-cup', null]);
+
+    await expect(
+      a.as.mutation(api.questions.push, { q: { ...q, id: 'CBAD1', optionArtIds: ['../etc', 'item:coffee-mug'] } })
+    ).rejects.toThrow(/breaks the rules/);
+    await expect(
+      a.as.mutation(api.questions.push, { q: { ...q, id: 'CBAD2', optionArtIds: ['obj:a', 'obj:b', 'obj:c'] } })
+    ).rejects.toThrow(/breaks the rules/);
+  });
+
+  it('removes a custom question for its creator, tombstones creator stance, bumps version, and is idempotent', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    await a.as.mutation(api.questions.push, { q: { ...q, id: 'CDEL1' } });
+    await a.as.mutation(api.stances.push, { rows: [pick('CDEL1', 'Tea', 1000)], expectedUser: a.id });
+
+    await expect(b.as.mutation(api.questions.remove, { id: 'CDEL1' })).rejects.toThrow(/Only the creator/);
+    await expect(a.as.mutation(api.questions.remove, { id: 'Q001' })).rejects.toThrow(/Invalid question id/);
+
+    const v1 = await a.as.query(api.circle.version, {});
+    expect(await a.as.mutation(api.questions.remove, { id: 'CDEL1' })).toEqual({ removed: true });
+    const v2 = await a.as.query(api.circle.version, {});
+    expect(v2).not.toBe(v1);
+
+    expect((await a.as.query(api.circle.questionsOf, { userId: a.id })).find((x) => x.id === 'CDEL1')).toBeUndefined();
+    const myStances = await a.as.query(api.stances.mine, {});
+    expect(myStances.find((s) => s.questionId === 'CDEL1')).toMatchObject({
+      questionId: 'CDEL1',
+      choice: null,
+      deleted: true,
+    });
+    expect(await a.as.mutation(api.questions.remove, { id: 'CDEL1' })).toEqual({ removed: false });
+  });
+
   it('the version moves when a friend picks, and not for strangers', async () => {
     const t = backend();
     const a = await account(t, 'abel');

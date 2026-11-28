@@ -70,18 +70,112 @@ const CUSTOM_BADGE_ART: Record<string, string> = {
 
 export const BADGE_CHOICES = Object.keys(CUSTOM_BADGE_ART);
 
+const ART_TOKEN_RE = /^(obj|item):([a-z0-9-]{1,40})$/;
+
 const item = (k: string) => `/assets/items/${k}.png`;
 const obj = (k: string) => `/assets/obj/${k}.png`;
 
+export function resolveArtToken(token: string | null | undefined): string | null {
+  if (!token) return null;
+  if (Object.hasOwn(CUSTOM_BADGE_ART, token)) return obj(CUSTOM_BADGE_ART[token]);
+  const m = ART_TOKEN_RE.exec(token);
+  if (!m) return null;
+  return m[1] === 'obj' ? obj(m[2]) : item(m[2]);
+}
+
+export interface CreatorSticker {
+  token: string;
+  label: string;
+  src: string;
+}
+
+export interface CreatorStickerGroup {
+  id: string;
+  label: string;
+  items: CreatorSticker[];
+}
+
+function sticker(token: string, label: string): CreatorSticker {
+  const src = resolveArtToken(token);
+  if (!src) throw new Error(`Invalid sticker token: ${token}`);
+  return { token, label, src };
+}
+
+export const CREATOR_STICKER_GROUPS: CreatorStickerGroup[] = [
+  {
+    id: 'vibes',
+    label: 'Vibes',
+    items: [
+      sticker('obj:fire', 'Fire'),
+      sticker('obj:crown', 'Crown'),
+      sticker('obj:high-voltage', 'Bolt'),
+      sticker('obj:anatomical-heart', 'Heart'),
+      sticker('obj:game-die', 'Die'),
+      sticker('obj:trophy', 'Trophy'),
+      sticker('obj:ghost', 'Ghost'),
+      sticker('obj:brain', 'Brain'),
+      sticker('obj:crossed-swords', 'Swords'),
+      sticker('obj:clown-face', 'Clown'),
+      sticker('obj:skull', 'Skull'),
+      sticker('obj:rocket', 'Rocket'),
+    ],
+  },
+  {
+    id: 'food',
+    label: 'Food',
+    items: [
+      sticker('item:coffee', 'Coffee'),
+      sticker('item:tea', 'Tea'),
+      sticker('item:burger', 'Burger'),
+      sticker('item:pizza', 'Pizza'),
+      sticker('item:chocolate', 'Chocolate'),
+      sticker('item:vanilla', 'Vanilla'),
+      sticker('item:coke', 'Coke'),
+      sticker('item:pepsi', 'Pepsi'),
+    ],
+  },
+  {
+    id: 'tech-sports',
+    label: 'Tech & Sports',
+    items: [
+      sticker('item:iphone', 'iPhone'),
+      sticker('item:android', 'Android'),
+      sticker('item:playstation', 'PlayStation'),
+      sticker('item:xbox', 'Xbox'),
+      sticker('item:gaming-pc', 'Gaming PC'),
+      sticker('item:soccer-ball', 'Soccer'),
+      sticker('item:basketball', 'Basketball'),
+      sticker('item:headphones', 'Headphones'),
+    ],
+  },
+  {
+    id: 'chaos',
+    label: 'Chaos',
+    items: [
+      sticker('item:dog', 'Dog'),
+      sticker('item:cat', 'Cat'),
+      sticker('item:gorilla', 'Gorilla'),
+      sticker('item:duck', 'Duck'),
+      sticker('item:horse', 'Horse'),
+      sticker('item:ufo', 'UFO'),
+      sticker('obj:sun', 'Sun'),
+      sticker('obj:crescent-moon', 'Moon'),
+    ],
+  },
+];
+
 export function badgeArt(id: string): string {
-  return obj(CUSTOM_BADGE_ART[id] ?? 'game-die');
+  return obj(Object.hasOwn(CUSTOM_BADGE_ART, id) ? CUSTOM_BADGE_ART[id] : 'game-die');
 }
 
 /** One image per option, in option order. Missing art is null. */
 export function optionArt(q: StanceQuestion): Array<string | null> {
   const out: Array<string | null> = q.options.map(() => null);
   if (q.isCustom) {
-    return out.map((_, i) => (i === 0 && q.customImageUrl ? q.customImageUrl : null));
+    if (q.optionArtIds?.length) {
+      return out.map((_, i) => resolveArtToken(q.optionArtIds?.[i]));
+    }
+    return out;
   }
   const scene = QUESTION_SCENES[q.id];
   if (scene) {
@@ -101,7 +195,11 @@ export function optionArt(q: StanceQuestion): Array<string | null> {
 
 /** Centerpiece shown above the duel when the question is about one thing. */
 export function centerArt(q: StanceQuestion): string | null {
-  if (q.isCustom) return q.customImageUrl ?? (q.visualBadgeId ? badgeArt(q.visualBadgeId) : null);
+  if (q.isCustom) {
+    if (q.customImageUrl) return q.customImageUrl;
+    if (q.optionArtIds?.some((id) => Boolean(resolveArtToken(id)))) return null;
+    return q.visualBadgeId ? resolveArtToken(q.visualBadgeId) : null;
+  }
   const scene = QUESTION_SCENES[q.id];
   return scene?.mode === 'center' && scene.centerCutout ? item(scene.centerCutout) : null;
 }

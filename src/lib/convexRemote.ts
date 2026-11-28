@@ -70,6 +70,7 @@ export function createConvexRemote(client: ConvexReactClient, userId: string): R
             audienceTags: q.audienceTags ?? [],
             visualAssetConcept: q.visualAssetConcept || 'Custom question',
             visualBadgeId: q.visualBadgeId,
+            ...(q.optionArtIds ? { optionArtIds: q.optionArtIds } : {}),
             customImageUrl: q.customImageUrl,
           },
         })
@@ -103,7 +104,9 @@ export function createConvexRemote(client: ConvexReactClient, userId: string): R
         isCustom: true,
         creatorHandle: c.creatorHandle,
         visualBadgeId: c.visualBadgeId,
+        optionArtIds: c.optionArtIds,
         customImageUrl: c.customImageUrl,
+        createdAt: c.createdAt,
       }));
       return { profile: snap.profile ? toProfile(snap.profile) : null, friends, customQuestions };
     },

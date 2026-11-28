@@ -614,5 +614,113 @@ describe('SyncEngine', () => {
       expect(server.rows.has('Q001')).toBe(false);
       expect((await store.loadStances(GUEST)).map((r) => r.questionId)).toEqual(['Q001']);
     });
+
+    it('removeLocalCustom removes an unsynced offline custom question from memory, snapshot, and disk', async () => {
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load('u1', null);
+      const q: StanceQuestion = {
+        id: 'COFF1',
+        question: 'Offline question',
+        category: 'Custom',
+        audienceRaw: 'Custom',
+        audienceTags: [],
+        heatLevel: 'Debate',
+        options: ['One', 'Two'],
+        allowBoth: false,
+        allowNeither: false,
+        visualAssetConcept: 'Custom question',
+        isCustom: true,
+        optionArtIds: ['obj:one', 'item:two'],
+      };
+      expect(e.addCustom(q, 'mine')).toBe(true);
+      expect(e.isCustomDirty('COFF1')).toBe(true);
+      expect(e.getState().status.pending).toBe(1);
+
+      expect(e.removeLocalCustom('COFF1')).toBe(true);
+      expect(e.removeLocalCustom('COFF1')).toBe(false);
+      expect(e.isCustomDirty('COFF1')).toBe(false);
+      expect(e.getState().customs).toEqual([]);
+      expect(e.getState().status.pending).toBe(0);
+
+      await e.flushDisk();
+      expect(await store.loadCustoms('u1')).toEqual([]);
+    });
+
+    it('runPull prunes confirmed mine custom questions deleted remotely while keeping dirty ones', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load('u1', server.remote());
+
+      const confirmedQ = {
+        id: 'CCON1',
+        question: 'Confirmed one',
+        options: ['A', 'B'],
+        category: 'Custom',
+      } as StanceQuestion;
+      e.addCustom(confirmedQ, 'mine');
+      await settle(e);
+      expect(e.isCustomDirty('CCON1')).toBe(false);
+
+      e.setOnline(false);
+      const unsyncedQ = {
+        id: 'CDIR1',
+        question: 'Unsynced one',
+        options: ['X', 'Y'],
+        category: 'Custom',
+      } as StanceQuestion;
+      e.addCustom(unsyncedQ, 'mine');
+      expect(e.isCustomDirty('CDIR1')).toBe(true);
+
+      // Deleted on another device before this device pulls.
+      server.customs.delete('CCON1');
+      e.online = true;
+      await e.pull();
+      await e.flushDisk();
+
+      expect(e.getState().customs.map((c) => c.question.id)).toEqual(['CDIR1']);
+      expect((await store.loadCustoms('u1')).map((c) => c.question.id)).toEqual(['CDIR1']);
+    });
+
+    it('adoptGuestData preserves optionArtIds and visualBadgeId on custom questions', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load(GUEST, null);
+
+      const q: StanceQuestion = {
+        id: 'CADO1',
+        question: 'Artful guest question',
+        category: 'Custom',
+        audienceRaw: 'Custom',
+        audienceTags: [],
+        heatLevel: 'Debate',
+        options: ['Sun', 'Moon'],
+        allowBoth: false,
+        allowNeither: false,
+        visualAssetConcept: 'Celestial',
+        isCustom: true,
+        visualBadgeId: 'badge-sun',
+        optionArtIds: ['obj:sun', 'item:moon'],
+      };
+      expect(e.addCustom(q, 'mine')).toBe(true);
+      await e.flushDisk();
+
+      await e.adoptGuestData('u1');
+      await e.load('u1', server.remote());
+      await settle(e);
+
+      const adopted = e.getState().customs.find((c) => c.question.id === 'CADO1')?.question;
+      expect(adopted).toMatchObject({
+        id: 'CADO1',
+        visualBadgeId: 'badge-sun',
+        optionArtIds: ['obj:sun', 'item:moon'],
+      });
+      expect(server.customs.get('CADO1')).toMatchObject({
+        visualBadgeId: 'badge-sun',
+        optionArtIds: ['obj:sun', 'item:moon'],
+      });
+    });
   });
 });

@@ -71,8 +71,10 @@ export const questionsOf = query({
       audienceTags: c.audienceTags,
       visualAssetConcept: c.visualAssetConcept,
       visualBadgeId: c.visualBadgeId,
+      optionArtIds: c.optionArtIds,
       customImageUrl: c.customImageUrl,
       creatorHandle: creator?.handle ?? 'friend',
+      createdAt: c.createdAt,
     }));
   },
 });

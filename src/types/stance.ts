@@ -26,7 +26,9 @@ export interface StanceQuestion {
   isCustom?: boolean;
   creatorHandle?: string;
   visualBadgeId?: string;
+  optionArtIds?: Array<string | null>;
   customImageUrl?: string;
+  createdAt?: number;
 }
 
 export interface CuratedPack {
