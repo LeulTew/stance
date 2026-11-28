@@ -142,7 +142,7 @@ function SheetPanel({
         exit={reduce ? { opacity: 0 } : undefined}
         transition={reduce ? { duration: 0.01 } : undefined}
         style={reduce ? undefined : { opacity: overlayOpacity }}
-        className="fixed inset-0 bg-ink/75"
+        className="fixed inset-0 touch-none bg-ink/75"
       />
 
       <motion.div

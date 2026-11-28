@@ -9,13 +9,17 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { BottomSheet } from '../components/BottomSheet';
 import { CardBuilderCanvas } from '../components/CardBuilderCanvas';
+import { DuelPreview } from '../components/DuelPreview';
 import { QuestionPickerSheet } from '../components/QuestionPickerSheet';
-import { BackButton, Icon, Sticker } from '../components/kit';
+import { ArtThumb, BackButton, Icon } from '../components/kit';
 import { coverArt } from '../lib/art';
 import { buildChallengeShareUrl } from '../lib/challenge';
 import { capitalizePrompt } from '../lib/format';
 import { shareLink } from '../lib/share';
+import { clearStackDraft, loadStackDraft, saveStackDraft } from '../lib/stackDraft';
+import { registerTelegramBackButton } from '../lib/telegram';
 import { useShortLink } from '../lib/useShortLink';
 import { STACK_MAX_CARDS, STACK_MIN_CARDS, STACK_NAME_MAX, STACK_NAME_MIN } from '../lib/validate';
 import { useAppStore } from '../store/useAppStore';
@@ -24,11 +28,16 @@ import type { CustomStack, StanceQuestion } from '../types/stance';
 
 export function CreateStackPage() {
   const { stackId } = useParams();
+  return <CreateStackSession key={stackId ?? 'new'} stackId={stackId} />;
+}
+
+function CreateStackSession({ stackId }: { stackId?: string }) {
   const nav = useNavigate();
   const {
     ready,
     user,
     stances,
+    setStance,
     allQuestions,
     myCustomQuestions,
     myStacks,
@@ -40,11 +49,13 @@ export function CreateStackPage() {
     [stackId, myStacks]
   );
 
+  const initialDraft = useMemo(() => (!stackId ? loadStackDraft() : null), [stackId]);
   const [hydratedId, setHydratedId] = useState<string | null>(null);
-  const [name, setName] = useState('');
-  const [questionIds, setQuestionIds] = useState<string[]>([]);
+  const [name, setName] = useState(() => initialDraft?.name ?? '');
+  const [questionIds, setQuestionIds] = useState<string[]>(() => initialDraft?.questionIds ?? []);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [cardOverlayOpen, setCardOverlayOpen] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedSnapshot, setSavedSnapshot] = useState<CustomStack | null>(null);
 
@@ -60,6 +71,20 @@ export function CreateStackPage() {
       nav('/create', { replace: true });
     }
   }, [ready, stackId, existing, hydratedId, nav]);
+
+  useEffect(() => {
+    if (stackId || savedSnapshot) return;
+    if (!name.trim() && questionIds.length === 0) {
+      clearStackDraft();
+      return;
+    }
+    saveStackDraft({ name, questionIds });
+  }, [stackId, savedSnapshot, name, questionIds]);
+
+  useEffect(() => {
+    if (!cardOverlayOpen) return;
+    return registerTelegramBackButton(() => setCardOverlayOpen(false));
+  }, [cardOverlayOpen]);
 
   const byId = useMemo(() => new Map(allQuestions.map((q) => [q.id, q])), [allQuestions]);
   const mineSet = useMemo(() => new Set(myCustomQuestions.map((q) => q.id)), [myCustomQuestions]);
@@ -121,6 +146,7 @@ export function CreateStackPage() {
         questionIds: validIds,
         createdAt: activeStack?.createdAt,
       });
+      clearStackDraft();
       setSavedSnapshot(saved);
       setHydratedId(saved.id);
       toast.success('Stack saved');
@@ -135,7 +161,7 @@ export function CreateStackPage() {
   };
 
   const handleShare = async () => {
-    if (!activeStack) return;
+    if (!activeStack || validIds.length < STACK_MIN_CARDS) return;
     if (!user) {
       nav(`/auth?next=${encodeURIComponent(`/create/stack/${activeStack.id}`)}`);
       return;
@@ -178,16 +204,15 @@ export function CreateStackPage() {
   }
 
   const canSave = name.trim().length >= STACK_NAME_MIN && validIds.length >= STACK_MIN_CARDS && !saving;
+  const canShareSaved = !isDirty && activeStack && validIds.length >= STACK_MIN_CARDS;
+  const previewQ = previewId ? byId.get(previewId) ?? null : null;
 
   return (
     <div
-      className="mx-auto flex min-h-[calc(var(--app-vh)-16px)] w-full max-w-[640px] flex-col justify-between gap-4 px-4"
-      style={{
-        paddingTop: 'max(12px, var(--safe-top))',
-        paddingBottom: 'max(16px, var(--safe-bottom))',
-      }}
+      className="mx-auto flex min-h-[calc(var(--app-vh)-16px)] w-full max-w-[640px] flex-col justify-between gap-3 px-4"
+      style={{ paddingTop: 'max(12px, var(--safe-top))' }}
     >
-      <div className="space-y-4">
+      <div className="space-y-3.5 pb-4">
         <header className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <BackButton to="/create" />
@@ -201,7 +226,7 @@ export function CreateStackPage() {
         </header>
 
         <div>
-          <div className="mb-1.5 flex items-center justify-between text-sm font-semibold text-dust">
+          <div className="mb-1 flex items-center justify-between text-sm font-semibold text-dust">
             <label htmlFor="s-name">Stack name</label>
             <span className="tnum font-mono text-xs">
               {name.length}/{STACK_NAME_MAX}
@@ -219,9 +244,9 @@ export function CreateStackPage() {
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {rows.length === 0 ? (
-            <div className="rounded-[20px] border-[1.5px] border-dashed border-line px-4 py-8 text-center">
+            <div className="rounded-[20px] border-[1.5px] border-dashed border-line px-4 py-7 text-center">
               <p className="text-sm font-semibold text-dust">
                 Add 2 to 15 cards to build ur stack.
               </p>
@@ -237,70 +262,64 @@ export function CreateStackPage() {
                   : 'Friend';
               const myChoice = stances[q.id];
               return (
-                <article key={q.id} className="rounded-[18px] bg-ink-2 p-3">
-                  <div className="flex items-start gap-2.5">
-                    <span className="tnum shrink-0 pt-1 font-mono text-xs text-dust">
+                <article
+                  key={q.id}
+                  className="flex min-h-[68px] items-center justify-between gap-2 rounded-[16px] bg-ink-2 p-2.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setPreviewId(q.id)}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left transition-opacity active:opacity-80"
+                  >
+                    <span className="tnum shrink-0 font-mono text-xs text-dust">
                       {String(i + 1).padStart(2, '0')}
                     </span>
-                    {art &&
-                      (art.startsWith('data:') ? (
-                        <img src={art} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
-                      ) : (
-                        <Sticker src={art} size={36} className="shrink-0" />
-                      ))}
-                    <p
-                      dir="auto"
-                      className="min-w-0 flex-1 line-clamp-2 pt-0.5 text-sm font-semibold text-bone"
+                    {art ? <ArtThumb src={art} size={34} photoClassName="h-9 w-9" className="shrink-0" /> : null}
+                    <span className="min-w-0 flex-1">
+                      <span dir="auto" className="block line-clamp-2 text-sm font-semibold leading-snug text-bone">
+                        {capitalizePrompt(q.question)}
+                      </span>
+                      <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-dust">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-[3px] border border-current/30"
+                          style={{ backgroundColor: t.bg }}
+                          aria-hidden="true"
+                        />
+                        <span>{sourceLabel}</span>
+                        {myChoice && (
+                          <span className="truncate font-semibold text-volt">· {myChoice}</span>
+                        )}
+                      </span>
+                    </span>
+                  </button>
+
+                  <div className="flex shrink-0 items-center">
+                    <button
+                      type="button"
+                      aria-label={`Move card ${i + 1} up`}
+                      disabled={i === 0}
+                      onClick={() => moveRow(i, -1)}
+                      className="grid h-11 w-11 place-items-center rounded-[11px] text-bone transition-transform active:scale-95 disabled:opacity-25"
                     >
-                      {capitalizePrompt(q.question)}
-                    </p>
+                      <Icon icon={ArrowUp01Icon} size={17} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move card ${i + 1} down`}
+                      disabled={i === rows.length - 1}
+                      onClick={() => moveRow(i, 1)}
+                      className="grid h-11 w-11 place-items-center rounded-[11px] text-bone transition-transform active:scale-95 disabled:opacity-25"
+                    >
+                      <Icon icon={ArrowDown01Icon} size={17} />
+                    </button>
                     <button
                       type="button"
                       aria-label="Remove card"
                       onClick={() => setQuestionIds((prev) => prev.filter((id) => id !== q.id))}
-                      className="-mr-1 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-dust transition-transform active:scale-95"
+                      className="grid h-11 w-11 place-items-center rounded-[11px] text-dust transition-transform active:scale-95"
                     >
-                      <Icon icon={Cancel01Icon} size={18} />
+                      <Icon icon={Cancel01Icon} size={17} />
                     </button>
-                  </div>
-
-                  <div className="mt-2 flex items-center justify-between gap-2 pl-6">
-                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-ink-3 px-2 py-0.5 text-[11px] font-semibold text-dust">
-                        <span
-                          className="h-2 w-2 rounded-[3px]"
-                          style={{ backgroundColor: t.bg }}
-                          aria-hidden="true"
-                        />
-                        {sourceLabel}
-                      </span>
-                      {myChoice && (
-                        <span className="max-w-[130px] truncate rounded-full bg-volt/15 px-2 py-0.5 text-[11px] font-semibold text-volt">
-                          {myChoice}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label={`Move card ${i + 1} up`}
-                        disabled={i === 0}
-                        onClick={() => moveRow(i, -1)}
-                        className="grid h-11 w-11 place-items-center rounded-[12px] bg-ink-3 text-bone transition-transform active:scale-95 disabled:opacity-30"
-                      >
-                        <Icon icon={ArrowUp01Icon} size={18} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Move card ${i + 1} down`}
-                        disabled={i === rows.length - 1}
-                        onClick={() => moveRow(i, 1)}
-                        className="grid h-11 w-11 place-items-center rounded-[12px] bg-ink-3 text-bone transition-transform active:scale-95 disabled:opacity-30"
-                      >
-                        <Icon icon={ArrowDown01Icon} size={18} />
-                      </button>
-                    </div>
                   </div>
                 </article>
               );
@@ -309,7 +328,7 @@ export function CreateStackPage() {
 
           {validIds.length === 1 && (
             <p className="text-center text-xs font-medium text-hot">
-              Add 1 more card to save this stack.
+              Add 1 more card to save or share this stack.
             </p>
           )}
         </div>
@@ -333,8 +352,11 @@ export function CreateStackPage() {
         </div>
       </div>
 
-      <div className="space-y-2 pt-2">
-        {!isDirty && activeStack ? (
+      <div
+        className="sticky bottom-0 z-10 -mx-4 space-y-2 border-t border-line bg-ink/95 px-4 pt-2.5 backdrop-blur-sm"
+        style={{ paddingBottom: 'max(14px, var(--safe-bottom))' }}
+      >
+        {canShareSaved ? (
           <>
             {answeredCount < validIds.length && (
               <p className="text-center text-xs text-dust">
@@ -344,16 +366,16 @@ export function CreateStackPage() {
             <div className="grid grid-cols-2 gap-2.5">
               <Link
                 to={`/play/${activeStack.id}?then=${encodeURIComponent(`/create/stack/${activeStack.id}`)}`}
-                className="btn btn-ghost"
+                className="btn btn-ghost whitespace-nowrap px-3 text-[15px]"
               >
-                <Icon icon={PlayIcon} size={18} /> Play stack
+                <Icon icon={PlayIcon} size={17} /> Play stack
               </Link>
               <button
                 type="button"
                 onClick={() => void handleShare()}
-                className="btn btn-volt"
+                className="btn btn-volt whitespace-nowrap px-3 text-[15px]"
               >
-                <Icon icon={TelegramIcon} size={18} /> Share stack
+                <Icon icon={TelegramIcon} size={17} /> Share stack
               </button>
             </div>
           </>
@@ -375,6 +397,24 @@ export function CreateStackPage() {
         onChange={setQuestionIds}
         onClose={() => setPickerOpen(false)}
       />
+
+      <BottomSheet
+        open={Boolean(previewQ)}
+        onClose={() => setPreviewId(null)}
+        title="Card preview"
+      >
+        {previewQ && (
+          <div className="space-y-3 pb-2">
+            <DuelPreview
+              question={previewQ}
+              compact
+              myPick={stances[previewQ.id] ?? null}
+              onPick={(choice) => void setStance(previewQ.id, choice)}
+              hint="Tap a side to lock ur pick"
+            />
+          </div>
+        )}
+      </BottomSheet>
     </div>
   );
 }

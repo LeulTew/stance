@@ -2,9 +2,9 @@ import { Download04Icon, TelegramIcon } from '@hugeicons/core-free-icons';
 import NumberFlow from '@number-flow/react';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Avatar, BackButton, Empty, Icon, Sticker, Stamp } from '../components/kit';
+import { ArtThumb, Avatar, BackButton, Empty, Icon, Stamp } from '../components/kit';
 import { optionArt } from '../lib/art';
 import {
   buildChallengeShareUrl,
@@ -23,8 +23,10 @@ import type { StanceQuestion, VerdictComparison } from '../types/stance';
 
 export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: string; backPath?: string } = {}) {
   const params = useParams();
+  const [searchParams] = useSearchParams();
   const payload = payloadOverride ?? params.payload;
   const handle = params.handle;
+  const playedReturn = searchParams.get('played') === '1';
   const {
     user,
     stances,
@@ -67,7 +69,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
   const openStackReplyLongUrl = useMemo(() => {
     if (!isOpenStack || !decoded || !user) return null;
     const ids = stackQuestions.map((q) => q.id);
-    if (!ids.every((id) => Boolean(stances[id]))) return null;
+    if (!ids.some((id) => Boolean(stances[id]))) return null;
     return buildChallengeShareUrl({
       senderName: user.displayName,
       senderHandle: user.handle,
@@ -133,10 +135,12 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
 
   if (isOpenStack && decoded) {
     const unansweredStack = stackQuestions.filter((q) => !stances[q.id]);
+    const answeredStackCount = stackQuestions.length - unansweredStack.length;
     const back = backPath ?? (payload ? `/verdict/${payload}` : '/');
+    const playedBack = back.includes('?') ? `${back}&played=1` : `${back}?played=1`;
     const titleQuery = decoded.deckTitle ? `&title=${encodeURIComponent(decoded.deckTitle)}` : '';
 
-    if (unansweredStack.length > 0) {
+    if (unansweredStack.length > 0 && !(playedReturn && answeredStackCount > 0)) {
       const ids = stackQuestions.map((q) => q.id).join(',');
       const art = stackQuestions.flatMap((q) => optionArt(q)).filter((s): s is string => Boolean(s)).slice(0, 3);
       return (
@@ -148,13 +152,13 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
           <p className="mt-2 font-mono text-sm text-dust">{formatPlural(stackQuestions.length, 'card')}</p>
           <div className="mt-5 flex items-end">
             {art.map((s, i) => (
-              <span key={s} style={{ marginLeft: i ? -24 : 0 }}>
-                <Sticker src={s} size={86} tilt={(i - 1) * 10} eager />
+              <span key={s + i} style={{ marginLeft: i ? -24 : 0 }}>
+                <ArtThumb src={s} size={86} photoClassName="h-[78px] w-[78px] rounded-[18px]" tilt={(i - 1) * 10} eager />
               </span>
             ))}
           </div>
           <Link
-            to={`/play/challenge?ids=${ids}${titleQuery}&then=${encodeURIComponent(back)}`}
+            to={`/play/challenge?ids=${ids}${titleQuery}&then=${encodeURIComponent(playedBack)}`}
             className="btn btn-volt mt-8 w-full text-lg"
           >
             Play stack
@@ -168,6 +172,8 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
       );
     }
 
+    const sendBackTarget = openStackShareUrl ?? openStackReplyLongUrl;
+
     return (
       <section className="space-y-5 pb-6 pt-4">
         <div className="flex items-center justify-between">
@@ -179,7 +185,9 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
         <div className="rounded-[28px] bg-volt p-5 text-ink">
           <Stamp className="text-2xl">Locked in</Stamp>
           <h1 className="poster mt-3 text-[clamp(40px,12vw,60px)]">{decoded.deckTitle}</h1>
-          <p className="mt-1 font-medium">U answered all {formatPlural(stackQuestions.length, 'card')}.</p>
+          <p className="mt-1 font-medium">
+            U answered {answeredStackCount} of {formatPlural(stackQuestions.length, 'card')}.
+          </p>
         </div>
 
         <ul className="space-y-2">
@@ -189,19 +197,25 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
                 {capitalizePrompt(q.question)}
               </span>
               <span className="shrink-0 rounded-full bg-volt/15 px-3 py-1 text-xs font-semibold text-volt">
-                {stances[q.id]}
+                {stances[q.id] ?? 'Skipped'}
               </span>
             </li>
           ))}
         </ul>
 
         <div className="flex flex-col gap-2.5">
-          {user && openStackShareUrl ? (
+          {!user ? (
+            <Link to={`/auth?next=${encodeURIComponent(back)}`} className="btn btn-volt w-full">
+              Join to share
+            </Link>
+          ) : (
             <button
               type="button"
+              disabled={!sendBackTarget}
               onClick={() =>
+                sendBackTarget &&
                 void shareLink({
-                  url: openStackShareUrl,
+                  url: sendBackTarget,
                   text: `I wanna know where u stand? (${decoded.deckTitle})`,
                 })
               }
@@ -209,9 +223,13 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
             >
               <Icon icon={TelegramIcon} size={20} /> Send back
             </button>
-          ) : (
-            <Link to={`/auth?next=${encodeURIComponent(back)}`} className="btn btn-volt w-full">
-              Join to share
+          )}
+          {unansweredStack.length > 0 && (
+            <Link
+              to={`/play/challenge?ids=${unansweredStack.map((q) => q.id).join(',')}${titleQuery}&then=${encodeURIComponent(playedBack)}`}
+              className="btn btn-ghost w-full"
+            >
+              Play missing
             </Link>
           )}
           {canSaveSharedStack && (
@@ -244,8 +262,8 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
         </h1>
         <div className="mt-6 flex items-end">
           {art.map((s, i) => (
-            <span key={s} style={{ marginLeft: i ? -24 : 0 }}>
-              <Sticker src={s} size={86} tilt={(i - 1) * 10} eager />
+            <span key={s + i} style={{ marginLeft: i ? -24 : 0 }}>
+              <ArtThumb src={s} size={86} photoClassName="h-[78px] w-[78px] rounded-[18px]" tilt={(i - 1) * 10} eager />
             </span>
           ))}
         </div>
@@ -492,7 +510,7 @@ export function PickRow({ q, left, right, rightName }: { q: StanceQuestion; left
             className="flex min-h-14 items-center gap-2 rounded-[14px] px-2.5 py-2"
             style={{ background: pick ? (same || i === 0 ? t.bg : '#3a332c') : '#2b2621', color: pick && (same || i === 0) ? '#15120f' : '#f4eee4' }}
           >
-            {art(pick) && <Sticker src={art(pick)!} size={34} />}
+            {art(pick) && <ArtThumb src={art(pick)!} size={34} photoClassName="h-[34px] w-[34px] rounded-[10px]" />}
             <span className="min-w-0">
               <span className="block text-[11px] font-semibold opacity-70">{who}</span>
               <span className="block font-semibold leading-tight [overflow-wrap:anywhere]">{pick ?? 'Not yet'}</span>

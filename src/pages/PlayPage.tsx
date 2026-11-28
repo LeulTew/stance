@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Avatar, AvatarStack, Icon, Sticker, Stamp } from '../components/kit';
+import { ArtThumb, Avatar, AvatarStack, Icon, Stamp, Sticker } from '../components/kit';
 import { centerArt, optionArt } from '../lib/art';
 import { buildChallengeShareUrl } from '../lib/challenge';
 import { getRuntime } from '../lib/runtime';
@@ -474,16 +474,14 @@ function OptionTile({
     >
       <span className="grid min-h-0 w-full flex-1 place-items-center py-2">
         {art ? (
-          art.startsWith('data:') ? (
-            <img
-              src={art}
-              alt=""
-              className="aspect-square max-h-full w-[min(78%,168px)] max-w-full rounded-[22px] object-cover ring-2 ring-bone/85"
-              style={{ transform: `rotate(${tilt}deg)` }}
-            />
-          ) : (
-            <Sticker src={art} size={300} tilt={tilt} eager fluid />
-          )
+          <ArtThumb
+            src={art}
+            size={300}
+            tilt={tilt}
+            eager
+            fluid
+            photoClassName="aspect-square max-h-full w-[min(78%,168px)] max-w-full rounded-[22px]"
+          />
         ) : (
           <span className="poster text-[96px] opacity-20">{firstGrapheme(label)}</span>
         )}
@@ -548,16 +546,13 @@ function OptionRow({
     >
       <span className={`grid shrink-0 place-items-center ${compact ? 'h-16 w-16' : 'h-24 w-24'}`}>
         {art ? (
-          art.startsWith('data:') ? (
-            <img
-              src={art}
-              alt=""
-              className={`rounded-[16px] object-cover ring-2 ring-bone/85 ${compact ? 'h-14 w-14' : 'h-20 w-20'}`}
-              style={{ transform: 'rotate(-4deg)' }}
-            />
-          ) : (
-            <Sticker src={art} size={compact ? 60 : 96} tilt={-4} eager />
-          )
+          <ArtThumb
+            src={art}
+            size={compact ? 60 : 96}
+            tilt={-4}
+            eager
+            photoClassName={compact ? 'h-14 w-14 rounded-[16px]' : 'h-20 w-20 rounded-[16px]'}
+          />
         ) : (
           <span className={`poster opacity-20 ${compact ? 'text-4xl' : 'text-6xl'}`}>{k}</span>
         )}
@@ -660,7 +655,7 @@ function DeckDone({
             transition={{ ...SPRING, delay: 0.08 + i * 0.06 }}
             style={{ marginLeft: i ? -26 : 0 }}
           >
-            <Sticker src={s} size={84} />
+            <ArtThumb src={s} size={84} photoClassName="h-20 w-20 rounded-[18px]" />
           </motion.span>
         ))}
       </div>
@@ -670,7 +665,9 @@ function DeckDone({
       </p>
 
       {thenUrl ? (
-        <p className="mt-6 font-semibold">Opening ur verdict</p>
+        <p className="mt-6 font-semibold">
+          {thenUrl.startsWith('/create/stack') ? 'Back to ur stack' : 'Opening ur verdict'}
+        </p>
       ) : (
         <>
           {matches.length > 0 && (

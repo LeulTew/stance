@@ -56,7 +56,7 @@ class FakeServer {
       },
       pushStack: async (s) => {
         this.pushOrder.push(`stack:${s.id}`);
-        if (this.refuseStacks.has(s.id)) throw new PermanentError('bad stack');
+        if (this.refuseStacks.has(s.id) || s.questionIds.length < 2) throw new PermanentError('bad stack');
         const cur = this.stacks.get(s.id);
         if (!cur || s.updatedAt >= cur.updatedAt) {
           this.stacks.set(s.id, structuredClone(s));
@@ -1052,6 +1052,56 @@ describe('SyncEngine', () => {
       expect(byId.get('SLWW1')?.stack.name).toBe('Server New');
       expect(byId.get('SNEW1')?.stack.name).toBe('Remote Only');
       expect(byId.get('SDIR1')).toMatchObject({ dirty: true, stack: { name: 'Local Dirty' } });
+    });
+
+    it('2-to-1 removeLocalCustom cascade avoids BAD_STACK pushes and preserves offline 1-card drafts across pull', async () => {
+      const server = new FakeServer();
+      const store = freshStore();
+      const e = new SyncEngine(store);
+      await e.load('u1', server.remote());
+
+      const q: StanceQuestion = {
+        id: 'CCAS9',
+        question: 'Cascade custom card',
+        category: 'Custom',
+        audienceRaw: 'Custom',
+        audienceTags: [],
+        heatLevel: 'Debate',
+        options: ['A', 'B'],
+        allowBoth: false,
+        allowNeither: false,
+        visualAssetConcept: '',
+        isCustom: true,
+      };
+      e.addCustom(q, 'mine');
+      e.upsertStack({ id: 'SCAS9', name: 'Two Card', questionIds: ['CCAS9', 'Q001'], createdAt: 10, updatedAt: 10 });
+      await settle(e);
+      expect(e.isStackDirty('SCAS9')).toBe(false);
+
+      // (a) Online server-cascaded delete keeps local 1-card stack clean without pushing <2 cards
+      server.stacks.set('SCAS9', { id: 'SCAS9', name: 'Two Card', questionIds: ['Q001'], createdAt: 10, updatedAt: 20 });
+      server.pushOrder.length = 0;
+      e.removeLocalCustom('CCAS9', { serverCascaded: true });
+      await settle(e);
+      expect(e.getState().stacks.find((s) => s.stack.id === 'SCAS9')?.stack.questionIds).toEqual(['Q001']);
+      expect(server.pushOrder).toEqual([]);
+      expect(e.isStackDirty('SCAS9')).toBe(false);
+
+      // (b) Offline dirty 2-to-1 cascade keeps stack dirty=true, skips invalid <2 push, and avoids pull pruning
+      e.setOnline(false);
+      const q2: StanceQuestion = { ...q, id: 'CCAS8' };
+      e.addCustom(q2, 'mine');
+      e.upsertStack({ id: 'SCAS8', name: 'Offline Two', questionIds: ['CCAS8', 'Q002'], createdAt: 10, updatedAt: 30 });
+      e.removeLocalCustom('CCAS8');
+      expect(e.isStackDirty('SCAS8')).toBe(true);
+
+      e.online = true;
+      await e.push();
+      await e.pull();
+      expect(e.getState().stacks.find((s) => s.stack.id === 'SCAS8')).toMatchObject({
+        dirty: true,
+        stack: { questionIds: ['Q002'] },
+      });
     });
   });
 });

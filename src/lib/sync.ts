@@ -275,9 +275,9 @@ export class SyncEngine {
     return Boolean(this.customs.get(qid)?.dirty);
   }
 
-  removeLocalCustom(qid: string): boolean {
+  removeLocalCustom(qid: string, opts?: { serverCascaded?: boolean }): boolean {
     if (this.queued) {
-      this.queued.push(() => this.removeLocalCustom(qid));
+      this.queued.push(() => this.removeLocalCustom(qid, opts));
       return true;
     }
     const hadCustom = this.customs.delete(qid);
@@ -298,10 +298,11 @@ export class SyncEngine {
         this.stacks.delete(sid);
         deletedStackIds.push(sid);
       } else {
+        const markDirty = opts?.serverCascaded ? entry.dirty : this.owner !== this.guestOwner;
         const updated: LocalStack = {
           owner: entry.owner,
           stack: { ...entry.stack, questionIds: nextIds, updatedAt: Date.now() },
-          dirty: this.owner !== this.guestOwner,
+          dirty: markDirty,
         };
         this.stacks.set(sid, updated);
         updatedStacks.push(updated);
@@ -452,6 +453,9 @@ export class SyncEngine {
       // Custom questions are always uploaded strictly before stacks that reference them.
       if (remote.pushStack) {
         for (const s of dirtyStacks) {
+          if (s.stack.questionIds.length < STACK_MIN_CARDS) {
+            continue;
+          }
           try {
             await remote.pushStack(s.stack);
           } catch (e) {

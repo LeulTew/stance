@@ -4,7 +4,7 @@ import { centerArt, optionArt } from '../lib/art';
 import { duelTheme, type Side } from '../theme/duels';
 import { tone } from '../theme/palette';
 import type { StanceQuestion } from '../types/stance';
-import { Stamp, Sticker } from './kit';
+import { ArtThumb, Stamp } from './kit';
 
 export interface DuelPreviewProps {
   question: StanceQuestion;
@@ -23,32 +23,6 @@ function optionFontSize(label: string): string {
   const minPx = longestWord > 14 ? 15 : 18;
   const vw = longestWord > 14 ? 4.4 : 6.2;
   return `clamp(${minPx}px, ${vw}vw, ${maxPx}px)`;
-}
-
-function ArtThumb({
-  src,
-  photoClassName,
-  stickerSize,
-  tilt = 0,
-  className = '',
-}: {
-  src: string;
-  photoClassName: string;
-  stickerSize: number;
-  tilt?: number;
-  className?: string;
-}) {
-  if (src.startsWith('data:')) {
-    return (
-      <img
-        src={src}
-        alt=""
-        draggable={false}
-        className={`${photoClassName} rounded-[14px] object-cover ring-2 ring-bone/85 ${className}`}
-      />
-    );
-  }
-  return <Sticker src={src} size={stickerSize} tilt={tilt} eager className={className} />;
 }
 
 function UrPickStamp({
@@ -139,8 +113,9 @@ export function DuelPreview({
                 <ArtThumb
                   src={art}
                   photoClassName={compact ? 'h-[50px] w-[50px]' : 'h-[68px] w-[68px]'}
-                  stickerSize={compact ? 52 : 74}
+                  size={compact ? 52 : 74}
                   tilt={i ? 5 : -5}
+                  eager
                 />
               ) : (
                 <span aria-hidden="true" className={`poster ${compact ? 'text-[36px]' : 'text-[52px]'} leading-none opacity-20`}>
@@ -197,7 +172,7 @@ export function DuelPreview({
         >
           <span className="grid h-11 w-11 shrink-0 place-items-center">
             {art ? (
-              <ArtThumb src={art} photoClassName="h-11 w-11" stickerSize={42} tilt={-4} />
+              <ArtThumb src={art} photoClassName="h-11 w-11" size={42} tilt={-4} eager />
             ) : (
               <span aria-hidden="true" className="poster text-3xl leading-none opacity-25">
                 {firstGrapheme(displayLabel)}
@@ -273,16 +248,18 @@ export function DuelPreview({
                 <ArtThumb
                   src={heroArt}
                   photoClassName={compact ? 'h-[50px] w-[50px]' : 'h-[68px] w-[68px]'}
-                  stickerSize={compact ? 50 : 72}
+                  size={compact ? 50 : 72}
                   tilt={-6}
+                  eager
                 />
               </button>
             ) : (
               <ArtThumb
                 src={heroArt}
                 photoClassName={compact ? 'h-[50px] w-[50px]' : 'h-[68px] w-[68px]'}
-                stickerSize={compact ? 50 : 72}
+                size={compact ? 50 : 72}
                 tilt={-6}
+                eager
                 className="mb-1.5"
               />
             ))}

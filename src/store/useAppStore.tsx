@@ -54,6 +54,8 @@ interface AppContextValue {
   needsRecoveryCode: boolean;
   /** A short `/v/<code>` link for a long challenge link, or the long link if that fails. */
   shortenChallengeUrl: (longUrl: string) => Promise<string>;
+  /** Returns a cached short link synchronously if already shortened on this session. */
+  peekShortUrl: (longUrl: string) => string | null;
   /** The challenge text behind a short code, or null if there is none. */
   resolveShortLink: (code: string) => Promise<string | null>;
   /** Makes a new recovery code for the signed-in player and returns it (shown once). */
@@ -326,7 +328,16 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     }
   }, []);
 
+  const shortUrlCacheRef = useRef(new Map<string, string>());
+
+  const peekShortUrl = useCallback(
+    (longUrl: string) => shortUrlCacheRef.current.get(longUrl) ?? null,
+    []
+  );
+
   const shortenChallengeUrl = useCallback(async (longUrl: string) => {
+    const cached = shortUrlCacheRef.current.get(longUrl);
+    if (cached) return cached;
     const acc = accountRef.current;
     const marker = '/verdict/';
     const at = longUrl.indexOf(marker);
@@ -335,7 +346,9 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     }
     try {
       const code = await acc.createShortLink(longUrl.slice(at + marker.length));
-      return `${longUrl.slice(0, at)}/v/${code}`;
+      const short = `${longUrl.slice(0, at)}/v/${code}`;
+      shortUrlCacheRef.current.set(longUrl, short);
+      return short;
     } catch {
       return longUrl;
     }
@@ -519,6 +532,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
         await engine.flushPush();
       }
       const unsynced = engine.isCustomDirty(questionId);
+      let serverCascaded = false;
       if (signedIn && !unsynced) {
         if (!navigator.onLine) {
           return { ok: false, error: 'Go online to delete a posted question.' };
@@ -529,8 +543,9 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
         }
         const res = await acc.removeCustomQuestion(questionId);
         if (!res.ok) return res;
+        serverCascaded = true;
       }
-      engine.removeLocalCustom(questionId);
+      engine.removeLocalCustom(questionId, { serverCascaded });
       engine.setStance(questionId, null);
       if (signedIn && canMutateServer && navigator.onLine) {
         void engine.pull();
@@ -677,6 +692,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     createRecoveryCode,
     resetPassword,
     shortenChallengeUrl,
+    peekShortUrl,
     resolveShortLink,
     signUp,
     signIn,

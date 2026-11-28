@@ -43,6 +43,44 @@ export function Sticker({
   );
 }
 
+/** Renders rounded photography for uploaded data URIs and die-cut Sticker cutouts for PNG assets. */
+export function ArtThumb({
+  src,
+  size,
+  tilt = 0,
+  eager,
+  fluid,
+  className = '',
+  photoClassName = '',
+}: {
+  src: string;
+  size: number;
+  tilt?: number;
+  eager?: boolean;
+  fluid?: boolean;
+  className?: string;
+  photoClassName?: string;
+}) {
+  if (src.startsWith('data:')) {
+    return (
+      <img
+        src={src}
+        alt=""
+        draggable={false}
+        className={`rounded-[14px] object-cover ring-2 ring-bone/85 ${photoClassName} ${className}`}
+        style={
+          photoClassName
+            ? tilt
+              ? { transform: `rotate(${tilt}deg)` }
+              : undefined
+            : { width: size, height: size, transform: tilt ? `rotate(${tilt}deg)` : undefined }
+        }
+      />
+    );
+  }
+  return <Sticker src={src} size={size} tilt={tilt} eager={eager} fluid={fluid} className={className} />;
+}
+
 export function Avatar({
   name,
   handle,

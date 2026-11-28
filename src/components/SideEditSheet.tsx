@@ -83,7 +83,7 @@ export function SideEditSheet({
       open={open}
       onClose={onClose}
       title={sideLabel}
-      initialFocusRef={inputRef}
+      initialFocusRef={value.trim() ? undefined : inputRef}
       right={
         <button
           type="button"
@@ -177,30 +177,30 @@ export function SideEditSheet({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
-          <select
-            aria-label="Sticker group"
-            value={groupId}
-            onChange={(e) => setGroupId(e.target.value)}
-            className="field min-h-11 h-11 py-2 text-base"
-          >
-            {CREATOR_STICKER_GROUPS.map((group) => (
-              <option key={group.id} value={group.id}>
-                {group.label}
-              </option>
-            ))}
-            <option value="all">All</option>
-          </select>
-
-          <input
-            type="search"
-            aria-label="Find sticker"
-            placeholder="Find sticker"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="field min-h-11 h-11 py-2 text-base"
-          />
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {[...CREATOR_STICKER_GROUPS, { id: 'all', label: 'All' }].map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              aria-pressed={groupId === group.id}
+              onClick={() => setGroupId(group.id)}
+              className={`min-h-11 shrink-0 rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                groupId === group.id ? 'bg-bone text-ink' : 'bg-ink-3 text-dust'
+              }`}
+            >
+              {group.label}
+            </button>
+          ))}
         </div>
+
+        <input
+          type="search"
+          aria-label="Find sticker"
+          placeholder="Find sticker"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="field min-h-11 h-11 py-2 text-base"
+        />
 
         {stickers.length > 0 ? (
           <div className="grid max-h-[196px] grid-cols-4 gap-2 overflow-y-auto overscroll-contain pr-0.5">
@@ -212,9 +212,9 @@ export function SideEditSheet({
                   key={item.token}
                   type="button"
                   aria-label={item.label}
-                  aria-pressed={isToken}
+                  aria-pressed={isSelected}
                   onClick={() => {
-                    onSelectToken(isToken ? null : item.token);
+                    onSelectToken(!imageUrl && isToken ? null : item.token);
                     onChangeImage(null);
                   }}
                   className={`grid aspect-square min-h-11 place-items-center rounded-[14px] p-2 transition-transform active:scale-95 ${

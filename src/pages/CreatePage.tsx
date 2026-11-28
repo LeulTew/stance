@@ -8,7 +8,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { AvatarStack, Icon, PageHead, Sticker } from '../components/kit';
+import { AvatarStack, ArtThumb, Icon, PageHead, Sticker } from '../components/kit';
 import { badgeArt, coverArt } from '../lib/art';
 import { buildChallengeShareUrl } from '../lib/challenge';
 import { capitalizePrompt, formatPlural } from '../lib/format';
@@ -34,6 +34,7 @@ export function CreatePage() {
     isCustomUnsynced,
     isStackUnsynced,
     shortenChallengeUrl,
+    peekShortUrl,
   } = useAppStore();
   const nav = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -81,7 +82,9 @@ export function CreatePage() {
     });
     const text = `I wanna know where u stand? (${tone(q.category).short})`;
     if (!getRuntime().isTma) {
-      await shareLink({ url: raw, text });
+      const cached = peekShortUrl(raw);
+      await shareLink({ url: cached ?? raw, text });
+      void shortenChallengeUrl(raw);
       return;
     }
     setSharingId(q.id);
@@ -118,7 +121,9 @@ export function CreatePage() {
     });
     const text = `I wanna know where u stand? (${stack.name})`;
     if (!getRuntime().isTma) {
-      await shareLink({ url: raw, text });
+      const cached = peekShortUrl(raw);
+      await shareLink({ url: cached ?? raw, text });
+      void shortenChallengeUrl(raw);
       return;
     }
     setSharingId(stack.id);
@@ -159,33 +164,33 @@ export function CreatePage() {
   };
 
   return (
-    <div className="space-y-6 pb-4">
+    <div className="space-y-4 pb-4 [&>header]:pb-3">
       <PageHead title="Create" />
 
       <div className="grid grid-cols-2 gap-3">
         <Link
           to="/create/one"
-          className="lift flex min-h-[144px] flex-col justify-between overflow-hidden rounded-[26px] bg-volt p-4 text-ink"
+          className="lift flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[26px] bg-volt p-4 text-ink"
         >
-          <Sticker src={badgeArt('fire')} size={56} tilt={-8} eager />
+          <Sticker src={badgeArt('fire')} size={50} tilt={-8} eager />
           <div>
-            <h2 className="poster text-[28px] leading-none">Single card</h2>
+            <h2 className="poster text-[26px] leading-none">Single card</h2>
             <p className="mt-1 text-xs font-semibold opacity-75">1 quick duel</p>
           </div>
         </Link>
 
         <Link
           to="/create/stack"
-          className="lift flex min-h-[144px] flex-col justify-between overflow-hidden rounded-[26px] bg-bone p-4 text-ink"
+          className="lift flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[26px] bg-bone p-4 text-ink"
         >
           <span className="flex items-end" aria-hidden="true">
-            <Sticker src="/assets/items/pizza.png" size={48} tilt={-10} eager />
+            <Sticker src="/assets/items/pizza.png" size={44} tilt={-10} eager />
             <span className="-ml-5">
-              <Sticker src="/assets/items/burger.png" size={50} tilt={8} eager />
+              <Sticker src="/assets/items/burger.png" size={46} tilt={8} eager />
             </span>
           </span>
           <div>
-            <h2 className="poster text-[28px] leading-none">Build a stack</h2>
+            <h2 className="poster text-[26px] leading-none">Build a stack</h2>
             <p className="mt-1 text-xs font-semibold opacity-75">2 to 15 cards</p>
           </div>
         </Link>
@@ -251,21 +256,16 @@ export function CreatePage() {
                       <div className="flex min-w-0 items-center gap-3">
                         {arts.length > 0 && (
                           <span className="flex shrink-0 items-end" aria-hidden="true">
-                            {arts.map((src, i) =>
-                              src.startsWith('data:') ? (
-                                <img
-                                  key={src + i}
+                            {arts.map((src, i) => (
+                              <span key={src + i} style={{ marginLeft: i ? -14 : 0 }}>
+                                <ArtThumb
                                   src={src}
-                                  alt=""
-                                  style={{ marginLeft: i ? -14 : 0 }}
-                                  className="h-9 w-9 rounded-lg object-cover ring-2 ring-ink-2"
+                                  size={38}
+                                  photoClassName="h-9 w-9"
+                                  tilt={(i - 1) * 8}
                                 />
-                              ) : (
-                                <span key={src + i} style={{ marginLeft: i ? -14 : 0 }}>
-                                  <Sticker src={src} size={38} tilt={(i - 1) * 8} />
-                                </span>
-                              )
-                            )}
+                              </span>
+                            ))}
                           </span>
                         )}
                         <div className="min-w-0">
@@ -356,12 +356,7 @@ export function CreatePage() {
                     </div>
 
                     <div className="mt-2.5 flex items-start gap-3">
-                      {art &&
-                        (art.startsWith('data:') ? (
-                          <img src={art} alt="" className="h-[52px] w-[52px] shrink-0 rounded-[14px] object-cover" />
-                        ) : (
-                          <Sticker src={art} size={52} tilt={-4} className="shrink-0" />
-                        ))}
+                      {art && <ArtThumb src={art} size={52} photoClassName="h-[52px] w-[52px]" tilt={-4} className="shrink-0" />}
                       <div className="min-w-0 flex-1">
                         <h3 dir="auto" className="poster text-[24px] leading-tight [overflow-wrap:anywhere]">
                           {capitalizePrompt(q.question)}

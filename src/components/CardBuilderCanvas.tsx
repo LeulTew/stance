@@ -1,9 +1,9 @@
 import { ArrowDown01Icon, Cancel01Icon, Image01Icon, PlusSignIcon, SparklesIcon } from '@hugeicons/core-free-icons';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { BottomSheet } from './BottomSheet';
 import { SideEditSheet } from './SideEditSheet';
-import { BackButton, Icon, Stamp, Sticker } from './kit';
+import { ArtThumb, BackButton, Icon, Stamp, Sticker } from './kit';
 import { centerArt, CREATOR_STICKER_GROUPS, resolveArtToken } from '../lib/art';
 import { clearCreateDraft, loadCreateDraft, saveCreateDraft } from '../lib/createDraft';
 import { CREATE_SPARKS, type CreateSpark } from '../lib/createSparks';
@@ -102,6 +102,7 @@ export function CardBuilderCanvas({
 
   const [qFocused, setQFocused] = useState(false);
   const [editingSide, setEditingSide] = useState<number | null>(null);
+  const [lastSide, setLastSide] = useState(0);
   const [topicOpen, setTopicOpen] = useState(false);
   const [sparkOpen, setSparkOpen] = useState(false);
   const [cardArtOpen, setCardArtOpen] = useState(false);
@@ -109,6 +110,13 @@ export function CardBuilderCanvas({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const questionRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useLayoutEffect(() => {
+    const el = questionRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [text]);
 
   const effectivePick = useMemo(
     () => normalizePick(myPick, opts, both, neither),
@@ -185,6 +193,11 @@ export function CardBuilderCanvas({
   const filledSides = opts.map((o) => o.trim()).filter(Boolean);
   const canPickRow = opts.length >= 2 && filledSides.length === opts.length;
 
+  const openSideEditor = (index: number) => {
+    setLastSide(index);
+    setEditingSide(index);
+  };
+
   const applySpark = (spark: CreateSpark) => {
     setText(spark.question);
     setOpts([...spark.options]);
@@ -230,7 +243,7 @@ export function CardBuilderCanvas({
     const emptyIndex = trimmedOpts.findIndex((o) => !o);
     if (emptyIndex !== -1) {
       setErrorMsg(`Tap Side ${'ABC'[emptyIndex]} to fill it in.`);
-      setEditingSide(emptyIndex);
+      openSideEditor(emptyIndex);
       return;
     }
 
@@ -329,22 +342,34 @@ export function CardBuilderCanvas({
           >
             <span
               aria-hidden="true"
-              className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-current/30"
+              className="h-2.5 w-2.5 shrink-0 rounded-full border border-current/35"
               style={{ backgroundColor: catTone.bg }}
             />
             <span className="truncate">{catTone.short}</span>
             <Icon icon={ArrowDown01Icon} size={14} />
           </button>
 
-          <button
-            type="button"
-            onClick={cycleHeat}
-            aria-live="polite"
-            aria-label={`Heat level ${heat}. Tap to switch`}
-            className="min-h-11 shrink-0 rounded-full bg-current/12 px-3 font-mono text-[11px] font-semibold uppercase tracking-wide transition-transform active:scale-95"
-          >
-            {heat}
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCardArtOpen(true)}
+              aria-label="Edit card art"
+              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-current/12 px-2.5 text-xs font-semibold transition-transform active:scale-95"
+            >
+              <Icon icon={Image01Icon} size={14} />
+              <span>Art</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={cycleHeat}
+              aria-live="polite"
+              aria-label={`Heat level ${heat}. Tap to switch`}
+              className="min-h-11 shrink-0 rounded-full bg-current/12 px-3 font-mono text-[11px] font-semibold uppercase tracking-wide transition-transform active:scale-95"
+            >
+              {heat}
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col items-center pb-2.5 pt-2 text-center">
@@ -356,11 +381,7 @@ export function CardBuilderCanvas({
               className="mb-1.5 grid min-h-11 min-w-11 place-items-center rounded-2xl p-1 transition-transform active:scale-95"
             >
               {image ? (
-                <img
-                  src={image}
-                  alt="Card cover"
-                  className="h-14 w-14 rounded-[14px] object-cover ring-2 ring-current/25"
-                />
+                <ArtThumb src={image} size={56} photoClassName="h-14 w-14" />
               ) : heroArt ? (
                 <Sticker src={heroArt} size={56} tilt={-5} eager />
               ) : (
@@ -377,7 +398,7 @@ export function CardBuilderCanvas({
           <textarea
             id="cb-question"
             ref={questionRef}
-            rows={2}
+            rows={1}
             maxLength={QUESTION_MAX}
             dir="auto"
             enterKeyHint="done"
@@ -389,7 +410,7 @@ export function CardBuilderCanvas({
               setErrorMsg(null);
             }}
             placeholder="Tap to write ur question"
-            className="poster w-full resize-none bg-transparent py-0.5 text-center text-[clamp(26px,7vw,38px)] leading-[0.95] text-current placeholder:text-current/45 focus:outline-none"
+            className="poster max-h-[140px] w-full resize-none overflow-y-auto bg-transparent py-0.5 text-center text-[clamp(26px,7vw,38px)] leading-[0.95] text-current placeholder:text-current/45 focus:outline-none"
           />
 
           {(qFocused || text.length >= 75) && (
@@ -410,23 +431,21 @@ export function CardBuilderCanvas({
                 <button
                   key={i}
                   type="button"
-                  onClick={() => setEditingSide(i)}
+                  onClick={() => openSideEditor(i)}
                   style={{ backgroundColor: side.bg, color: side.fg }}
                   className={`relative flex min-h-[128px] w-full min-w-0 flex-col items-center justify-between overflow-hidden rounded-[22px] px-2.5 pb-3 pt-2.5 text-center transition-transform active:scale-[0.97] ${
-                    isPicked ? 'outline outline-[3px] outline-offset-[-3px] outline-current' : ''
-                  }`}
+                    !trimmed ? 'border-[1.5px] border-dashed border-current/30' : ''
+                  } ${isPicked ? 'outline outline-[3px] outline-offset-[-3px] outline-current' : ''}`}
                 >
                   <span className="grid min-h-[56px] w-full flex-1 place-items-center py-0.5">
                     {art ? (
-                      art.startsWith('data:') ? (
-                        <img
-                          src={art}
-                          alt=""
-                          className="h-[52px] w-[52px] rounded-[14px] object-cover ring-2 ring-bone/85"
-                        />
-                      ) : (
-                        <Sticker src={art} size={54} tilt={i ? 5 : -5} eager />
-                      )
+                      <ArtThumb
+                        src={art}
+                        size={54}
+                        photoClassName="h-[52px] w-[52px]"
+                        tilt={i ? 5 : -5}
+                        eager
+                      />
                     ) : (
                       <span aria-hidden="true" className="poster text-[38px] leading-none opacity-20">
                         {trimmed ? firstGrapheme(trimmed) : 'ABC'[i]}
@@ -471,23 +490,15 @@ export function CardBuilderCanvas({
                 <button
                   key={i}
                   type="button"
-                  onClick={() => setEditingSide(i)}
+                  onClick={() => openSideEditor(i)}
                   style={{ backgroundColor: side.bg, color: side.fg }}
                   className={`relative flex min-h-[58px] w-full min-w-0 items-center gap-3 overflow-hidden rounded-[18px] px-3 py-2 text-left transition-transform active:scale-[0.98] ${
-                    isPicked ? 'outline outline-[3px] outline-offset-[-3px] outline-current' : ''
-                  }`}
+                    !trimmed ? 'border-[1.5px] border-dashed border-current/30' : ''
+                  } ${isPicked ? 'outline outline-[3px] outline-offset-[-3px] outline-current' : ''}`}
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center">
                     {art ? (
-                      art.startsWith('data:') ? (
-                        <img
-                          src={art}
-                          alt=""
-                          className="h-10 w-10 rounded-[10px] object-cover ring-2 ring-bone/85"
-                        />
-                      ) : (
-                        <Sticker src={art} size={38} tilt={-4} eager />
-                      )
+                      <ArtThumb src={art} size={38} photoClassName="h-10 w-10" tilt={-4} eager />
                     ) : (
                       <span aria-hidden="true" className="poster text-2xl leading-none opacity-25">
                         {trimmed ? firstGrapheme(trimmed) : 'ABC'[i]}
@@ -541,7 +552,7 @@ export function CardBuilderCanvas({
                 setOpts((xs) => [...xs, '']);
                 setOptionArtIds((prev) => padList(prev, 3));
                 setOptionImages((prev) => padList(prev, 3));
-                setEditingSide(2);
+                openSideEditor(2);
               }}
               className="inline-flex min-h-11 items-center gap-1 rounded-full bg-current/12 px-3.5 text-xs font-semibold transition-transform active:scale-95"
             >
@@ -604,33 +615,33 @@ export function CardBuilderCanvas({
         {submitting ? 'Saving' : mode === 'stack' ? 'Add to stack' : 'Post it'}
       </button>
 
-      {editingSide !== null && (
-        <SideEditSheet
-          open={editingSide !== null}
-          sideIndex={editingSide}
-          value={opts[editingSide] ?? ''}
-          artToken={optionArtIds[editingSide] ?? null}
-          imageUrl={optionImages[editingSide] ?? null}
-          category={cat}
-          onChangeValue={(next) => updateSideText(editingSide, next)}
-          onSelectToken={(token) => {
-            setOptionArtIds((prev) =>
-              padList(prev, opts.length).map((v, j) => (j === editingSide ? token : v))
-            );
-          }}
-          onChangeImage={(dataUrl) => {
-            const nextImgs = padList(optionImages, opts.length).map((v, j) =>
-              j === editingSide ? dataUrl : v
-            );
-            if (dataUrl && totalPhotoChars(image, nextImgs) > PHOTO_BUDGET_SAFE) {
-              toast.error('Photos are too big. Swap one for a sticker.');
-              return;
-            }
-            setOptionImages(nextImgs);
-          }}
-          onClose={() => setEditingSide(null)}
-        />
-      )}
+      <SideEditSheet
+        open={editingSide !== null}
+        sideIndex={editingSide ?? lastSide}
+        value={opts[editingSide ?? lastSide] ?? ''}
+        artToken={optionArtIds[editingSide ?? lastSide] ?? null}
+        imageUrl={optionImages[editingSide ?? lastSide] ?? null}
+        category={cat}
+        onChangeValue={(next) => updateSideText(editingSide ?? lastSide, next)}
+        onSelectToken={(token) => {
+          const idx = editingSide ?? lastSide;
+          setOptionArtIds((prev) =>
+            padList(prev, opts.length).map((v, j) => (j === idx ? token : v))
+          );
+        }}
+        onChangeImage={(dataUrl) => {
+          const idx = editingSide ?? lastSide;
+          const nextImgs = padList(optionImages, opts.length).map((v, j) =>
+            j === idx ? dataUrl : v
+          );
+          if (dataUrl && totalPhotoChars(image, nextImgs) > PHOTO_BUDGET_SAFE) {
+            toast.error('Photos are too big. Swap one for a sticker.');
+            return;
+          }
+          setOptionImages(nextImgs);
+        }}
+        onClose={() => setEditingSide(null)}
+      />
 
       <BottomSheet open={topicOpen} onClose={() => setTopicOpen(false)} title="Topic">
         <div className="grid grid-cols-2 gap-2 pb-2">
@@ -713,11 +724,15 @@ export function CardBuilderCanvas({
                 const file = input.files?.[0];
                 if (!file) return;
                 try {
-                  const dataUrl = await shrinkImage(file);
-                  if (totalPhotoChars(dataUrl, optionImages) > PHOTO_BUDGET_SAFE) {
+                  const remaining = PHOTO_BUDGET_SAFE - totalPhotoChars(null, optionImages);
+                  if (remaining < 50_000) {
                     toast.error('Photos are too big. Swap one for a sticker.');
                     return;
                   }
+                  const dataUrl = await shrinkImage(file, {
+                    softMax: Math.min(250_000, Math.max(40_000, remaining - 10_000)),
+                    hardMax: Math.min(260_000, remaining),
+                  });
                   setImage(dataUrl);
                   setCardArtOpen(false);
                 } catch (err) {

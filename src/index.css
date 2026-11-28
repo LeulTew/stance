@@ -83,10 +83,12 @@ a,
   -webkit-user-select: none;
   user-select: none;
 }
-:focus-visible {
-  outline: 3px solid var(--color-volt);
-  outline-offset: 3px;
-  border-radius: 12px;
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-volt);
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
 }
 h1,
 h2,
