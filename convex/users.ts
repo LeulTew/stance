@@ -22,6 +22,7 @@ export type Me = {
   hasRecovery: boolean;
   hasPassword: boolean;
   telegramLinked: boolean;
+  botDigestOptOut: boolean;
 } | null;
 
 /** The signed-in player, or null. `handle` is empty until finishSignUp has run. */
@@ -41,7 +42,17 @@ export const me = query({
       hasRecovery: Boolean(u.recoveryHash),
       hasPassword: u.hasPassword ?? true,
       telegramLinked: Boolean(u.telegramId),
+      botDigestOptOut: Boolean(u.botDigestOptOut),
     };
+  },
+});
+
+export const setDigestPreference = mutation({
+  args: { optOut: v.boolean() },
+  handler: async (ctx, { optOut }) => {
+    const user = await requireUser(ctx);
+    await ctx.db.patch(user._id, { botDigestOptOut: optOut });
+    return null;
   },
 });
 

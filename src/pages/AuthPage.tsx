@@ -2,6 +2,7 @@ import { TelegramIcon } from '@hugeicons/core-free-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { CreatorLinks } from '../components/CreatorLinks';
 import { BackButton, Icon, Sticker } from '../components/kit';
 import { sanitizeHandle } from '../lib/format';
 import { buildTelegramMiniAppUrl, getRuntime, nextPathToStartParam } from '../lib/runtime';
@@ -408,6 +409,8 @@ export function AuthPage() {
           </p>
         </>
       )}
+
+      <CreatorLinks variant="strip" />
     </div>
   );
 }

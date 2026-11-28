@@ -8,7 +8,9 @@
  * @module
  */
 
+import type * as analytics from "../analytics.js";
 import type * as auth from "../auth.js";
+import type * as bot from "../bot.js";
 import type * as challenges from "../challenges.js";
 import type * as circle from "../circle.js";
 import type * as friends from "../friends.js";
@@ -26,7 +28,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  analytics: typeof analytics;
   auth: typeof auth;
+  bot: typeof bot;
   challenges: typeof challenges;
   circle: typeof circle;
   friends: typeof friends;

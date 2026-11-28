@@ -2,6 +2,7 @@ import { Logout03Icon, TelegramIcon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { CreatorLinks } from '../components/CreatorLinks';
 import { InstallButton } from '../components/InstallPrompt';
 import { SyncBadge } from '../components/SyncBadge';
 import { Avatar, Icon, PageHead } from '../components/kit';
@@ -19,6 +20,7 @@ export function MePage() {
     authState,
     hasPassword,
     telegramLinked,
+    botDigestOptOut,
     stances,
     friends,
     signOut,
@@ -26,6 +28,7 @@ export function MePage() {
     needsRecoveryCode,
     setWebPassword,
     unlinkTelegram,
+    setDigestPreference,
   } = useAppStore();
   const runtime = getRuntime();
   const [code, setCode] = useState<string | null>(null);
@@ -286,18 +289,43 @@ export function MePage() {
               </a>
             )}
             {telegramLinked && (
-              <button
-                type="button"
-                disabled={busy || !hasPassword}
-                onClick={() => void handleUnlinkTelegram()}
-                className="min-h-11 rounded-[14px] text-sm font-semibold text-dust disabled:opacity-45"
-              >
-                {!hasPassword ? 'Set a password before unlinking' : 'Unlink Telegram'}
-              </button>
+              <>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      const nextOptOut = !botDigestOptOut;
+                      const r = await setDigestPreference(nextOptOut);
+                      if (r.error) toast.error(r.error);
+                      else toast.success(nextOptOut ? 'Weekly Telegram stats paused' : 'Weekly Telegram stats enabled');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                  className="btn btn-ghost w-full justify-between px-4 text-sm"
+                >
+                  <span>Weekly friend stats in Telegram</span>
+                  <span className={`font-mono text-xs ${botDigestOptOut ? 'text-dust' : 'text-volt'}`}>
+                    {botDigestOptOut ? 'Off' : 'On'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || !hasPassword}
+                  onClick={() => void handleUnlinkTelegram()}
+                  className="min-h-11 rounded-[14px] text-sm font-semibold text-dust disabled:opacity-45"
+                >
+                  {!hasPassword ? 'Set a password before unlinking' : 'Unlink Telegram'}
+                </button>
+              </>
             )}
           </div>
         </section>
       )}
+
+      <CreatorLinks variant="card" />
 
       <div className="mt-6 space-y-1">
         <InstallButton />

@@ -19,6 +19,14 @@ export default defineSchema({
     telegramLinkedAt: v.optional(v.number()),
     /** False only for Telegram-first accounts that have not yet added a web password. */
     hasPassword: v.optional(v.boolean()),
+    /** True when the player opted out of scheduled Telegram friend-stats digests. */
+    botDigestOptOut: v.optional(v.boolean()),
+    /** Timestamp of last user activity (boot, pick, or sync) for DAU/WAU telemetry. */
+    lastActiveAt: v.optional(v.number()),
+    /** Last surface observed for this user (`web`, `pwa`, or `tma`). */
+    lastSurface: v.optional(v.union(v.literal('web'), v.literal('pwa'), v.literal('tma'))),
+    /** Timestamp when the last scheduled Telegram stats digest was sent. */
+    lastDigestSentAt: v.optional(v.number()),
   })
     .index('by_handle', ['handle'])
     .index('by_telegramId', ['telegramId']),
@@ -98,4 +106,14 @@ export default defineSchema({
   })
     .index('by_qid', ['qid'])
     .index('by_creator', ['creatorId']),
+
+  /** Privacy-safe usage & surface telemetry events for owner engagement reports. */
+  telemetryEvents: defineTable({
+    kind: v.string(),
+    surface: v.union(v.literal('web'), v.literal('pwa'), v.literal('tma')),
+    userId: v.optional(v.id('users')),
+    at: v.number(),
+  })
+    .index('by_at', ['at'])
+    .index('by_kind_at', ['kind', 'at']),
 });

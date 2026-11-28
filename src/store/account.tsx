@@ -29,6 +29,7 @@ export interface AccountBridge {
         hasRecovery: boolean;
         hasPassword: boolean;
         telegramLinked: boolean;
+        botDigestOptOut: boolean;
       }
     | null
     | undefined;
@@ -54,6 +55,7 @@ export interface AccountBridge {
   signInAndLinkTelegram: (p: { handle: string; password: string }) => Promise<AuthResult>;
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
+  setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
   suppressTgAutoBoot: () => void;
   clearTgAutoBootSuppression: () => void;
 }
@@ -230,6 +232,18 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
   );
 
   useEffect(() => {
+    const surface = runtime.isTma ? 'tma' : runtime.isStandalone ? 'pwa' : 'web';
+    const pingKey = `stance_pinged_${surface}_${me?.id ?? 'anon'}`;
+    try {
+      if (sessionStorage.getItem(pingKey)) return;
+      sessionStorage.setItem(pingKey, '1');
+    } catch {
+      // ignore storage failure
+    }
+    void client.mutation(api.analytics.trackEvent, { kind: 'app_open', surface }).catch(() => {});
+  }, [client, runtime.isTma, runtime.isStandalone, me?.id]);
+
+  useEffect(() => {
     if (!runtime.isTma || isLoading || isAuthenticated) return;
     if (!rawInitData || tgBootState !== 'idle') return;
     if (readSessionFlag(suppressedKey)) return;
@@ -356,6 +370,15 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
           const r = await withTimeout(client.mutation(api.telegram.unlinkTelegram, {}));
           if (r.ok) return { error: null };
           return { error: describeAuthError({ error: r.code }) };
+        } catch {
+          return { error: SLOW };
+        }
+      },
+      async setDigestPreference(optOut) {
+        if (!navigator.onLine) return { error: OFFLINE };
+        try {
+          await withTimeout(client.mutation(api.users.setDigestPreference, { optOut }));
+          return { error: null };
         } catch {
           return { error: SLOW };
         }

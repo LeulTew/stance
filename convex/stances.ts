@@ -49,7 +49,7 @@ export const push = mutation({
         changed = true;
       }
     }
-    if (changed) await ctx.db.patch(user._id, { rev: user.rev + 1 });
+    if (changed) await ctx.db.patch(user._id, { rev: user.rev + 1, lastActiveAt: now });
 
     const out = [];
     for (const id of new Set(rows.map((r) => r.questionId))) {

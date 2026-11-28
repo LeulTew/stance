@@ -27,6 +27,7 @@ interface AppContextValue {
   canMutateServer: boolean;
   hasPassword: boolean;
   telegramLinked: boolean;
+  botDigestOptOut: boolean;
   tgBootState: TgBootState;
   tgHint: TgHint | null;
   tgError: string | null;
@@ -64,6 +65,7 @@ interface AppContextValue {
   signInAndLinkTelegram: (params: { handle: string; password: string }) => Promise<AuthResult>;
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
+  setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
   /** `friends`: they had already asked u, so u are friends now; `requested`: waiting on them. */
   addFriendByHandle: (handleInput: string) => Promise<{ ok: boolean; message: string; result?: 'friends' | 'requested' }>;
   acceptFriend: (friendId: string) => Promise<void>;
@@ -410,6 +412,12 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     return res;
   }, [runtime.isTma, signOut]);
 
+  const setDigestPreference = useCallback<AppContextValue['setDigestPreference']>(async (optOut) => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    return acc.setDigestPreference(optOut);
+  }, []);
+
   const friendAction = useCallback(
     async <T,>(fn: (acc: AccountBridge) => Promise<T>): Promise<T> => {
       const acc = accountRef.current;
@@ -524,6 +532,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     canMutateServer,
     hasPassword: live ? live.hasPassword : true,
     telegramLinked: live ? live.telegramLinked : false,
+    botDigestOptOut: live ? live.botDigestOptOut : false,
     tgBootState: account?.tgBootState ?? 'idle',
     tgHint: account?.tgHint ?? null,
     tgError: account?.tgError ?? null,
@@ -555,6 +564,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     signInAndLinkTelegram,
     setWebPassword,
     unlinkTelegram,
+    setDigestPreference,
     addFriendByHandle,
     acceptFriend,
     declineFriend,

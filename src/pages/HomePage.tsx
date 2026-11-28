@@ -1,6 +1,7 @@
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
+import { CreatorLinks } from '../components/CreatorLinks';
 import { Avatar, Icon, Sticker } from '../components/kit';
 import { coverArt } from '../lib/art';
 import { getRuntime } from '../lib/runtime';
@@ -191,6 +192,8 @@ export function HomePage() {
           </a>
         ))}
       </div>
+
+      <CreatorLinks variant="strip" />
     </div>
   );
 }
