@@ -13,6 +13,11 @@
   },
   "dependencies": {
     "@convex-dev/auth": "^2.1.0",
+    "@dicebear/bottts-neutral": "^9.4.2",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/lorelei-neutral": "^9.4.2",
+    "@dicebear/pixel-art-neutral": "^9.4.2",
+    "@dicebear/thumbs": "^9.4.2",
     "@fontsource-variable/big-shoulders-display": "^5.3.0",
     "@fontsource-variable/martian-mono": "^5.3.0",
     "@fontsource-variable/onest": "^5.3.1",

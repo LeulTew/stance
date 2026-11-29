@@ -54,6 +54,7 @@ export function CreateOnePage() {
             senderName: user.displayName,
             senderHandle: user.handle,
             senderColor: user.monogramColor,
+            senderAvatar: user.avatar,
             deckTitle: tone(made.category).short,
             deckId: 'challenge',
             questionIds: [made.id],

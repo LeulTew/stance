@@ -1,6 +1,7 @@
 import { cardColors, duoExamples, faceLimit, heat } from '../components/CircleCardView';
 import type { StanceQuestion } from '../types/stance';
 import { optionArt } from './art';
+import { loadAvatarImage } from './avatar';
 import type { CircleCard, Person } from './circleCards';
 import { capitalizePrompt, getInitials } from './format';
 import { rememberReturn } from './share';
@@ -54,7 +55,7 @@ function rr(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fil
   ctx.fill();
 }
 
-function face(ctx: Ctx, p: Person, cx: number, cy: number, d: number) {
+function face(ctx: Ctx, p: Person, cx: number, cy: number, d: number, img?: HTMLImageElement | null) {
   const r = d / 2;
   ctx.fillStyle = INK;
   ctx.beginPath();
@@ -64,6 +65,15 @@ function face(ctx: Ctx, p: Person, cx: number, cy: number, d: number) {
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
+  if (img) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(img, cx - r, cy - r, d, d);
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = INK;
   ctx.font = `800 ${d * 0.42}px ${D}`;
   ctx.textAlign = 'center';
@@ -71,6 +81,13 @@ function face(ctx: Ctx, p: Person, cx: number, cy: number, d: number) {
   ctx.fillText(getInitials(p.name, p.handle).toUpperCase(), cx, cy + d * 0.03);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
+}
+
+function cardPeople(card: CircleCard): Person[] {
+  if (card.kind === 'ranking') return card.rows.slice(0, 6).map((r) => r.person);
+  if (card.kind === 'matrix') return card.people;
+  if (card.kind === 'duo') return [card.a, card.b];
+  return card.sides.slice(0, 4).flatMap((s) => s.people);
 }
 
 function loadImage(src: string) {
@@ -88,7 +105,20 @@ const alpha = (hex: string, a: number) => {
 };
 
 export async function renderCardPng(card: CircleCard, questionsById: Map<string, StanceQuestion>): Promise<Blob> {
-  await Promise.all([`800 100px ${D}`, `600 30px ${S}`, `500 24px ${M}`].map((f) => document.fonts.load(f).catch(() => null)));
+  const avatarImages = new Map<string, HTMLImageElement | null>();
+  const uniqueAvatars = new Map<string, { spec: string; color: string }>();
+  for (const p of cardPeople(card)) {
+    if (!p.avatar) continue;
+    const key = `${p.avatar}|${p.color}`;
+    if (!uniqueAvatars.has(key)) uniqueAvatars.set(key, { spec: p.avatar, color: p.color });
+  }
+  await Promise.all([
+    ...[`800 100px ${D}`, `600 30px ${S}`, `500 24px ${M}`].map((f) => document.fonts.load(f).catch(() => null)),
+    ...[...uniqueAvatars.entries()].map(async ([key, { spec, color }]) => {
+      avatarImages.set(key, await loadAvatarImage(spec, color, 160));
+    }),
+  ]);
+  const faceImg = (p: Person) => (p.avatar ? (avatarImages.get(`${p.avatar}|${p.color}`) ?? null) : null);
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -137,7 +167,7 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
       ctx.textAlign = 'center';
       ctx.fillText(String(i + 1), pad + 3 * U, cy + 2 * U);
       ctx.textAlign = 'left';
-      face(ctx, r.person, pad + 13 * U, cy, 9 * U);
+      face(ctx, r.person, pad + 13 * U, cy, 9 * U, faceImg(r.person));
       const nx = pad + 20 * U;
       const pctW = 17 * U;
       const nw = inner - 20 * U - pctW - 2.6 * U;
@@ -164,8 +194,9 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
     const ox = (W - size) / 2;
     const oy = y + Math.max(0, (bottom - 5 * U - y - size) / 2);
     card.people.forEach((p, i) => {
-      face(ctx, p, ox + (i + 1) * (cell + gap) + cell / 2, oy + cell / 2, cell * 0.78);
-      face(ctx, p, ox + cell / 2, oy + (i + 1) * (cell + gap) + cell / 2, cell * 0.78);
+      const img = faceImg(p);
+      face(ctx, p, ox + (i + 1) * (cell + gap) + cell / 2, oy + cell / 2, cell * 0.78, img);
+      face(ctx, p, ox + cell / 2, oy + (i + 1) * (cell + gap) + cell / 2, cell * 0.78, img);
     });
     card.cells.forEach((row, i) =>
       row.forEach((c, j) => {
@@ -187,11 +218,11 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
     ctx.fillText('% of shared questions picked the same way', pad, bottom);
   } else if (card.kind === 'duo') {
     const cy = y + 7.5 * U;
-    face(ctx, card.a, pad + 7.5 * U, cy, 15 * U);
+    face(ctx, card.a, pad + 7.5 * U, cy, 15 * U, faceImg(card.a));
     ctx.fillStyle = INK;
     ctx.font = `800 ${6 * U}px ${D}`;
     ctx.fillText('VS', pad + 18 * U, cy + 2 * U);
-    face(ctx, card.b, pad + 34 * U, cy, 15 * U);
+    face(ctx, card.b, pad + 34 * U, cy, 15 * U, faceImg(card.b));
     ctx.font = `800 ${24 * U}px ${D}`;
     ctx.textAlign = 'right';
     ctx.fillText(`${card.pct}%`, W - pad, cy + 9 * U);
@@ -254,7 +285,7 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
       const extra = s.people.length > max ? s.people.length - (max - 1) : 0;
       const shown = extra ? s.people.slice(0, max - 1) : s.people;
       const fy = sy + sideH / 2 + 4.6 * U;
-      shown.forEach((p, k) => face(ctx, p, tx + fd / 2 + k * step, fy, fd));
+      shown.forEach((p, k) => face(ctx, p, tx + fd / 2 + k * step, fy, fd, faceImg(p)));
       if (extra) {
         ctx.fillStyle = INK;
         ctx.font = `600 ${2.8 * U}px ${M}`;

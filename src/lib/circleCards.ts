@@ -7,6 +7,7 @@ export interface Person {
   short: string;
   handle: string;
   color: string;
+  avatar?: string;
   isMe: boolean;
   stances: Record<string, string>;
 }
@@ -36,7 +37,7 @@ export function shortName(name: string, handle: string) {
 export function buildPeople(user: UserProfile | null, myStances: Record<string, string>, friends: FriendRecord[]): Person[] {
   const people: Person[] = [];
   if (user) {
-    people.push({ id: user.id, name: user.displayName, short: 'U', handle: user.handle, color: user.monogramColor, isMe: true, stances: myStances });
+    people.push({ id: user.id, name: user.displayName, short: 'U', handle: user.handle, color: user.monogramColor, avatar: user.avatar, isMe: true, stances: myStances });
   }
   const accepted = friends.filter((f) => f.status === 'accepted');
   const firstCount = new Map<string, number>();
@@ -53,6 +54,7 @@ export function buildPeople(user: UserProfile | null, myStances: Record<string, 
       short: (firstCount.get(first.toLowerCase()) ?? 0) > 1 || first.toLowerCase() === 'u' ? `@${f.profile.handle}` : first,
       handle: f.profile.handle,
       color: f.profile.monogramColor,
+      avatar: f.profile.avatar,
       isMe: false,
       stances: f.stances,
     });

@@ -1,4 +1,5 @@
 import type { VerdictComparison } from '../types/stance';
+import { loadAvatarImage } from './avatar';
 import { capitalizePrompt } from './format';
 
 const INK = '#15120f';
@@ -28,7 +29,15 @@ function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase() || '?';
 }
 
-function avatar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, name: string) {
+function avatar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+  name: string,
+  img?: HTMLImageElement | null
+) {
   ctx.fillStyle = INK;
   ctx.beginPath();
   ctx.arc(x, y, r + 7, 0, Math.PI * 2);
@@ -37,6 +46,15 @@ function avatar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, 
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
+  if (img) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = INK;
   ctx.font = `800 ${r * 0.9}px ${D}`;
   ctx.textAlign = 'center';
@@ -50,10 +68,16 @@ export async function renderVerdictPngBlob(params: {
   myName: string;
   myHandle: string;
   myColor?: string;
+  myAvatar?: string;
   comparison: VerdictComparison;
 }): Promise<Blob> {
   const c = params.comparison;
-  await Promise.all([`800 100px ${D}`, `600 30px ${S}`, `500 24px ${M}`].map((f) => document.fonts.load(f).catch(() => null)));
+  const myColor = params.myColor ?? BONE;
+  const [, myImg, targetImg] = await Promise.all([
+    Promise.all([`800 100px ${D}`, `600 30px ${S}`, `500 24px ${M}`].map((f) => document.fonts.load(f).catch(() => null))),
+    params.myAvatar ? loadAvatarImage(params.myAvatar, myColor, 160) : Promise.resolve(null),
+    c.targetAvatar ? loadAvatarImage(c.targetAvatar, c.targetColor, 160) : Promise.resolve(null),
+  ]);
 
   const W = 1080;
   const H = 1920;
@@ -86,11 +110,11 @@ export async function renderVerdictPngBlob(params: {
   for (let y = by; y < by + bh; y += 22) for (let x = bx; x < bx + bw; x += 22) ctx.fillRect(x, y, 3, 3);
   ctx.restore();
 
-  avatar(ctx, bx + 110, by + 110, 52, params.myColor ?? BONE, params.myName);
+  avatar(ctx, bx + 110, by + 110, 52, myColor, params.myName, myImg);
   ctx.fillStyle = INK;
   ctx.font = `800 52px ${D}`;
   ctx.fillText('VS', bx + 190, by + 128);
-  avatar(ctx, bx + 330, by + 110, 52, c.targetColor, c.targetName);
+  avatar(ctx, bx + 330, by + 110, 52, c.targetColor, c.targetName, targetImg);
 
   ctx.fillStyle = INK;
   ctx.font = `800 440px ${D}`;

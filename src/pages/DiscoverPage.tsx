@@ -52,8 +52,8 @@ export function DiscoverPage() {
   const shown = useMemo(() => shuffle(insights.filter((i) => kind === 'all' || i.kind === kind), seed).slice(0, 24), [insights, kind, seed]);
 
   const people = new Map([
-    [me.handle, { name: me.name, handle: me.handle, color: me.color }],
-    ...friends.map((f) => [f.profile.handle, { name: f.profile.displayName, handle: f.profile.handle, color: f.profile.monogramColor }] as const),
+    [me.handle, { name: me.name, handle: me.handle, color: me.color, avatar: me.avatar }],
+    ...friends.map((f) => [f.profile.handle, { name: f.profile.displayName, handle: f.profile.handle, color: f.profile.monogramColor, avatar: f.profile.avatar }] as const),
   ]);
   const byId = questionsById;
   const accepted = friends.filter((f) => f.status === 'accepted').length;

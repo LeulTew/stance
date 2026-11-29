@@ -3,8 +3,9 @@ import { convexTest } from 'convex-test';
 import authTest from '@convex-dev/auth/test';
 import passwordTest from '@convex-dev/auth/components/password/test';
 import usernameTest from '@convex-dev/auth/components/username/test';
-import { describe, expect, it } from 'vitest';
-import { api } from '../convex/_generated/api';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api, internal } from '../convex/_generated/api';
+import type { Id } from '../convex/_generated/dataModel';
 import schema from '../convex/schema';
 
 /**
@@ -497,6 +498,363 @@ describe('short links', () => {
     const a = await account(t, 'abel');
     for (let i = 0; i < 60; i++) await a.as.mutation(api.challenges.create, { payload: `p${i}` });
     await expect(a.as.mutation(api.challenges.create, { payload: 'one-too-many' })).rejects.toThrow(/Too many links/);
+  });
+});
+
+describe('profiles and sticker avatars', () => {
+  it('saves valid avatar in finishSignUp and ignores empty or invalid avatar', async () => {
+    const t = backend();
+
+    const r1 = await t.mutation(api.auth.signUpWithUsernamePassword, { username: 'sticker_one', password: PASSWORD });
+    if (r1.status !== 'complete') throw new Error('sign-up failed');
+    const as1 = t.withIdentity(authTest.sessionIdentity(r1.tokens));
+    await as1.mutation(api.users.finishSignUp, {
+      displayName: 'Sticker One',
+      color: '#D6F84A',
+      avatar: 'thumbs:spark_1',
+    });
+    expect(await as1.query(api.users.me, {})).toMatchObject({
+      handle: 'sticker_one',
+      avatar: 'thumbs:spark_1',
+    });
+
+    const r2 = await t.mutation(api.auth.signUpWithUsernamePassword, { username: 'sticker_two', password: PASSWORD });
+    if (r2.status !== 'complete') throw new Error('sign-up failed');
+    const as2 = t.withIdentity(authTest.sessionIdentity(r2.tokens));
+    await as2.mutation(api.users.finishSignUp, {
+      displayName: 'Sticker Two',
+      color: '#5CA8FF',
+      avatar: 'bad_style:abc',
+    });
+    expect((await as2.query(api.users.me, {}))?.avatar).toBeUndefined();
+  });
+
+  it('validates updateProfile, resets avatar with null, and invalidates circle.version for self and accepted friends', async () => {
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    const b = await account(t, 'bethel', 'Bethel');
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+
+    await expect(a.as.mutation(api.users.updateProfile, { displayName: '   ' })).rejects.toThrow(/display name/);
+    await expect(a.as.mutation(api.users.updateProfile, { color: 'red' })).rejects.toThrow(/valid color/);
+    await expect(a.as.mutation(api.users.updateProfile, { avatar: 'unknown:abc' })).rejects.toThrow(/Invalid sticker/);
+
+    const aVer1 = await a.as.query(api.circle.version, {});
+    const bVer1 = await b.as.query(api.circle.version, {});
+
+    const updated = await a.as.mutation(api.users.updateProfile, {
+      displayName: '  Abel Prime  ',
+      color: '#FF5A47',
+      avatar: 'lorelei:night_owl',
+    });
+    expect(updated).toEqual({
+      id: a.id,
+      handle: 'abel',
+      displayName: 'Abel Prime',
+      color: '#FF5A47',
+      avatar: 'lorelei:night_owl',
+    });
+    expect(await a.as.query(api.users.me, {})).toMatchObject({
+      displayName: 'Abel Prime',
+      color: '#FF5A47',
+      avatar: 'lorelei:night_owl',
+    });
+    expect((await b.as.query(api.circle.snapshot, {})).friends[0].profile).toMatchObject({
+      handle: 'abel',
+      displayName: 'Abel Prime',
+      color: '#FF5A47',
+      avatar: 'lorelei:night_owl',
+    });
+
+    const aVer2 = await a.as.query(api.circle.version, {});
+    const bVer2 = await b.as.query(api.circle.version, {});
+    expect(aVer2).not.toBe(aVer1);
+    expect(bVer2).not.toBe(bVer1);
+
+    const cleared = await a.as.mutation(api.users.updateProfile, { avatar: null });
+    expect(cleared.avatar).toBeUndefined();
+    expect((await a.as.query(api.users.me, {}))?.avatar).toBeUndefined();
+    expect((await b.as.query(api.circle.snapshot, {})).friends[0].profile.avatar).toBeUndefined();
+    expect(await a.as.query(api.circle.version, {})).not.toBe(aVer2);
+    expect(await b.as.query(api.circle.version, {})).not.toBe(bVer2);
+  });
+});
+
+describe('friend suggestions', () => {
+  it('discovers 2nd-degree mutuals, excludes direct/pending/declined/strangers, and counts shared questions privately', async () => {
+    const t = backend();
+    const a = await account(t, 'alice', 'Alice K');
+    const b = await account(t, 'bob', 'Bob M');
+    const d = await account(t, 'dina', 'Dina R');
+    const c = await account(t, 'carol', 'Carol S');
+    const e = await account(t, 'evan', 'Evan T');
+    const pend = await account(t, 'pend', 'Pending P');
+    const decl = await account(t, 'decl', 'Declined D');
+    const stranger = await account(t, 'stranger', 'Stranger');
+
+    // Empty when Alice has no accepted friends yet
+    expect(await a.as.query(api.friends.suggestions, {})).toEqual([]);
+
+    // Accepted: Alice <-> Bob, Alice <-> Dina
+    await a.as.mutation(api.friends.request, { handle: 'bob' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    await a.as.mutation(api.friends.request, { handle: 'dina' });
+    await d.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+
+    // 2nd degree: Bob <-> Carol, Dina <-> Carol (2 mutuals), Bob <-> Evan (1 mutual)
+    await b.as.mutation(api.friends.request, { handle: 'carol' });
+    await c.as.mutation(api.friends.respond, { peerId: b.id, accept: true });
+    await d.as.mutation(api.friends.request, { handle: 'carol' });
+    await c.as.mutation(api.friends.respond, { peerId: d.id, accept: true });
+    await b.as.mutation(api.friends.request, { handle: 'evan' });
+    await e.as.mutation(api.friends.respond, { peerId: b.id, accept: true });
+
+    // Excluded 2nd degree: Bob <-> Pending (Alice has pending request to Pending), Bob <-> Declined (Alice declined Declined within a week)
+    await b.as.mutation(api.friends.request, { handle: 'pend' });
+    await pend.as.mutation(api.friends.respond, { peerId: b.id, accept: true });
+    await a.as.mutation(api.friends.request, { handle: 'pend' });
+
+    await b.as.mutation(api.friends.request, { handle: 'decl' });
+    await decl.as.mutation(api.friends.respond, { peerId: b.id, accept: true });
+    await decl.as.mutation(api.friends.request, { handle: 'alice' });
+    await a.as.mutation(api.friends.respond, { peerId: decl.id, accept: false });
+
+    // Stranger has no connection to Alice's friends
+    await stranger.as.mutation(api.stances.push, { rows: [pick('Q001', 'Yes', 10)], expectedUser: stranger.id });
+
+    // Shared question count without leaking choices (including tombstoned pick ignored)
+    await a.as.mutation(api.stances.push, {
+      rows: [pick('Q001', 'A', 10), pick('Q002', 'B', 10), pick('Q003', null, 10)],
+      expectedUser: a.id,
+    });
+    await c.as.mutation(api.stances.push, {
+      rows: [pick('Q001', 'X', 10), pick('Q002', 'Y', 10), pick('Q003', 'Z', 10)],
+      expectedUser: c.id,
+    });
+    await e.as.mutation(api.stances.push, { rows: [pick('Q001', 'X', 10)], expectedUser: e.id });
+    await c.as.mutation(api.users.updateProfile, { avatar: 'pixel:carol_9' });
+
+    const list = await a.as.query(api.friends.suggestions, {});
+    expect(list).toHaveLength(2);
+    expect(list[0]).toEqual({
+      profile: {
+        id: c.id,
+        handle: 'carol',
+        displayName: 'Carol S',
+        color: '#5CA8FF',
+        avatar: 'pixel:carol_9',
+        createdAt: expect.any(Number),
+      },
+      mutualCount: 2,
+      mutualNames: expect.arrayContaining(['Bob', 'Dina']),
+      sharedQuestionsCount: 2,
+    });
+    expect(list[1]).toEqual({
+      profile: {
+        id: e.id,
+        handle: 'evan',
+        displayName: 'Evan T',
+        color: '#5CA8FF',
+        createdAt: expect.any(Number),
+      },
+      mutualCount: 1,
+      mutualNames: ['Bob'],
+      sharedQuestionsCount: 1,
+    });
+    expect(JSON.stringify(list)).not.toContain('"X"');
+    expect(JSON.stringify(list)).not.toContain('"Y"');
+  });
+});
+
+describe('telegram bot announcements and friend notifications', () => {
+  const originalFetch = globalThis.fetch;
+  const originalBotToken = process.env.TELEGRAM_BOT_TOKEN;
+  const originalOwnerId = process.env.OWNER_TELEGRAM_ID;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    globalThis.fetch = originalFetch;
+    if (originalBotToken === undefined) delete process.env.TELEGRAM_BOT_TOKEN;
+    else process.env.TELEGRAM_BOT_TOKEN = originalBotToken;
+    if (originalOwnerId === undefined) delete process.env.OWNER_TELEGRAM_ID;
+    else process.env.OWNER_TELEGRAM_ID = originalOwnerId;
+  });
+
+  it('sends announcements idempotently via botDeliveries and supports dryRun and /whatsnew and /announce', async () => {
+    process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
+    process.env.OWNER_TELEGRAM_ID = '9001';
+
+    const t = backend();
+    const linked = await account(t, 'linked_u', 'Linked');
+    const muted = await account(t, 'muted_u', 'Muted');
+    const webOnly = await account(t, 'web_u', 'WebOnly');
+
+    await t.run(async (ctx) => {
+      await ctx.db.patch(linked.id as Id<'users'>, { telegramId: '1111' });
+      await ctx.db.patch(muted.id as Id<'users'>, { telegramId: '2222', botDigestOptOut: true });
+    });
+    expect(webOnly.id).toBeTruthy();
+
+    const fetchCalls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const parsed = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      fetchCalls.push({ url: String(input), body: parsed });
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as typeof fetch;
+
+    // Dry run returns only linked & unmuted handle with zero fetches
+    const dry = await t.action(internal.bot.sendStacksLaunchAnnouncement, { dryRun: true });
+    expect(dry).toEqual({
+      campaign: 'stacks_v2_2026_11',
+      totalRemaining: 1,
+      sent: 0,
+      failed: 0,
+      dryRun: true,
+      handles: ['linked_u'],
+    });
+    expect(fetchCalls).toHaveLength(0);
+
+    // First real run sends once to linked_u and records delivery
+    const first = await t.action(internal.bot.sendStacksLaunchAnnouncement, { dryRun: false });
+    expect(first).toEqual({
+      campaign: 'stacks_v2_2026_11',
+      totalRemaining: 1,
+      sent: 1,
+      failed: 0,
+      dryRun: false,
+      handles: ['linked_u'],
+    });
+    expect(fetchCalls).toHaveLength(1);
+    expect(fetchCalls[0].url).toContain('/sendMessage');
+    expect(fetchCalls[0].body.chat_id).toBe('1111');
+    expect(fetchCalls[0].body.parse_mode).toBe('HTML');
+    expect(fetchCalls[0].body.reply_markup).toEqual({
+      inline_keyboard: [
+        [
+          { text: 'Build a stack', web_app: { url: 'https://where-u-stand.vercel.app/create/stack' } },
+          { text: 'Pick ur sticker', web_app: { url: 'https://where-u-stand.vercel.app/me#sticker' } },
+        ],
+      ],
+    });
+
+    const deliveries = await t.run((ctx) =>
+      ctx.db
+        .query('botDeliveries')
+        .withIndex('by_campaign', (q) => q.eq('campaign', 'stacks_v2_2026_11'))
+        .collect(),
+    );
+    expect(deliveries).toHaveLength(1);
+    expect(deliveries[0]).toMatchObject({ telegramId: '1111', ok: true });
+
+    // Second run is idempotent: 0 remaining, 0 extra fetches
+    const second = await t.action(internal.bot.sendStacksLaunchAnnouncement, { dryRun: false });
+    expect(second).toEqual({
+      campaign: 'stacks_v2_2026_11',
+      totalRemaining: 0,
+      sent: 0,
+      failed: 0,
+      dryRun: false,
+      handles: [],
+    });
+    expect(fetchCalls).toHaveLength(1);
+
+    // Failed delivery is logged with ok: false and retried on the next run
+    await t.run(async (ctx) => {
+      await ctx.db.patch(muted.id as Id<'users'>, { botDigestOptOut: false });
+    });
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const parsed = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      fetchCalls.push({ url: String(input), body: parsed });
+      return new Response('rate limited', { status: 429 });
+    }) as typeof fetch;
+
+    const failedCustom = await t.action(internal.bot.announceFeature, {
+      campaign: 'retry_test',
+      title: 'Test Drop',
+      body: 'Check this out',
+      primaryLabel: 'Open',
+      primaryPath: '/play/quick-15',
+    });
+    expect(failedCustom).toMatchObject({ totalRemaining: 2, sent: 0, failed: 2 });
+
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const parsed = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      fetchCalls.push({ url: String(input), body: parsed });
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as typeof fetch;
+    const retryCustom = await t.action(internal.bot.announceFeature, {
+      campaign: 'retry_test',
+      title: 'Test Drop',
+      body: 'Check this out',
+    });
+    expect(retryCustom).toMatchObject({ totalRemaining: 2, sent: 2, failed: 0 });
+
+    // /whatsnew and owner-only /announce commands
+    await t.action(internal.bot.handleTelegramUpdate, {
+      update: { message: { text: '/whatsnew', chat: { id: 1111 }, from: { id: 1111 } } },
+    });
+    await t.action(internal.bot.handleTelegramUpdate, {
+      update: { message: { text: '/announce stacks', chat: { id: 1111 }, from: { id: 1111 } } },
+    });
+    await t.action(internal.bot.handleTelegramUpdate, {
+      update: { message: { text: '/announce dryrun stacks', chat: { id: 9001 }, from: { id: 9001 } } },
+    });
+    const lastBodies = fetchCalls.slice(-3).map((c) => String(c.body.text));
+    expect(lastBodies[0]).toContain('New in Stance: Stacks + Sticker Faces');
+    expect(lastBodies[1]).toContain('owner-only');
+    expect(lastBodies[2]).toContain('Dry run (stacks_v2_2026_11): 1 remaining');
+    expect(lastBodies[2]).toContain('@muted_u');
+  });
+
+  it('schedules Telegram notifications on friend request/accept and suppresses them on silent cooldown decline', async () => {
+    vi.useFakeTimers();
+    process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
+
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    const b = await account(t, 'bethel', 'Bethel');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(a.id as Id<'users'>, { telegramId: '3001' });
+      await ctx.db.patch(b.id as Id<'users'>, { telegramId: '3002' });
+    });
+
+    const sent: Array<{ chat_id: string; text: string; reply_markup?: unknown }> = [];
+    globalThis.fetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const parsed = JSON.parse(String(init?.body)) as { chat_id: string; text: string; reply_markup?: unknown };
+      sent.push(parsed);
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as typeof fetch;
+
+    // 1. New request notifies Bethel with See requests button
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].chat_id).toBe('3002');
+    expect(sent[0].reply_markup).toEqual({
+      inline_keyboard: [[{ text: 'See requests', web_app: { url: 'https://where-u-stand.vercel.app/friends?tab=requests' } }]],
+    });
+
+    // 2. Decline does NOT notify Abel, and silent retry within a week does NOT notify Bethel
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: false });
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(sent).toHaveLength(1);
+
+    // 3. Bethel requesting Abel back notifies Abel, and accepting notifies Bethel
+    await b.as.mutation(api.friends.request, { handle: 'abel' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(sent).toHaveLength(2);
+    expect(sent[1].chat_id).toBe('3001');
+
+    await a.as.mutation(api.friends.respond, { peerId: b.id, accept: true });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(sent).toHaveLength(3);
+    expect(sent[2].chat_id).toBe('3002');
+    expect(sent[2].reply_markup).toEqual({
+      inline_keyboard: [[{ text: 'Compare picks', web_app: { url: 'https://where-u-stand.vercel.app/friends/abel' } }]],
+    });
   });
 });
 

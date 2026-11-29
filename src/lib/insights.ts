@@ -58,6 +58,7 @@ export function computeComparison(params: {
   targetName: string;
   targetHandle: string;
   targetColor: string;
+  targetAvatar?: string;
   targetStances: Record<string, string>;
   questionPool: StanceQuestion[];
   focusQuestionIds?: string[];
@@ -100,6 +101,7 @@ export function computeComparison(params: {
     targetName: params.targetName,
     targetHandle: params.targetHandle,
     targetColor: params.targetColor,
+    ...(params.targetAvatar ? { targetAvatar: params.targetAvatar } : {}),
     matchPercent,
     verdictStamp: stamp,
     verdictNote: note,

@@ -1,7 +1,8 @@
 import { Logout03Icon, TelegramIcon } from '@hugeicons/core-free-icons';
-import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { AvatarPicker } from '../components/AvatarPicker';
 import { CreatorLinks } from '../components/CreatorLinks';
 import { InstallButton } from '../components/InstallPrompt';
 import { SyncBadge } from '../components/SyncBadge';
@@ -26,17 +27,32 @@ export function MePage() {
     signOut,
     createRecoveryCode,
     needsRecoveryCode,
+    updateProfile,
     setWebPassword,
     unlinkTelegram,
     setDigestPreference,
   } = useAppStore();
   const runtime = getRuntime();
+  const location = useLocation();
   const [code, setCode] = useState<string | null>(null);
   const [webPassword, setWebPasswordInput] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [lookDraft, setLookDraft] = useState<{ userId: string; color: string; avatar: string | null } | null>(null);
   const nav = useNavigate();
+
+  const userId = user?.id;
+  const activeDraft = lookDraft && lookDraft.userId === userId ? lookDraft : null;
+  const draftColor = activeDraft ? activeDraft.color : (user?.monogramColor ?? '#D6F84A');
+  const draftAvatar = activeDraft ? activeDraft.avatar : (user?.avatar ?? null);
+
+  useEffect(() => {
+    if (!userId) return;
+    if (location.hash === '#sticker' || location.search.includes('sticker')) {
+      document.getElementById('sticker')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [location.hash, location.search, userId]);
 
   if (authState === 'guest' && !runtime.isTma) return <Navigate to="/" replace />;
   if (runtime.isTma && !accountsEnabled) {
@@ -68,6 +84,24 @@ export function MePage() {
   const circle = friends.filter((f) => f.status === 'accepted').length;
   const miniAppUrl = !runtime.isTma ? buildTelegramMiniAppUrl() : null;
   const mobileLinkProps = isMobileDevice() ? {} : { target: '_blank' as const, rel: 'noopener noreferrer' };
+  const dirty =
+    draftColor.toLowerCase() !== user.monogramColor.toLowerCase() ||
+    (draftAvatar ?? null) !== (user.avatar ?? null);
+
+  const handleSaveLook = async () => {
+    if (busy || !dirty) return;
+    setBusy(true);
+    try {
+      const res = await updateProfile({ color: draftColor, avatar: draftAvatar });
+      if (res.error) toast.error(res.error);
+      else {
+        setLookDraft(null);
+        toast.success('Sticker saved');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const makeCode = async (confirmNeeded: boolean) => {
     if (busy) return;
@@ -159,7 +193,14 @@ export function MePage() {
       <PageHead title="Ur account" back />
 
       <section className="flex items-center gap-4 rounded-[26px] bg-ink-2 p-4">
-        <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} size={64} />
+        <Avatar
+          name={user.displayName}
+          handle={user.handle}
+          color={user.monogramColor}
+          avatar={user.avatar}
+          size={64}
+          sticker
+        />
         <div className="min-w-0 flex-1">
           <p className="poster truncate text-3xl" dir="auto">{user.displayName}</p>
           <p className="truncate font-mono text-sm text-dust">@{user.handle}</p>
@@ -172,6 +213,36 @@ export function MePage() {
       <div className="mt-3 flex justify-end">
         <SyncBadge />
       </div>
+
+      <section id="sticker" className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="sticker-h">
+        <h2 id="sticker-h" className="poster text-2xl">Ur sticker</h2>
+        <p className="mt-1 text-sm text-dust">Pick a style, roll a face, or pair a color.</p>
+        <div className="mt-3">
+          <AvatarPicker
+            key={user.id}
+            name={user.displayName}
+            handle={user.handle}
+            color={draftColor}
+            avatar={draftAvatar}
+            onChangeColor={(nextColor) =>
+              setLookDraft({ userId: user.id, color: nextColor, avatar: draftAvatar })
+            }
+            onChangeAvatar={(nextAvatar) =>
+              setLookDraft({ userId: user.id, color: draftColor, avatar: nextAvatar })
+            }
+            allowInitials
+            compact
+          />
+        </div>
+        <button
+          type="button"
+          disabled={busy || !dirty}
+          onClick={() => void handleSaveLook()}
+          className={`btn mt-3 w-full ${dirty ? 'btn-volt' : 'btn-ghost opacity-60'}`}
+        >
+          {busy ? 'Saving' : dirty ? 'Save look' : 'Saved'}
+        </button>
+      </section>
 
       {!hasPassword && (
         <section className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="web-pw-h">

@@ -619,4 +619,43 @@ describe('telegram auth flows', () => {
     const afterUnlink = await t.mutation(api.telegram.boot, { initData });
     expect(afterUnlink.status).toBe('unlinked');
   });
+
+  it('stores valid avatar on completeNewAccount and ignores empty or invalid avatar cleanly', async () => {
+    const t = backend();
+
+    const bootValid = await t.mutation(api.telegram.boot, {
+      initData: await makeInitData({ id: 55101, firstName: 'Ava' }),
+    });
+    if (bootValid.status !== 'unlinked') throw new Error('expected unlinked');
+    const createdValid = await t.mutation(api.telegram.completeNewAccount, {
+      linkToken: bootValid.linkToken,
+      handle: 'ava_tg',
+      displayName: 'Ava',
+      color: '#D6F84A',
+      avatar: 'bottts:bolt_01',
+    });
+    if (!createdValid.ok) throw new Error('expected ok');
+    const asAva = t.withIdentity(authTest.sessionIdentity(createdValid.tokens));
+    expect(await asAva.query(api.users.me, {})).toMatchObject({
+      handle: 'ava_tg',
+      avatar: 'bottts:bolt_01',
+    });
+
+    const bootBad = await t.mutation(api.telegram.boot, {
+      initData: await makeInitData({ id: 55102, firstName: 'Leo' }),
+    });
+    if (bootBad.status !== 'unlinked') throw new Error('expected unlinked');
+    const createdBad = await t.mutation(api.telegram.completeNewAccount, {
+      linkToken: bootBad.linkToken,
+      handle: 'leo_tg',
+      displayName: 'Leo',
+      color: '#5CA8FF',
+      avatar: 'invalid:../bad',
+    });
+    expect(createdBad.ok).toBe(true);
+    if (!createdBad.ok) throw new Error('expected ok');
+    const asLeo = t.withIdentity(authTest.sessionIdentity(createdBad.tokens));
+    const leoMe = await asLeo.query(api.users.me, {});
+    expect(leoMe?.avatar).toBeUndefined();
+  });
 });

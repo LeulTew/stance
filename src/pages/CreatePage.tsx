@@ -75,6 +75,7 @@ export function CreatePage() {
       senderName: user.displayName,
       senderHandle: user.handle,
       senderColor: user.monogramColor,
+      senderAvatar: user.avatar,
       deckTitle: tone(q.category).short,
       deckId: 'challenge',
       questionIds: [q.id],
@@ -111,6 +112,7 @@ export function CreatePage() {
       senderName: user.displayName,
       senderHandle: user.handle,
       senderColor: user.monogramColor,
+      senderAvatar: user.avatar,
       deckTitle: stack.name,
       deckId: stack.id,
       questionIds: stackQs.map((q) => q.id),
@@ -365,6 +367,7 @@ export function CreatePage() {
                               name: f.profile.displayName,
                               handle: f.profile.handle,
                               color: f.profile.monogramColor,
+                              avatar: f.profile.avatar,
                             }))}
                             size={24}
                             max={4}

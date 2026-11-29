@@ -58,6 +58,7 @@ export function FriendProfilePage() {
         targetName: friend.profile.displayName,
         targetHandle: friend.profile.handle,
         targetColor: friend.profile.monogramColor,
+        targetAvatar: friend.profile.avatar,
         targetStances: friend.stances,
         questionPool: allQuestions,
         focusQuestionIds: scopedIds,
@@ -148,7 +149,13 @@ export function FriendProfilePage() {
       </div>
 
       <header className="flex items-center gap-4">
-        <Avatar name={friend.profile.displayName} handle={friend.profile.handle} color={friend.profile.monogramColor} size={76} />
+        <Avatar
+          name={friend.profile.displayName}
+          handle={friend.profile.handle}
+          color={friend.profile.monogramColor}
+          avatar={friend.profile.avatar}
+          size={76}
+        />
         <div className="min-w-0 flex-1">
           <h1 className="poster text-[40px] [overflow-wrap:anywhere]">{friend.profile.displayName}</h1>
           <p className="tnum truncate font-mono text-xs text-dust">

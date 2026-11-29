@@ -22,6 +22,7 @@ export function buildChallengeShareUrl(params: {
   senderName: string;
   senderHandle: string;
   senderColor: string;
+  senderAvatar?: string;
   deckTitle: string;
   deckId: string;
   questionIds: string[];
@@ -58,6 +59,7 @@ export function buildChallengeShareUrl(params: {
     senderName: params.senderName,
     senderHandle: params.senderHandle,
     senderColor: params.senderColor,
+    ...(params.senderAvatar ? { senderAvatar: params.senderAvatar } : {}),
     deckTitle: params.deckTitle,
     deckId: params.deckId,
     questionIds: params.questionIds.length > 0 ? params.questionIds : undefined,

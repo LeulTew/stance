@@ -7,6 +7,7 @@ export default defineSchema({
     handle: v.string(),
     displayName: v.string(),
     color: v.string(),
+    avatar: v.optional(v.string()),
     createdAt: v.number(),
     /** Bumped on every change to this player's picks or questions, so friends' screens refresh. */
     rev: v.number(),
@@ -129,4 +130,15 @@ export default defineSchema({
   })
     .index('by_at', ['at'])
     .index('by_kind_at', ['kind', 'at']),
+
+  /** Tracks per-user Telegram announcement deliveries for idempotency and retries. */
+  botDeliveries: defineTable({
+    campaign: v.string(),
+    userId: v.id('users'),
+    telegramId: v.string(),
+    ok: v.boolean(),
+    sentAt: v.number(),
+  })
+    .index('by_campaign_user', ['campaign', 'userId'])
+    .index('by_campaign', ['campaign']),
 });

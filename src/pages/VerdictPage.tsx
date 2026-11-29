@@ -78,6 +78,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
       senderName: user.displayName,
       senderHandle: user.handle,
       senderColor: user.monogramColor,
+      senderAvatar: user.avatar,
       deckTitle: decoded.deckTitle,
       deckId: decoded.deckId,
       questionIds: ids,
@@ -94,6 +95,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
         targetName: decoded.senderName,
         targetHandle: decoded.senderHandle,
         targetColor: decoded.senderColor,
+        targetAvatar: decoded.senderAvatar,
         targetStances: Object.fromEntries(decoded.answers),
         questionPool: pool,
         focusQuestionIds: focusIds,
@@ -105,6 +107,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
         targetName: friend.profile.displayName,
         targetHandle: friend.profile.handle,
         targetColor: friend.profile.monogramColor,
+        targetAvatar: friend.profile.avatar,
         targetStances: friend.stances,
         questionPool: pool,
       });
@@ -149,7 +152,13 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
       const art = stackQuestions.flatMap((q) => optionArt(q)).filter((s): s is string => Boolean(s)).slice(0, 3);
       return (
         <section className="flex min-h-[80svh] flex-col justify-center pt-6">
-          <Avatar name={decoded.senderName} handle={decoded.senderHandle} color={decoded.senderColor} size={64} />
+          <Avatar
+            name={decoded.senderName}
+            handle={decoded.senderHandle}
+            color={decoded.senderColor}
+            avatar={decoded.senderAvatar}
+            size={64}
+          />
           <h1 className="poster mt-5 text-[clamp(48px,14vw,84px)]">
             {decoded.senderName.split(' ')[0]} shared <span className="text-volt">{decoded.deckTitle}</span>
           </h1>
@@ -260,7 +269,13 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
     const art = comparison.unansweredByMe.flatMap((q) => optionArt(q)).filter((s): s is string => Boolean(s)).slice(0, 3);
     return (
       <section className="flex min-h-[80svh] flex-col justify-center pt-6">
-        <Avatar name={comparison.targetName} handle={comparison.targetHandle} color={comparison.targetColor} size={64} />
+        <Avatar
+          name={comparison.targetName}
+          handle={comparison.targetHandle}
+          color={comparison.targetColor}
+          avatar={comparison.targetAvatar}
+          size={64}
+        />
         <h1 className="poster mt-5 text-[clamp(52px,15vw,88px)]">
           {comparison.targetName.split(' ')[0]} wants to know where <span className="text-volt">u</span> stand
         </h1>
@@ -305,6 +320,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
                 name={f.profile.displayName}
                 handle={f.profile.handle}
                 color={f.profile.monogramColor}
+                avatar={f.profile.avatar}
                 size={28}
               />
               <span className="max-w-[10ch] truncate">
@@ -327,6 +343,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
       myName={user?.displayName ?? 'U'}
       myHandle={user?.handle ?? 'u'}
       myColor={user?.monogramColor ?? '#D6F84A'}
+      myAvatar={user?.avatar}
       user={Boolean(user)}
       stances={stances}
       customQuestions={customQuestions}
@@ -343,6 +360,7 @@ function Verdict({
   myName,
   myHandle,
   myColor,
+  myAvatar,
   user,
   stances,
   customQuestions,
@@ -356,6 +374,7 @@ function Verdict({
   myName: string;
   myHandle: string;
   myColor: string;
+  myAvatar?: string;
   user: boolean;
   stances: Record<string, string>;
   customQuestions: StanceQuestion[];
@@ -391,7 +410,7 @@ function Verdict({
   const save = async () => {
     setSaving(true);
     try {
-      const blob = await renderVerdictPngBlob({ myName, myHandle, myColor, comparison: c });
+      const blob = await renderVerdictPngBlob({ myName, myHandle, myColor, myAvatar, comparison: c });
       const file = new File([blob], `stance-${c.targetHandle}.png`, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
         rememberReturn();
@@ -419,6 +438,7 @@ function Verdict({
             senderName: myName,
             senderHandle: myHandle,
             senderColor: myColor,
+            senderAvatar: myAvatar,
             deckTitle,
             deckId: 'challenge',
             questionIds: ids,
@@ -427,7 +447,7 @@ function Verdict({
           })
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [user, myName, myHandle, myColor, deckTitle, ids.join(','), stances, customQuestions]
+    [user, myName, myHandle, myColor, myAvatar, deckTitle, ids.join(','), stances, customQuestions]
   );
   const shareUrl = useShortLink(longUrl);
 
@@ -449,9 +469,9 @@ function Verdict({
         <section className="relative overflow-hidden rounded-[30px] bg-volt px-5 pb-6 pt-5 text-ink" aria-live="polite">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <Avatar name={myName} handle={myHandle} color={myColor} size={40} ring="#15120f" />
+              <Avatar name={myName} handle={myHandle} color={myColor} avatar={myAvatar} size={40} ring="#15120f" />
               <span className="poster text-xl">vs</span>
-              <Avatar name={c.targetName} handle={c.targetHandle} color={c.targetColor} size={40} ring="#15120f" />
+              <Avatar name={c.targetName} handle={c.targetHandle} color={c.targetColor} avatar={c.targetAvatar} size={40} ring="#15120f" />
             </span>
             <span className="max-w-[45%] truncate font-semibold" dir="auto">{c.targetName}</span>
           </div>
@@ -479,9 +499,9 @@ function Verdict({
       <section className="relative mt-2 overflow-hidden rounded-[30px] bg-volt px-5 pb-6 pt-5 text-ink" aria-live="polite">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <Avatar name={myName} handle={myHandle} color={myColor} size={40} ring="#15120f" />
+            <Avatar name={myName} handle={myHandle} color={myColor} avatar={myAvatar} size={40} ring="#15120f" />
             <span className="poster text-xl">vs</span>
-            <Avatar name={c.targetName} handle={c.targetHandle} color={c.targetColor} size={40} ring="#15120f" />
+            <Avatar name={c.targetName} handle={c.targetHandle} color={c.targetColor} avatar={c.targetAvatar} size={40} ring="#15120f" />
           </span>
           <span className="max-w-[45%] truncate font-semibold" dir="auto">{c.targetName}</span>
         </div>

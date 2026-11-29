@@ -65,7 +65,7 @@ export function HomePage() {
         <span className="poster text-lg text-dust">Stance</span>
         {user ? (
           <Link to="/me" aria-label="Ur account" className="rounded-full active:scale-95">
-            <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} size={40} />
+            <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} avatar={user.avatar} size={40} />
           </Link>
         ) : (
           <Link to="/auth" className="chip">

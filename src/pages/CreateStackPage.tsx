@@ -121,6 +121,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
       senderName: user.displayName,
       senderHandle: user.handle,
       senderColor: user.monogramColor,
+      senderAvatar: user.avatar,
       deckTitle: activeStack.name,
       deckId: activeStack.id,
       questionIds: validIds,

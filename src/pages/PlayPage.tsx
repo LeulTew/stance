@@ -184,7 +184,12 @@ function PlayDeckSession({
   const friendsOn = (choice: string) =>
     friends
       .filter((f) => f.status === 'accepted' && q && f.stances[q.id] === choice)
-      .map((f) => ({ name: f.profile.displayName, handle: f.profile.handle, color: f.profile.monogramColor }));
+      .map((f) => ({
+        name: f.profile.displayName,
+        handle: f.profile.handle,
+        color: f.profile.monogramColor,
+        avatar: f.profile.avatar,
+      }));
 
   const cardVariants = {
     enter: (d: 1 | -1) => ({ opacity: 0, x: reduce ? 0 : d * 44 }),
@@ -425,7 +430,7 @@ function Duel({
   sides: Side[];
   locked: string | null;
   onPick: (c: string) => void;
-  friendsOn: (c: string) => Array<{ name: string; handle: string; color: string }>;
+  friendsOn: (c: string) => Array<{ name: string; handle: string; color: string; avatar?: string }>;
   previous?: string;
 }) {
   const arts = optionArt(q);
@@ -531,7 +536,7 @@ function OptionTile({
   tilt: number;
   state: TileState;
   onPick: (c: string) => void;
-  friends: Array<{ name: string; handle: string; color: string }>;
+  friends: Array<{ name: string; handle: string; color: string; avatar?: string }>;
   dragCommitOpacity?: MotionValue<number>;
 }) {
   return (
@@ -612,7 +617,7 @@ function OptionRow({
   side: Side;
   state: TileState;
   onPick: (c: string) => void;
-  friends: Array<{ name: string; handle: string; color: string }>;
+  friends: Array<{ name: string; handle: string; color: string; avatar?: string }>;
   compact?: boolean;
 }) {
   return (
@@ -719,6 +724,7 @@ function DeckDone({
             senderName: user.displayName,
             senderHandle: user.handle,
             senderColor: user.monogramColor,
+            senderAvatar: user.avatar,
             deckTitle: title,
             deckId,
             questionIds: ids,
@@ -783,7 +789,13 @@ function DeckDone({
                     to={deckComparePath(deckId, title, f.profile.handle, packs)}
                     className="flex min-h-14 items-center gap-3 rounded-[18px] bg-ink px-3 text-bone active:scale-[0.98]"
                   >
-                    <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} size={36} />
+                    <Avatar
+                      name={f.profile.displayName}
+                      handle={f.profile.handle}
+                      color={f.profile.monogramColor}
+                      avatar={f.profile.avatar}
+                      size={36}
+                    />
                     <span className="min-w-0 flex-1 truncate font-semibold">{f.profile.displayName}</span>
                     <span className="poster tnum text-3xl text-volt">{c.matchPercent}%</span>
                   </Link>

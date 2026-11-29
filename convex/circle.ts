@@ -3,11 +3,18 @@ import { query, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { areFriends, requireUser } from './rules';
 
-function profileOf(u: Doc<'users'>) {
-  return { id: u._id, handle: u.handle, displayName: u.displayName, color: u.color, createdAt: u.createdAt };
+export function profileOf(u: Doc<'users'>) {
+  return {
+    id: u._id,
+    handle: u.handle,
+    displayName: u.displayName,
+    color: u.color,
+    ...(u.avatar ? { avatar: u.avatar } : {}),
+    createdAt: u.createdAt,
+  };
 }
 
-async function myFriendships(ctx: QueryCtx, me: Id<'users'>) {
+export async function myFriendships(ctx: QueryCtx, me: Id<'users'>) {
   const [asA, asB] = await Promise.all([
     ctx.db.query('friendships').withIndex('by_a', (q) => q.eq('a', me)).collect(),
     ctx.db.query('friendships').withIndex('by_b', (q) => q.eq('b', me)).collect(),
@@ -89,12 +96,12 @@ export const version = query({
   handler: async (ctx) => {
     const me = await requireUser(ctx);
     const rows = await myFriendships(ctx, me._id);
-    const parts = [`me:${me.rev}:${me.handle}:${me.displayName}:${me.color}`];
+    const parts = [`me:${me.rev}:${me.handle}:${me.displayName}:${me.color}:${me.avatar ?? ''}`];
     for (const f of rows) {
       parts.push(`${f._id}:${f.status}:${f.updatedAt}`);
       if (f.status === 'accepted') {
         const peer = await ctx.db.get(f.a === me._id ? f.b : f.a);
-        if (peer) parts.push(`${peer._id}:${peer.rev}:${peer.displayName}:${peer.color}`);
+        if (peer) parts.push(`${peer._id}:${peer.rev}:${peer.displayName}:${peer.color}:${peer.avatar ?? ''}`);
       }
     }
     return parts.sort().join('|');

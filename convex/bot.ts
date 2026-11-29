@@ -1,14 +1,44 @@
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
-import { internalAction, internalMutation, internalQuery } from './_generated/server';
+import { internalAction, internalMutation, internalQuery, type ActionCtx } from './_generated/server';
 
 const APP_URL = 'https://where-u-stand.vercel.app';
 const DEFAULT_RENDER_URL = `${APP_URL}/api/render-stats`;
 const DIGEST_COOLDOWN_MS = 6 * 24 * 60 * 60 * 1000;
+const STACKS_CAMPAIGN = 'stacks_v2_2026_11';
+const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
+const STACKS_BODY =
+  'Build 2 to 15 card stacks with a custom name, tap Starter Sparks or upload side photos, and craft ur DiceBear sticker look on ur account page.';
+
+type TgButton = { text: string; url: string };
+type TgSendOptions = {
+  buttons?: TgButton[][];
+  parseMode?: 'HTML';
+};
 
 function readEnv(key: string): string {
   const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
   return (proc?.env?.[key] ?? '').trim();
+}
+
+function escHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function safeAppUrl(path?: string): string {
+  if (!path) return APP_URL;
+  if (!path.startsWith('/') || path.startsWith('//')) {
+    throw new Error('Announcement path must start with /.');
+  }
+  return `${APP_URL}${path}`;
+}
+
+function buildInlineKeyboard(buttons?: TgButton[][]) {
+  const rows = buttons === undefined ? [[{ text: 'Open Stance', url: APP_URL }]] : buttons;
+  if (rows.length === 0) return undefined;
+  return {
+    inline_keyboard: rows.map((row) => row.map((b) => ({ text: b.text, web_app: { url: b.url } }))),
+  };
 }
 
 export const getUserByTelegramId = internalQuery({
@@ -58,6 +88,67 @@ export const setDigestOptOutByTelegramId = internalMutation({
   },
 });
 
+export const getFriendNotificationContext = internalQuery({
+  args: { fromUserId: v.id('users'), toUserId: v.id('users') },
+  handler: async (ctx, { fromUserId, toUserId }) => {
+    const [fromUser, toUser] = await Promise.all([ctx.db.get(fromUserId), ctx.db.get(toUserId)]);
+    if (!fromUser || !fromUser.handle || !toUser || !toUser.handle || !toUser.telegramId || toUser.botDigestOptOut) {
+      return null;
+    }
+    return {
+      fromHandle: fromUser.handle,
+      fromDisplayName: fromUser.displayName || fromUser.handle,
+      toTelegramId: toUser.telegramId,
+      toHandle: toUser.handle,
+    };
+  },
+});
+
+export const listAnnouncementRecipients = internalQuery({
+  args: { campaign: v.string() },
+  handler: async (ctx, { campaign }) => {
+    const [users, deliveries] = await Promise.all([
+      ctx.db.query('users').collect(),
+      ctx.db
+        .query('botDeliveries')
+        .withIndex('by_campaign', (q) => q.eq('campaign', campaign))
+        .collect(),
+    ]);
+    const delivered = new Set<string>();
+    for (const d of deliveries) {
+      if (d.ok) delivered.add(String(d.userId));
+    }
+    return users
+      .filter((u) => Boolean(u.handle) && Boolean(u.telegramId) && !u.botDigestOptOut && !delivered.has(String(u._id)))
+      .map((u) => ({ userId: u._id, telegramId: u.telegramId as string, handle: u.handle }));
+  },
+});
+
+export const recordDelivery = internalMutation({
+  args: {
+    campaign: v.string(),
+    userId: v.id('users'),
+    telegramId: v.string(),
+    ok: v.boolean(),
+    sentAt: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query('botDeliveries')
+      .withIndex('by_campaign_user', (q) => q.eq('campaign', args.campaign).eq('userId', args.userId))
+      .first();
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        telegramId: args.telegramId,
+        ok: args.ok,
+        sentAt: args.sentAt,
+      });
+      return;
+    }
+    await ctx.db.insert('botDeliveries', args);
+  },
+});
+
 async function renderCardPng(payload: Record<string, unknown>): Promise<Uint8Array | null> {
   const url = readEnv('BOT_RENDER_URL') || DEFAULT_RENDER_URL;
   const secret = readEnv('BOT_RENDER_SECRET');
@@ -77,44 +168,61 @@ async function renderCardPng(payload: Record<string, unknown>): Promise<Uint8Arr
   }
 }
 
-async function tgSendMessage(botToken: string, chatId: string, text: string, withOpenButton = true): Promise<boolean> {
+async function tgSendMessage(botToken: string, chatId: string, text: string, options?: TgSendOptions): Promise<boolean> {
   const body: Record<string, unknown> = {
     chat_id: chatId,
     text,
     disable_web_page_preview: true,
   };
-  if (withOpenButton) {
-    body.reply_markup = {
-      inline_keyboard: [[{ text: 'Open Stance', web_app: { url: APP_URL } }]],
-    };
+  if (options?.parseMode) {
+    body.parse_mode = options.parseMode;
   }
-  const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return res.ok;
+  const replyMarkup = buildInlineKeyboard(options?.buttons);
+  if (replyMarkup) {
+    body.reply_markup = replyMarkup;
+  }
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
-async function tgSendPhoto(botToken: string, chatId: string, pngBytes: Uint8Array, caption: string): Promise<boolean> {
+async function tgSendPhoto(
+  botToken: string,
+  chatId: string,
+  pngBytes: Uint8Array,
+  caption: string,
+  options?: TgSendOptions
+): Promise<boolean> {
   const form = new FormData();
   form.append('chat_id', chatId);
   form.append('caption', caption);
-  form.append(
-    'reply_markup',
-    JSON.stringify({
-      inline_keyboard: [[{ text: 'Open Stance', web_app: { url: APP_URL } }]],
-    })
-  );
+  if (options?.parseMode) {
+    form.append('parse_mode', options.parseMode);
+  }
+  const replyMarkup = buildInlineKeyboard(options?.buttons);
+  if (replyMarkup) {
+    form.append('reply_markup', JSON.stringify(replyMarkup));
+  }
   const copy = new Uint8Array(pngBytes.byteLength);
   copy.set(pngBytes);
   form.append('photo', new Blob([copy.buffer], { type: 'image/png' }), 'stance-stats.png');
 
-  const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
-    method: 'POST',
-    body: form,
-  });
-  return res.ok;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+      method: 'POST',
+      body: form,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 function formatPlayerTextFallback(p: {
@@ -124,13 +232,17 @@ function formatPlayerTextFallback(p: {
   friendCount: number;
   friends: Array<{ handle: string; shared: number; matchPct: number }>;
 }): string {
-  const lines = [`Stance Pulse for @${p.handle}`, `${p.totalPicks} picks (+${p.weekPicks} this week) · ${p.friendCount} friends`];
+  const lines = [
+    `<b>Stance pulse for @${escHtml(p.handle)}</b>`,
+    `${p.totalPicks} picks (+${p.weekPicks} this week) · ${p.friendCount} friends`,
+  ];
   if (p.friends.length > 0) {
-    lines.push('', 'Friend match:');
+    lines.push('', '<b>Friend match</b>');
     for (const f of p.friends) {
-      lines.push(`• @${f.handle}: ${f.matchPct}% (${f.shared} shared)`);
+      lines.push(`- @${escHtml(f.handle)}: ${f.matchPct}% (${f.shared} shared)`);
     }
   }
+  lines.push('', '<i>Mute weekly stats anytime with /mute</i>');
   return lines.join('\n');
 }
 
@@ -144,15 +256,29 @@ export const sendPlayerStatsToChat = internalAction({
     if (!payload) return false;
     if (markDigest && payload.totalPicks === 0 && payload.friendCount === 0) return false;
 
+    const safeHandle = escHtml(payload.handle);
     const caption =
       payload.friends.length > 0
-        ? `@${payload.handle} · ${payload.totalPicks} picks · Top match: @${payload.friends[0].handle} (${payload.friends[0].matchPct}%). /mute to pause weekly stats.`
-        : `@${payload.handle} · ${payload.totalPicks} picks · Invite friends on Stance to compare stances. /mute to pause weekly stats.`;
+        ? `<b>@${safeHandle}</b> · ${payload.totalPicks} picks · top match: <b>@${escHtml(payload.friends[0].handle)}</b> (${payload.friends[0].matchPct}%). /mute to pause weekly stats.`
+        : `<b>@${safeHandle}</b> · ${payload.totalPicks} picks · add friends to compare ur stances. /mute to pause weekly stats.`;
+
+    const isMinimal = payload.totalPicks === 0 || payload.friendCount === 0;
+    const buttons: TgButton[][] = [
+      [
+        { text: 'Play Quick 15', url: `${APP_URL}/play/quick-15` },
+        { text: 'Build a stack', url: `${APP_URL}/create/stack` },
+      ],
+      [
+        isMinimal
+          ? { text: 'Pick ur sticker', url: `${APP_URL}/me#sticker` }
+          : { text: 'Open Friends', url: `${APP_URL}/friends` },
+      ],
+    ];
 
     const png = await renderCardPng(payload as unknown as Record<string, unknown>);
     const sent = png
-      ? await tgSendPhoto(botToken, chatId, png, caption)
-      : await tgSendMessage(botToken, chatId, formatPlayerTextFallback(payload));
+      ? await tgSendPhoto(botToken, chatId, png, caption, { buttons, parseMode: 'HTML' })
+      : await tgSendMessage(botToken, chatId, formatPlayerTextFallback(payload), { buttons, parseMode: 'HTML' });
 
     if (sent && markDigest) {
       await ctx.runMutation(internal.bot.markDigestSent, { userId, at: Date.now() });
@@ -177,7 +303,7 @@ export const sendOwnerReport = internalAction({
       `Users: ${report.totalUsers} (+${report.newUsers24h} 24h / +${report.newUsers7d} 7d)`,
       `DAU: ${report.dau} · WAU: ${report.wau} · Friends: ${report.acceptedFriendships}`,
       `Picks: ${report.totalPicks} (+${report.picks24h} 24h / +${report.picks7d} 7d)`,
-      `Surfaces — TG: ${report.surfaces.tma} · PWA: ${report.surfaces.pwa} · Web: ${report.surfaces.web}`,
+      `Surfaces: TG ${report.surfaces.tma} · PWA ${report.surfaces.pwa} · Web ${report.surfaces.web}`,
     ].join('\n');
 
     const png = await renderCardPng(report as unknown as Record<string, unknown>);
@@ -189,16 +315,175 @@ export const sendOwnerReport = internalAction({
   },
 });
 
+export const notifyFriendEvent = internalAction({
+  args: {
+    kind: v.union(v.literal('request'), v.literal('accepted')),
+    fromUserId: v.id('users'),
+    toUserId: v.id('users'),
+  },
+  handler: async (ctx, { kind, fromUserId, toUserId }): Promise<boolean> => {
+    const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+    if (!botToken) return false;
+
+    const info = await ctx.runQuery(internal.bot.getFriendNotificationContext, { fromUserId, toUserId });
+    if (!info) return false;
+
+    const name = escHtml(info.fromDisplayName);
+    const handle = escHtml(info.fromHandle);
+    const text =
+      kind === 'request'
+        ? `<b>${name}</b> (@${handle}) sent u a friend request on Stance.\n\n<i>Mute pings anytime with /mute</i>`
+        : `<b>${name}</b> (@${handle}) accepted ur friend request. see where u match.\n\n<i>Mute pings anytime with /mute</i>`;
+
+    const buttons: TgButton[][] =
+      kind === 'request'
+        ? [[{ text: 'See requests', url: `${APP_URL}/friends?tab=requests` }]]
+        : [[{ text: 'Compare picks', url: `${APP_URL}/friends/${encodeURIComponent(info.fromHandle)}` }]];
+
+    return tgSendMessage(botToken, info.toTelegramId, text, { buttons, parseMode: 'HTML' });
+  },
+});
+
+type AnnounceArgs = {
+  campaign: string;
+  title: string;
+  body: string;
+  primaryLabel?: string;
+  primaryPath?: string;
+  secondaryLabel?: string;
+  secondaryPath?: string;
+  dryRun?: boolean;
+};
+
+type AnnounceSummary = {
+  campaign: string;
+  totalRemaining: number;
+  sent: number;
+  failed: number;
+  dryRun: boolean;
+  handles: string[];
+};
+
+async function runAnnounceFeature(ctx: ActionCtx, args: AnnounceArgs): Promise<AnnounceSummary> {
+  const campaign = args.campaign.trim();
+  if (!campaign) {
+    throw new Error('Campaign is required.');
+  }
+
+  const row: TgButton[] = [];
+  if (args.primaryLabel) {
+    row.push({ text: args.primaryLabel, url: safeAppUrl(args.primaryPath) });
+  } else if (args.primaryPath) {
+    safeAppUrl(args.primaryPath);
+  }
+  if (args.secondaryLabel) {
+    row.push({ text: args.secondaryLabel, url: safeAppUrl(args.secondaryPath) });
+  } else if (args.secondaryPath) {
+    safeAppUrl(args.secondaryPath);
+  }
+  const buttons: TgButton[][] = row.length > 0 ? [row] : [[{ text: 'Open Stance', url: APP_URL }]];
+
+  const recipients = await ctx.runQuery(internal.bot.listAnnouncementRecipients, { campaign });
+  if (args.dryRun) {
+    return {
+      campaign,
+      totalRemaining: recipients.length,
+      sent: 0,
+      failed: 0,
+      dryRun: true,
+      handles: recipients.map((r) => r.handle),
+    };
+  }
+
+  const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+  if (!botToken) {
+    return {
+      campaign,
+      totalRemaining: recipients.length,
+      sent: 0,
+      failed: 0,
+      dryRun: false,
+      handles: [],
+    };
+  }
+
+  const cardText = `<b>${escHtml(args.title)}</b>\n\n${escHtml(args.body)}\n\n<i>Mute update pings anytime with /mute</i>`;
+  let sent = 0;
+  let failed = 0;
+
+  for (const r of recipients) {
+    try {
+      const ok = await tgSendMessage(botToken, r.telegramId, cardText, { buttons, parseMode: 'HTML' });
+      await ctx.runMutation(internal.bot.recordDelivery, {
+        campaign,
+        userId: r.userId,
+        telegramId: r.telegramId,
+        ok,
+        sentAt: Date.now(),
+      });
+      if (ok) sent += 1;
+      else failed += 1;
+    } catch {
+      failed += 1;
+    }
+  }
+
+  return {
+    campaign,
+    totalRemaining: recipients.length,
+    sent,
+    failed,
+    dryRun: false,
+    handles: recipients.map((r) => r.handle),
+  };
+}
+
+export const announceFeature = internalAction({
+  args: {
+    campaign: v.string(),
+    title: v.string(),
+    body: v.string(),
+    primaryLabel: v.optional(v.string()),
+    primaryPath: v.optional(v.string()),
+    secondaryLabel: v.optional(v.string()),
+    secondaryPath: v.optional(v.string()),
+    dryRun: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args): Promise<AnnounceSummary> => {
+    return runAnnounceFeature(ctx, args);
+  },
+});
+
+export const sendStacksLaunchAnnouncement = internalAction({
+  args: { dryRun: v.optional(v.boolean()) },
+  handler: async (ctx, { dryRun }): Promise<AnnounceSummary> => {
+    return runAnnounceFeature(ctx, {
+      campaign: STACKS_CAMPAIGN,
+      title: STACKS_TITLE,
+      body: STACKS_BODY,
+      primaryLabel: 'Build a stack',
+      primaryPath: '/create/stack',
+      secondaryLabel: 'Pick ur sticker',
+      secondaryPath: '/me#sticker',
+      dryRun,
+    });
+  },
+});
+
 export const runWeeklyDigests = internalAction({
   args: {},
   handler: async (ctx): Promise<void> => {
     const candidates = await ctx.runQuery(internal.bot.listDigestCandidates, {});
     for (const c of candidates) {
-      await ctx.runAction(internal.bot.sendPlayerStatsToChat, {
-        userId: c.userId,
-        chatId: c.telegramId,
-        markDigest: true,
-      });
+      try {
+        await ctx.runAction(internal.bot.sendPlayerStatsToChat, {
+          userId: c.userId,
+          chatId: c.telegramId,
+          markDigest: true,
+        });
+      } catch {
+        // isolate per-recipient failures so remaining players still receive digests
+      }
     }
   },
 });
@@ -229,7 +514,42 @@ export const handleTelegramUpdate = internalAction({
       await tgSendMessage(
         botToken,
         chatId,
-        'Welcome to Stance.\n\n• Tap Open Stance below to play decks and add friends.\n• /stats — get ur live friend match & category diagram\n• /mute or /unmute — toggle weekly Telegram stats'
+        [
+          '<b>Welcome to Stance.</b>',
+          '',
+          '- Tap Open Stance to play decks and add friends.',
+          '- /stats to see ur live friend match card',
+          '- /whatsnew to see the latest drops',
+          '- /mute or /unmute to toggle update pings',
+        ].join('\n'),
+        {
+          parseMode: 'HTML',
+          buttons: [
+            [{ text: 'Open Stance', url: APP_URL }],
+            [
+              { text: 'Build a stack', url: `${APP_URL}/create/stack` },
+              { text: 'Pick ur sticker', url: `${APP_URL}/me#sticker` },
+            ],
+          ],
+        }
+      );
+      return;
+    }
+
+    if (cmd === '/whatsnew') {
+      await tgSendMessage(
+        botToken,
+        chatId,
+        `<b>${escHtml(STACKS_TITLE)}</b>\n\n${escHtml(STACKS_BODY)}`,
+        {
+          parseMode: 'HTML',
+          buttons: [
+            [
+              { text: 'Build a stack', url: `${APP_URL}/create/stack` },
+              { text: 'Pick ur sticker', url: `${APP_URL}/me#sticker` },
+            ],
+          ],
+        }
       );
       return;
     }
@@ -272,6 +592,41 @@ export const handleTelegramUpdate = internalAction({
         return;
       }
       await ctx.runAction(internal.bot.sendOwnerReport, { chatId, periodLabel: 'ON-DEMAND REPORT' });
+      return;
+    }
+
+    if (cmd === '/announce') {
+      if (!ownerId || fromId !== ownerId) {
+        await tgSendMessage(botToken, chatId, 'This command is owner-only.');
+        return;
+      }
+      const parts = text
+        .split(/\s+/)
+        .slice(1)
+        .map((p) => p.toLowerCase());
+      if (parts[0] === 'dryrun' && parts[1] === 'stacks') {
+        const res = await ctx.runAction(internal.bot.sendStacksLaunchAnnouncement, { dryRun: true });
+        const list = res.handles.length > 0 ? res.handles.map((h) => `@${h}`).join(', ') : 'none';
+        await tgSendMessage(
+          botToken,
+          chatId,
+          `Dry run (${res.campaign}): ${res.totalRemaining} remaining.\n${list}`,
+          { buttons: [] }
+        );
+        return;
+      }
+      if (parts[0] === 'stacks') {
+        const res = await ctx.runAction(internal.bot.sendStacksLaunchAnnouncement, { dryRun: false });
+        const remaining = Math.max(0, res.totalRemaining - res.sent);
+        await tgSendMessage(
+          botToken,
+          chatId,
+          `Sent ${res.campaign}: ${res.sent} ok, ${res.failed} failed, ${remaining} remaining.`,
+          { buttons: [] }
+        );
+        return;
+      }
+      await tgSendMessage(botToken, chatId, 'Usage: /announce stacks or /announce dryrun stacks', { buttons: [] });
     }
   },
 });

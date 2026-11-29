@@ -5,10 +5,17 @@ import type { CustomStack, FriendRecord, HeatLevel, QuestionCategory, StanceQues
 import { debug } from './debug';
 import { PermanentError, type Remote } from './sync';
 
-type ProfileRow = { id: string; handle: string; displayName: string; color: string; createdAt: number };
+type ProfileRow = { id: string; handle: string; displayName: string; color: string; avatar?: string; createdAt: number };
 
 export function toProfile(p: ProfileRow): UserProfile {
-  return { id: p.id, handle: p.handle, displayName: p.displayName, monogramColor: p.color, createdAt: new Date(p.createdAt).toISOString() };
+  return {
+    id: p.id,
+    handle: p.handle,
+    displayName: p.displayName,
+    monogramColor: p.color,
+    ...(p.avatar ? { avatar: p.avatar } : {}),
+    createdAt: new Date(p.createdAt).toISOString(),
+  };
 }
 
 /** How long a server call may take before sync treats it as failed and retries later. */

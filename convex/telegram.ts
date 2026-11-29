@@ -3,7 +3,7 @@ import { mutation, type MutationCtx } from './_generated/server';
 import { components } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { AUTH_SESSION_CONFIG } from './auth';
-import { cleanText, COLOR, HANDLE, refuse, requireUser } from './rules';
+import { AVATAR_SPEC, cleanText, COLOR, HANDLE, refuse, requireUser } from './rules';
 
 const INIT_DATA_MAX_AGE_SEC = 300;
 const INIT_DATA_MAX_FUTURE_SKEW_SEC = 60;
@@ -336,8 +336,9 @@ export const completeNewAccount = mutation({
     handle: v.string(),
     displayName: v.string(),
     color: v.string(),
+    avatar: v.optional(v.string()),
   },
-  handler: async (ctx, { linkToken, handle, displayName, color }) => {
+  handler: async (ctx, { linkToken, handle, displayName, color, avatar }) => {
     const now = Date.now();
     const tokenCheck = await validateLinkToken(ctx, linkToken, now);
     if (!tokenCheck.ok) return tokenCheck;
@@ -366,10 +367,12 @@ export const completeNewAccount = mutation({
 
     const safeName = cleanText(displayName, 40) || clean;
     const safeColor = COLOR.test(color) ? color : '#D6F84A';
+    const safeAvatar = avatar && AVATAR_SPEC.test(avatar) ? avatar : undefined;
     const userId = await ctx.db.insert('users', {
       handle: clean,
       displayName: safeName,
       color: safeColor,
+      ...(safeAvatar ? { avatar: safeAvatar } : {}),
       createdAt: now,
       rev: 0,
       telegramId: tokenRow.telegramId,

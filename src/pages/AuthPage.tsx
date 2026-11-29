@@ -2,16 +2,16 @@ import { TelegramIcon } from '@hugeicons/core-free-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { AvatarPicker } from '../components/AvatarPicker';
 import { CreatorLinks } from '../components/CreatorLinks';
 import { BackButton, Icon, Sticker } from '../components/kit';
+import { pickRandomSwatch, randomAvatarSpec } from '../lib/avatar';
 import { sanitizeHandle } from '../lib/format';
 import { buildTelegramMiniAppUrl, getRuntime, nextPathToStartParam } from '../lib/runtime';
 import { copyTextSafe } from '../lib/share';
 import { isMobileDevice } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
 import { AVATAR_SWATCHES } from '../theme/palette';
-
-const SWATCH_NAMES = ['Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Pink', 'Lime'];
 
 type Mode = 'up' | 'in' | 'reset';
 
@@ -69,7 +69,8 @@ export function AuthPage() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [show, setShow] = useState(false);
-  const [color, setColor] = useState(AVATAR_SWATCHES[7]);
+  const [color, setColor] = useState(() => pickRandomSwatch(AVATAR_SWATCHES));
+  const [avatar, setAvatar] = useState<string | null>(() => randomAvatarSpec());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [taken, setTaken] = useState<boolean | null>(null);
@@ -143,13 +144,24 @@ export function AuthPage() {
     try {
       if (mode === 'up') {
         if (isTmaUnlinked) {
-          const res = await completeTelegramSignUp({ displayName: name.trim(), handle: h, monogramColor: color });
+          const res = await completeTelegramSignUp({
+            displayName: name.trim(),
+            handle: h,
+            monogramColor: color,
+            avatar: avatar ?? undefined,
+          });
           if (res.error) return setErrors({ form: res.error });
           toast.success(`U're in, @${h}`);
           return;
         }
         setWantCode(true);
-        const res = await signUp({ displayName: name.trim(), handle: h, monogramColor: color, password });
+        const res = await signUp({
+          displayName: name.trim(),
+          handle: h,
+          monogramColor: color,
+          avatar: avatar ?? undefined,
+          password,
+        });
         if (res.error) {
           if (!res.timedOut) setWantCode(false);
           return setErrors({ form: res.error });
@@ -365,14 +377,18 @@ export function AuthPage() {
                 </div>
               )}
             {mode === 'up' && (
-              <fieldset>
-                <legend className="mb-2 text-sm font-semibold text-dust">Ur color</legend>
-                <div className="flex flex-wrap gap-2.5">
-                  {AVATAR_SWATCHES.map((c, i) => (
-                    <button key={c} type="button" aria-label={SWATCH_NAMES[i] ?? `Color ${i + 1}`} aria-pressed={color === c} onClick={() => setColor(c)} className="h-11 w-11 rounded-full transition-transform active:scale-90" style={{ background: c, boxShadow: color === c ? '0 0 0 3px #15120f, 0 0 0 5.5px #f4eee4' : undefined }} />
-                  ))}
-                </div>
-              </fieldset>
+              <div>
+                <p className="mb-2 text-sm font-semibold text-dust">Ur sticker</p>
+                <AvatarPicker
+                  name={name}
+                  handle={handle}
+                  color={color}
+                  avatar={avatar}
+                  onChangeColor={setColor}
+                  onChangeAvatar={setAvatar}
+                  compact
+                />
+              </div>
             )}
             {errors.form && (
               <p role="alert" className="rounded-[14px] bg-hot/15 p-3 text-sm text-hot">

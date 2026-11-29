@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { optionArt } from '../lib/art';
+import { renderAvatarDataUri } from '../lib/avatar';
 import type { CircleCard, Person } from '../lib/circleCards';
 import { capitalizePrompt, getInitials } from '../lib/format';
 import { tone } from '../theme/palette';
@@ -40,13 +41,14 @@ export function heat(pct: number) {
 const cq = (n: number): CSSProperties => ({ fontSize: `${n}cqw` });
 
 function Face({ p, size }: { p: Person; size: number }) {
+  const uri = p.avatar ? renderAvatarDataUri(p.avatar, p.color, 112) : null;
   return (
     <span
       aria-hidden="true"
-      className="inline-grid shrink-0 place-items-center rounded-full font-display font-extrabold uppercase"
+      className="inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-extrabold uppercase"
       style={{ width: `${size}cqw`, height: `${size}cqw`, background: p.color, color: INK, fontSize: `${size * 0.42}cqw`, boxShadow: `0 0 0 ${Math.max(size * 0.06, 0.4)}cqw ${INK}` }}
     >
-      {getInitials(p.name, p.handle)}
+      {uri ? <img src={uri} alt="" draggable={false} className="h-full w-full object-cover" /> : getInitials(p.name, p.handle)}
     </span>
   );
 }

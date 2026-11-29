@@ -2,6 +2,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { renderAvatarDataUri } from '../lib/avatar';
 import { getInitials } from '../lib/format';
 
 export function Icon({ icon, size = 22, stroke = 1.9 }: { icon: IconSvgElement; size?: number; stroke?: number }) {
@@ -85,28 +86,37 @@ export function Avatar({
   name,
   handle,
   color,
+  avatar,
   size = 40,
   ring,
+  sticker,
 }: {
   name: string;
   handle?: string;
   color: string;
+  avatar?: string;
   size?: number;
   ring?: string;
+  sticker?: boolean;
 }) {
+  const uri = avatar ? renderAvatarDataUri(avatar, color, Math.max(88, Math.round(size * 2))) : null;
   return (
     <span
       aria-hidden="true"
-      className="inline-grid shrink-0 place-items-center rounded-full font-display font-extrabold uppercase text-ink"
+      className="inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-extrabold uppercase text-ink"
       style={{
         width: size,
         height: size,
         background: color,
         fontSize: size * 0.42,
-        boxShadow: ring ? `0 0 0 2.5px ${ring}` : undefined,
+        boxShadow: ring
+          ? `0 0 0 2.5px ${ring}`
+          : sticker
+            ? '0 0 0 2.5px #f4eee4, 0 5px 0 rgb(21 18 15 / 0.3)'
+            : undefined,
       }}
     >
-      {getInitials(name, handle)}
+      {uri ? <img src={uri} alt="" draggable={false} className="h-full w-full object-cover" /> : getInitials(name, handle)}
     </span>
   );
 }
@@ -116,7 +126,7 @@ export function AvatarStack({
   size = 30,
   max = 4,
 }: {
-  people: Array<{ name: string; handle?: string; color: string }>;
+  people: Array<{ name: string; handle?: string; color: string; avatar?: string }>;
   size?: number;
   max?: number;
 }) {
@@ -126,7 +136,7 @@ export function AvatarStack({
     <span className="flex items-center" aria-hidden="true">
       {shown.map((p, i) => (
         <span key={(p.handle ?? p.name) + i} style={{ marginLeft: i ? -size * 0.3 : 0 }}>
-          <Avatar {...p} size={size} ring="#15120f" />
+          <Avatar name={p.name} handle={p.handle} color={p.color} avatar={p.avatar} size={size} ring="#15120f" />
         </span>
       ))}
       {extra > 0 && (

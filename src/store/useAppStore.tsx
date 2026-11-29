@@ -9,7 +9,7 @@ import { openLocalStore } from '../lib/localDb';
 import { getRuntime } from '../lib/runtime';
 import { SyncEngine, type SyncStatus } from '../lib/sync';
 import { newStackId } from '../lib/validate';
-import type { CuratedPack, CustomStack, FriendRecord, StanceQuestion, UserProfile } from '../types/stance';
+import type { CuratedPack, CustomStack, FriendRecord, FriendSuggestion, StanceQuestion, UserProfile } from '../types/stance';
 
 /** Old pack ids that still appear in shared links. */
 const DECK_ALIASES: Record<string, string> = { 'gf-close': 'closest-friends' };
@@ -43,9 +43,11 @@ interface AppContextValue {
   packs: CuratedPack[];
   stances: Record<string, string>;
   friends: FriendRecord[];
+  friendSuggestions: FriendSuggestion[];
   sync: SyncStatus;
   syncNow: () => Promise<void>;
   refreshCircle: () => Promise<void>;
+  refreshSuggestions: () => Promise<void>;
   /** False when the pick could not be saved (too long or empty). */
   setStance: (questionId: string, choice: string) => boolean;
   clearStance: (questionId: string) => void;
@@ -61,13 +63,14 @@ interface AppContextValue {
   /** Makes a new recovery code for the signed-in player and returns it (shown once). */
   createRecoveryCode: () => Promise<string>;
   resetPassword: (handle: string, code: string, newPassword: string) => Promise<{ error: string | null; newCode?: string }>;
-  signUp: (params: { displayName: string; handle: string; monogramColor: string; password: string }) => Promise<AuthResult>;
+  signUp: (params: { displayName: string; handle: string; monogramColor: string; avatar?: string; password: string }) => Promise<AuthResult>;
   signIn: (params: { handle: string; password: string }) => Promise<AuthResult>;
   /** Refuses (returns the count) when picks on this device have not reached the server, unless forced. */
   signOut: (opts?: { force?: boolean; skipSuppressBoot?: boolean }) => Promise<{ unsynced: number }>;
   bootTelegram: (opts?: { force?: boolean }) => Promise<void>;
-  completeTelegramSignUp: (params: { displayName: string; handle: string; monogramColor: string }) => Promise<AuthResult>;
+  completeTelegramSignUp: (params: { displayName: string; handle: string; monogramColor: string; avatar?: string }) => Promise<AuthResult>;
   signInAndLinkTelegram: (params: { handle: string; password: string }) => Promise<AuthResult>;
+  updateProfile: (params: { displayName?: string; color?: string; avatar?: string | null }) => Promise<{ error: string | null }>;
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
   setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
@@ -101,7 +104,7 @@ function pendingProfileKey() {
   return ns ? `${PENDING_PROFILE}:${ns}` : PENDING_PROFILE;
 }
 
-function readPending(): { displayName: string; color: string } | null {
+function readPending(): { displayName: string; color: string; avatar?: string } | null {
   try {
     const raw = localStorage.getItem(pendingProfileKey());
     return raw ? JSON.parse(raw) : null;
@@ -131,6 +134,8 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   );
   const [booted, setBooted] = useState(false);
   const [liveUser, setLiveUser] = useState<string | null>(null);
+  const [friendSuggestions, setFriendSuggestions] = useState<FriendSuggestion[]>([]);
+  const suggestionsReqRef = useRef(0);
   const switching = useRef<Promise<void>>(Promise.resolve());
   const accountRef = useRef(account);
   accountRef.current = account;
@@ -273,11 +278,22 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   const signedIn = engineState.owner !== guestOwner;
   const live = account?.me && account.me.handle && account.me.id === engineState.owner ? account.me : null;
   const canMutateServer = Boolean(live);
-  const user: UserProfile | null = signedIn
-    ? live
-      ? { id: live.id, handle: live.handle, displayName: live.displayName, monogramColor: live.color, createdAt: new Date(live.createdAt).toISOString() }
-      : engineState.snapshot?.profile ?? null
-    : null;
+  const user: UserProfile | null = useMemo(
+    () =>
+      signedIn
+        ? live
+          ? {
+              id: live.id,
+              handle: live.handle,
+              displayName: live.displayName,
+              monogramColor: live.color,
+              ...(live.avatar ? { avatar: live.avatar } : {}),
+              createdAt: new Date(live.createdAt).toISOString(),
+            }
+          : engineState.snapshot?.profile ?? null
+        : null,
+    [signedIn, live, engineState.snapshot?.profile]
+  );
   const friends = useMemo(() => (signedIn ? engineState.snapshot?.friends ?? [] : []), [signedIn, engineState.snapshot]);
 
   const customQuestions = useMemo(() => {
@@ -313,10 +329,42 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   const setStance = useCallback((questionId: string, choice: string) => engine.setStance(questionId, choice), [engine]);
   const clearStance = useCallback((questionId: string) => void engine.setStance(questionId, null), [engine]);
   const syncNow = useCallback(() => engine.syncNow(), [engine]);
+
+  const refreshSuggestions = useCallback(async () => {
+    const acc = accountRef.current;
+    if (!signedIn) {
+      suggestionsReqRef.current += 1;
+      setFriendSuggestions([]);
+      return;
+    }
+    if (!acc || !canMutateServer || !engineState.status.online) return;
+    const reqId = ++suggestionsReqRef.current;
+    try {
+      const list = await acc.getFriendSuggestions();
+      if (suggestionsReqRef.current === reqId) {
+        setFriendSuggestions(list);
+      }
+    } catch {
+      // keep existing suggestions on transient network/query failure
+    }
+  }, [signedIn, canMutateServer, engineState.status.online]);
+
+  useEffect(() => {
+    if (!signedIn) {
+      suggestionsReqRef.current += 1;
+      setFriendSuggestions([]);
+      return;
+    }
+    if (canMutateServer && engineState.status.online) {
+      void refreshSuggestions();
+    }
+  }, [signedIn, canMutateServer, engineState.status.online, refreshSuggestions]);
+
   const refreshCircle = useCallback(async () => {
     if (engine.pendingCount() > 0) await engine.push();
     await engine.pull();
-  }, [engine]);
+    await refreshSuggestions();
+  }, [engine, refreshSuggestions]);
 
   const isHandleAvailable = useCallback(async (handle: string) => {
     const acc = accountRef.current;
@@ -379,7 +427,14 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     if (!p.displayName.trim()) return { error: 'Enter a name.' };
     if (handle.length < 3) return { error: 'Handle needs 3+ letters, numbers or _.' };
     try {
-      localStorage.setItem(pendingProfileKey(), JSON.stringify({ displayName: p.displayName.trim(), color: p.monogramColor }));
+      localStorage.setItem(
+        pendingProfileKey(),
+        JSON.stringify({
+          displayName: p.displayName.trim(),
+          color: p.monogramColor,
+          ...(p.avatar ? { avatar: p.avatar } : {}),
+        })
+      );
     } catch {
       // the profile falls back to the handle and default color
     }
@@ -427,6 +482,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       handle: cleanHandle,
       displayName: p.displayName.trim(),
       color: p.monogramColor,
+      ...(p.avatar ? { avatar: p.avatar } : {}),
     });
   }, []);
 
@@ -437,6 +493,19 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     if (cleanHandle.length < 3) return { error: 'Type ur handle.' };
     return acc.signInAndLinkTelegram({ handle: cleanHandle, password: p.password });
   }, []);
+
+  const updateProfile = useCallback<AppContextValue['updateProfile']>(
+    async (params) => {
+      const acc = accountRef.current;
+      if (!acc || !canMutateServer) return { error: 'Sign in online to update ur profile.' };
+      const res = await acc.updateProfile(params);
+      if (!res.error) {
+        void engine.pull();
+      }
+      return res;
+    },
+    [canMutateServer, engine]
+  );
 
   const setWebPassword = useCallback<AppContextValue['setWebPassword']>(async (password) => {
     const acc = accountRef.current;
@@ -467,9 +536,10 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       if (!navigator.onLine) throw new Error('U are offline. Friend changes need a connection.');
       const out = await fn(acc);
       await engine.pull();
+      await refreshSuggestions();
       return out;
     },
-    [engine]
+    [engine, refreshSuggestions]
   );
 
   const addFriendByHandle = useCallback<AppContextValue['addFriendByHandle']>(
@@ -682,9 +752,11 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     packs,
     stances: engineState.stances,
     friends,
+    friendSuggestions,
     sync: engineState.status,
     syncNow,
     refreshCircle,
+    refreshSuggestions,
     setStance,
     clearStance,
     isHandleAvailable,
@@ -700,6 +772,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     bootTelegram,
     completeTelegramSignUp,
     signInAndLinkTelegram,
+    updateProfile,
     setWebPassword,
     unlinkTelegram,
     setDigestPreference,

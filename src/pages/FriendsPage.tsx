@@ -1,11 +1,11 @@
 import { ArrowRight01Icon, Cancel01Icon, Copy01Icon, Search01Icon, Share08Icon, Tick02Icon, UserAdd01Icon } from '@hugeicons/core-free-icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FriendFilterBar } from '../components/FriendFilterBar';
 import { SegmentedTabs, type SegmentedOption } from '../components/SegmentedTabs';
 import { Avatar, Empty, Icon, PageHead } from '../components/kit';
-import { sanitizeHandle } from '../lib/format';
+import { formatPlural, sanitizeHandle } from '../lib/format';
 import { resolveFriendScope, type CategoryFilterId, type PackFilterId } from '../lib/friendFilters';
 import { computeComparison } from '../lib/insights';
 import { copyTextSafe, shareLink } from '../lib/share';
@@ -23,7 +23,13 @@ function matchTone(pct: number | null) {
 function PersonRow({ f, sub, children }: { f: FriendRecord; sub: string; children: React.ReactNode }) {
   return (
     <li className="flex min-h-[72px] items-center gap-3 rounded-[22px] bg-ink-2 p-3">
-      <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} size={46} />
+      <Avatar
+        name={f.profile.displayName}
+        handle={f.profile.handle}
+        color={f.profile.monogramColor}
+        avatar={f.profile.avatar}
+        size={46}
+      />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{f.profile.displayName}</span>
         <span className="block truncate font-mono text-xs text-dust">
@@ -36,7 +42,23 @@ function PersonRow({ f, sub, children }: { f: FriendRecord; sub: string; childre
 }
 
 export function FriendsPage() {
-  const { user, authState, sync, friends, stances, packs, allQuestions, customQuestions, refreshCircle, addFriendByHandle, acceptFriend, declineFriend, removeFriend } = useAppStore();
+  const {
+    user,
+    authState,
+    sync,
+    friends,
+    friendSuggestions,
+    stances,
+    packs,
+    allQuestions,
+    customQuestions,
+    refreshCircle,
+    refreshSuggestions,
+    addFriendByHandle,
+    acceptFriend,
+    declineFriend,
+    removeFriend,
+  } = useAppStore();
   const [params, setParams] = useSearchParams();
   const invitedBy = sanitizeHandle(params.get('add') ?? '');
   const incoming = friends.filter((f) => f.status === 'pending_incoming');
@@ -78,9 +100,19 @@ export function FriendsPage() {
     if (invitedBy) setHandle(invitedBy);
   }, [invitedBy]);
 
+  const initialTabRef = useRef(true);
+
   useEffect(() => {
     if (authState === 'signedIn' && sync.online) void refreshCircle();
   }, [authState, sync.online, refreshCircle]);
+
+  useEffect(() => {
+    if (initialTabRef.current) {
+      initialTabRef.current = false;
+      return;
+    }
+    if (authState === 'signedIn' && sync.online && tab === 'add') void refreshSuggestions();
+  }, [authState, sync.online, tab, refreshSuggestions]);
 
   const scopedFiltered = activePack !== 'all' || activeCat !== 'all';
 
@@ -138,6 +170,20 @@ export function FriendsPage() {
     }
   };
 
+  const addSuggested = async (profileId: string, suggestedHandle: string) => {
+    setWorking(profileId);
+    try {
+      const res = await addFriendByHandle(suggestedHandle);
+      if (!res.ok) {
+        toast.error(res.message);
+        return;
+      }
+      toast.success(res.message);
+    } finally {
+      setWorking(null);
+    }
+  };
+
   const inviteUrl = user ? `${location.origin}/i/${user.handle}` : location.origin;
   const inviteText = user ? `Add me on Stance, I'm @${user.handle}. I wanna know where u stand?` : 'I wanna know where u stand?';
   const shareInvite = () => shareLink({ url: inviteUrl, text: inviteText });
@@ -163,7 +209,7 @@ export function FriendsPage() {
         right={
           user && (
             <Link to="/me" aria-label="Ur account" className="shrink-0 rounded-full active:scale-95">
-              <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} size={44} />
+              <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} avatar={user.avatar} size={44} />
             </Link>
           )
         }
@@ -222,7 +268,13 @@ export function FriendsPage() {
                   return (
                     <li key={f.profile.id}>
                       <Link to={`/friends/${f.profile.handle}${suffix}`} className="lift flex min-h-[76px] items-center gap-3 rounded-[22px] bg-ink-2 px-3 py-3">
-                        <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} size={48} />
+                        <Avatar
+                          name={f.profile.displayName}
+                          handle={f.profile.handle}
+                          color={f.profile.monogramColor}
+                          avatar={f.profile.avatar}
+                          size={48}
+                        />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{f.profile.displayName}</span>
                           <span className="tnum block truncate text-sm text-dust">
@@ -332,6 +384,49 @@ export function FriendsPage() {
               </p>
             )}
           </form>
+
+          {friendSuggestions.length > 0 && (
+            <section aria-labelledby="mutuals-h" className="space-y-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 id="mutuals-h" className="poster text-2xl">People u may know</h2>
+                <span className="text-xs font-medium text-dust">Friends of ur friends</span>
+              </div>
+              <ul className="space-y-2">
+                {friendSuggestions.map((s) => {
+                  const mutualText =
+                    s.mutualNames.length > 0
+                      ? `${formatPlural(s.mutualCount, 'mutual')} (${s.mutualNames.join(', ')})`
+                      : formatPlural(s.mutualCount, 'mutual');
+                  const sharedText = s.sharedQuestionsCount > 0 ? ` · ${formatPlural(s.sharedQuestionsCount, 'shared pick')}` : '';
+                  const isBusy = working === s.profile.id;
+                  return (
+                    <li key={s.profile.id} className="flex min-h-[72px] items-center gap-3 rounded-[22px] bg-ink-2 p-3">
+                      <Avatar
+                        name={s.profile.displayName}
+                        handle={s.profile.handle}
+                        color={s.profile.monogramColor}
+                        avatar={s.profile.avatar}
+                        size={46}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold" dir="auto">{s.profile.displayName}</span>
+                        <span className="block truncate font-mono text-xs text-dust">@{s.profile.handle}</span>
+                        <span className="block truncate text-xs text-dust">{mutualText}{sharedText}</span>
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void addSuggested(s.profile.id, s.profile.handle)}
+                        className="btn btn-volt min-h-11 shrink-0 rounded-[14px] px-4 text-sm font-semibold disabled:opacity-50"
+                      >
+                        {isBusy ? 'Sending' : 'Add'}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           {user && (
             <div className="rounded-[24px] bg-ink-2 p-4">

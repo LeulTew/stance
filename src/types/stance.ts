@@ -54,6 +54,7 @@ export interface UserProfile {
   handle: string;
   displayName: string;
   monogramColor: string;
+  avatar?: string;
   createdAt: string;
 }
 
@@ -61,6 +62,13 @@ export interface FriendRecord {
   profile: UserProfile;
   status: 'accepted' | 'pending_incoming' | 'pending_outgoing';
   stances: Record<string, string>;
+}
+
+export interface FriendSuggestion {
+  profile: UserProfile;
+  mutualCount: number;
+  mutualNames: string[];
+  sharedQuestionsCount: number;
 }
 
 export type StanceChoice = string;
@@ -82,6 +90,7 @@ export interface VerdictComparison {
   targetName: string;
   targetHandle: string;
   targetColor: string;
+  targetAvatar?: string;
   matchPercent: number;
   verdictStamp: string;
   verdictNote: string;
@@ -104,6 +113,7 @@ export interface ChallengePayloadV1 {
   senderName: string;
   senderHandle: string;
   senderColor: string;
+  senderAvatar?: string;
   deckTitle: string;
   deckId: string;
   questionIds?: string[];

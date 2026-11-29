@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ConvexError } from 'convex/values';
 import { ConvexReactClient, useConvexAuth, useQuery } from 'convex/react';
 import { ConvexAuthProvider, useAuthActions } from '@convex-dev/auth/react';
 import { useSignInWithUsernamePassword, useSignUpWithUsernamePassword } from '@convex-dev/auth/methods/username-password/react';
 import { api } from '../../convex/_generated/api';
-import { createConvexRemote, watchCircle, withTimeout } from '../lib/convexRemote';
+import { createConvexRemote, toProfile, watchCircle, withTimeout } from '../lib/convexRemote';
 import { getRuntime, getSignedOutSuppressionKey } from '../lib/runtime';
 import type { Remote } from '../lib/sync';
+import type { FriendSuggestion } from '../types/stance';
 import { AppProvider } from './useAppStore';
 
 /** `timedOut`: no answer in time, but the server may still have done it. */
@@ -25,6 +27,7 @@ export interface AccountBridge {
         handle: string;
         displayName: string;
         color: string;
+        avatar?: string;
         createdAt: number;
         hasRecovery: boolean;
         hasPassword: boolean;
@@ -42,7 +45,8 @@ export interface AccountBridge {
   signUp: (handle: string, password: string) => Promise<AuthResult>;
   signIn: (handle: string, password: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
-  finishSignUp: (p: { displayName: string; color: string }) => Promise<void>;
+  finishSignUp: (p: { displayName: string; color: string; avatar?: string }) => Promise<void>;
+  updateProfile: (p: { displayName?: string; color?: string; avatar?: string | null }) => Promise<{ error: string | null }>;
   createRecoveryCode: () => Promise<string>;
   createShortLink: (payload: string) => Promise<string>;
   getShortLink: (code: string) => Promise<string | null>;
@@ -50,8 +54,9 @@ export interface AccountBridge {
   requestFriend: (handle: string) => Promise<string>;
   respondFriend: (peerId: string, accept: boolean) => Promise<string>;
   removeFriend: (peerId: string) => Promise<string>;
+  getFriendSuggestions: () => Promise<FriendSuggestion[]>;
   bootTelegram: (opts?: { force?: boolean }) => Promise<void>;
-  completeTelegramSignUp: (p: { handle: string; displayName: string; color: string }) => Promise<AuthResult>;
+  completeTelegramSignUp: (p: { handle: string; displayName: string; color: string; avatar?: string }) => Promise<AuthResult>;
   signInAndLinkTelegram: (p: { handle: string; password: string }) => Promise<AuthResult>;
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
@@ -283,7 +288,32 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
       },
       signOut,
       async finishSignUp(p) {
-        await withTimeout(client.mutation(api.users.finishSignUp, p));
+        await withTimeout(
+          client.mutation(api.users.finishSignUp, {
+            displayName: p.displayName,
+            color: p.color,
+            ...(p.avatar ? { avatar: p.avatar } : {}),
+          })
+        );
+      },
+      async updateProfile(p) {
+        if (!navigator.onLine) return { error: OFFLINE };
+        try {
+          await withTimeout(client.mutation(api.users.updateProfile, p));
+          return { error: null };
+        } catch (e) {
+          if (e instanceof ConvexError) {
+            const data = e.data as { code?: string; message?: string } | undefined;
+            if (data?.code === 'BAD_NAME') return { error: data.message || 'Type a display name.' };
+            if (data?.code === 'BAD_COLOR') return { error: data.message || 'Pick a valid color.' };
+            if (data?.code === 'BAD_AVATAR') return { error: data.message || 'Invalid sticker look.' };
+          }
+          const msg = e instanceof Error ? e.message : '';
+          if (msg.includes('BAD_NAME')) return { error: 'Type a display name.' };
+          if (msg.includes('BAD_COLOR')) return { error: 'Pick a valid color.' };
+          if (msg.includes('BAD_AVATAR')) return { error: 'Invalid sticker look.' };
+          return { error: navigator.onLine ? SLOW : OFFLINE };
+        }
       },
       createRecoveryCode: () => withTimeout(client.mutation(api.recovery.createCode, {})),
       createShortLink: (payload) => withTimeout(client.mutation(api.challenges.create, { payload }), 8000),
@@ -301,16 +331,31 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
       requestFriend: (handle) => withTimeout(client.mutation(api.friends.request, { handle })),
       respondFriend: (peerId, accept) => withTimeout(client.mutation(api.friends.respond, { peerId, accept })),
       removeFriend: (peerId) => withTimeout(client.mutation(api.friends.remove, { peerId })),
+      async getFriendSuggestions() {
+        const rows = await withTimeout(client.query(api.friends.suggestions, {}));
+        return rows.map((row) => ({
+          profile: toProfile(row.profile),
+          mutualCount: row.mutualCount,
+          mutualNames: row.mutualNames,
+          sharedQuestionsCount: row.sharedQuestionsCount,
+        }));
+      },
       bootTelegram,
       suppressTgAutoBoot,
       clearTgAutoBootSuppression,
-      async completeTelegramSignUp({ handle, displayName, color }) {
+      async completeTelegramSignUp({ handle, displayName, color, avatar }) {
         if (!navigator.onLine) return { error: OFFLINE };
         const linkToken = linkTokenRef.current;
         if (!linkToken) return { error: 'Reopen Stance from Telegram to finish.' };
         try {
           const r = await withTimeout(
-            client.mutation(api.telegram.completeNewAccount, { linkToken, handle, displayName, color })
+            client.mutation(api.telegram.completeNewAccount, {
+              linkToken,
+              handle,
+              displayName,
+              color,
+              ...(avatar ? { avatar } : {}),
+            })
           );
           if (r.ok) {
             writeSessionFlag(suppressedKey, false);
