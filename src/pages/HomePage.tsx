@@ -1,5 +1,5 @@
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
-import { motion, useReducedMotion } from 'motion/react';
+import { ArrowRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { CreatorLinks } from '../components/CreatorLinks';
@@ -44,7 +44,8 @@ function Fan({ srcs, size, spread = 10 }: { srcs: string[]; size: number; spread
 let heroPlayed = false;
 
 export function HomePage() {
-  const { user, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode } = useAppStore();
+  const { user, unseenRelease, dismissRelease, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode } =
+    useAppStore();
   const reduce = useReducedMotion();
   const shouldReveal = !reduce && !heroPlayed;
 
@@ -80,6 +81,59 @@ export function HomePage() {
           <span className="poster shrink-0 text-lg text-hot">Fix</span>
         </Link>
       )}
+
+      <AnimatePresence initial={false}>
+        {unseenRelease && (
+          <motion.section
+            key={unseenRelease.id}
+            aria-label={unseenRelease.title}
+            initial={false}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0, marginTop: 0 }}
+            transition={{ duration: reduce ? 0 : 0.16, ease: [0.23, 1, 0.32, 1] }}
+            className="mt-2 overflow-hidden"
+          >
+            <div className="relative rounded-[18px] border-[1.5px] border-volt/35 bg-raised px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="tnum shrink-0 rounded-full bg-volt px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
+                    {unseenRelease.badge}
+                  </span>
+                  <span className="text-[13px] font-bold text-bone">{unseenRelease.title}</span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Dismiss update"
+                  onClick={() => dismissRelease(unseenRelease.id)}
+                  className="-my-2 -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-dust hover:text-bone active:scale-95"
+                >
+                  <Icon icon={Cancel01Icon} size={16} />
+                </button>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <p className="min-w-0 text-[11px] leading-snug text-bone/75">{unseenRelease.body}</p>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {user && !user.avatar && (
+                    <Link
+                      to="/me#sticker"
+                      onClick={() => dismissRelease(unseenRelease.id)}
+                      className="inline-flex min-h-[32px] items-center rounded-full border border-line bg-ink px-2.5 py-1 text-[11px] font-semibold text-bone active:scale-95"
+                    >
+                      Sticker
+                    </Link>
+                  )}
+                  <Link
+                    to="/create/stack"
+                    onClick={() => dismissRelease(unseenRelease.id)}
+                    className="inline-flex min-h-[32px] items-center rounded-full bg-volt px-3 py-1 text-[11px] font-bold text-ink active:scale-95"
+                  >
+                    Build a stack
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       <h1
         aria-label="I wanna know where u stand?"

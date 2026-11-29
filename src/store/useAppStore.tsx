@@ -7,6 +7,7 @@ import { formatPlural, sanitizeHandle } from '../lib/format';
 import { migrateLegacyStorage } from '../lib/legacy';
 import { openLocalStore } from '../lib/localDb';
 import { getRuntime } from '../lib/runtime';
+import { CURRENT_RELEASE, isReleaseUnseen, readDismissedRelease, writeDismissedRelease, type AppRelease } from '../lib/releases';
 import { SyncEngine, type SyncStatus } from '../lib/sync';
 import { newStackId } from '../lib/validate';
 import type { CuratedPack, CustomStack, FriendRecord, FriendSuggestion, StanceQuestion, UserProfile } from '../types/stance';
@@ -33,6 +34,8 @@ interface AppContextValue {
   tgHint: TgHint | null;
   tgError: string | null;
   user: UserProfile | null;
+  unseenRelease: AppRelease | null;
+  dismissRelease: (releaseId: string) => void;
   theme: 'dark';
   toggleTheme: () => void;
   baseQuestions: StanceQuestion[];
@@ -288,6 +291,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
               displayName: live.displayName,
               monogramColor: live.color,
               ...(live.avatar ? { avatar: live.avatar } : {}),
+              ...(live.seenRelease ? { seenRelease: live.seenRelease } : {}),
               createdAt: new Date(live.createdAt).toISOString(),
             }
           : engineState.snapshot?.profile ?? null
@@ -730,6 +734,38 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
         ? 'loading'
         : 'signedOut';
 
+  const releaseOwnerKey = user?.id ?? 'guest';
+  const [dismissedReleaseId, setDismissedReleaseId] = useState<string | null>(() => readDismissedRelease('guest'));
+
+  useEffect(() => {
+    setDismissedReleaseId(readDismissedRelease(releaseOwnerKey));
+  }, [releaseOwnerKey]);
+
+  useEffect(() => {
+    if (live?.seenRelease) {
+      writeDismissedRelease(releaseOwnerKey, live.seenRelease);
+      setDismissedReleaseId(live.seenRelease);
+    }
+  }, [live?.seenRelease, releaseOwnerKey]);
+
+  const dismissRelease = useCallback(
+    (releaseId: string) => {
+      writeDismissedRelease(releaseOwnerKey, releaseId);
+      setDismissedReleaseId(releaseId);
+      const acc = accountRef.current;
+      if (acc && canMutateServer) {
+        void acc.markReleaseSeen(releaseId);
+      }
+    },
+    [canMutateServer, releaseOwnerKey]
+  );
+
+  const unseenRelease = useMemo(() => {
+    if (!booted || authState === 'loading') return null;
+    if (signedIn && account && !live && account.loading) return null;
+    return isReleaseUnseen(live?.seenRelease ?? user?.seenRelease, dismissedReleaseId) ? CURRENT_RELEASE : null;
+  }, [account, authState, booted, dismissedReleaseId, live, signedIn, user?.seenRelease]);
+
   const value: AppContextValue = {
     ready: booted,
     accountsEnabled: Boolean(account),
@@ -742,6 +778,8 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     tgHint: account?.tgHint ?? null,
     tgError: account?.tgError ?? null,
     user,
+    unseenRelease,
+    dismissRelease,
     theme: 'dark',
     toggleTheme,
     baseQuestions,

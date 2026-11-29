@@ -55,6 +55,7 @@ export interface UserProfile {
   displayName: string;
   monogramColor: string;
   avatar?: string;
+  seenRelease?: string;
   createdAt: string;
 }
 

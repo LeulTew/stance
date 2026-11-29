@@ -3,7 +3,7 @@ import { mutation, type MutationCtx } from './_generated/server';
 import { components } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { AUTH_SESSION_CONFIG } from './auth';
-import { AVATAR_SPEC, cleanText, COLOR, HANDLE, refuse, requireUser } from './rules';
+import { AVATAR_SPEC, cleanText, COLOR, CURRENT_RELEASE_ID, HANDLE, refuse, requireUser } from './rules';
 
 const INIT_DATA_MAX_AGE_SEC = 300;
 const INIT_DATA_MAX_FUTURE_SKEW_SEC = 60;
@@ -378,6 +378,7 @@ export const completeNewAccount = mutation({
       telegramId: tokenRow.telegramId,
       telegramLinkedAt: now,
       hasPassword: false,
+      seenRelease: CURRENT_RELEASE_ID,
     });
 
     const setRes = await ctx.runMutation(components.authUsername.public.setUsername, {

@@ -16,6 +16,8 @@ export const SIDE_IMAGE_MAX = 90_000;
 export const TOTAL_IMAGE_MAX = 300_000;
 export const COLOR = /^#[0-9A-Fa-f]{6}$/;
 export const AVATAR_SPEC = /^(thumbs|bottts|lorelei|pixel):[a-z0-9_-]{1,24}$/;
+export const RELEASE_ID = /^[a-z0-9_-]{3,40}$/;
+export const CURRENT_RELEASE_ID = 'stacks_v2_2026_11';
 export const CHOICE_MAX = 120;
 export const BATCH_MAX = 200;
 

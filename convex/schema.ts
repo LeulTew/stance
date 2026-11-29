@@ -28,6 +28,8 @@ export default defineSchema({
     lastSurface: v.optional(v.union(v.literal('web'), v.literal('pwa'), v.literal('tma'))),
     /** Timestamp when the last scheduled Telegram stats digest was sent. */
     lastDigestSentAt: v.optional(v.number()),
+    /** Latest in-app release banner id acknowledged or skipped at sign-up by this user. */
+    seenRelease: v.optional(v.string()),
   })
     .index('by_handle', ['handle'])
     .index('by_telegramId', ['telegramId']),

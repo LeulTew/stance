@@ -28,6 +28,7 @@ export interface AccountBridge {
         displayName: string;
         color: string;
         avatar?: string;
+        seenRelease?: string;
         createdAt: number;
         hasRecovery: boolean;
         hasPassword: boolean;
@@ -47,6 +48,7 @@ export interface AccountBridge {
   signOut: () => Promise<void>;
   finishSignUp: (p: { displayName: string; color: string; avatar?: string }) => Promise<void>;
   updateProfile: (p: { displayName?: string; color?: string; avatar?: string | null }) => Promise<{ error: string | null }>;
+  markReleaseSeen: (releaseId: string) => Promise<void>;
   createRecoveryCode: () => Promise<string>;
   createShortLink: (payload: string) => Promise<string>;
   getShortLink: (code: string) => Promise<string | null>;
@@ -313,6 +315,14 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
           if (msg.includes('BAD_COLOR')) return { error: 'Pick a valid color.' };
           if (msg.includes('BAD_AVATAR')) return { error: 'Invalid sticker look.' };
           return { error: navigator.onLine ? SLOW : OFFLINE };
+        }
+      },
+      async markReleaseSeen(releaseId) {
+        if (!navigator.onLine) return;
+        try {
+          await withTimeout(client.mutation(api.users.markReleaseSeen, { releaseId }));
+        } catch {
+          // Local storage dismissal still prevents repeat banners on this device.
         }
       },
       createRecoveryCode: () => withTimeout(client.mutation(api.recovery.createCode, {})),

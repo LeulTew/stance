@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 import { internalMutation, mutation, query } from './_generated/server';
 import { components } from './_generated/api';
 import { getAuthUserId } from '@convex-dev/auth/server';
-import { AVATAR_SPEC, cleanText, COLOR, HANDLE, refuse, requireUser } from './rules';
+import { AVATAR_SPEC, cleanText, COLOR, CURRENT_RELEASE_ID, HANDLE, refuse, RELEASE_ID, requireUser } from './rules';
 
 /** Called by Convex Auth when an account is created. The handle is filled in by finishSignUp. */
 export const createUser = internalMutation({
@@ -19,6 +19,7 @@ export type Me = {
   displayName: string;
   color: string;
   avatar?: string;
+  seenRelease?: string;
   createdAt: number;
   hasRecovery: boolean;
   hasPassword: boolean;
@@ -40,6 +41,7 @@ export const me = query({
       displayName: u.displayName,
       color: u.color,
       avatar: u.avatar ?? undefined,
+      seenRelease: u.seenRelease ?? undefined,
       createdAt: u.createdAt,
       hasRecovery: Boolean(u.recoveryHash),
       hasPassword: u.hasPassword ?? true,
@@ -54,6 +56,20 @@ export const setDigestPreference = mutation({
   handler: async (ctx, { optOut }) => {
     const user = await requireUser(ctx);
     await ctx.db.patch(user._id, { botDigestOptOut: optOut });
+    return null;
+  },
+});
+
+/** Marks an in-app release banner as dismissed/read so it stays closed across Web, PWA, and TMA. */
+export const markReleaseSeen = mutation({
+  args: { releaseId: v.string() },
+  handler: async (ctx, { releaseId }) => {
+    const user = await requireUser(ctx);
+    const trimmed = releaseId.trim();
+    if (!RELEASE_ID.test(trimmed)) refuse('BAD_RELEASE', 'Invalid release id.');
+    if (user.seenRelease !== trimmed) {
+      await ctx.db.patch(user._id, { seenRelease: trimmed });
+    }
     return null;
   },
 });
@@ -73,6 +89,7 @@ export const finishSignUp = mutation({
       handle: username,
       displayName: name,
       color: COLOR.test(color) ? color : user.color,
+      seenRelease: CURRENT_RELEASE_ID,
       ...(avatar && AVATAR_SPEC.test(avatar) ? { avatar } : {}),
     });
     return null;

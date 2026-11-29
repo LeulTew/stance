@@ -856,5 +856,22 @@ describe('telegram bot announcements and friend notifications', () => {
       inline_keyboard: [[{ text: 'Compare picks', web_app: { url: 'https://where-u-stand.vercel.app/friends/abel' } }]],
     });
   });
+
+  it('auto-marks current release on new signup and lets existing users dismiss via markReleaseSeen', async () => {
+    const t = backend();
+    const fresh = await account(t, 'fresh_u', 'Fresh');
+    const meFresh = await fresh.as.query(api.users.me, {});
+    expect(meFresh?.seenRelease).toBe('stacks_v2_2026_11');
+
+    // Simulate a legacy existing user before seenRelease existed.
+    await t.run(async (ctx) => {
+      await ctx.db.patch(fresh.id as Id<'users'>, { seenRelease: undefined });
+    });
+    expect((await fresh.as.query(api.users.me, {}))?.seenRelease).toBeUndefined();
+
+    await expect(fresh.as.mutation(api.users.markReleaseSeen, { releaseId: 'bad id!' })).rejects.toThrow(/BAD_RELEASE/);
+    await fresh.as.mutation(api.users.markReleaseSeen, { releaseId: 'stacks_v2_2026_11' });
+    expect((await fresh.as.query(api.users.me, {}))?.seenRelease).toBe('stacks_v2_2026_11');
+  });
 });
 
