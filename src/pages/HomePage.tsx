@@ -2,7 +2,7 @@ import { HERO_END_MS, HeroTitleText, nextHeroEffect } from '../components/HeroTi
 import { GuessedAlert } from '../components/GuessedAlert';
 import { ArrowRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CreatorLinks } from '../components/CreatorLinks';
 import { Avatar, Icon, Sticker } from '../components/kit';
@@ -57,11 +57,24 @@ export function HomePage() {
   // top bar so the decks get the screen. Reduced motion skips straight to the small title.
   const [heroDone, setHeroDone] = useState(Boolean(reduce));
   const [heroFx] = useState(nextHeroEffect);
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (reduce) return;
     const t = window.setTimeout(() => setHeroDone(true), HERO_END_MS[heroFx] + HERO_HOLD_AFTER_MS);
     return () => window.clearTimeout(t);
   }, [reduce, heroFx]);
+
+  useEffect(() => {
+    if (heroDone) return;
+    const scroller = rootRef.current?.closest('.stance-viewport');
+    const onScroll = () => {
+      const y = scroller ? scroller.scrollTop : window.scrollY;
+      if (y > 6) setHeroDone(true);
+    };
+    const target: EventTarget = scroller ?? window;
+    target.addEventListener('scroll', onScroll, { passive: true });
+    return () => target.removeEventListener('scroll', onScroll);
+  }, [heroDone]);
 
   const FLAGSHIP_SIDE_IDS = new Set(['closest-friends', 'fandom-anime', '2am-chaos']);
   const deck = (id: string) => getDeckQuestions(id).questions;
@@ -74,7 +87,7 @@ export function HomePage() {
   const spotlightTone = ['#C6A7FF', '#FF5A47', '#5CA8FF', '#F58CFF', '#FF9A2E'];
 
   return (
-    <div>
+    <div ref={rootRef}>
       <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-[var(--bg)] px-4 pb-2 pt-[var(--safe-top)]">
         {/* The hero title shrinks into this small one, so the line stays on screen. */}
         <span className="relative h-7 min-w-0 flex-1">
