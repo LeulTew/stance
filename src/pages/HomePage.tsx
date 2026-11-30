@@ -1,3 +1,4 @@
+import { HERO_END_MS, HeroTitleText, nextHeroEffect } from '../components/HeroTitle';
 import { GuessedAlert } from '../components/GuessedAlert';
 import { ArrowRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -42,47 +43,8 @@ function Fan({ srcs, size, spread = 10 }: { srcs: string[]; size: number; spread
   );
 }
 
-const HERO_LINES = ['I wanna know', 'where u stand?'];
-const LETTER_STAGGER = 0.028;
-const HERO_CHARS = HERO_LINES.join('').length;
-/** Letters finish at ~0.95s; hold so it can be read, then shrink. */
-const HERO_HOLD_MS = Math.round((HERO_CHARS * LETTER_STAGGER + 0.42) * 1000) + 650;
-
-/**
- * Stretch-rise heading from the text-motion-reactbits skill (after React Bits' SplitText):
- * each letter rises out of a mask with a short blur. Visual copy is aria-hidden; the h1 label
- * carries the real text.
- */
-function HeroLetters() {
-  let n = 0;
-  return (
-    <>
-      {HERO_LINES.map((line) => (
-        <span key={line} className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
-          {line.split(' ').map((word, w) => (
-            // Words stay whole; only the letters inside them animate.
-            <span key={w} className="inline-block whitespace-nowrap">
-              {[...word].map((ch, i) => {
-                const delay = n++ * LETTER_STAGGER;
-                return (
-                  <motion.span
-                    key={i}
-                    className={`inline-block ${word === 'u' ? 'text-volt' : ''}`}
-                    initial={{ transform: 'translateY(105%) skewY(8deg)', opacity: 0, filter: 'blur(6px)' }}
-                    animate={{ transform: 'translateY(0%) skewY(0deg)', opacity: 1, filter: 'blur(0px)' }}
-                    transition={{ duration: 0.42, delay, ease: [0.23, 1, 0.32, 1] }}
-                  >
-                    {ch}
-                  </motion.span>
-                );
-              })}
-            </span>
-          )).flatMap((el, w) => (w ? [' ', el] : [el]))}
-        </span>
-      ))}
-    </>
-  );
-}
+/** Pause after the title finishes so it can be read, then it shrinks into the top bar. */
+const HERO_HOLD_AFTER_MS = 450;
 
 export function HomePage() {
   const { user, unseenRelease, dismissRelease, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode, friends } =
@@ -91,14 +53,15 @@ export function HomePage() {
     .filter((f) => f.status === 'accepted' && Object.keys(f.stances).length >= 3)
     .sort((a, b) => Object.keys(b.stances).length - Object.keys(a.stances).length);
   const reduce = useReducedMotion();
-  // Every visit: the title types itself in letter by letter, holds a beat, then shrinks into the
+  // Every visit: the title plays one of three React Bits effects (rotating), holds a beat, then shrinks into the
   // top bar so the decks get the screen. Reduced motion skips straight to the small title.
   const [heroDone, setHeroDone] = useState(Boolean(reduce));
+  const [heroFx] = useState(nextHeroEffect);
   useEffect(() => {
     if (reduce) return;
-    const t = window.setTimeout(() => setHeroDone(true), HERO_HOLD_MS);
+    const t = window.setTimeout(() => setHeroDone(true), HERO_END_MS[heroFx] + HERO_HOLD_AFTER_MS);
     return () => window.clearTimeout(t);
-  }, [reduce]);
+  }, [reduce, heroFx]);
 
   const FLAGSHIP_SIDE_IDS = new Set(['closest-friends', 'fandom-anime', '2am-chaos']);
   const deck = (id: string) => getDeckQuestions(id).questions;
@@ -207,7 +170,7 @@ export function HomePage() {
       <motion.div
         initial={false}
         animate={{ height: heroDone ? 0 : 'auto' }}
-        transition={{ duration: reduce ? 0 : 0.4, ease: [0.77, 0, 0.175, 1] }}
+        transition={{ duration: reduce ? 0 : 0.32, ease: [0.77, 0, 0.175, 1] }}
         className="overflow-hidden"
       >
         <motion.h1
@@ -218,10 +181,10 @@ export function HomePage() {
               ? { transform: 'translateY(-48px) scale(0.24)', opacity: 0 }
               : { transform: 'translateY(0px) scale(1)', opacity: 1 }
           }
-          transition={{ duration: reduce ? 0 : 0.4, ease: [0.77, 0, 0.175, 1] }}
+          transition={{ duration: reduce ? 0 : 0.32, ease: [0.77, 0, 0.175, 1] }}
           className="poster origin-top-left pb-6 pt-3 text-[clamp(60px,18vw,104px)]"
         >
-          {!reduce && <HeroLetters />}
+          {!reduce && <HeroTitleText effect={heroFx} />}
         </motion.h1>
       </motion.div>
 
