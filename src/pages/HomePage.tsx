@@ -1,6 +1,6 @@
 import { ArrowRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { useEffect } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CreatorLinks } from '../components/CreatorLinks';
 import { Avatar, Icon, Sticker } from '../components/kit';
@@ -41,7 +41,47 @@ function Fan({ srcs, size, spread = 10 }: { srcs: string[]; size: number; spread
   );
 }
 
-let heroPlayed = false;
+const HERO_LINES = ['I wanna know', 'where u stand?'];
+const LETTER_STAGGER = 0.028;
+const HERO_CHARS = HERO_LINES.join('').length;
+/** Letters finish at ~0.95s; hold so it can be read, then shrink. */
+const HERO_HOLD_MS = Math.round((HERO_CHARS * LETTER_STAGGER + 0.42) * 1000) + 650;
+
+/**
+ * Stretch-rise heading from the text-motion-reactbits skill (after React Bits' SplitText):
+ * each letter rises out of a mask with a short blur. Visual copy is aria-hidden; the h1 label
+ * carries the real text.
+ */
+function HeroLetters() {
+  let n = 0;
+  return (
+    <>
+      {HERO_LINES.map((line) => (
+        <span key={line} className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
+          {line.split(' ').map((word, w) => (
+            // Words stay whole; only the letters inside them animate.
+            <span key={w} className="inline-block whitespace-nowrap">
+              {[...word].map((ch, i) => {
+                const delay = n++ * LETTER_STAGGER;
+                return (
+                  <motion.span
+                    key={i}
+                    className={`inline-block ${word === 'u' ? 'text-volt' : ''}`}
+                    initial={{ transform: 'translateY(105%) skewY(8deg)', opacity: 0, filter: 'blur(6px)' }}
+                    animate={{ transform: 'translateY(0%) skewY(0deg)', opacity: 1, filter: 'blur(0px)' }}
+                    transition={{ duration: 0.42, delay, ease: [0.23, 1, 0.32, 1] }}
+                  >
+                    {ch}
+                  </motion.span>
+                );
+              })}
+            </span>
+          )).flatMap((el, w) => (w ? [' ', el] : [el]))}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export function HomePage() {
   const { user, unseenRelease, dismissRelease, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode, friends } =
@@ -50,30 +90,14 @@ export function HomePage() {
     .filter((f) => f.status === 'accepted' && Object.keys(f.stances).length >= 3)
     .sort((a, b) => Object.keys(b.stances).length - Object.keys(a.stances).length);
   const reduce = useReducedMotion();
-  // Scroll-linked hand-off: the big title shrinks toward the top-left and the sticky bar picks it up.
-  const scrollY = useMotionValue(0);
+  // Every visit: the title types itself in letter by letter, holds a beat, then shrinks into the
+  // top bar so the decks get the screen. Reduced motion skips straight to the small title.
+  const [heroDone, setHeroDone] = useState(Boolean(reduce));
   useEffect(() => {
-    const el = document.querySelector<HTMLElement>('.stance-viewport');
-    const read = () => scrollY.set(el ? el.scrollTop : window.scrollY);
-    const target: HTMLElement | Window = el ?? window;
-    read();
-    target.addEventListener('scroll', read, { passive: true });
-    return () => target.removeEventListener('scroll', read);
-  }, [scrollY]);
-  const heroOpacity = useTransform(scrollY, [0, 150], [1, 0]);
-  const heroTransform = useTransform(scrollY, (y) => {
-    if (reduce) return 'none';
-    const t = Math.min(1, Math.max(0, y / 150));
-    return `translateY(${t * 40}px) scale(${1 - t * 0.55})`;
-  });
-  const miniOpacity = useTransform(scrollY, [110, 170], [0, 1]);
-  const brandOpacity = useTransform(scrollY, [90, 140], [1, 0]);
-  const miniTransform = useTransform(scrollY, (y) => (reduce ? 'none' : `translateY(${Math.max(0, 1 - (y - 110) / 60) * 8}px)`));
-  const shouldReveal = !reduce && !heroPlayed;
-
-  useEffect(() => {
-    heroPlayed = true;
-  }, []);
+    if (reduce) return;
+    const t = window.setTimeout(() => setHeroDone(true), HERO_HOLD_MS);
+    return () => window.clearTimeout(t);
+  }, [reduce]);
 
   const FLAGSHIP_SIDE_IDS = new Set(['closest-friends', 'fandom-anime', '2am-chaos']);
   const deck = (id: string) => getDeckQuestions(id).questions;
@@ -88,15 +112,22 @@ export function HomePage() {
   return (
     <div>
       <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-[var(--bg)] px-4 pb-2 pt-[var(--safe-top)]">
-        {/* The hero title hands off to this small one as it scrolls away, so the line is never lost. */}
+        {/* The hero title shrinks into this small one, so the line stays on screen. */}
         <span className="relative h-7 min-w-0 flex-1">
-          <motion.span style={{ opacity: brandOpacity }} className="poster absolute inset-y-0 left-0 flex items-center text-lg text-dust">
+          <motion.span
+            initial={false}
+            animate={{ opacity: heroDone ? 0 : 1 }}
+            transition={{ duration: 0.15 }}
+            className="poster absolute inset-y-0 left-0 flex items-center text-lg text-dust"
+          >
             Stance
           </motion.span>
           <motion.span
-            style={{ opacity: miniOpacity, transform: miniTransform }}
+            initial={false}
+            animate={heroDone ? { opacity: 1, transform: 'translateY(0px) scale(1)' } : { opacity: 0, transform: 'translateY(14px) scale(1.25)' }}
+            transition={{ duration: 0.32, delay: heroDone && !reduce ? 0.12 : 0, ease: [0.23, 1, 0.32, 1] }}
             aria-hidden="true"
-            className="poster absolute inset-y-0 left-0 flex items-center whitespace-nowrap text-[22px]"
+            className="poster absolute inset-y-0 left-0 flex origin-left items-center whitespace-nowrap text-[22px]"
           >
             Where <span className="px-[0.2em] text-volt">u</span> stand?
           </motion.span>
@@ -172,32 +203,26 @@ export function HomePage() {
         )}
       </AnimatePresence>
 
-      <motion.h1
-        aria-label="I wanna know where u stand?"
-        style={{ opacity: heroOpacity, transform: heroTransform }}
-        className="poster origin-top-left pb-6 pt-3 text-[clamp(60px,18vw,104px)]"
+      <motion.div
+        initial={false}
+        animate={{ height: heroDone ? 0 : 'auto' }}
+        transition={{ duration: reduce ? 0 : 0.4, ease: [0.77, 0, 0.175, 1] }}
+        className="overflow-hidden"
       >
-        <span className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
-          <motion.span
-            className="block"
-            initial={shouldReveal ? { y: '105%', opacity: 0.2 } : false}
-            animate={{ y: '0%', opacity: 1 }}
-            transition={{ duration: 0.34, ease: [0.23, 1, 0.32, 1] }}
-          >
-            I wanna know
-          </motion.span>
-        </span>{' '}
-        <span className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
-          <motion.span
-            className="block"
-            initial={shouldReveal ? { y: '105%', opacity: 0.2 } : false}
-            animate={{ y: '0%', opacity: 1 }}
-            transition={{ duration: 0.34, delay: 0.055, ease: [0.23, 1, 0.32, 1] }}
-          >
-            where <span className="text-volt">u</span> stand?
-          </motion.span>
-        </span>
-      </motion.h1>
+        <motion.h1
+          aria-label="I wanna know where u stand?"
+          initial={false}
+          animate={
+            heroDone
+              ? { transform: 'translateY(-48px) scale(0.24)', opacity: 0 }
+              : { transform: 'translateY(0px) scale(1)', opacity: 1 }
+          }
+          transition={{ duration: reduce ? 0 : 0.4, ease: [0.77, 0, 0.175, 1] }}
+          className="poster origin-top-left pb-6 pt-3 text-[clamp(60px,18vw,104px)]"
+        >
+          {!reduce && <HeroLetters />}
+        </motion.h1>
+      </motion.div>
 
       <Link
         to="/play/quick-15"
