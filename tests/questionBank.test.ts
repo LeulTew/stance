@@ -36,16 +36,26 @@ describe('expanded question bank & curated packs', () => {
     expect(CATEGORY_TOTALS).toEqual(counts);
   });
 
-  it('includes Ethio & Habesha topics, mixed Amharic prompts, Spidey, and expanded Tech', () => {
+  it('includes Ethio & Habesha topics cleanly in Amharic, Spidey, and expanded Tech', () => {
     const ethio = questions.filter((q) => q.category === 'Ethio & Habesha');
     const tech = questions.filter((q) => q.category === 'Tech & Gaming');
     const spidey = questions.filter((q) => /spidey|spider|peter parker|gwen stacy|symbiote|web shooters/i.test(q.question));
     const amharic = questions.filter((q) => /[\u1200-\u137F]/.test(q.question) || q.options.some((o) => /[\u1200-\u137F]/.test(o)));
 
-    expect(ethio.length).toBeGreaterThanOrEqual(18);
+    expect(ethio.length).toBeGreaterThanOrEqual(28);
     expect(tech.length).toBeGreaterThanOrEqual(20);
     expect(spidey.length).toBeGreaterThanOrEqual(7);
-    expect(amharic.length).toBeGreaterThanOrEqual(10);
+    expect(amharic.length).toBe(ethio.length);
+    for (const q of ethio) {
+      expect(q.question, `${q.id} question should contain Amharic`).toMatch(/[\u1200-\u137F]/);
+      for (const opt of q.options) {
+        expect(opt, `${q.id} option "${opt}" should contain Amharic`).toMatch(/[\u1200-\u137F]/);
+      }
+    }
+
+    const byId = new Map(questions.map((q) => [q.id, q]));
+    expect(optionArt(byId.get('Q144')!)[0]).toBe('/assets/items/doro-wat.png');
+    expect(optionArt(byId.get('Q151')!)).toEqual(['/assets/items/white-teff-injera.png', '/assets/items/pure-teff-injera.png']);
   });
 
   it('resolves existing sticker artwork files on disk for every new option (Q107-Q142)', () => {

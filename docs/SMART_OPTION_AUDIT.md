@@ -128,31 +128,31 @@
 | Q124 | Movies & Fandoms | Chill | Web swinging / Iron Man suit | false | false | Single superpower commute fantasy |
 | Q125 | Ethio & Habesha | War Zone | በስኳር / ያለ ስኳር | false | true | Strong coffee camp split or neither for salt/non-coffee drinkers |
 | Q126 | Ethio & Habesha | War Zone | ሽሮ / በያይነቱ | true | false | Easy to love both everyday injera staples |
-| Q127 | Ethio & Habesha | War Zone | Egg stays / Pass the egg | false | false | Table rule binary around the boiled egg |
+| Q127 | Ethio & Habesha | War Zone | ምርጡ ክፍል ነው / ይለፍብኝ | false | false | Table rule binary around the boiled egg |
 | Q128 | Ethio & Habesha | Debate | ሸክላ ጥብስ / ክትፎ | true | false | Classic meat feast where both are ordered for the table |
 | Q129 | Ethio & Habesha | War Zone | ሚጥሚጣ / በርበሬ | true | false | Ethiopian pantry runs on both spices |
 | Q130 | Ethio & Habesha | War Zone | ቴዲ አፍሮ / ጥላሁን ገሠሠ | true | false | Generational icons spanning both eras |
-| Q131 | Ethio & Habesha | Debate | Aster Aweke / Gossaye | true | true | Can queue both or listen to another Ethio legend |
+| Q131 | Ethio & Habesha | Debate | አስቴር አወቀ / ጎሳዬ ተስፋዬ | true | true | Can queue both or listen to another Ethio legend |
 | Q132 | Ethio & Habesha | Chill | ጠጅ / ጠላ | true | true | Can enjoy both at holidays or stay alcohol-free |
 | Q133 | Ethio & Habesha | War Zone | ጨጨብሳ / ፍርፍር | true | false | Weekend morning staple war where people split half n half |
 | Q134 | Ethio & Habesha | Debate | እስክስታ / ቁጭ ማለት | false | false | Dance floor energy vs spectator binary |
 | Q135 | Ethio & Habesha | War Zone | አዲስ አበባ / ሐዋሳ | true | true | Love both cities or pick another town like Bahir Dar / Gondar |
 | Q136 | Ethio & Habesha | Chill | ቡና / ሻይ | true | false | Morning buna + evening shay is daily routine |
-| Q137 | Ethio & Habesha | Debate | Enqutatash / Meskel | true | false | September seasons belong together |
-| Q138 | Ethio & Habesha | Debate | Ride app / Street taxi | true | false | Depends on budget and Addis traffic mood |
+| Q137 | Ethio & Habesha | Debate | እንቁጣጣሽ / መስቀል | true | false | September seasons belong together |
+| Q138 | Ethio & Habesha | Debate | ራይድ / ታክሲ | true | false | Depends on budget and Addis traffic mood |
 | Q139 | Ethio & Habesha | War Zone | ገና / ጥምቀት | true | false | Twin January celebrations loved together |
 | Q140 | Ethio & Habesha | Chill | ምርጥ ነው / በፍጹም | false | false | Either defend coffee-tea spris or reject it |
 | Q141 | Ethio & Habesha | War Zone | አቦል / በረካ | true | false | First-round strength vs lingering ceremony vibes |
 | Q142 | Ethio & Habesha | Debate | የኢትዮጵያ ሰዓት / የፈረንጅ ሰዓት | false | false | Everyone in the group chat defaults to one time system |
-| Q143 | Ethio & Habesha | War Zone | Jebena abol / Macchiato | true | true | plenty of people drink both in one day or skip coffee for spiced tea |
+| Q143 | Ethio & Habesha | War Zone | የጀበና አቦል / ማኪያቶ | true | true | plenty of people drink both in one day or skip coffee for spiced tea |
 | Q144 | Ethio & Habesha | War Zone | ዶሮ ወጥ / ጥሬ ቁርጥ | true | true | Holiday tables often serve both, or guests stick to fasting plates |
 | Q145 | Ethio & Habesha | Debate | ጥሬ / ለብ ለብ / በጣም የበሰለ | false | true | u pick one doneness level, though vegetarians and non-kitfo eaters exist |
 | Q146 | Ethio & Habesha | Chill | በማር / ያለ ማር | false | false | Sweet drizzled chechebsa vs savory spiced purists cannot agree |
-| Q147 | Ethio & Habesha | War Zone | 70s Ethio-jazz / Teddy era / New wave Addis | false | false | generational aux cord battle that demands picking one lane |
-| Q148 | Ethio & Habesha | Debate | Hot buna / Spiced shay / Cold soda | true | true | Everyone reaches for coffee, spiced tea, or cold fizz right after tibs |
+| Q147 | Ethio & Habesha | War Zone | የ70ዎቹ ኢትዮ-ጃዝ / የቴዲ አፍሮ ዘመን / አዲሱ ዘመናዊ | false | false | generational aux cord battle that demands picking one lane |
+| Q148 | Ethio & Habesha | Debate | ትኩስ ቡና / የተቀመመ ሻይ / ቀዝቃዛ ለስላሳ | true | true | Everyone reaches for coffee, spiced tea, or cold fizz right after tibs |
 | Q149 | Ethio & Habesha | Chill | ላዳ ታክሲ / ሚኒባስ | false | false | direct head-to-head nostalgia pick between two iconic addis rides |
 | Q150 | Ethio & Habesha | Debate | ንጥር ቅቤ / ቃሪያ | true | false | spiced butter and kariya together is a staple combo |
-| Q151 | Ethio & Habesha | War Zone | White teff / Red teff | false | false | White-teff softness vs red-teff earthy flavor rivalry |
+| Q151 | Ethio & Habesha | War Zone | ነጭ ጤፍ / ቀይ ጤፍ | false | false | White-teff softness vs red-teff earthy flavor rivalry |
 | Q152 | Ethio & Habesha | Chill | ቆሎ / ዳቦ ቆሎ / እንቁላል ፍርፍር | true | false | snacking on kolo while waiting for egg firfir is standard behavior |
 | Q153 | Tech & Gaming | War Zone | Read the logs / Paste to AI | true | false | Most engineers scan the error line once then bounce to AI |
 | Q154 | Tech & Gaming | War Zone | Vim / Neovim / VS Code / Cursor | false | true | u reach for one muscle-memory editor, though jetbrains and nano users exist |

@@ -2164,7 +2164,7 @@
   },
   {
     "id": "Q127",
-    "question": "doro wat boiled egg: best part or pass it on?",
+    "question": "የዶሮ ወጥ እንቁላል: ምርጡ ነው ወይስ ይለፍ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2172,8 +2172,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Egg stays",
-      "Pass the egg"
+      "ምርጡ ክፍል ነው",
+      "ይለፍብኝ"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -2232,7 +2232,7 @@
   },
   {
     "id": "Q131",
-    "question": "aster aweke or gossaye tesfaye for a night drive?",
+    "question": "ለምሽት ጉዞ: አስቴር አወቀ ወይስ ጎሳዬ ተስፋዬ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2240,8 +2240,8 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Aster Aweke",
-      "Gossaye"
+      "አስቴር አወቀ",
+      "ጎሳዬ ተስፋዬ"
     ],
     "allowBoth": true,
     "allowNeither": true,
@@ -2335,7 +2335,7 @@
   },
   {
     "id": "Q137",
-    "question": "enqutatash or meskel bonfire?",
+    "question": "የቱ ይበልጥ ያምራል: እንቁጣጣሽ ወይስ መስቀል?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2343,8 +2343,8 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Enqutatash",
-      "Meskel"
+      "እንቁጣጣሽ",
+      "መስቀል"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2352,7 +2352,7 @@
   },
   {
     "id": "Q138",
-    "question": "ride app or street taxi in addis?",
+    "question": "አዲስ አበባ ላይ: ራይድ ወይስ ታክሲ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2360,8 +2360,8 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Ride app",
-      "Street taxi"
+      "ራይድ",
+      "ታክሲ"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2437,7 +2437,7 @@
   },
   {
     "id": "Q143",
-    "question": "first morning cup: jebena abol or glass macchiato?",
+    "question": "የጠዋት የመጀመሪያ: የጀበና አቦል ወይስ ማኪያቶ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2445,8 +2445,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Jebena abol",
-      "Macchiato"
+      "የጀበና አቦል",
+      "ማኪያቶ"
     ],
     "allowBoth": true,
     "allowNeither": true,
@@ -2506,7 +2506,7 @@
   },
   {
     "id": "Q147",
-    "question": "greatest ethiopian music era for a family hangout?",
+    "question": "ከቤተሰብ ጋር የቱ የሙዚቃ ዘመን?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2514,9 +2514,9 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "70s Ethio-jazz",
-      "Teddy era",
-      "New wave Addis"
+      "የ70ዎቹ ኢትዮ-ጃዝ",
+      "የቴዲ አፍሮ ዘመን",
+      "አዲሱ ዘመናዊ"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -2524,7 +2524,7 @@
   },
   {
     "id": "Q148",
-    "question": "after a heavy meat feast: buna, spiced shay or cold soda?",
+    "question": "ከከባድ ስጋ ግብዣ በኋላ የቱ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Closest Friends",
     "audienceTags": [
@@ -2533,9 +2533,9 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Hot buna",
-      "Spiced shay",
-      "Cold soda"
+      "ትኩስ ቡና",
+      "የተቀመመ ሻይ",
+      "ቀዝቃዛ ለስላሳ"
     ],
     "allowBoth": true,
     "allowNeither": true,
@@ -2577,7 +2577,7 @@
   },
   {
     "id": "Q151",
-    "question": "best injera to tear into: white teff or red teff?",
+    "question": "ምርጡ እንጀራ የቱ ነው: ነጭ ጤፍ ወይስ ቀይ ጤፍ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2585,8 +2585,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "White teff",
-      "Red teff"
+      "ነጭ ጤፍ",
+      "ቀይ ጤፍ"
     ],
     "allowBoth": false,
     "allowNeither": false,

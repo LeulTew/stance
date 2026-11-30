@@ -39,7 +39,13 @@ export function Sticker({
       draggable={false}
       onError={() => setBroken(true)}
       className={`sticker object-contain ${className}`}
-      style={{ width: fluid ? '100%' : size, height: fluid ? '100%' : size, maxHeight: fluid ? size : undefined, transform: tilt ? `rotate(${tilt}deg)` : undefined }}
+      style={{
+        width: fluid ? '100%' : size,
+        height: fluid ? '100%' : size,
+        maxWidth: fluid ? '100%' : undefined,
+        maxHeight: fluid ? '100%' : undefined,
+        transform: tilt ? `rotate(${tilt}deg)` : undefined,
+      }}
     />
   );
 }

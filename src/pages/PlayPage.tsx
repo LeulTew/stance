@@ -557,14 +557,15 @@ function OptionTile({
       }`}
       style={{ background: side.bg, color: side.fg }}
     >
-      <span className="grid min-h-0 w-full flex-1 place-items-center py-2">
+      <span className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden p-2">
         {art ? (
           <ArtThumb
             src={art}
-            size={300}
+            size={156}
             tilt={tilt}
             eager
             fluid
+            className="min-h-0 max-h-full max-w-full"
             photoClassName="aspect-square max-h-full w-[min(78%,168px)] max-w-full rounded-[22px]"
           />
         ) : (

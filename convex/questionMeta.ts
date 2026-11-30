@@ -506,7 +506,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q127": {
     "category": "Ethio & Habesha",
-    "question": "doro wat boiled egg: best part or pass it on?"
+    "question": "የዶሮ ወጥ እንቁላል: ምርጡ ነው ወይስ ይለፍ?"
   },
   "Q128": {
     "category": "Ethio & Habesha",
@@ -522,7 +522,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q131": {
     "category": "Ethio & Habesha",
-    "question": "aster aweke or gossaye tesfaye for a night drive?"
+    "question": "ለምሽት ጉዞ: አስቴር አወቀ ወይስ ጎሳዬ ተስፋዬ?"
   },
   "Q132": {
     "category": "Ethio & Habesha",
@@ -546,11 +546,11 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q137": {
     "category": "Ethio & Habesha",
-    "question": "enqutatash or meskel bonfire?"
+    "question": "የቱ ይበልጥ ያምራል: እንቁጣጣሽ ወይስ መስቀል?"
   },
   "Q138": {
     "category": "Ethio & Habesha",
-    "question": "ride app or street taxi in addis?"
+    "question": "አዲስ አበባ ላይ: ራይድ ወይስ ታክሲ?"
   },
   "Q139": {
     "category": "Ethio & Habesha",
@@ -570,7 +570,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q143": {
     "category": "Ethio & Habesha",
-    "question": "first morning cup: jebena abol or glass macchiato?"
+    "question": "የጠዋት የመጀመሪያ: የጀበና አቦል ወይስ ማኪያቶ?"
   },
   "Q144": {
     "category": "Ethio & Habesha",
@@ -586,11 +586,11 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q147": {
     "category": "Ethio & Habesha",
-    "question": "greatest ethiopian music era for a family hangout?"
+    "question": "ከቤተሰብ ጋር የቱ የሙዚቃ ዘመን?"
   },
   "Q148": {
     "category": "Ethio & Habesha",
-    "question": "after a heavy meat feast: buna, spiced shay or cold soda?"
+    "question": "ከከባድ ስጋ ግብዣ በኋላ የቱ?"
   },
   "Q149": {
     "category": "Ethio & Habesha",
@@ -602,7 +602,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q151": {
     "category": "Ethio & Habesha",
-    "question": "best injera to tear into: white teff or red teff?"
+    "question": "ምርጡ እንጀራ የቱ ነው: ነጭ ጤፍ ወይስ ቀይ ጤፍ?"
   },
   "Q152": {
     "category": "Ethio & Habesha",
