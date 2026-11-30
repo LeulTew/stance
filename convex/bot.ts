@@ -1,3 +1,4 @@
+import { NOTIFY_KINDS, wantsNotify, type NotifyKind } from './link';
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { internalAction, internalMutation, internalQuery, type ActionCtx } from './_generated/server';
@@ -10,7 +11,8 @@ const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
 const STACKS_BODY =
   'Build 2 to 15 card stacks with a custom name, tap Starter Sparks or upload side photos, and craft ur DiceBear sticker look on ur account page.';
 
-type TgButton = { text: string; url: string };
+/** `url` opens the Mini App at that page; `data` is a button the bot answers in the chat. */
+type TgButton = { text: string; url: string } | { text: string; data: string } | { text: string; link: string };
 type TgSendOptions = {
   buttons?: TgButton[][];
   parseMode?: 'HTML';
@@ -37,7 +39,7 @@ function buildInlineKeyboard(buttons?: TgButton[][]) {
   const rows = buttons === undefined ? [[{ text: 'Open Stance', url: APP_URL }]] : buttons;
   if (rows.length === 0) return undefined;
   return {
-    inline_keyboard: rows.map((row) => row.map((b) => ({ text: b.text, web_app: { url: b.url } }))),
+    inline_keyboard: rows.map((row) => row.map((b) => ('data' in b ? { text: b.text, callback_data: b.data } : 'link' in b ? { text: b.text, url: b.link } : { text: b.text, web_app: { url: b.url } }))),
   };
 }
 
@@ -89,12 +91,13 @@ export const setDigestOptOutByTelegramId = internalMutation({
 });
 
 export const getFriendNotificationContext = internalQuery({
-  args: { fromUserId: v.id('users'), toUserId: v.id('users') },
-  handler: async (ctx, { fromUserId, toUserId }) => {
+  args: { fromUserId: v.id('users'), toUserId: v.id('users'), kind: v.optional(v.union(v.literal('request'), v.literal('accepted'))) },
+  handler: async (ctx, { fromUserId, toUserId, kind }) => {
     const [fromUser, toUser] = await Promise.all([ctx.db.get(fromUserId), ctx.db.get(toUserId)]);
-    if (!fromUser || !fromUser.handle || !toUser || !toUser.handle || !toUser.telegramId || toUser.botDigestOptOut) {
+    if (!fromUser || !fromUser.handle || !toUser || !toUser.handle || !toUser.telegramId) {
       return null;
     }
+    if (!wantsNotify(toUser, kind === 'accepted' ? 'accepts' : 'requests')) return null;
     return {
       fromHandle: fromUser.handle,
       fromDisplayName: fromUser.displayName || fromUser.handle,
@@ -325,19 +328,25 @@ export const notifyFriendEvent = internalAction({
     const botToken = readEnv('TELEGRAM_BOT_TOKEN');
     if (!botToken) return false;
 
-    const info = await ctx.runQuery(internal.bot.getFriendNotificationContext, { fromUserId, toUserId });
+    const info = await ctx.runQuery(internal.bot.getFriendNotificationContext, { fromUserId, toUserId, kind });
     if (!info) return false;
 
     const name = escHtml(info.fromDisplayName);
     const handle = escHtml(info.fromHandle);
     const text =
       kind === 'request'
-        ? `<b>${name}</b> (@${handle}) sent u a friend request on Stance.\n\n<i>Mute pings anytime with /mute</i>`
-        : `<b>${name}</b> (@${handle}) accepted ur friend request. see where u match.\n\n<i>Mute pings anytime with /mute</i>`;
+        ? `<b>${name}</b> (@${handle}) wants to be friends on Stance.`
+        : `<b>${name}</b> (@${handle}) is ur friend now. See where u match.`;
 
     const buttons: TgButton[][] =
       kind === 'request'
-        ? [[{ text: 'See requests', url: `${APP_URL}/friends?tab=requests` }]]
+        ? [
+            [
+              { text: 'Accept', data: `fr:a:${fromUserId}` },
+              { text: 'Decline', data: `fr:d:${fromUserId}` },
+            ],
+            [{ text: 'Open requests', url: `${APP_URL}/friends?tab=requests` }],
+          ]
         : [[{ text: 'Compare picks', url: `${APP_URL}/friends/${encodeURIComponent(info.fromHandle)}` }]];
 
     return tgSendMessage(botToken, info.toTelegramId, text, { buttons, parseMode: 'HTML' });
@@ -350,7 +359,7 @@ export const getGuessNotificationContext = internalQuery({
     const r = await ctx.db.get(resultId);
     if (!r) return null;
     const [from, to] = await Promise.all([ctx.db.get(r.guesserId), ctx.db.get(r.targetId)]);
-    if (!from?.handle || !to?.handle || !to.telegramId || to.botDigestOptOut) return null;
+    if (!from?.handle || !to?.handle || !to.telegramId || !wantsNotify(to, 'guesses')) return null;
     return {
       fromHandle: from.handle,
       fromDisplayName: from.displayName || from.handle,
@@ -534,11 +543,158 @@ export const runDailyOwnerReport = internalAction({
   },
 });
 
+/** Friends who want a ping about a player's new question, with their Telegram chats. */
+export const friendsToPingForQuestion = internalQuery({
+  args: { creatorId: v.id('users') },
+  handler: async (ctx, { creatorId }) => {
+    const creator = await ctx.db.get(creatorId);
+    if (!creator || !creator.handle) return null;
+    const [asA, asB] = await Promise.all([
+      ctx.db.query('friendships').withIndex('by_a', (q) => q.eq('a', creatorId)).collect(),
+      ctx.db.query('friendships').withIndex('by_b', (q) => q.eq('b', creatorId)).collect(),
+    ]);
+    const chats: string[] = [];
+    for (const f of [...asA, ...asB]) {
+      if (f.status !== 'accepted') continue;
+      const peer = await ctx.db.get(f.a === creatorId ? f.b : f.a);
+      if (peer?.telegramId && wantsNotify(peer, 'questions')) chats.push(peer.telegramId);
+      if (chats.length >= 200) break;
+    }
+    return { handle: creator.handle, name: creator.displayName || creator.handle, chats };
+  },
+});
+
+/** Pings friends on Telegram when a player posts a new question. */
+export const notifyNewQuestion = internalAction({
+  args: { creatorId: v.id('users'), qid: v.string(), question: v.string() },
+  handler: async (ctx, { creatorId, qid, question }): Promise<number> => {
+    const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+    if (!botToken) return 0;
+    const info = await ctx.runQuery(internal.bot.friendsToPingForQuestion, { creatorId });
+    if (!info) return 0;
+    let sent = 0;
+    for (const chat of info.chats) {
+      const ok = await tgSendMessage(
+        botToken,
+        chat,
+        `<b>${escHtml(info.name)}</b> asked something new:\n\n${escHtml(question)}`,
+        { parseMode: 'HTML', buttons: [[{ text: 'Pick a side', url: `${APP_URL}/play/${encodeURIComponent(qid)}` }]] }
+      );
+      if (ok) sent += 1;
+    }
+    return sent;
+  },
+});
+
+async function tgCall(botToken: string, method: string, body: Record<string, unknown>): Promise<boolean> {
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** The command list Telegram shows in its menu. Cheap and idempotent, so it is refreshed on /start and /help. */
+const COMMANDS: Array<{ command: string; description: string }> = [
+  { command: 'requests', description: 'Friend requests waiting on u' },
+  { command: 'add', description: 'Add a friend: /add handle' },
+  { command: 'invite', description: 'Ur invite link' },
+  { command: 'stats', description: 'Ur friend match card' },
+  { command: 'settings', description: 'Choose which pings u get' },
+  { command: 'web', description: 'Sign in on the web or app' },
+  { command: 'mute', description: 'Turn off all pings' },
+  { command: 'unmute', description: 'Turn pings back on' },
+  { command: 'help', description: 'What I can do' },
+];
+
+const NOTIFY_LABELS: Record<NotifyKind, string> = {
+  requests: 'Friend requests',
+  accepts: 'Accepted requests',
+  guesses: 'Friends guessing u',
+  questions: "Friends' new questions",
+  digest: 'Weekly stats',
+};
+
+function settingsKeyboard(state: Record<NotifyKind, boolean>): TgButton[][] {
+  return NOTIFY_KINDS.map((k) => [{ text: `${state[k] ? '🔔' : '🔕'} ${NOTIFY_LABELS[k]}`, data: `ns:${k}:${state[k] ? 0 : 1}` }]);
+}
+
+const HELP_TEXT = [
+  '<b>Stance on Telegram</b>',
+  '',
+  '/requests  friend requests, with Accept and Decline',
+  '/add handle  send a friend request',
+  '/invite  ur invite link to share',
+  '/stats  ur friend match card',
+  '/settings  pick which pings u get',
+  '/web  one-tap sign in on the web or installed app',
+  '/mute  /unmute  all pings off or on',
+].join('\n');
+
+/** Handles taps on buttons the bot sent (Accept / Decline, notification switches). */
+async function handleCallback(
+  ctx: ActionCtx,
+  botToken: string,
+  cb: { id?: string; data?: string; from?: { id?: number | string }; message?: { chat?: { id?: number | string }; message_id?: number } }
+): Promise<void> {
+  const fromId = cb.from?.id !== undefined ? String(cb.from.id) : '';
+  const data = cb.data ?? '';
+  const chatId = cb.message?.chat?.id !== undefined ? String(cb.message.chat.id) : '';
+  const messageId = cb.message?.message_id;
+  const answer = (text: string) => tgCall(botToken, 'answerCallbackQuery', { callback_query_id: cb.id, text });
+  if (!fromId || !data) return void (await answer(''));
+
+  const user = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
+  if (!user || !user.handle) return void (await answer('Open Stance first to link ur account.'));
+
+  const fr = /^fr:([ad]):(.+)$/.exec(data);
+  if (fr) {
+    const accept = fr[1] === 'a';
+    const res: string = await ctx.runMutation(internal.friends.respondForUser, { userId: user._id, peerId: fr[2], accept });
+    const text = res === 'accepted' ? 'Friends now ✅' : res === 'declined' ? 'Declined' : 'That request is gone';
+    await answer(text);
+    if (chatId && messageId !== undefined) {
+      await tgCall(botToken, 'editMessageReplyMarkup', {
+        chat_id: chatId,
+        message_id: messageId,
+        reply_markup: res === 'accepted' ? { inline_keyboard: [[{ text: 'Compare picks', web_app: { url: `${APP_URL}/friends` } }]] } : { inline_keyboard: [] },
+      });
+    }
+    return;
+  }
+
+  const ns = /^ns:([a-z]+):([01])$/.exec(data);
+  if (ns && (NOTIFY_KINDS as readonly string[]).includes(ns[1])) {
+    const state = await ctx.runMutation(internal.link.setNotifyForTelegram, { telegramId: fromId, kind: ns[1], on: ns[2] === '1' });
+    await answer(ns[2] === '1' ? 'On' : 'Off');
+    if (state && chatId && messageId !== undefined) {
+      await tgCall(botToken, 'editMessageReplyMarkup', {
+        chat_id: chatId,
+        message_id: messageId,
+        reply_markup: buildInlineKeyboard(settingsKeyboard(state)),
+      });
+    }
+    return;
+  }
+  await answer('');
+}
+
 export const handleTelegramUpdate = internalAction({
   args: { update: v.any() },
   handler: async (ctx, { update }): Promise<void> => {
     const botToken = readEnv('TELEGRAM_BOT_TOKEN');
     if (!botToken) return;
+
+    const cb = (update as { callback_query?: Parameters<typeof handleCallback>[2] })?.callback_query;
+    if (cb) {
+      await handleCallback(ctx, botToken, cb);
+      return;
+    }
 
     const msg = (update as { message?: { text?: string; chat?: { id?: number | string }; from?: { id?: number | string } } })?.message;
     const text = (msg?.text ?? '').trim();
@@ -549,7 +705,118 @@ export const handleTelegramUpdate = internalAction({
     const cmd = text.split(/\s+/)[0].toLowerCase().split('@')[0];
     const ownerId = readEnv('OWNER_TELEGRAM_ID');
 
+    const arg = text.split(/\s+/).slice(1).join(' ').trim();
+    const linked = async () => {
+      const u = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
+      if (!u || !u.handle) {
+        await tgSendMessage(botToken, chatId, 'Open Stance first to make or link ur account. Already have one on the web? Tap Connect Telegram on ur account page there.');
+        return null;
+      }
+      return u;
+    };
+
+    // Link a web account: the app's Connect Telegram button opens /start c_<code>.
+    if (cmd === '/start' && arg.startsWith('c_')) {
+      const res = await ctx.runMutation(internal.link.linkByConnectCode, { code: arg.slice(2), telegramId: fromId });
+      const msgs: Record<string, string> = {
+        linked: `Linked ✅ This Telegram is now @${'handle' in res ? res.handle : ''} on Stance. Ur friends, picks and pings come with u.`,
+        expired: 'That link expired. Tap Connect Telegram in the app again.',
+        telegram_taken: `This Telegram is already linked to @${'handle' in res ? res.handle : ''}. Unlink it there first.`,
+        account_taken: 'That account is already linked to another Telegram.',
+      };
+      await tgSendMessage(botToken, chatId, msgs[res.status] ?? msgs.expired, res.status === 'linked' ? {} : { buttons: [] });
+      await tgCall(botToken, 'setMyCommands', { commands: COMMANDS });
+      return;
+    }
+
+    if (cmd === '/help') {
+      await tgCall(botToken, 'setMyCommands', { commands: COMMANDS });
+      await tgSendMessage(botToken, chatId, HELP_TEXT, { parseMode: 'HTML' });
+      return;
+    }
+
+    if (cmd === '/requests') {
+      const u = await linked();
+      if (!u) return;
+      const list = await ctx.runQuery(internal.friends.incomingForUser, { userId: u._id });
+      if (list.length === 0) {
+        await tgSendMessage(botToken, chatId, 'No requests right now. Send /invite to get ur link.', { buttons: [] });
+        return;
+      }
+      for (const r of list) {
+        await tgSendMessage(botToken, chatId, `<b>${escHtml(r.displayName)}</b> (@${escHtml(r.handle)}) wants to be friends.`, {
+          parseMode: 'HTML',
+          buttons: [[{ text: 'Accept', data: `fr:a:${r.id}` }, { text: 'Decline', data: `fr:d:${r.id}` }]],
+        });
+      }
+      return;
+    }
+
+    if (cmd === '/add') {
+      const u = await linked();
+      if (!u) return;
+      const handle = arg.replace(/^@+/, '').toLowerCase();
+      if (!/^[a-z0-9_]{3,24}$/.test(handle)) {
+        await tgSendMessage(botToken, chatId, 'Send it like this: /add their_handle', { buttons: [] });
+        return;
+      }
+      const res: string = await ctx.runMutation(internal.friends.requestForUser, { userId: u._id, handle });
+      const msgs: Record<string, string> = {
+        requested: `Request sent to @${handle}.`,
+        accepted: `U and @${handle} are friends now.`,
+        already_friends: `@${handle} is already ur friend.`,
+        self: "That's u.",
+        not_found: `No one goes by @${handle}.`,
+      };
+      await tgSendMessage(botToken, chatId, msgs[res] ?? msgs.not_found, { buttons: [] });
+      return;
+    }
+
+    if (cmd === '/invite') {
+      const u = await linked();
+      if (!u) return;
+      const link = `${APP_URL}/i/${u.handle}`;
+      await tgSendMessage(botToken, chatId, `Ur invite link:
+${link}
+
+Anyone who opens it lands on ur handle, ready to add u.`, {
+        buttons: [[{ text: 'Share it', link: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Add me on Stance. I wanna know where u stand?')}` }]],
+      });
+      return;
+    }
+
+    if (cmd === '/settings') {
+      const info = await ctx.runQuery(internal.link.notifyStateForTelegram, { telegramId: fromId });
+      if (!info) {
+        await linked();
+        return;
+      }
+      await tgSendMessage(botToken, chatId, `Pings for @${escHtml(info.handle)}. Tap to switch.`, {
+        parseMode: 'HTML',
+        buttons: settingsKeyboard(info.state),
+      });
+      return;
+    }
+
+    if (cmd === '/web') {
+      const res = await ctx.runMutation(internal.link.createWebLoginForTelegram, { telegramId: fromId });
+      if (!res) {
+        await linked();
+        return;
+      }
+      await tgSendMessage(
+        botToken,
+        chatId,
+        `One-tap sign in for @${escHtml(res.handle)} on the web or installed app. Works once, for 5 minutes. Don't forward it.
+
+${APP_URL}/l/${res.token}`,
+        { parseMode: 'HTML', buttons: [] }
+      );
+      return;
+    }
+
     if (cmd === '/start') {
+      await tgCall(botToken, 'setMyCommands', { commands: COMMANDS });
       await tgSendMessage(
         botToken,
         chatId,
@@ -557,9 +824,12 @@ export const handleTelegramUpdate = internalAction({
           '<b>Welcome to Stance.</b>',
           '',
           '- Tap Open Stance to play decks and add friends.',
+          '- /requests to accept friends right here',
+          '- /add handle to add someone',
           '- /stats to see ur live friend match card',
           '- /whatsnew to see the latest drops',
-          '- /mute or /unmute to toggle update pings',
+          '- /settings to pick which pings u get',
+          '- /help for everything else',
         ].join('\n'),
         {
           parseMode: 'HTML',
@@ -609,6 +879,9 @@ export const handleTelegramUpdate = internalAction({
 
     if (cmd === '/mute' || cmd === '/unmute') {
       const optOut = cmd === '/mute';
+      for (const kind of NOTIFY_KINDS) {
+        await ctx.runMutation(internal.link.setNotifyForTelegram, { telegramId: fromId, kind, on: !optOut });
+      }
       const handle = await ctx.runMutation(internal.bot.setDigestOptOutByTelegramId, {
         telegramId: fromId,
         optOut,
@@ -619,7 +892,7 @@ export const handleTelegramUpdate = internalAction({
         await tgSendMessage(
           botToken,
           chatId,
-          optOut ? `Paused weekly stats for @${handle}. Send /unmute anytime to turn them back on.` : `Weekly stats turned back on for @${handle}.`
+          optOut ? `All pings off for @${handle}. Send /unmute or /settings to turn them back on.` : `All pings back on for @${handle}.`
         );
       }
       return;

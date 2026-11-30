@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
-import { mutation, query, type QueryCtx } from './_generated/server';
+import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { myFriendships, profileOf } from './circle';
 import { friendshipOf, pairKey, requireUser } from './rules';
@@ -37,8 +37,21 @@ function shortMutualLabel(u: Doc<'users'>): string {
  */
 export const request = mutation({
   args: { handle: v.string() },
-  handler: async (ctx, { handle }) => {
-    const me = await requireUser(ctx);
+  handler: async (ctx, { handle }) => requestAs(ctx, await requireUser(ctx), handle),
+});
+
+/** The bot sending a request for a linked player. Same rules as the app. */
+export const requestForUser = internalMutation({
+  args: { userId: v.id('users'), handle: v.string() },
+  handler: async (ctx, { userId, handle }) => {
+    const me = await ctx.db.get(userId);
+    if (!me || !me.handle) return 'not_found' as const;
+    return requestAs(ctx, me, handle);
+  },
+});
+
+async function requestAs(ctx: MutationCtx, me: Doc<'users'>, handle: string) {
+  {
     const clean = handle.trim().replace(/^@+/, '').toLowerCase();
     const peer = clean ? await ctx.db.query('users').withIndex('by_handle', (q) => q.eq('handle', clean)).unique() : null;
     if (!peer) return 'not_found' as const;
@@ -74,14 +87,42 @@ export const request = mutation({
       toUserId: peer._id,
     });
     return 'requested' as const;
-  },
-});
+  }
+}
+
 
 /** Only the person who was asked can accept or decline. */
 export const respond = mutation({
   args: { peerId: v.string(), accept: v.boolean() },
-  handler: async (ctx, { peerId, accept }) => {
-    const me = await requireUser(ctx);
+  handler: async (ctx, { peerId, accept }) => respondAs(ctx, await requireUser(ctx), peerId, accept),
+});
+
+/** The bot answering a request for a linked player (Accept / Decline buttons). */
+export const respondForUser = internalMutation({
+  args: { userId: v.id('users'), peerId: v.string(), accept: v.boolean() },
+  handler: async (ctx, { userId, peerId, accept }) => {
+    const me = await ctx.db.get(userId);
+    if (!me) return 'gone' as const;
+    return respondAs(ctx, me, peerId, accept);
+  },
+});
+
+/** Pending requests waiting on this player, newest first, for the bot's /requests. */
+export const incomingForUser = internalQuery({
+  args: { userId: v.id('users') },
+  handler: async (ctx, { userId }) => {
+    const rows = await myFriendships(ctx, userId);
+    const out: Array<{ id: Id<'users'>; handle: string; displayName: string }> = [];
+    for (const r of rows.filter((x) => x.status === 'pending' && x.addresseeId === userId).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 10)) {
+      const u = await ctx.db.get(r.requesterId);
+      if (u && u.handle) out.push({ id: u._id, handle: u.handle, displayName: u.displayName });
+    }
+    return out;
+  },
+});
+
+async function respondAs(ctx: MutationCtx, me: Doc<'users'>, peerId: string, accept: boolean) {
+  {
     const peer = ctx.db.normalizeId('users', peerId);
     if (!peer) return 'gone' as const;
     const row = await friendshipOf(ctx, me._id, peer);
@@ -95,8 +136,8 @@ export const respond = mutation({
       });
     }
     return accept ? ('accepted' as const) : ('declined' as const);
-  },
-});
+  }
+}
 
 /** Unfriend, or cancel a request either of you sent. */
 export const remove = mutation({

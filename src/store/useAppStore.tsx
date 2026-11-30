@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import questionsData from '../data/questions.json';
 import packsData from '../data/packs.json';
 import type { AccountBridge, AuthResult, TgBootState, TgHint } from './account';
+import type { NotifyKind } from '../../convex/link';
 import { formatPlural, sanitizeHandle } from '../lib/format';
 import { migrateLegacyStorage } from '../lib/legacy';
 import { openLocalStore } from '../lib/localDb';
@@ -29,6 +30,8 @@ interface AppContextValue {
   canMutateServer: boolean;
   hasPassword: boolean;
   telegramLinked: boolean;
+  /** Which Telegram pings the player gets. */
+  notify: Record<NotifyKind, boolean>;
   botDigestOptOut: boolean;
   tgBootState: TgBootState;
   tgHint: TgHint | null;
@@ -78,6 +81,10 @@ interface AppContextValue {
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
   setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
+  setNotify: (kind: NotifyKind, on: boolean) => Promise<{ error: string | null }>;
+  connectTelegram: () => Promise<{ link: string | null; error: string | null }>;
+  createWebLogin: () => Promise<{ url: string | null; error: string | null }>;
+  redeemWebLogin: (token: string) => Promise<{ error: string | null; handle?: string }>;
   /** `friends`: they had already asked u, so u are friends now; `requested`: waiting on them. */
   addFriendByHandle: (handleInput: string) => Promise<{ ok: boolean; message: string; result?: 'friends' | 'requested' }>;
   acceptFriend: (friendId: string) => Promise<void>;
@@ -528,6 +535,27 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     return res;
   }, [runtime.isTma, signOut]);
 
+  const setNotify = useCallback<AppContextValue['setNotify']>(async (kind, on) => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    return acc.setNotify(kind, on);
+  }, []);
+  const connectTelegram = useCallback<AppContextValue['connectTelegram']>(async () => {
+    const acc = accountRef.current;
+    if (!acc) return { link: null, error: 'Accounts are not switched on yet.' };
+    return acc.connectTelegram();
+  }, []);
+  const createWebLogin = useCallback<AppContextValue['createWebLogin']>(async () => {
+    const acc = accountRef.current;
+    if (!acc) return { url: null, error: 'Accounts are not switched on yet.' };
+    return acc.createWebLogin();
+  }, []);
+  const redeemWebLogin = useCallback<AppContextValue['redeemWebLogin']>(async (token) => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    return acc.redeemWebLogin(token);
+  }, []);
+
   const setDigestPreference = useCallback<AppContextValue['setDigestPreference']>(async (optOut) => {
     const acc = accountRef.current;
     if (!acc) return { error: 'Accounts are not switched on yet.' };
@@ -787,6 +815,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     canMutateServer,
     hasPassword: live ? live.hasPassword : true,
     telegramLinked: live ? live.telegramLinked : false,
+    notify: live?.notify ?? { requests: true, accepts: true, guesses: true, questions: true, digest: !(live?.botDigestOptOut ?? false) },
     botDigestOptOut: live ? live.botDigestOptOut : false,
     tgBootState: account?.tgBootState ?? 'idle',
     tgHint: account?.tgHint ?? null,
@@ -829,6 +858,10 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     setWebPassword,
     unlinkTelegram,
     setDigestPreference,
+    setNotify,
+    connectTelegram,
+    createWebLogin,
+    redeemWebLogin,
     addFriendByHandle,
     acceptFriend,
     declineFriend,

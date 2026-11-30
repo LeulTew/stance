@@ -360,6 +360,11 @@ function readBotConfig(): { bot: string; shortName: string | null } | null {
   return { bot: rawBot, shortName };
 }
 
+/** The bot's username (no @), or null when it is not configured. */
+export function telegramBotUsername(): string | null {
+  return readBotConfig()?.bot ?? null;
+}
+
 /** True when `VITE_TG_BOT_USERNAME` is configured for Mini App deep links. */
 export function hasTelegramBotConfig(): boolean {
   return readBotConfig() !== null;

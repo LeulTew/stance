@@ -30,6 +30,10 @@ export default defineSchema({
     lastDigestSentAt: v.optional(v.number()),
     /** Latest in-app release banner id acknowledged or skipped at sign-up by this user. */
     seenRelease: v.optional(v.string()),
+    /** Telegram pings the player turned off. Missing means on. */
+    notifyOff: v.optional(v.array(v.string())),
+    /** Last time friends were pinged about this player's new question (one ping per hour). */
+    lastQuestionPingAt: v.optional(v.number()),
   })
     .index('by_handle', ['handle'])
     .index('by_telegramId', ['telegramId']),
@@ -78,6 +82,24 @@ export default defineSchema({
     .index('by_pair', ['a', 'b'])
     .index('by_a', ['a'])
     .index('by_b', ['b']),
+
+  /** One-time codes that link a web account to Telegram via the bot's /start deep link. */
+  telegramConnectCodes: defineTable({
+    tokenHash: v.string(),
+    userId: v.id('users'),
+    expiresAt: v.number(),
+  })
+    .index('by_tokenHash', ['tokenHash'])
+    .index('by_user', ['userId']),
+
+  /** One-time sign-in links (from the Mini App or the bot) for opening the same account on web/PWA. */
+  webLoginTokens: defineTable({
+    tokenHash: v.string(),
+    userId: v.id('users'),
+    expiresAt: v.number(),
+  })
+    .index('by_tokenHash', ['tokenHash'])
+    .index('by_user', ['userId']),
 
   /** Short share links: `/v/<code>` opens the challenge stored here. */
   challenges: defineTable({

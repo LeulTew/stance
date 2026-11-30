@@ -3,7 +3,7 @@ import { convexTest } from 'convex-test';
 import authTest from '@convex-dev/auth/test';
 import passwordTest from '@convex-dev/auth/components/password/test';
 import usernameTest from '@convex-dev/auth/components/username/test';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, internal } from '../convex/_generated/api';
 import type { Id } from '../convex/_generated/dataModel';
 import schema from '../convex/schema';
@@ -889,13 +889,19 @@ describe('telegram bot announcements and friend notifications', () => {
       return new Response(JSON.stringify({ ok: true }), { status: 200 });
     }) as typeof fetch;
 
-    // 1. New request notifies Bethel with See requests button
+    // 1. New request notifies Bethel with Accept / Decline right in the chat
     await a.as.mutation(api.friends.request, { handle: 'bethel' });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect(sent).toHaveLength(1);
     expect(sent[0].chat_id).toBe('3002');
     expect(sent[0].reply_markup).toEqual({
-      inline_keyboard: [[{ text: 'See requests', web_app: { url: 'https://where-u-stand.vercel.app/friends?tab=requests' } }]],
+      inline_keyboard: [
+        [
+          { text: 'Accept', callback_data: `fr:a:${a.id}` },
+          { text: 'Decline', callback_data: `fr:d:${a.id}` },
+        ],
+        [{ text: 'Open requests', web_app: { url: 'https://where-u-stand.vercel.app/friends?tab=requests' } }],
+      ],
     });
 
     // 2. Decline does NOT notify Abel, and silent retry within a week does NOT notify Bethel
@@ -937,3 +943,137 @@ describe('telegram bot announcements and friend notifications', () => {
   });
 });
 
+
+describe('one account on web and Telegram, and the bot', () => {
+  const originalFetch = globalThis.fetch;
+  type Sent = { method: string; body: Record<string, unknown> };
+  let sent: Sent[] = [];
+
+  function mockTelegram() {
+    sent = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const method = String(input).split('/').pop() ?? '';
+      sent.push({ method, body: init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {} });
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as typeof fetch;
+  }
+
+  async function botUpdate(t: T, update: unknown) {
+    const res = await t.fetch('/telegram-webhook', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': 'hook-secret' },
+      body: JSON.stringify(update),
+    });
+    expect(res.status).toBe(200);
+  }
+  const message = (from: string, text: string) => ({ message: { text, chat: { id: from }, from: { id: from } } });
+  const lastText = () => String([...sent].reverse().find((s) => s.method === 'sendMessage')?.body.text ?? '');
+
+  beforeEach(() => {
+    process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
+    process.env.TELEGRAM_WEBHOOK_SECRET = 'hook-secret';
+    mockTelegram();
+  });
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    delete process.env.TELEGRAM_WEBHOOK_SECRET;
+  });
+
+  it('links a web account to Telegram through the bot, once, and refuses a second Telegram', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const res = await a.as.mutation(api.link.createConnectCode, {});
+    if (res.status !== 'ok') throw new Error('no code');
+    await botUpdate(t, message('5001', `/start c_${res.code}`));
+    expect(lastText()).toMatch(/Linked .*@abel/);
+    expect((await a.as.query(api.users.me, {}))?.telegramLinked).toBe(true);
+    expect(await a.as.mutation(api.link.createConnectCode, {})).toEqual({ status: 'linked' });
+
+    // A used or made-up code does nothing.
+    await botUpdate(t, message('5002', `/start c_${res.code}`));
+    expect(lastText()).toMatch(/expired/);
+
+    // A Telegram already linked to someone else is refused.
+    const b = await account(t, 'bethel');
+    const rb = await b.as.mutation(api.link.createConnectCode, {});
+    if (rb.status !== 'ok') throw new Error('no code');
+    await botUpdate(t, message('5001', `/start c_${rb.code}`));
+    expect(lastText()).toMatch(/already linked to @abel/);
+    expect((await b.as.query(api.users.me, {}))?.telegramLinked).toBe(false);
+  });
+
+  it('signs in on the web with a one-time link, and never twice', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    const token = await a.as.mutation(api.link.createWebLogin, {});
+    const first = await t.mutation(api.link.redeemWebLogin, { token });
+    expect(first.status).toBe('signedIn');
+    if (first.status !== 'signedIn') return;
+    const viaLink = t.withIdentity(authTest.sessionIdentity(first.tokens));
+    expect((await viaLink.query(api.users.me, {}))?.handle).toBe('abel');
+    expect((await t.mutation(api.link.redeemWebLogin, { token })).status).toBe('invalid');
+    expect((await t.mutation(api.link.redeemWebLogin, { token: 'nope' })).status).toBe('invalid');
+  });
+
+  it('/web gives a sign-in link only to a linked Telegram', async () => {
+    const t = backend();
+    const a = await account(t, 'abel');
+    await botUpdate(t, message('6001', '/web'));
+    expect(lastText()).toMatch(/Open Stance first/);
+    const c = await a.as.mutation(api.link.createConnectCode, {});
+    if (c.status !== 'ok') throw new Error('no code');
+    await botUpdate(t, message('6001', `/start c_${c.code}`));
+    await botUpdate(t, message('6001', '/web'));
+    const link = /\/l\/([0-9a-f]{64})/.exec(lastText())?.[1];
+    expect(link).toBeTruthy();
+    expect((await t.mutation(api.link.redeemWebLogin, { token: link! })).status).toBe('signedIn');
+  });
+
+  it('accepts a friend from the Accept button in the chat, and /add sends requests', async () => {
+    vi.useFakeTimers();
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(b.id as Id<'users'>, { telegramId: '7002' });
+      await ctx.db.patch(a.id as Id<'users'>, { telegramId: '7001' });
+    });
+    await botUpdate(t, message('7001', '/add @Bethel'));
+    expect(lastText()).toBe('Request sent to @bethel.');
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    const ping = sent.find((s) => s.method === 'sendMessage' && s.body.chat_id === '7002');
+    expect(ping).toBeTruthy();
+
+    await botUpdate(t, { callback_query: { id: 'cb1', data: `fr:a:${a.id}`, from: { id: '7002' }, message: { chat: { id: '7002' }, message_id: 9 } } });
+    expect(sent.some((s) => s.method === 'answerCallbackQuery' && String(s.body.text).startsWith('Friends now'))).toBe(true);
+    expect((await a.as.query(api.circle.snapshot, {})).friends[0]?.status).toBe('accepted');
+
+    // Someone else's button can't act for them: a stranger's tap only finds their own (no) request.
+    await botUpdate(t, { callback_query: { id: 'cb2', data: `fr:a:${b.id}`, from: { id: '9999' } } });
+    expect(sent.at(-1)?.body.text).toMatch(/Open Stance first/);
+    vi.useRealTimers();
+  });
+
+  it('respects notification settings from the app and from /settings', async () => {
+    vi.useFakeTimers();
+    const t = backend();
+    const a = await account(t, 'abel');
+    const b = await account(t, 'bethel');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(b.id as Id<'users'>, { telegramId: '8002' });
+    });
+    await b.as.mutation(api.link.setNotify, { kind: 'requests', on: false });
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(sent.filter((s) => s.body.chat_id === '8002')).toHaveLength(0);
+
+    await botUpdate(t, { callback_query: { id: 'cb', data: 'ns:requests:1', from: { id: '8002' }, message: { chat: { id: '8002' }, message_id: 3 } } });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: false });
+    await a.as.mutation(api.friends.remove, { peerId: b.id });
+    const c = await account(t, 'caleb');
+    await c.as.mutation(api.friends.request, { handle: 'bethel' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(sent.some((s) => s.method === 'sendMessage' && s.body.chat_id === '8002')).toBe(true);
+    vi.useRealTimers();
+  });
+});

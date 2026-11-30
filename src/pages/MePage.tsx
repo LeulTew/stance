@@ -8,10 +8,19 @@ import { InstallButton } from '../components/InstallPrompt';
 import { SyncBadge } from '../components/SyncBadge';
 import { Avatar, Icon, PageHead } from '../components/kit';
 import { formatPlural } from '../lib/format';
-import { buildTelegramMiniAppUrl, getRuntime } from '../lib/runtime';
+import { buildTelegramMiniAppUrl, getRuntime, hasTelegramBotConfig } from '../lib/runtime';
+import type { NotifyKind } from '../../convex/link';
 import { copyTextSafe } from '../lib/share';
 import { confirmDialog, isMobileDevice, openExternalLink } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
+
+const NOTIFY_ROWS: Array<[NotifyKind, string]> = [
+  ['requests', 'Friend requests'],
+  ['accepts', 'Accepted requests'],
+  ['guesses', 'Friends guessing u'],
+  ['questions', "Friends' new questions"],
+  ['digest', 'Weekly stats'],
+];
 
 /** Ur account: who u are, sync, web password, Telegram link, recovery code, install and sign out. */
 export function MePage() {
@@ -21,7 +30,10 @@ export function MePage() {
     authState,
     hasPassword,
     telegramLinked,
-    botDigestOptOut,
+    notify,
+    setNotify,
+    connectTelegram,
+    createWebLogin,
     stances,
     friends,
     signOut,
@@ -30,7 +42,6 @@ export function MePage() {
     updateProfile,
     setWebPassword,
     unlinkTelegram,
-    setDigestPreference,
   } = useAppStore();
   const runtime = getRuntime();
   const location = useLocation();
@@ -332,78 +343,110 @@ export function MePage() {
         </section>
       )}
 
-      {(runtime.isTma || telegramLinked || miniAppUrl) && (
-        <section className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="tg-h">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 id="tg-h" className="poster text-2xl">
-                Telegram
-              </h2>
-              <p className="mt-0.5 text-sm text-dust">
-                {telegramLinked
-                  ? 'Connected. Picks sync across web and Telegram.'
-                  : runtime.isTma
-                    ? 'Not linked to this Telegram yet.'
-                    : 'Open in Telegram to connect.'}
-              </p>
-            </div>
-            {telegramLinked && (
-              <span className="shrink-0 rounded-full bg-volt/15 px-3 py-1 font-mono text-xs font-semibold text-volt">
-                Connected
-              </span>
-            )}
-          </div>
-          <div className="mt-3 flex flex-col gap-2">
-            {runtime.isTma && (
-              <button
-                type="button"
-                onClick={() => openExternalLink(window.location.origin)}
-                className="btn btn-ghost w-full"
-              >
-                Open web
-              </button>
-            )}
-            {!runtime.isTma && miniAppUrl && (
-              <a href={miniAppUrl} {...mobileLinkProps} className="btn btn-ghost w-full">
-                <Icon icon={TelegramIcon} size={18} /> Open mini app
-              </a>
-            )}
-            {telegramLinked && (
-              <>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      const nextOptOut = !botDigestOptOut;
-                      const r = await setDigestPreference(nextOptOut);
-                      if (r.error) toast.error(r.error);
-                      else toast.success(nextOptOut ? 'Weekly Telegram stats paused' : 'Weekly Telegram stats enabled');
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                  className="btn btn-ghost w-full justify-between px-4 text-sm"
-                >
-                  <span>Weekly friend stats in Telegram</span>
-                  <span className={`font-mono text-xs ${botDigestOptOut ? 'text-dust' : 'text-volt'}`}>
-                    {botDigestOptOut ? 'Off' : 'On'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy || !hasPassword}
-                  onClick={() => void handleUnlinkTelegram()}
-                  className="min-h-11 rounded-[14px] text-sm font-semibold text-dust disabled:opacity-45"
-                >
-                  {!hasPassword ? 'Set a password before unlinking' : 'Unlink Telegram'}
-                </button>
-              </>
-            )}
-          </div>
-        </section>
-      )}
+      <section className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="tg-h">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="tg-h" className="poster text-2xl">
+            Telegram
+          </h2>
+          <span className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs font-semibold ${telegramLinked ? 'bg-volt/15 text-volt' : 'bg-ink-3 text-dust'}`}>
+            {telegramLinked ? 'CONNECTED' : 'NOT LINKED'}
+          </span>
+        </div>
+
+        <div className="mt-3 grid gap-2">
+          {!runtime.isTma && !telegramLinked && hasTelegramBotConfig() && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const r = await connectTelegram();
+                  if (r.error || !r.link) return void toast.error(r.error ?? 'Could not connect.');
+                  // Opens the Telegram app; the bot links this account when u tap Start.
+                  window.location.href = r.link;
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              className="btn btn-volt w-full"
+            >
+              <Icon icon={TelegramIcon} size={18} /> Connect Telegram
+            </button>
+          )}
+          {runtime.isTma && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const r = await createWebLogin();
+                  if (r.error || !r.url) return void toast.error(r.error ?? 'Could not make a link.');
+                  openExternalLink(r.url);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              className="btn btn-ghost w-full"
+            >
+              Open on web or app, signed in
+            </button>
+          )}
+          {!runtime.isTma && telegramLinked && miniAppUrl && (
+            <a href={miniAppUrl} {...mobileLinkProps} className="btn btn-ghost w-full">
+              <Icon icon={TelegramIcon} size={18} /> Open mini app
+            </a>
+          )}
+        </div>
+
+        {telegramLinked && (
+          <fieldset className="mt-4">
+            <legend className="mb-2 font-mono text-[11px] text-dust">PINGS</legend>
+            <ul className="divide-y divide-line overflow-hidden rounded-[18px] bg-ink">
+              {NOTIFY_ROWS.map(([kind, label]) => {
+                const on = notify[kind];
+                return (
+                  <li key={kind}>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={on}
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        try {
+                          const r = await setNotify(kind, !on);
+                          if (r.error) toast.error(r.error);
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                      className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left text-sm font-semibold"
+                    >
+                      <span>{label}</span>
+                      <span aria-hidden="true" className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${on ? 'bg-volt' : 'bg-ink-3'}`}>
+                        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-ink transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </fieldset>
+        )}
+
+        {telegramLinked && (
+          <button
+            type="button"
+            disabled={busy || !hasPassword}
+            onClick={() => void handleUnlinkTelegram()}
+            className="mt-2 min-h-11 w-full rounded-[14px] text-sm font-semibold text-dust disabled:opacity-45"
+          >
+            {!hasPassword ? 'Set a password before unlinking' : 'Unlink Telegram'}
+          </button>
+        )}
+      </section>
 
       <CreatorLinks variant="card" />
 

@@ -23,7 +23,7 @@ type LinkTokenCheck =
   | { ok: false; code: 'TOKEN_INVALID' }
   | { ok: false; code: 'TOKEN_USED' | 'TOKEN_EXPIRED'; retryBoot: true };
 
-function bytesToHex(bytes: Uint8Array): string {
+export function bytesToHex(bytes: Uint8Array): string {
   return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -44,7 +44,7 @@ function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
-async function sha256Hex(value: string): Promise<string> {
+export async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return bytesToHex(new Uint8Array(digest));
 }
@@ -136,7 +136,7 @@ function handleFormatError(clean: string) {
   return { ok: false as const, code: 'USERNAME_HAS_INVALID_CHARACTERS' as const, userError: { error: 'USERNAME_HAS_INVALID_CHARACTERS' as const } };
 }
 
-async function issueTelegramSession(ctx: MutationCtx, userId: Id<'users'>, telegramId: string) {
+export async function issueTelegramSession(ctx: MutationCtx, userId: Id<'users'>, telegramId: string) {
   return ctx.runMutation(components.auth.public._internal_dangerous_signIn, {
     claims: { method: 'telegram', profile: { telegramId } },
     componentPath: 'telegram',

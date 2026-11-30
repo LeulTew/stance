@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { notifyState } from './link';
 import { internalMutation, mutation, query } from './_generated/server';
 import { components } from './_generated/api';
 import { getAuthUserId } from '@convex-dev/auth/server';
@@ -47,6 +48,7 @@ export const me = query({
       hasPassword: u.hasPassword ?? true,
       telegramLinked: Boolean(u.telegramId),
       botDigestOptOut: Boolean(u.botDigestOptOut),
+      notify: notifyState(u),
     };
   },
 });

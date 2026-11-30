@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { internal } from './_generated/api';
 import { mutation } from './_generated/server';
 import { CHOICE_MAX, CUSTOM_ID, refuse, requireUser, SIDE_IMAGE_MAX, TOTAL_IMAGE_MAX } from './rules';
 
@@ -71,7 +72,14 @@ export const push = mutation({
       customImageUrl: q.customImageUrl,
       createdAt: Date.now(),
     });
-    await ctx.db.patch(me._id, { rev: me.rev + 1 });
+    // Tell friends on Telegram, at most once an hour so a burst of new questions is one ping.
+    const now = Date.now();
+    if (!me.lastQuestionPingAt || now - me.lastQuestionPingAt > 60 * 60 * 1000) {
+      await ctx.db.patch(me._id, { rev: me.rev + 1, lastQuestionPingAt: now });
+      await ctx.scheduler.runAfter(0, internal.bot.notifyNewQuestion, { creatorId: me._id, qid: q.id, question: q.question.trim().slice(0, 140) });
+    } else {
+      await ctx.db.patch(me._id, { rev: me.rev + 1 });
+    }
     return null;
   },
 });

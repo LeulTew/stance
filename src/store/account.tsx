@@ -4,6 +4,8 @@ import { ConvexReactClient, useConvexAuth, useQuery } from 'convex/react';
 import { ConvexAuthProvider, useAuthActions } from '@convex-dev/auth/react';
 import { useSignInWithUsernamePassword, useSignUpWithUsernamePassword } from '@convex-dev/auth/methods/username-password/react';
 import { api } from '../../convex/_generated/api';
+import type { NotifyKind } from '../../convex/link';
+import { telegramBotUsername } from '../lib/runtime';
 import { createConvexRemote, toProfile, watchCircle, withTimeout } from '../lib/convexRemote';
 import { getRuntime, getSignedOutSuppressionKey } from '../lib/runtime';
 import type { Remote } from '../lib/sync';
@@ -34,6 +36,7 @@ export interface AccountBridge {
         hasPassword: boolean;
         telegramLinked: boolean;
         botDigestOptOut: boolean;
+        notify?: Record<NotifyKind, boolean>;
       }
     | null
     | undefined;
@@ -64,6 +67,12 @@ export interface AccountBridge {
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
   setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
+  setNotify: (kind: NotifyKind, on: boolean) => Promise<{ error: string | null }>;
+  /** Web → Telegram: a bot deep link that links this account when opened. */
+  connectTelegram: () => Promise<{ link: string | null; error: string | null }>;
+  /** Telegram → web: a one-time link that signs the browser or installed app into this account. */
+  createWebLogin: () => Promise<{ url: string | null; error: string | null }>;
+  redeemWebLogin: (token: string) => Promise<{ error: string | null; handle?: string }>;
   removeCustomQuestion: (id: string) => Promise<{ ok: boolean; error?: string }>;
   removeCustomStack: (id: string) => Promise<{ ok: boolean; error?: string }>;
   suppressTgAutoBoot: () => void;
@@ -439,6 +448,43 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
           const r = await withTimeout(client.mutation(api.telegram.unlinkTelegram, {}));
           if (r.ok) return { error: null };
           return { error: describeAuthError({ error: r.code }) };
+        } catch {
+          return { error: SLOW };
+        }
+      },
+      async setNotify(kind, on) {
+        try {
+          await withTimeout(client.mutation(api.link.setNotify, { kind, on }));
+          return { error: null };
+        } catch {
+          return { error: SLOW };
+        }
+      },
+      async connectTelegram() {
+        const bot = telegramBotUsername();
+        if (!bot) return { link: null, error: 'Telegram is not set up yet.' };
+        try {
+          const r = await withTimeout(client.mutation(api.link.createConnectCode, {}));
+          if (r.status === 'linked') return { link: null, error: 'Already connected.' };
+          return { link: `https://t.me/${bot}?start=c_${r.code}`, error: null };
+        } catch {
+          return { link: null, error: SLOW };
+        }
+      },
+      async createWebLogin() {
+        try {
+          const token = await withTimeout(client.mutation(api.link.createWebLogin, {}));
+          return { url: `${window.location.origin}/l/${token}`, error: null };
+        } catch {
+          return { url: null, error: SLOW };
+        }
+      },
+      async redeemWebLogin(token) {
+        try {
+          const r = await withTimeout(client.mutation(api.link.redeemWebLogin, { token }));
+          if (r.status !== 'signedIn') return { error: r.status === 'expired' ? 'That link expired. Get a new one from the bot with /web.' : 'That link already worked once or is wrong. Get a new one with /web.' };
+          await setSession(r.tokens as Parameters<typeof setSession>[0]);
+          return { error: null, handle: r.handle };
         } catch {
           return { error: SLOW };
         }
