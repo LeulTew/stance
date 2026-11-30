@@ -135,6 +135,7 @@ export function CardPage() {
         <CircleCardView
           card={card}
           questionsById={questionsById}
+          interactive
           onMore={hasMoreRanked ? () => setShowAllRanked(true) : undefined}
         />
       </div>

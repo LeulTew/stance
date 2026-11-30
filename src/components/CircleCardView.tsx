@@ -1,8 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { optionArt } from '../lib/art';
 import { renderAvatarDataUri } from '../lib/avatar';
 import type { CircleCard, Person } from '../lib/circleCards';
 import { capitalizePrompt, getInitials } from '../lib/format';
+import { getRuntime } from '../lib/runtime';
+import { haptic } from '../lib/telegram';
 import { tone } from '../theme/palette';
 import type { StanceQuestion } from '../types/stance';
 import { Sticker } from './kit';
@@ -40,13 +43,35 @@ export function heat(pct: number) {
 
 const cq = (n: number): CSSProperties => ({ fontSize: `${n}cqw` });
 
-function Face({ p, size }: { p: Person; size: number }) {
+function Face({
+  p,
+  size,
+  active,
+  dimmed,
+}: {
+  p: Person;
+  size: number;
+  active?: boolean;
+  dimmed?: boolean;
+}) {
   const uri = p.avatar ? renderAvatarDataUri(p.avatar, p.color, 112) : null;
+  const ring = active
+    ? `0 0 0 ${Math.max(size * 0.08, 0.55)}cqw ${VOLT}, 0 0 0 ${Math.max(size * 0.14, 1)}cqw ${INK}`
+    : `0 0 0 ${Math.max(size * 0.06, 0.4)}cqw ${INK}`;
   return (
     <span
       aria-hidden="true"
-      className="inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-extrabold uppercase"
-      style={{ width: `${size}cqw`, height: `${size}cqw`, background: p.color, color: INK, fontSize: `${size * 0.42}cqw`, boxShadow: `0 0 0 ${Math.max(size * 0.06, 0.4)}cqw ${INK}` }}
+      className="inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-extrabold uppercase transition-[transform,opacity,box-shadow] duration-150 ease-out"
+      style={{
+        width: `${size}cqw`,
+        height: `${size}cqw`,
+        background: p.color,
+        color: INK,
+        fontSize: `${size * 0.42}cqw`,
+        boxShadow: ring,
+        transform: active ? 'scale(1.12)' : 'scale(1)',
+        opacity: dimmed ? 0.45 : 1,
+      }}
     >
       {uri ? <img src={uri} alt="" draggable={false} className="h-full w-full object-cover" /> : getInitials(p.name, p.handle)}
     </span>
@@ -94,14 +119,177 @@ export function duoExamples(card: Extract<CircleCard, { kind: 'duo' }>, question
 /** Ranked friends shown on the fixed 4:5 share card before opening the full list. */
 export const RANKING_PREVIEW_MAX = 6;
 
+function MatrixCard({
+  card,
+  interactive,
+}: {
+  card: Extract<CircleCard, { kind: 'matrix' }>;
+  interactive: boolean;
+}) {
+  const reduce = useReducedMotion();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const peopleKey = card.people.map((p) => p.id).join(',');
+
+  useEffect(() => {
+    setSelectedId(null);
+  }, [card.id, peopleKey]);
+
+  const n = card.people.length;
+  const cell = Math.min(12, 67 / (n + 1));
+  const selected = interactive && selectedId ? card.people.find((p) => p.id === selectedId) ?? null : null;
+
+  const toggle = (personId: string) => {
+    if (!interactive) return;
+    if (getRuntime().isTma) haptic('tap');
+    setSelectedId((cur) => (cur === personId ? null : personId));
+  };
+
+  const renderFaceHeader = (p: Person, axis: 'col' | 'row') => {
+    const active = selected?.id === p.id;
+    const dimmed = Boolean(selected && !active);
+    const face = <Face p={p} size={cell * 0.78} active={active} dimmed={dimmed} />;
+    if (!interactive) {
+      return (
+        <>
+          <span className="sr-only">{p.name}</span>
+          {face}
+        </>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => toggle(p.id)}
+        aria-pressed={active}
+        aria-label={`${p.name} (${axis === 'col' ? 'column' : 'row'})`}
+        className="inline-flex cursor-pointer items-center justify-center rounded-full p-0 transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt"
+      >
+        {face}
+      </button>
+    );
+  };
+
+  return (
+    <Frame card={card}>
+      <div className="flex min-h-0 flex-1 items-center justify-center">
+        <table className="border-separate" style={{ borderSpacing: '1cqw' }}>
+          <thead>
+            <tr>
+              <th aria-hidden="true" />
+              {card.people.map((p) => (
+                <th key={p.id} scope="col" style={{ width: `${cell}cqw` }}>
+                  {renderFaceHeader(p, 'col')}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {card.people.map((row, i) => (
+              <tr key={row.id}>
+                <th scope="row" className="font-semibold">
+                  {renderFaceHeader(row, 'row')}
+                </th>
+                {card.cells[i].map((c, j) => {
+                  const colPerson = card.people[j];
+                  const onAxis = selected ? row.id === selected.id || colPerson.id === selected.id : false;
+                  const selfSelected = selected && i === j && row.id === selected.id;
+                  const bg = selfSelected
+                    ? 'rgb(214 248 74 / 0.16)'
+                    : c
+                      ? heat(c.pct)
+                      : 'rgb(244 238 228 / 0.06)';
+                  return (
+                    <td
+                      key={colPerson.id}
+                      className="poster tnum text-center transition-opacity duration-150 ease-out"
+                      style={{
+                        width: `${cell}cqw`,
+                        height: `${cell}cqw`,
+                        borderRadius: '2.4cqw',
+                        background: bg,
+                        color: c ? INK : 'rgb(244 238 228 / 0.35)',
+                        opacity: selected && !onAxis ? 0.38 : 1,
+                        ...cq(cell * 0.42),
+                      }}
+                    >
+                      {i === j ? '' : c ? c.pct : <span aria-label="Not enough shared answers">·</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-[1.5cqw] flex shrink-0 items-center justify-between gap-[2cqw]" style={{ minHeight: '6.8cqw' }}>
+        <p className="flex shrink-0 items-center font-mono font-semibold" style={{ ...cq(2.6), gap: '3.2cqw' }}>
+          <span className="sr-only">Cells show the % of shared questions picked the same way.</span>
+          <span className="inline-flex items-center" style={{ gap: '1.4cqw' }} aria-hidden="true">
+            <span style={{ width: '3cqw', height: '3cqw', borderRadius: '0.8cqw', background: VOLT }} />
+            SAME
+          </span>
+          <span className="inline-flex items-center" style={{ gap: '1.4cqw' }} aria-hidden="true">
+            <span style={{ width: '3cqw', height: '3cqw', borderRadius: '0.8cqw', background: HOT }} />
+            CLASH
+          </span>
+        </p>
+
+        {interactive && (
+          <div className="flex min-w-0 flex-1 items-center justify-end" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              {selected ? (
+                <motion.button
+                  key={selected.id}
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  aria-label={`Showing ${selected.name}. Tap to clear`}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -3, scale: 0.96 }}
+                  transition={{ duration: reduce ? 0 : 0.16, ease: [0.23, 1, 0.32, 1] }}
+                  className="inline-flex max-w-full cursor-pointer items-center rounded-full font-semibold transition-transform active:scale-95"
+                  style={{
+                    background: BONE,
+                    color: INK,
+                    padding: '1cqw 3.4cqw 1cqw 1.4cqw',
+                    gap: '1.6cqw',
+                    ...cq(3),
+                  }}
+                >
+                  <Face p={selected} size={4.4} />
+                  <span className="truncate leading-snug">{selected.name}</span>
+                </motion.button>
+              ) : (
+                <motion.span
+                  key="hint"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 0.58 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.14 }}
+                  className="truncate font-mono font-medium"
+                  style={cq(2.4)}
+                >
+                  Tap a face
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
+    </Frame>
+  );
+}
+
 export function CircleCardView({
   card,
   questionsById,
   onMore,
+  interactive = false,
 }: {
   card: CircleCard;
   questionsById: Map<string, StanceQuestion>;
   onMore?: () => void;
+  interactive?: boolean;
 }) {
   if (card.kind === 'ranking') {
     const rows = card.rows.slice(0, RANKING_PREVIEW_MAX);
@@ -144,57 +332,7 @@ export function CircleCardView({
   }
 
   if (card.kind === 'matrix') {
-    const n = card.people.length;
-    const cell = Math.min(13, 76 / (n + 1));
-    return (
-      <Frame card={card}>
-        <div className="flex flex-1 items-center justify-center">
-          <table className="border-separate" style={{ borderSpacing: '1.2cqw' }}>
-            <thead>
-              <tr>
-                <th aria-hidden="true" />
-                {card.people.map((p) => (
-                  <th key={p.id} scope="col" style={{ width: `${cell}cqw` }}>
-                    <span className="sr-only">{p.name}</span>
-                    <Face p={p} size={cell * 0.78} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {card.people.map((row, i) => (
-                <tr key={row.id}>
-                  <th scope="row" className="font-semibold">
-                    <span className="sr-only">{row.name}</span>
-                    <Face p={row} size={cell * 0.78} />
-                  </th>
-                  {card.cells[i].map((c, j) => (
-                    <td
-                      key={card.people[j].id}
-                      className="poster tnum text-center"
-                      style={{ width: `${cell}cqw`, height: `${cell}cqw`, borderRadius: '2.4cqw', background: c ? heat(c.pct) : 'rgb(244 238 228 / 0.06)', color: c ? INK : 'rgb(244 238 228 / 0.35)', ...cq(cell * 0.42) }}
-                    >
-                      {i === j ? '' : c ? c.pct : <span aria-label="Not enough shared answers">·</span>}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="flex items-center font-mono font-semibold" style={{ ...cq(2.6), gap: '4cqw' }}>
-          <span className="sr-only">Cells show the % of shared questions picked the same way.</span>
-          <span className="inline-flex items-center" style={{ gap: '1.4cqw' }} aria-hidden="true">
-            <span style={{ width: '3cqw', height: '3cqw', borderRadius: '0.8cqw', background: VOLT }} />
-            SAME
-          </span>
-          <span className="inline-flex items-center" style={{ gap: '1.4cqw' }} aria-hidden="true">
-            <span style={{ width: '3cqw', height: '3cqw', borderRadius: '0.8cqw', background: HOT }} />
-            CLASH
-          </span>
-        </p>
-      </Frame>
-    );
+    return <MatrixCard card={card} interactive={interactive} />;
   }
 
   if (card.kind === 'duo') {
