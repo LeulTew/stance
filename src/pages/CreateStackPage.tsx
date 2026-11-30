@@ -305,13 +305,8 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
                         <span dir="auto" className="block line-clamp-2 text-sm font-semibold leading-snug text-bone">
                           {capitalizePrompt(q.question)}
                         </span>
-                        <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-dust">
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-[3px] border border-current/30"
-                            style={{ backgroundColor: t.bg }}
-                            aria-hidden="true"
-                          />
-                          <span>{sourceLabel}</span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-[11px]">
+                          <span className="font-semibold" style={{ color: t.bg }}>{sourceLabel}</span>
                           {myChoice && (
                             <span className="truncate font-semibold text-volt">· {myChoice}</span>
                           )}

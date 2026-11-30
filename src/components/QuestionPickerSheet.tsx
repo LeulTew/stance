@@ -174,12 +174,7 @@ export function QuestionPickerSheet({
                     <span dir="auto" className="block line-clamp-2 text-sm font-semibold text-bone">
                       {capitalizePrompt(q.question)}
                     </span>
-                    <span className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-dust">
-                      <span
-                        className="h-2 w-2 rounded-[3px]"
-                        style={{ backgroundColor: t.bg }}
-                        aria-hidden="true"
-                      />
+                    <span className="mt-0.5 block text-[11px] font-semibold" style={{ color: t.bg }}>
                       {t.short}
                     </span>
                   </span>

@@ -70,9 +70,9 @@ export function GuessedPage() {
                   <Avatar name={r.guesser.displayName} handle={r.guesser.handle} color={r.guesser.color} avatar={r.guesser.avatar} size={48} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">
-                      {first} guessed u {!r.seen && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-volt align-middle" aria-label="new" />}
+                      {first} guessed u {!r.seen && <span className="ml-2 font-mono text-[11px] uppercase tracking-wider text-volt">New</span>}
                     </span>
-                    <span className="block text-sm text-dust">{ago(r.createdAt)} · tap to see their guesses</span>
+                    <span className="block text-sm text-dust">{ago(r.createdAt)}</span>
                   </span>
                   <span className="poster tnum shrink-0 text-4xl text-volt">
                     {r.score}/{r.total}

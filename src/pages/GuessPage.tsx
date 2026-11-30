@@ -42,12 +42,27 @@ export function GuessPage() {
   const friend = friends.find((f) => f.profile.handle === handle && f.status === 'accepted');
   const [seed, setSeed] = useState(0);
 
-  // Draw the deck once per round. Friend data refreshes in the background, and re-drawing on
-  // every refresh swapped the card under the player. Only "Again" (seed) draws a new deck.
+  const [i, setI] = useState(0);
+  const [guess, setGuess] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<GuessAnswer[]>([]);
+  const sentRef = useRef(false);
+  const canSend = authState === 'signedIn' && Boolean(submitRound);
+
+  // Draw the deck once per round and reset round progress whenever friend/handle/seed changes.
+  // Friend background sync updates don't re-trigger this so cards never swap mid-tap.
   const [deckIds, setDeckIds] = useState<string[] | null>(null);
   const ready = Boolean(friend);
   useEffect(() => {
-    if (!friend) return;
+    setI(0);
+    setGuess(null);
+    setScore(0);
+    setAnswers([]);
+    sentRef.current = false;
+    if (!friend) {
+      setDeckIds(null);
+      return;
+    }
     const only = params.get('ids')?.split(',').filter(Boolean);
     const pool = allQuestions.filter((q) => {
       const theirs = friend.stances[q.id];
@@ -60,13 +75,6 @@ export function GuessPage() {
     const byId = new Map(allQuestions.map((q) => [q.id, q]));
     return (deckIds ?? []).map((id) => byId.get(id)).filter((q): q is StanceQuestion => Boolean(q));
   }, [deckIds, allQuestions]);
-
-  const [i, setI] = useState(0);
-  const [guess, setGuess] = useState<string | null>(null);
-  const [score, setScore] = useState(0);
-  const [answers, setAnswers] = useState<GuessAnswer[]>([]);
-  const sentRef = useRef(false);
-  const canSend = authState === 'signedIn' && Boolean(submitRound);
 
   // When the last card is answered, send the round once so the friend sees how well u know them.
   useEffect(() => {
@@ -145,7 +153,7 @@ export function GuessPage() {
           >
             Again
           </button>
-          <Link to={back} className="btn">
+          <Link to={back} className="btn btn-ghost">
             Done
           </Link>
         </div>
@@ -221,7 +229,7 @@ export function GuessPage() {
                   } ${isMine && !right ? 'outline-dashed outline-[3px] outline-offset-[-3px] outline-current' : ''}`}
                 >
                   {arts[k] && <ArtThumb src={arts[k]!} size={grid ? 64 : 56} tilt={-4} eager />}
-                  <span className="poster min-w-0 text-[clamp(20px,6vw,30px)] leading-none [overflow-wrap:anywhere]">{o}</span>
+                  <span className={`poster min-w-0 text-[clamp(20px,6vw,30px)] [overflow-wrap:anywhere] ${/[\u1200-\u137F]/.test(o) ? '!leading-[1.12]' : 'leading-none'}`}>{o}</span>
                   <AnimatePresence>
                     {isTheirs && (
                       <motion.span

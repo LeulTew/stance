@@ -63,7 +63,7 @@ const SPECIAL: Record<string, DuelTheme> = {
   Q149: { bg: '#131d2b', fg: BONE, sides: [s('#4da6ff', INK), s('#e8f4ff', INK)], tag: 'Addis Streets' },
   Q155: { bg: '#1d1215', fg: BONE, sides: [s('#d72638', BONE), s('#efe8dc', INK)], tag: 'Friday 4:45 PM' },
   Q160: { bg: '#16131c', fg: BONE, sides: [s('#b3121b', BONE), s('#d93829', '#fff4d4'), s('#1f4aa8', BONE)] },
-  Q161: { bg: '#141218', fg: BONE, sides: [s('#1d1d24', '#ff3b5c'), s('#c42029', BONE)], tag: 'Into the Verse' },
+  Q161: { bg: '#141218', fg: BONE, sides: [s('#b3121b', BONE), s('#1f4aa8', BONE)], tag: 'Spider-Man Saves' },
 };
 
 export function duelTheme(q: StanceQuestion): DuelTheme {

@@ -285,12 +285,7 @@ export function DiscoverPage() {
         <>
           {viewMode === 'feed' && circle.length > 0 && (
             <section className="mb-5" aria-label="Ur circle">
-              <div className="mb-2.5 flex items-baseline justify-between gap-2">
-                <h2 className="poster text-2xl text-bone">Ur circle</h2>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-dust">
-                  Tap one to send it
-                </span>
-              </div>
+              <h2 className="poster mb-2.5 text-2xl text-bone">Ur circle</h2>
               <div className="relative">
                 <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pr-8">
                   {circle.map((c) => (

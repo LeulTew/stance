@@ -430,15 +430,15 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q108": {
     "category": "Tech & Gaming",
-    "question": "ai coding copilot every day or write every line urself"
+    "question": "ai coding tools everyday or write every line urself"
   },
   "Q109": {
     "category": "Tech & Gaming",
-    "question": "loud clicky mechanical keyboard or quiet low profile"
+    "question": "loud clicky mechanical keyboard or silent keys"
   },
   "Q110": {
     "category": "Tech & Gaming",
-    "question": "live in the terminal or cozy gui clicks"
+    "question": "live in the terminal or stick to the gui"
   },
   "Q111": {
     "category": "Tech & Gaming",
@@ -454,7 +454,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q114": {
     "category": "Tech & Gaming",
-    "question": "wired dependability or clean wireless setup"
+    "question": "wired earphones or wireless earbuds"
   },
   "Q115": {
     "category": "Tech & Gaming",
@@ -462,7 +462,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q116": {
     "category": "Tech & Gaming",
-    "question": "midnight dark ide or bright sunny editor"
+    "question": "dark mode editor or light mode editor"
   },
   "Q117": {
     "category": "Movies & Fandoms",
@@ -498,119 +498,119 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q125": {
     "category": "Ethio & Habesha",
-    "question": "buna with sugar or black/salt (ጥሬ ቡና - እንዴት ይጠጣ?)"
+    "question": "ቡና እንዴት ይጠጣል?"
   },
   "Q126": {
     "category": "Ethio & Habesha",
-    "question": "shiro tagamino (ሽሮ) or full beyaynetu (በያይነቱ) at lunch"
+    "question": "ለምሳ ሽሮ ወይስ በያይነቱ?"
   },
   "Q127": {
     "category": "Ethio & Habesha",
-    "question": "doro wat boiled egg (እንቁላል) mandatory or pass it on"
+    "question": "doro wat boiled egg: best part or pass it on?"
   },
   "Q128": {
     "category": "Ethio & Habesha",
-    "question": "shekla tibs sizzling (ሸክላ ጥብስ) or kitfo (ክትፎ)"
+    "question": "ሸክላ ጥብስ ወይስ ክትፎ?"
   },
   "Q129": {
     "category": "Ethio & Habesha",
-    "question": "mitmita (ሚጥሚጣ) heat or berbere (በርበሬ) depth"
+    "question": "ሚጥሚጣ ወይስ በርበሬ?"
   },
   "Q130": {
     "category": "Ethio & Habesha",
-    "question": "teddy afro or tilahun gessesse as the eternal goat (ንጉሥ)"
+    "question": "ቴዲ አፍሮ ወይስ ጥላሁን ገሠሠ?"
   },
   "Q131": {
     "category": "Ethio & Habesha",
-    "question": "aster aweke or gossaye tesfaye for a night drive playlist"
+    "question": "aster aweke or gossaye tesfaye for a night drive?"
   },
   "Q132": {
     "category": "Ethio & Habesha",
-    "question": "sweet honey tej (ጠጅ) or cold st. george / tella"
+    "question": "ጠጅ ወይስ ጠላ?"
   },
   "Q133": {
     "category": "Ethio & Habesha",
-    "question": "chechebsa (ጨጨብሳ) breakfast or injera firfir (ፍርፍር)"
+    "question": "ጨጨብሳ ወይስ ፍርፍር?"
   },
   "Q134": {
     "category": "Ethio & Habesha",
-    "question": "wedding eskista (እስክስታ) circle or chill at the table"
+    "question": "ሰርግ ላይ እስክስታ ወይስ ቁጭ ብሎ ማየት?"
   },
   "Q135": {
     "category": "Ethio & Habesha",
-    "question": "addis ababa hustle (አዲስ) or hawassa lake chill (ሐዋሳ)"
+    "question": "አዲስ አበባ ወይስ ሐዋሳ?"
   },
   "Q136": {
     "category": "Ethio & Habesha",
-    "question": "የጠዋት ቡና (morning buna) or የምሽት ሻይ (night shay)"
+    "question": "የጠዋት ቡና ወይስ የምሽት ሻይ?"
   },
   "Q137": {
     "category": "Ethio & Habesha",
-    "question": "enqutatash adey abeba or meskel bonfire (መስቀል)"
+    "question": "enqutatash or meskel bonfire?"
   },
   "Q138": {
     "category": "Ethio & Habesha",
-    "question": "ride app comfort or blue lada / minibus taxi chaos"
+    "question": "ride app or street taxi in addis?"
   },
   "Q139": {
     "category": "Ethio & Habesha",
-    "question": "gena (ገና) family feast or timket (ጥምቀት) streets"
+    "question": "ገና ወይስ ጥምቀት?"
   },
   "Q140": {
     "category": "Ethio & Habesha",
-    "question": "spris (ስፕሪስ - half tea half coffee) genius or stick to one"
+    "question": "ሻይና ቡና ስፕሪስ ምርጥ ነው?"
   },
   "Q141": {
     "category": "Ethio & Habesha",
-    "question": "addis glass macchiato (ማኪያቶ) or jebena cup (ጀበና ቡና)"
+    "question": "ጀበና ቡና: አቦል ወይስ በረካ?"
   },
   "Q142": {
     "category": "Ethio & Habesha",
-    "question": "ethiopian 13-month calendar pride (13 ወር ፀጋ) or universal clock sanity"
+    "question": "ቀጠሮ ሲያዝ በየቱ ሰዓት?"
   },
   "Q143": {
     "category": "Ethio & Habesha",
-    "question": "morning ቡና setup: how do u take ur first cup?"
+    "question": "first morning cup: jebena abol or glass macchiato?"
   },
   "Q144": {
     "category": "Ethio & Habesha",
-    "question": "friday lunch hits. what is taking over the tray?"
+    "question": "የበዓል ጠረጴዛ: ዶሮ ወጥ ወይስ ጥሬ ቁርጥ?"
   },
   "Q145": {
     "category": "Ethio & Habesha",
-    "question": "how should kitfo actually be served?"
+    "question": "ክትፎ እንዴት ይበላ?"
   },
   "Q146": {
     "category": "Ethio & Habesha",
-    "question": "weekend breakfast run in አዲስ: pick ur champion"
+    "question": "ጨጨብሳ በማር ወይስ ያለ ማር?"
   },
   "Q147": {
     "category": "Ethio & Habesha",
-    "question": "greatest ethiopian music era to play at a family function?"
+    "question": "greatest ethiopian music era for a family hangout?"
   },
   "Q148": {
     "category": "Ethio & Habesha",
-    "question": "holiday table drink when the whole family pulls up?"
+    "question": "after a heavy meat feast: buna, spiced shay or cold soda?"
   },
   "Q149": {
     "category": "Ethio & Habesha",
-    "question": "ultimate street ride nostalgia in አዲስ?"
+    "question": "የአዲስ መንገድ ትዝታ?"
   },
   "Q150": {
     "category": "Ethio & Habesha",
-    "question": "what really makes ሽሮ taste like home?"
+    "question": "ሽሮ የሚጣፍጠው በምንድነው?"
   },
   "Q151": {
     "category": "Ethio & Habesha",
-    "question": "injera debate: what is the true elite texture?"
+    "question": "best injera to tear into: white teff or red teff?"
   },
   "Q152": {
     "category": "Ethio & Habesha",
-    "question": "late night diaspora craving when u miss home?"
+    "question": "ቤት ሲናፍቅ የምትመርጠው?"
   },
   "Q153": {
     "category": "Tech & Gaming",
-    "question": "writing production code in 2026: how do u actually ship?"
+    "question": "hit a weird bug: read the stack trace or paste into ai?"
   },
   "Q154": {
     "category": "Tech & Gaming",
@@ -618,23 +618,23 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q155": {
     "category": "Tech & Gaming",
-    "question": "what do u do with a risky refactor at 4:45pm friday?"
+    "question": "risky refactor at 4:45pm friday?"
   },
   "Q156": {
     "category": "Tech & Gaming",
-    "question": "best desk weapon for a 6 hour gaming or coding session?"
+    "question": "gaming audio: full game sound, ur playlist or total quiet?"
   },
   "Q157": {
     "category": "Tech & Gaming",
-    "question": "single-player gaming peak: what hits harder?"
+    "question": "solo gaming mood: brutal boss fight or cozy indie game?"
   },
   "Q158": {
     "category": "Tech & Gaming",
-    "question": "how do u keep ur browser sane while debugging?"
+    "question": "browser tabs open right now?"
   },
   "Q159": {
     "category": "Tech & Gaming",
-    "question": "controller vs mouse & keyboard for shooters?"
+    "question": "shooters: mouse & keyboard or controller?"
   },
   "Q160": {
     "category": "Movies & Fandoms",
@@ -642,7 +642,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q161": {
     "category": "Movies & Fandoms",
-    "question": "miles morales vs peter parker: better spider-verse arc?"
+    "question": "greatest spider-man movie save ever?"
   },
   "Q162": {
     "category": "Movies & Fandoms",
@@ -650,7 +650,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q163": {
     "category": "Anime & Cartoons",
-    "question": "who had the coldest anime transformation of all time?"
+    "question": "coldest anime transformation of all time?"
   },
   "Q164": {
     "category": "Anime & Cartoons",

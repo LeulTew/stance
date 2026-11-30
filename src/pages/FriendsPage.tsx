@@ -580,10 +580,7 @@ export function FriendsPage() {
 
           {friendSuggestions.length > 0 && (
             <section aria-labelledby="mutuals-h" className="space-y-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 id="mutuals-h" className="poster text-2xl">People u may know</h2>
-                <span className="text-xs font-medium text-dust">Friends of ur friends</span>
-              </div>
+              <h2 id="mutuals-h" className="poster text-2xl">People u may know</h2>
               <ul className="space-y-2">
                 {friendSuggestions.map((s) => {
                   const mutualText =
@@ -653,7 +650,6 @@ export function FriendsPage() {
                   <p className="mt-2 font-mono text-xs font-bold">@{user.handle} · Scan to add me</p>
                 </div>
               )}
-              <p className="mt-3 text-sm text-dust">The link or QR opens Stance with ur handle ready to add.</p>
             </div>
           )}
         </section>

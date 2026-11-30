@@ -167,7 +167,7 @@ export function FriendProfilePage() {
         <div className="min-w-0 flex-1">
           <h1 className="poster text-[40px] [overflow-wrap:anywhere]">{friend.profile.displayName}</h1>
           <p className="tnum truncate font-mono text-xs text-dust">
-            @{friend.profile.handle} · {playedInScope.length}/{scopedQuestions.length} played · {formatPlural(c.overlapCount, 'shared')}
+            @{friend.profile.handle} · {playedInScope.length}/{scopedQuestions.length} played · {formatPlural(c.overlapCount, 'shared', 'shared')}
           </p>
         </div>
         <span className={`poster tnum shrink-0 text-5xl ${showMatchPct ? 'text-volt' : 'text-dust'}`}>
@@ -241,9 +241,8 @@ export function FriendProfilePage() {
               onClick={() => toggle(g.cat)}
               className="flex min-h-14 w-full items-center justify-between gap-2 rounded-[20px] bg-ink-2 px-4 py-2 text-left transition-transform duration-150 active:scale-[0.98] disabled:active:scale-100"
             >
-              <span className="poster flex min-w-0 items-center gap-2 text-2xl" style={{ color: tone(g.cat).bg }}>
-                <span className="inline-block h-3 w-3 shrink-0 rounded-[3px]" style={{ background: tone(g.cat).bg }} aria-hidden="true" />
-                <span className="truncate">{tone(g.cat).short}</span>
+              <span className="poster min-w-0 truncate text-2xl" style={{ color: tone(g.cat).bg }}>
+                {tone(g.cat).short}
               </span>
               <span className="flex shrink-0 items-center gap-2">
                 <span className="tnum rounded-full bg-ink px-2.5 py-1 font-mono text-xs text-dust">

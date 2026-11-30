@@ -216,7 +216,6 @@ export function MePage() {
 
       <section id="sticker" className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="sticker-h">
         <h2 id="sticker-h" className="poster text-2xl">Ur sticker</h2>
-        <p className="mt-1 text-sm text-dust">Pick a style, roll a face, or pair a color.</p>
         <div className="mt-3">
           <AvatarPicker
             key={user.id}
@@ -249,7 +248,7 @@ export function MePage() {
           <h2 id="web-pw-h" className="poster text-2xl">
             Play outside Telegram
           </h2>
-          <p className="mt-1 text-sm text-dust">Set a password so u can also sign in on the web or PWA.</p>
+          <p className="mt-1 text-sm text-dust">Use a password to sign in on web or PWA.</p>
           <form onSubmit={submitWebPassword} noValidate className="mt-3 space-y-3">
             <label htmlFor="me-web-pw" className="sr-only">
               Password (10+ characters)

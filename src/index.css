@@ -41,7 +41,6 @@ html[data-surface="tma"] {
 }
 
 html {
-  scrollbar-gutter: stable;
   background: var(--color-ink);
   color: var(--color-bone);
   font-family: var(--font-sans);
@@ -61,7 +60,6 @@ body {
   min-height: var(--app-vh);
 }
 .stance-viewport {
-  scrollbar-gutter: stable;
   -webkit-overflow-scrolling: touch;
 }
 .stance-dock-nav {
@@ -75,6 +73,11 @@ body {
   pointer-events: none !important;
   opacity: 0 !important;
   transform: translate3d(0, 120%, 0) !important;
+}
+@supports (-webkit-touch-callout: none) {
+  .stance-dock-nav.keyboard-hidden {
+    display: none !important;
+  }
 }
 button,
 a,

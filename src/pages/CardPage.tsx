@@ -151,7 +151,6 @@ export function CardPage() {
           </button>
         )}
       </div>
-      <p className="mt-3 text-center text-sm text-dust">Or just screenshot it. The card is made to fit.</p>
       {card.kind === 'split' && (
         <Link to={`/play/${card.question.id}`} className="mx-auto mt-2 flex min-h-11 items-center text-sm font-semibold text-bone underline underline-offset-4">
           {card.sides.some((side) => side.people.some((p) => p.isMe)) ? 'Change ur pick on this one' : 'Add ur pick on this one'}

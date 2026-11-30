@@ -109,9 +109,9 @@
 | Q105 | 2 AM Debates | Debate | Live forever / Normal lifespan | false | false | Lifespan binary |
 | Q106 | 2 AM Debates | Chill | 1 giant duck / 100 tiny horses | false | false | Hypothetical combat duel |
 | Q107 | Tech & Gaming | Debate | Tabs / Spaces | false | false | Classic indentation holy war |
-| Q108 | Tech & Gaming | War Zone | AI pair / Pure manual | true | false | Many devs mix autocomplete with hand-written core code |
+| Q108 | Tech & Gaming | War Zone | With AI / By hand | true | false | Many devs mix autocomplete with hand-written core code |
 | Q109 | Tech & Gaming | Debate | Clicky mech / Silent keys | true | false | Office vs home desk keyboard vibe |
-| Q110 | Tech & Gaming | War Zone | Terminal / Full GUI | true | false | Workflow preference across terminal and GUI apps |
+| Q110 | Tech & Gaming | War Zone | Terminal / GUI | true | false | Workflow preference across terminal and GUI apps |
 | Q111 | Tech & Gaming | Chill | 120Hz smooth / 4K crisp | false | false | Explicit single-pick hardware tradeoff |
 | Q112 | Tech & Gaming | Debate | Dual screen / Ultrawide | false | true | Some people stick to a single laptop screen |
 | Q113 | Tech & Gaming | War Zone | Ship fast / Polish first | true | false | MVP speed vs craft discipline |
@@ -121,50 +121,50 @@
 | Q117 | Movies & Fandoms | War Zone | Peter Parker / Miles Morales | true | false | Both hold the Spider-Man mantle together |
 | Q118 | Movies & Fandoms | War Zone | Spider-Verse / Live action | true | false | Can love both animated and live-action Spider-Man films |
 | Q119 | Movies & Fandoms | Debate | Green Goblin / Doc Ock | false | false | Greatest villain forced duel |
-| Q120 | Movies & Fandoms | Debate | Organic webs / Web tech | false | false | Classic Raimi vs comic science debate |
-| Q121 | Movies & Fandoms | War Zone | Symbiote black / Red & blue | true | false | Suit rotation vibe between stealth black and classic red |
+| Q120 | Movies & Fandoms | Debate | Organic webs / Web shooters | false | false | Classic Raimi vs comic science debate |
+| Q121 | Movies & Fandoms | War Zone | Symbiote suit / Red & blue | true | false | Suit rotation vibe between stealth black and classic red |
 | Q122 | Movies & Fandoms | Debate | MJ / Gwen Stacy | false | true | Best match is exclusive, or neither for Felicia Hardy |
-| Q123 | Movies & Fandoms | War Zone | No Way Home / Into Spider-Verse | true | false | Peak cinema tears on both films |
+| Q123 | Movies & Fandoms | War Zone | No Way Home / Spider-Verse | true | false | Peak cinema tears on both films |
 | Q124 | Movies & Fandoms | Chill | Web swinging / Iron Man suit | false | false | Single superpower commute fantasy |
-| Q125 | Ethio & Habesha | War Zone | With sugar / No sugar (ጥሬ) | false | true | Strong coffee camp split or neither if non-coffee drinker |
-| Q126 | Ethio & Habesha | War Zone | Shiro (ሽሮ) / Beyaynetu (በያይነቱ) | true | false | Easy to love both everyday injera staples |
+| Q125 | Ethio & Habesha | War Zone | በስኳር / ያለ ስኳር | false | true | Strong coffee camp split or neither for salt/non-coffee drinkers |
+| Q126 | Ethio & Habesha | War Zone | ሽሮ / በያይነቱ | true | false | Easy to love both everyday injera staples |
 | Q127 | Ethio & Habesha | War Zone | Egg stays / Pass the egg | false | false | Table rule binary around the boiled egg |
-| Q128 | Ethio & Habesha | Debate | Shekla Tibs / Kitfo (ክትፎ) | true | false | Classic meat feast where both are ordered for the table |
-| Q129 | Ethio & Habesha | War Zone | Mitmita (ሚጥሚጣ) / Berbere (በርበሬ) | true | false | Ethiopian pantry runs on both spices |
-| Q130 | Ethio & Habesha | War Zone | Teddy Afro / Tilahun Gessesse | true | false | Generational icons spanning both eras |
+| Q128 | Ethio & Habesha | Debate | ሸክላ ጥብስ / ክትፎ | true | false | Classic meat feast where both are ordered for the table |
+| Q129 | Ethio & Habesha | War Zone | ሚጥሚጣ / በርበሬ | true | false | Ethiopian pantry runs on both spices |
+| Q130 | Ethio & Habesha | War Zone | ቴዲ አፍሮ / ጥላሁን ገሠሠ | true | false | Generational icons spanning both eras |
 | Q131 | Ethio & Habesha | Debate | Aster Aweke / Gossaye | true | true | Can queue both or listen to another Ethio legend |
-| Q132 | Ethio & Habesha | Chill | Tej (ጠጅ) / Tella / Beer | true | true | Can enjoy both at holidays or stay alcohol-free |
-| Q133 | Ethio & Habesha | War Zone | Chechebsa (ጨጨብሳ) / Firfir (ፍርፍር) | true | false | Weekend morning staple war where people split half n half |
-| Q134 | Ethio & Habesha | Debate | Eskista (እስክስታ) / Table chill | false | false | Dance floor energy vs spectator binary |
-| Q135 | Ethio & Habesha | War Zone | Addis (አዲስ) / Hawassa (ሐዋሳ) | true | true | Love both cities or pick another town like Bahir Dar / Gondar |
-| Q136 | Ethio & Habesha | Chill | ቡና (Buna) / ሻይ (Shay) | true | false | Morning buna + evening shay is daily routine |
-| Q137 | Ethio & Habesha | Debate | Enqutatash / Meskel (መስቀል) | true | false | September seasons belong together |
-| Q138 | Ethio & Habesha | Debate | Ride app / Lada / Taxi | true | false | Depend on budget and Addis traffic mood |
-| Q139 | Ethio & Habesha | War Zone | Gena (ገና) / Timket (ጥምቀት) | true | false | Twin January celebrations loved together |
-| Q140 | Ethio & Habesha | Chill | Spris genius / Pick one pure | false | false | Either defend the layered spris or reject it |
-| Q141 | Ethio & Habesha | War Zone | Macchiato / Jebena buna | true | false | Cafe macchiato in the afternoon, jebena at home |
-| Q142 | Ethio & Habesha | Debate | 13 months pride / Universal clock | false | false | Binary time-system loyalty stance |
+| Q132 | Ethio & Habesha | Chill | ጠጅ / ጠላ | true | true | Can enjoy both at holidays or stay alcohol-free |
+| Q133 | Ethio & Habesha | War Zone | ጨጨብሳ / ፍርፍር | true | false | Weekend morning staple war where people split half n half |
+| Q134 | Ethio & Habesha | Debate | እስክስታ / ቁጭ ማለት | false | false | Dance floor energy vs spectator binary |
+| Q135 | Ethio & Habesha | War Zone | አዲስ አበባ / ሐዋሳ | true | true | Love both cities or pick another town like Bahir Dar / Gondar |
+| Q136 | Ethio & Habesha | Chill | ቡና / ሻይ | true | false | Morning buna + evening shay is daily routine |
+| Q137 | Ethio & Habesha | Debate | Enqutatash / Meskel | true | false | September seasons belong together |
+| Q138 | Ethio & Habesha | Debate | Ride app / Street taxi | true | false | Depends on budget and Addis traffic mood |
+| Q139 | Ethio & Habesha | War Zone | ገና / ጥምቀት | true | false | Twin January celebrations loved together |
+| Q140 | Ethio & Habesha | Chill | ምርጥ ነው / በፍጹም | false | false | Either defend coffee-tea spris or reject it |
+| Q141 | Ethio & Habesha | War Zone | አቦል / በረካ | true | false | First-round strength vs lingering ceremony vibes |
+| Q142 | Ethio & Habesha | Debate | የኢትዮጵያ ሰዓት / የፈረንጅ ሰዓት | false | false | Everyone in the group chat defaults to one time system |
 | Q143 | Ethio & Habesha | War Zone | Jebena abol / Macchiato | true | true | plenty of people drink both in one day or skip coffee for spiced tea |
-| Q144 | Ethio & Habesha | War Zone | Beyaynetu / Shiro tegamino | true | false | tsom plate fans often order shiro on the side of beyaynetu |
-| Q145 | Ethio & Habesha | Debate | Tire (raw) / Leb leb / Betam yebesele | false | true | u pick one doneness level, though vegetarians and non-kitfo eaters exist |
-| Q146 | Ethio & Habesha | Chill | Chechebsa / Ful with bread / Firfir | false | false | classic breakfast crown rivalry where only one dish wins the morning |
-| Q147 | Ethio & Habesha | War Zone | Golden 70s jazz / Teddy Afro era / New wave Addis | false | false | generational aux cord battle that demands picking one lane |
-| Q148 | Ethio & Habesha | Debate | Tej in berele / Homemade tella / St George beer | true | true | guests often sample more than one or stick to ambo and mirinda |
-| Q149 | Ethio & Habesha | Chill | Blue Lada taxi / Blue minibus | false | false | direct head-to-head nostalgia pick between two iconic addis rides |
-| Q150 | Ethio & Habesha | Debate | Extra niter kibbe / Raw green chili | true | false | spiced butter and kariya together is a staple combo |
-| Q151 | Ethio & Habesha | War Zone | 100% pure teff / Teff + barley mix | false | false | purists vs budget-and-softness defenders cannot share the throne |
-| Q152 | Ethio & Habesha | Chill | Kolo & ቡና / Dabo kolo / እንቁላል firfir | true | false | snacking on kolo while waiting for egg firfir is standard behavior |
-| Q153 | Tech & Gaming | War Zone | Vibe coding AI / Hand-typed code | true | false | most devs mix ai generation with manual refactoring |
+| Q144 | Ethio & Habesha | War Zone | ዶሮ ወጥ / ጥሬ ቁርጥ | true | true | Holiday tables often serve both, or guests stick to fasting plates |
+| Q145 | Ethio & Habesha | Debate | ጥሬ / ለብ ለብ / በጣም የበሰለ | false | true | u pick one doneness level, though vegetarians and non-kitfo eaters exist |
+| Q146 | Ethio & Habesha | Chill | በማር / ያለ ማር | false | false | Sweet drizzled chechebsa vs savory spiced purists cannot agree |
+| Q147 | Ethio & Habesha | War Zone | 70s Ethio-jazz / Teddy era / New wave Addis | false | false | generational aux cord battle that demands picking one lane |
+| Q148 | Ethio & Habesha | Debate | Hot buna / Spiced shay / Cold soda | true | true | Everyone reaches for coffee, spiced tea, or cold fizz right after tibs |
+| Q149 | Ethio & Habesha | Chill | ላዳ ታክሲ / ሚኒባስ | false | false | direct head-to-head nostalgia pick between two iconic addis rides |
+| Q150 | Ethio & Habesha | Debate | ንጥር ቅቤ / ቃሪያ | true | false | spiced butter and kariya together is a staple combo |
+| Q151 | Ethio & Habesha | War Zone | White teff / Red teff | false | false | White-teff softness vs red-teff earthy flavor rivalry |
+| Q152 | Ethio & Habesha | Chill | ቆሎ / ዳቦ ቆሎ / እንቁላል ፍርፍር | true | false | snacking on kolo while waiting for egg firfir is standard behavior |
+| Q153 | Tech & Gaming | War Zone | Read the logs / Paste to AI | true | false | Most engineers scan the error line once then bounce to AI |
 | Q154 | Tech & Gaming | War Zone | Vim / Neovim / VS Code / Cursor | false | true | u reach for one muscle-memory editor, though jetbrains and nano users exist |
-| Q155 | Tech & Gaming | Debate | Ship to prod / Wait till Monday | false | false | binary engineering ethics dilemma with no middle ground |
-| Q156 | Tech & Gaming | Debate | Clicky mech / Silent linear / Laptop keys | false | false | keyboard feel is a strict daily hardware commitment |
-| Q157 | Tech & Gaming | War Zone | FromSoft boss / Cozy indie sim | true | true | gamers swing between boss stress and cozy recovery, or play multiplayer only |
-| Q158 | Tech & Gaming | Chill | 5 tabs max / 70+ tab chaos | false | false | mutually exclusive tab hygiene personalities |
-| Q159 | Tech & Gaming | Debate | Mouse + keys / Controller aim | false | false | classic input rivalry that splits every lobby |
-| Q160 | Movies & Fandoms | War Zone | Raimi raised web / TASM2 big eyes / Tom Stark suit | false | false | forced-choice suit showdown where only one spider-man takes the belt |
-| Q161 | Movies & Fandoms | War Zone | Miles Morales / Peter B. Parker | false | false | head-to-head character arc debate with no fence sitting |
+| Q155 | Tech & Gaming | Debate | Deploy Friday / Wait Monday | false | false | binary engineering ethics dilemma with no middle ground |
+| Q156 | Tech & Gaming | Debate | Game audio / Own music / Total quiet | false | false | Footsteps vs lo-fi playlist vs pure silence splits every gamer |
+| Q157 | Tech & Gaming | War Zone | Boss fight / Cozy indie | true | true | gamers swing between boss stress and cozy recovery, or play multiplayer only |
+| Q158 | Tech & Gaming | Chill | Under 5 tabs / 50+ tab chaos | false | false | mutually exclusive tab hygiene personalities |
+| Q159 | Tech & Gaming | Debate | Mouse + keys / Controller | false | false | classic input rivalry that splits every lobby |
+| Q160 | Movies & Fandoms | War Zone | Raimi suit / TASM2 suit / Stark suit | false | false | forced-choice suit showdown where only one spider-man takes the belt |
+| Q161 | Movies & Fandoms | War Zone | Tobey train save / Andrew catching MJ | false | false | Two unforgettable big-screen Spider-Man saves go head to head |
 | Q162 | Movies & Fandoms | Debate | Killmonger / Magneto / Thanos | false | true | u crown one villain, or reject all three as unhinged |
 | Q163 | Anime & Cartoons | War Zone | SSJ2 Gohan / Gear 5 Luffy / Mugetsu Ichigo | false | false | big three plus dbz rivalry demands a single winner |
-| Q164 | Anime & Cartoons | War Zone | Vegeta / Sasuke Uchiha / Zuko | false | false | iconic redemption rivalry that forces a single pick |
-| Q165 | Anime & Cartoons | Debate | AOT walls / Jujutsu Tokyo / Berserk Midland | false | true | u pick one least-doomed world, or admit instant death in all three |
-| Q166 | Anime & Cartoons | Chill | JP sub day one / Wait for Eng dub | true | false | plenty of fans watch subbed live then rewatch dubbed |
+| Q164 | Anime & Cartoons | War Zone | Vegeta / Sasuke / Zuko | false | false | iconic redemption rivalry that forces a single pick |
+| Q165 | Anime & Cartoons | Debate | Attack on Titan / Jujutsu Kaisen / Berserk | false | true | u pick one least-doomed world, or admit instant death in all three |
+| Q166 | Anime & Cartoons | Chill | Subbed / Dubbed | true | false | plenty of fans watch subbed live then rewatch dubbed |

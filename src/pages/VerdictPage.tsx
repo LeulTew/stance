@@ -578,10 +578,7 @@ export function PickRow({ q, left, right, rightName }: { q: StanceQuestion; left
   const same = Boolean(left && right && left === right);
   return (
     <li className="rounded-[22px] border-[1.5px] border-line bg-ink-2 p-3.5">
-      <p className="flex items-center gap-2 text-sm text-dust">
-        <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: t.bg }} aria-hidden="true" />
-        <span className="min-w-0 [overflow-wrap:anywhere]">{capitalizePrompt(q.question)}</span>
-      </p>
+      <p className="text-sm text-dust [overflow-wrap:anywhere]">{capitalizePrompt(q.question)}</p>
       <div className="mt-2.5 grid grid-cols-2 gap-2">
         {[
           ['U', left],

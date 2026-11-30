@@ -1838,7 +1838,7 @@
   },
   {
     "id": "Q108",
-    "question": "ai coding copilot every day or write every line urself",
+    "question": "ai coding tools everyday or write every line urself",
     "category": "Tech & Gaming",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
@@ -1847,8 +1847,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "AI pair",
-      "Pure manual"
+      "With AI",
+      "By hand"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -1856,7 +1856,7 @@
   },
   {
     "id": "Q109",
-    "question": "loud clicky mechanical keyboard or quiet low profile",
+    "question": "loud clicky mechanical keyboard or silent keys",
     "category": "Tech & Gaming",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -1873,7 +1873,7 @@
   },
   {
     "id": "Q110",
-    "question": "live in the terminal or cozy gui clicks",
+    "question": "live in the terminal or stick to the gui",
     "category": "Tech & Gaming",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
@@ -1883,7 +1883,7 @@
     "heatLevel": "War Zone",
     "options": [
       "Terminal",
-      "Full GUI"
+      "GUI"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -1942,7 +1942,7 @@
   },
   {
     "id": "Q114",
-    "question": "wired dependability or clean wireless setup",
+    "question": "wired earphones or wireless earbuds",
     "category": "Tech & Gaming",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -1976,7 +1976,7 @@
   },
   {
     "id": "Q116",
-    "question": "midnight dark ide or bright sunny editor",
+    "question": "dark mode editor or light mode editor",
     "category": "Tech & Gaming",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
@@ -2054,7 +2054,7 @@
     "heatLevel": "Debate",
     "options": [
       "Organic webs",
-      "Web tech"
+      "Web shooters"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -2070,7 +2070,7 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Symbiote black",
+      "Symbiote suit",
       "Red & blue"
     ],
     "allowBoth": true,
@@ -2105,7 +2105,7 @@
     "heatLevel": "War Zone",
     "options": [
       "No Way Home",
-      "Into Spider-Verse"
+      "Spider-Verse"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2130,7 +2130,7 @@
   },
   {
     "id": "Q125",
-    "question": "buna with sugar or black/salt (ጥሬ ቡና - እንዴት ይጠጣ?)",
+    "question": "ቡና እንዴት ይጠጣል?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2138,16 +2138,16 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "With sugar",
-      "No sugar (ጥሬ)"
+      "በስኳር",
+      "ያለ ስኳር"
     ],
     "allowBoth": false,
     "allowNeither": true,
-    "visualAssetConcept": "Traditional coffee cup vs roasted coffee beans"
+    "visualAssetConcept": "Sweet coffee vs black sugarless buna"
   },
   {
     "id": "Q126",
-    "question": "shiro tagamino (ሽሮ) or full beyaynetu (በያይነቱ) at lunch",
+    "question": "ለምሳ ሽሮ ወይስ በያይነቱ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2155,8 +2155,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Shiro (ሽሮ)",
-      "Beyaynetu (በያይነቱ)"
+      "ሽሮ",
+      "በያይነቱ"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2164,7 +2164,7 @@
   },
   {
     "id": "Q127",
-    "question": "doro wat boiled egg (እንቁላል) mandatory or pass it on",
+    "question": "doro wat boiled egg: best part or pass it on?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2181,7 +2181,7 @@
   },
   {
     "id": "Q128",
-    "question": "shekla tibs sizzling (ሸክላ ጥብስ) or kitfo (ክትፎ)",
+    "question": "ሸክላ ጥብስ ወይስ ክትፎ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2189,8 +2189,8 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Shekla Tibs",
-      "Kitfo (ክትፎ)"
+      "ሸክላ ጥብስ",
+      "ክትፎ"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2198,7 +2198,7 @@
   },
   {
     "id": "Q129",
-    "question": "mitmita (ሚጥሚጣ) heat or berbere (በርበሬ) depth",
+    "question": "ሚጥሚጣ ወይስ በርበሬ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2206,8 +2206,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Mitmita (ሚጥሚጣ)",
-      "Berbere (በርበሬ)"
+      "ሚጥሚጣ",
+      "በርበሬ"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2215,7 +2215,7 @@
   },
   {
     "id": "Q130",
-    "question": "teddy afro or tilahun gessesse as the eternal goat (ንጉሥ)",
+    "question": "ቴዲ አፍሮ ወይስ ጥላሁን ገሠሠ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2223,8 +2223,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Teddy Afro",
-      "Tilahun Gessesse"
+      "ቴዲ አፍሮ",
+      "ጥላሁን ገሠሠ"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2232,7 +2232,7 @@
   },
   {
     "id": "Q131",
-    "question": "aster aweke or gossaye tesfaye for a night drive playlist",
+    "question": "aster aweke or gossaye tesfaye for a night drive?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2249,7 +2249,7 @@
   },
   {
     "id": "Q132",
-    "question": "sweet honey tej (ጠጅ) or cold st. george / tella",
+    "question": "ጠጅ ወይስ ጠላ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Closest Friends",
     "audienceTags": [
@@ -2258,8 +2258,8 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "Tej (ጠጅ)",
-      "Tella / Beer"
+      "ጠጅ",
+      "ጠላ"
     ],
     "allowBoth": true,
     "allowNeither": true,
@@ -2267,7 +2267,7 @@
   },
   {
     "id": "Q133",
-    "question": "chechebsa (ጨጨብሳ) breakfast or injera firfir (ፍርፍር)",
+    "question": "ጨጨብሳ ወይስ ፍርፍር?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2275,8 +2275,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Chechebsa (ጨጨብሳ)",
-      "Firfir (ፍርፍር)"
+      "ጨጨብሳ",
+      "ፍርፍር"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2284,7 +2284,7 @@
   },
   {
     "id": "Q134",
-    "question": "wedding eskista (እስክስታ) circle or chill at the table",
+    "question": "ሰርግ ላይ እስክስታ ወይስ ቁጭ ብሎ ማየት?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2292,8 +2292,8 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Eskista (እስክስታ)",
-      "Table chill"
+      "እስክስታ",
+      "ቁጭ ማለት"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -2301,7 +2301,7 @@
   },
   {
     "id": "Q135",
-    "question": "addis ababa hustle (አዲስ) or hawassa lake chill (ሐዋሳ)",
+    "question": "አዲስ አበባ ወይስ ሐዋሳ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2309,8 +2309,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Addis (አዲስ)",
-      "Hawassa (ሐዋሳ)"
+      "አዲስ አበባ",
+      "ሐዋሳ"
     ],
     "allowBoth": true,
     "allowNeither": true,
@@ -2318,7 +2318,7 @@
   },
   {
     "id": "Q136",
-    "question": "የጠዋት ቡና (morning buna) or የምሽት ሻይ (night shay)",
+    "question": "የጠዋት ቡና ወይስ የምሽት ሻይ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2326,8 +2326,8 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "ቡና (Buna)",
-      "ሻይ (Shay)"
+      "ቡና",
+      "ሻይ"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2335,7 +2335,7 @@
   },
   {
     "id": "Q137",
-    "question": "enqutatash adey abeba or meskel bonfire (መስቀል)",
+    "question": "enqutatash or meskel bonfire?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2344,7 +2344,7 @@
     "heatLevel": "Debate",
     "options": [
       "Enqutatash",
-      "Meskel (መስቀል)"
+      "Meskel"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2352,7 +2352,7 @@
   },
   {
     "id": "Q138",
-    "question": "ride app comfort or blue lada / minibus taxi chaos",
+    "question": "ride app or street taxi in addis?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2361,7 +2361,7 @@
     "heatLevel": "Debate",
     "options": [
       "Ride app",
-      "Lada / Taxi"
+      "Street taxi"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2369,7 +2369,7 @@
   },
   {
     "id": "Q139",
-    "question": "gena (ገና) family feast or timket (ጥምቀት) streets",
+    "question": "ገና ወይስ ጥምቀት?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2377,8 +2377,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Gena (ገና)",
-      "Timket (ጥምቀት)"
+      "ገና",
+      "ጥምቀት"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2386,7 +2386,7 @@
   },
   {
     "id": "Q140",
-    "question": "spris (ስፕሪስ - half tea half coffee) genius or stick to one",
+    "question": "ሻይና ቡና ስፕሪስ ምርጥ ነው?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2394,8 +2394,8 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "Spris genius",
-      "Pick one pure"
+      "ምርጥ ነው",
+      "በፍጹም"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -2403,7 +2403,7 @@
   },
   {
     "id": "Q141",
-    "question": "addis glass macchiato (ማኪያቶ) or jebena cup (ጀበና ቡና)",
+    "question": "ጀበና ቡና: አቦል ወይስ በረካ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2411,16 +2411,16 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Macchiato",
-      "Jebena buna"
+      "አቦል",
+      "በረካ"
     ],
     "allowBoth": true,
     "allowNeither": false,
-    "visualAssetConcept": "Layered milk glass macchiato vs traditional clay jebena cup"
+    "visualAssetConcept": "First strong jebena cup vs sweet third blessing round"
   },
   {
     "id": "Q142",
-    "question": "ethiopian 13-month calendar pride (13 ወር ፀጋ) or universal clock sanity",
+    "question": "ቀጠሮ ሲያዝ በየቱ ሰዓት?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2428,16 +2428,16 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "13 months pride",
-      "Universal clock"
+      "የኢትዮጵያ ሰዓት",
+      "የፈረንጅ ሰዓት"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Calendar 13 pride vs standard clock"
+    "visualAssetConcept": "Habesha day clock vs international 24-hour clock"
   },
   {
     "id": "Q143",
-    "question": "morning ቡና setup: how do u take ur first cup?",
+    "question": "first morning cup: jebena abol or glass macchiato?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2454,7 +2454,7 @@
   },
   {
     "id": "Q144",
-    "question": "friday lunch hits. what is taking over the tray?",
+    "question": "የበዓል ጠረጴዛ: ዶሮ ወጥ ወይስ ጥሬ ቁርጥ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2462,16 +2462,16 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Beyaynetu",
-      "Shiro tegamino"
+      "ዶሮ ወጥ",
+      "ጥሬ ቁርጥ"
     ],
     "allowBoth": true,
-    "allowNeither": false,
-    "visualAssetConcept": "Colorful beyaynetu tray vs bubbling clay shiro tegamino"
+    "allowNeither": true,
+    "visualAssetConcept": "Spiced doro wat drumstick vs raw beef kurt cut"
   },
   {
     "id": "Q145",
-    "question": "how should kitfo actually be served?",
+    "question": "ክትፎ እንዴት ይበላ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2479,9 +2479,9 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Tire (raw)",
-      "Leb leb",
-      "Betam yebesele"
+      "ጥሬ",
+      "ለብ ለብ",
+      "በጣም የበሰለ"
     ],
     "allowBoth": false,
     "allowNeither": true,
@@ -2489,7 +2489,7 @@
   },
   {
     "id": "Q146",
-    "question": "weekend breakfast run in አዲስ: pick ur champion",
+    "question": "ጨጨብሳ በማር ወይስ ያለ ማር?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2497,17 +2497,16 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "Chechebsa",
-      "Ful with bread",
-      "Firfir"
+      "በማር",
+      "ያለ ማር"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Honey berbere chechebsa vs ful bread rolls vs berbere firfir"
+    "visualAssetConcept": "Golden honey jar vs classic spiced chechebsa bowl"
   },
   {
     "id": "Q147",
-    "question": "greatest ethiopian music era to play at a family function?",
+    "question": "greatest ethiopian music era for a family hangout?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2515,8 +2514,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Golden 70s jazz",
-      "Teddy Afro era",
+      "70s Ethio-jazz",
+      "Teddy era",
       "New wave Addis"
     ],
     "allowBoth": false,
@@ -2525,7 +2524,7 @@
   },
   {
     "id": "Q148",
-    "question": "holiday table drink when the whole family pulls up?",
+    "question": "after a heavy meat feast: buna, spiced shay or cold soda?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Closest Friends",
     "audienceTags": [
@@ -2534,17 +2533,17 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Tej in berele",
-      "Homemade tella",
-      "St George beer"
+      "Hot buna",
+      "Spiced shay",
+      "Cold soda"
     ],
     "allowBoth": true,
     "allowNeither": true,
-    "visualAssetConcept": "Glass berele flask vs dark horn wancha cup vs cold amber bottle"
+    "visualAssetConcept": "Small buna cup vs spiced tea mug vs chilled bottle with straw"
   },
   {
     "id": "Q149",
-    "question": "ultimate street ride nostalgia in አዲስ?",
+    "question": "የአዲስ መንገድ ትዝታ?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2552,8 +2551,8 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "Blue Lada taxi",
-      "Blue minibus"
+      "ላዳ ታክሲ",
+      "ሚኒባስ"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -2561,7 +2560,7 @@
   },
   {
     "id": "Q150",
-    "question": "what really makes ሽሮ taste like home?",
+    "question": "ሽሮ የሚጣፍጠው በምንድነው?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2569,8 +2568,8 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Extra niter kibbe",
-      "Raw green chili"
+      "ንጥር ቅቤ",
+      "ቃሪያ"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -2578,7 +2577,7 @@
   },
   {
     "id": "Q151",
-    "question": "injera debate: what is the true elite texture?",
+    "question": "best injera to tear into: white teff or red teff?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2586,16 +2585,16 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "100% pure teff",
-      "Teff + barley mix"
+      "White teff",
+      "Red teff"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Dark spongy pure teff roll vs pale mixed teff injera roll"
+    "visualAssetConcept": "Soft light white-teff injera vs rich dark red-teff injera"
   },
   {
     "id": "Q152",
-    "question": "late night diaspora craving when u miss home?",
+    "question": "ቤት ሲናፍቅ የምትመርጠው?",
     "category": "Ethio & Habesha",
     "audienceRaw": "Closest Friends",
     "audienceTags": [
@@ -2604,17 +2603,17 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "Kolo & ቡና",
-      "Dabo kolo",
-      "እንቁላል firfir"
+      "ቆሎ",
+      "ዳቦ ቆሎ",
+      "እንቁላል ፍርፍር"
     ],
     "allowBoth": true,
     "allowNeither": false,
-    "visualAssetConcept": "Woven basket of roasted kolo vs dabo kolo bites vs egg firfir skillet"
+    "visualAssetConcept": "Roasted kolo snack vs dabo kolo bites vs egg firfir skillet"
   },
   {
     "id": "Q153",
-    "question": "writing production code in 2026: how do u actually ship?",
+    "question": "hit a weird bug: read the stack trace or paste into ai?",
     "category": "Tech & Gaming",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
@@ -2623,12 +2622,12 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Vibe coding AI",
-      "Hand-typed code"
+      "Read the logs",
+      "Paste to AI"
     ],
     "allowBoth": true,
     "allowNeither": false,
-    "visualAssetConcept": "Glowing neural sparkle laptop vs retro green syntax terminal"
+    "visualAssetConcept": "Debugging manual vs AI assistant bot"
   },
   {
     "id": "Q154",
@@ -2651,7 +2650,7 @@
   },
   {
     "id": "Q155",
-    "question": "what do u do with a risky refactor at 4:45pm friday?",
+    "question": "risky refactor at 4:45pm friday?",
     "category": "Tech & Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2659,16 +2658,16 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Ship to prod",
-      "Wait till Monday"
+      "Deploy Friday",
+      "Wait Monday"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Glossy red deploy button vs closed weekend laptop with coffee"
+    "visualAssetConcept": "Glossy red deploy button vs weekend calendar wait"
   },
   {
     "id": "Q156",
-    "question": "best desk weapon for a 6 hour gaming or coding session?",
+    "question": "gaming audio: full game sound, ur playlist or total quiet?",
     "category": "Tech & Gaming",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2676,17 +2675,17 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Clicky mech",
-      "Silent linear",
-      "Laptop keys"
+      "Game audio",
+      "Own music",
+      "Total quiet"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Cyan mech switch vs 65% charcoal board vs slim aluminum laptop deck"
+    "visualAssetConcept": "Speaker audio vs music keyboard vs muted bell"
   },
   {
     "id": "Q157",
-    "question": "single-player gaming peak: what hits harder?",
+    "question": "solo gaming mood: brutal boss fight or cozy indie game?",
     "category": "Tech & Gaming",
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
@@ -2694,16 +2693,16 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "FromSoft boss",
-      "Cozy indie sim"
+      "Boss fight",
+      "Cozy indie"
     ],
     "allowBoth": true,
     "allowNeither": true,
-    "visualAssetConcept": "Coiled sword in glowing embers vs pastel watering can and turnip"
+    "visualAssetConcept": "Crossed boss swords vs cozy sprouting garden"
   },
   {
     "id": "Q158",
-    "question": "how do u keep ur browser sane while debugging?",
+    "question": "browser tabs open right now?",
     "category": "Tech & Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2711,16 +2710,16 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "5 tabs max",
-      "70+ tab chaos"
+      "Under 5 tabs",
+      "50+ tab chaos"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Minimal 3-tab browser vs bursting 70-tab smoking browser window"
+    "visualAssetConcept": "Clean browser vs overloaded 70-tab stack"
   },
   {
     "id": "Q159",
-    "question": "controller vs mouse & keyboard for shooters?",
+    "question": "shooters: mouse & keyboard or controller?",
     "category": "Tech & Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2729,11 +2728,11 @@
     "heatLevel": "Debate",
     "options": [
       "Mouse + keys",
-      "Controller aim"
+      "Controller"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Lightweight gaming mouse with WASD caps vs pro matte gamepad"
+    "visualAssetConcept": "Gaming mouse vs console gamepad"
   },
   {
     "id": "Q160",
@@ -2745,9 +2744,9 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Raimi raised web",
-      "TASM2 big eyes",
-      "Tom Stark suit"
+      "Raimi suit",
+      "TASM2 suit",
+      "Stark suit"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -2755,7 +2754,7 @@
   },
   {
     "id": "Q161",
-    "question": "miles morales vs peter parker: better spider-verse arc?",
+    "question": "greatest spider-man movie save ever?",
     "category": "Movies & Fandoms",
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
@@ -2763,12 +2762,12 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Miles Morales",
-      "Peter B. Parker"
+      "Tobey train save",
+      "Andrew catching MJ"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Black spray-web mask + sneaker vs red mask + coffee & sweatpants"
+    "visualAssetConcept": "Tobey Maguire Spider-Man vs Andrew Garfield Spider-Man"
   },
   {
     "id": "Q162",
@@ -2790,7 +2789,7 @@
   },
   {
     "id": "Q163",
-    "question": "who had the coldest anime transformation of all time?",
+    "question": "coldest anime transformation of all time?",
     "category": "Anime & Cartoons",
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
@@ -2817,12 +2816,12 @@
     "heatLevel": "War Zone",
     "options": [
       "Vegeta",
-      "Sasuke Uchiha",
+      "Sasuke",
       "Zuko"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Saiyan battle armor vs red triad katana vs Blue Spirit dual blades"
+    "visualAssetConcept": "Saiyan battle armor vs red triad katana vs Blue Spirit flame"
   },
   {
     "id": "Q165",
@@ -2834,13 +2833,13 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "AOT walls",
-      "Jujutsu Tokyo",
-      "Berserk Midland"
+      "Attack on Titan",
+      "Jujutsu Kaisen",
+      "Berserk"
     ],
     "allowBoth": false,
     "allowNeither": true,
-    "visualAssetConcept": "Scout snap blades vs sealed purple talisman vs iron Dragonslayer greatsword"
+    "visualAssetConcept": "Colossal Titan vs Sukuna vs Berserk blade"
   },
   {
     "id": "Q166",
@@ -2852,11 +2851,11 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "JP sub day one",
-      "Wait for Eng dub"
+      "Subbed",
+      "Dubbed"
     ],
     "allowBoth": true,
     "allowNeither": false,
-    "visualAssetConcept": "Yellow subtitle cinema tablet vs broadcast studio mic with waveforms"
+    "visualAssetConcept": "Yellow subtitle cinema screen vs broadcast studio mic"
   }
 ]

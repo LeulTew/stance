@@ -116,7 +116,7 @@ export function useKeyboardOpen(): boolean {
     let baseline = Math.max(window.innerHeight, vv?.height ?? 0);
     let resetBaselineUntil = 0;
     let editable = isEditableElement(document.activeElement);
-    let rafId = 0;
+    let focusOutTimer = 0;
 
     const update = () => {
       const currentFull = Math.max(window.innerHeight, vv?.height ?? 0);
@@ -125,32 +125,43 @@ export function useKeyboardOpen(): boolean {
       } else {
         baseline = Math.max(baseline, currentFull);
       }
+      if (isEditableElement(document.activeElement) || editable) {
+        setOpen(true);
+        return;
+      }
       const vvHeight = vv?.height ?? window.innerHeight;
-      const shrunk = window.innerHeight - vvHeight > 120 || baseline - vvHeight > 150;
-      setOpen(editable && shrunk);
+      const shrunk =
+        window.innerHeight - vvHeight > 60 ||
+        baseline - vvHeight > 120 ||
+        (vv?.scale ?? 1) > 1.02;
+      setOpen(shrunk);
     };
 
     const onFocusIn = (e: FocusEvent) => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
+      if (focusOutTimer) {
+        window.clearTimeout(focusOutTimer);
+        focusOutTimer = 0;
       }
-      editable = isEditableElement(e.target) || isEditableElement(document.activeElement);
+      if (isEditableElement(e.target) || isEditableElement(document.activeElement)) {
+        editable = true;
+        setOpen(true);
+        return;
+      }
       update();
     };
 
     const onFocusOut = (e: FocusEvent) => {
       if (e.relatedTarget && isEditableElement(e.relatedTarget)) {
         editable = true;
-        update();
+        setOpen(true);
         return;
       }
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
+      if (focusOutTimer) window.clearTimeout(focusOutTimer);
+      focusOutTimer = window.setTimeout(() => {
+        focusOutTimer = 0;
         editable = isEditableElement(document.activeElement);
         update();
-      });
+      }, 100);
     };
 
     const onOrientationChange = () => {
@@ -165,16 +176,18 @@ export function useKeyboardOpen(): boolean {
     window.addEventListener('orientationchange', onOrientationChange);
     window.screen?.orientation?.addEventListener?.('change', onOrientationChange);
     vv?.addEventListener('resize', update);
+    vv?.addEventListener('scroll', update);
     update();
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      if (focusOutTimer) window.clearTimeout(focusOutTimer);
       document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
       window.removeEventListener('resize', update);
       window.removeEventListener('orientationchange', onOrientationChange);
       window.screen?.orientation?.removeEventListener?.('change', onOrientationChange);
       vv?.removeEventListener('resize', update);
+      vv?.removeEventListener('scroll', update);
     };
   }, []);
 
@@ -202,7 +215,7 @@ export function InstallPrompt() {
           exit={{ opacity: 0, y: 24 }}
           transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
           className="fixed inset-x-0 z-40 mx-auto w-[calc(100%-24px)] max-w-[440px] rounded-[24px] border-2 border-ink bg-bone p-4 text-ink"
-          style={{ bottom: 'calc(max(10px, var(--safe-bottom)) + 76px)' }}
+          style={{ bottom: 'calc(84px + var(--tg-content-safe-area-inset-bottom, 0px))' }}
         >
           <div className="flex items-start gap-3">
             <img src="/icon-192.png" alt="" width={52} height={52} className="h-[52px] w-[52px] shrink-0 rounded-[14px]" />

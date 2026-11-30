@@ -327,15 +327,10 @@ export function DiscoverFeedCard({
       style={{ background: t.bg }}
     >
       <div className="relative z-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <CuriosityBadge tag={entry.curiosityTag} />
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink/75">
-              {t.short}
-            </span>
-          </div>
-          <span className="text-[11px] font-bold text-ink/80">
-            <bdi dir="auto">{entry.reason}</bdi>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <CuriosityBadge tag={entry.curiosityTag} />
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink/75">
+            {t.short}
           </span>
         </div>
 
@@ -504,9 +499,6 @@ export function DiscoverStackDeck({
               <div className="my-auto py-2">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="mb-1 text-xs font-bold uppercase tracking-wider text-ink/75">
-                      <bdi dir="auto">{entry.reason}</bdi>
-                    </p>
                     <h2 className="poster text-[32px] leading-[0.98] sm:text-[40px]">
                       <PosterHeadline
                         text={entry.headline}
@@ -601,10 +593,6 @@ export function DiscoverStackDeck({
           <Icon icon={ArrowUp01Icon} size={16} stroke={2.3} />
           <span>Prev</span>
         </button>
-
-        <span className="tnum font-mono text-[11px] uppercase tracking-wider text-dust">
-          Swipe · {activeIdx + 1}/{entries.length}
-        </span>
 
         <button
           type="button"

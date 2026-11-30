@@ -104,7 +104,7 @@
       "Q138",
       "Q141"
     ],
-    "telegramTemplate": "I wanna know where u stand?\n\nbuna sugar or pure (ጥሬ)\nshiro or beyaynetu\ndoro wat egg stays or pass\ntibs or kitfo\nmitmita or berbere\nteddy afro or tilahun gessesse\naddis or hawassa\nchechebsa or firfir\nmacchiato or jebena buna"
+    "telegramTemplate": "I wanna know where u stand?\n\nቡና በስኳር ወይስ ያለ ስኳር\nለምሳ ሽሮ ወይስ በያይነቱ\ndoro wat egg stays or pass\nሸክላ ጥብስ ወይስ ክትፎ\nሚጥሚጣ ወይስ በርበሬ\nቴዲ አፍሮ ወይስ ጥላሁን ገሠሠ\nአዲስ አበባ ወይስ ሐዋሳ\nጨጨብሳ ወይስ ፍርፍር\nጀበና ቡና: አቦል ወይስ በረካ"
   },
   {
     "id": "ethio-buna-to-bole",
@@ -123,7 +123,7 @@
       "Q151",
       "Q152"
     ],
-    "telegramTemplate": "I wanna know where u stand?\n\njebena abol or macchiato\nbeyaynetu or shiro tegamino\nkitfo tire leb leb or well done\nchechebsa ful or firfir\ngolden 70s jazz or teddy afro\ntej in berele or tella\nblue lada taxi or minibus\n100% pure teff or mix"
+    "telegramTemplate": "I wanna know where u stand?\n\njebena abol or macchiato\nዶሮ ወጥ ወይስ ጥሬ ቁርጥ\nክትፎ: ጥሬ, ለብ ለብ ወይስ በጣም የበሰለ\nጨጨብሳ በማር ወይስ ያለ ማር\n70s ethio-jazz, teddy era or new wave\nhot buna, spiced shay or cold soda\nላዳ ታክሲ ወይስ ሚኒባስ\nwhite teff or red teff"
   },
   {
     "id": "spidey-verse",
@@ -144,7 +144,7 @@
       "Q003",
       "Q013"
     ],
-    "telegramTemplate": "I wanna know where u stand?\n\nbest spidey tobey andrew or tom\npeter parker or miles morales\nspider-verse or live action\ngreen goblin or doc ock\norganic webs or web tech\nsymbiote black or classic suit\nmj or gwen stacy\nno way home or into the spider-verse"
+    "telegramTemplate": "I wanna know where u stand?\n\nbest spidey tobey andrew or tom\npeter parker or miles morales\nspider-verse or live action\ngreen goblin or doc ock\norganic webs or web shooters\nsymbiote suit or red & blue\nmj or gwen stacy\nno way home or spider-verse"
   },
   {
     "id": "tech-wars",
@@ -165,7 +165,7 @@
       "Q114",
       "Q116"
     ],
-    "telegramTemplate": "I wanna know where u stand?\n\niphone or android\ndark mode or light mode\nmac or windows\ntabs or spaces\nai pair or pure manual\nclicky mech or silent keys\nterminal or full gui\nship fast or polish first"
+    "telegramTemplate": "I wanna know where u stand?\n\niphone or android\ndark mode or light mode\nmac or windows\ntabs or spaces\nwith ai or by hand\nclicky mech or silent keys\nterminal or gui\nship fast or polish first"
   },
   {
     "id": "code-webs-shonen",
@@ -186,6 +186,6 @@
       "Q165",
       "Q166"
     ],
-    "telegramTemplate": "I wanna know where u stand?\n\nvibe coding ai or hand-typed\nvim vs code or cursor\nship friday or wait monday\nraimi vs tasm2 vs stark suit\nmiles morales or peter b parker\nssj2 gohan gear 5 luffy or mugetsu ichigo\nvegeta sasuke or zuko"
+    "telegramTemplate": "I wanna know where u stand?\n\nread logs or paste to ai\nvim vs code or cursor\ndeploy friday or wait monday\nraimi vs tasm2 vs stark suit\ntobey train save or andrew catching mj\nssj2 gohan gear 5 luffy or mugetsu ichigo\nvegeta sasuke or zuko"
   }
 ]

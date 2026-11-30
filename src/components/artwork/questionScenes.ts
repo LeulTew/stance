@@ -322,7 +322,7 @@ export const QUESTION_SCENES: Record<string, SceneConfig> = {
       { emblem: 'club-badges', cutout: 'man-utd', label: 'Man Utd' },
       { emblem: 'club-badges', cutout: 'chelsea', label: 'Chelsea' },
       { emblem: 'club-badges', cutout: 'man-city', label: 'Man City' },
-      { emblem: 'club-badges', label: 'Another club' },
+      { emblem: 'club-badges', cutout: 'soccer-ball', label: 'Another club' },
     ],
   },
   Q041: { mode: 'duel', left: 'mma-glove', right: 'boxing-glove', leftCutout: 'ufc-glove', rightCutout: 'boxing-glove' },

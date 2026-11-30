@@ -325,13 +325,8 @@ export function CreatePage() {
                 return (
                   <article key={q.id} className="rounded-[22px] bg-ink-2 p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-dust">
-                        <span
-                          aria-hidden="true"
-                          className="h-2.5 w-2.5 shrink-0 rounded-[4px]"
-                          style={{ backgroundColor: t.bg }}
-                        />
-                        <span className="truncate">{t.short}</span>
+                      <span className="truncate text-xs font-semibold" style={{ color: t.bg }}>
+                        {t.short}
                       </span>
                       {unsynced && (
                         <span className="shrink-0 rounded-full bg-ink-3 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-dust">
