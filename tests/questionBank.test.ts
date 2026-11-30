@@ -15,8 +15,8 @@ const questions = questionsData as StanceQuestion[];
 const packs = packsData as CuratedPack[];
 
 describe('expanded question bank & curated packs', () => {
-  it('validates all 192 questions, IDs, categories, and Convex metadata parity', () => {
-    expect(questions).toHaveLength(192);
+  it('validates all 210 questions, IDs, categories, and Convex metadata parity', () => {
+    expect(questions).toHaveLength(210);
 
     const counts: Record<string, number> = {};
     for (const q of questions) {
@@ -46,7 +46,7 @@ describe('expanded question bank & curated packs', () => {
 
     expect(ethio.length).toBeGreaterThanOrEqual(28);
     expect(tech.length).toBeGreaterThanOrEqual(20);
-    expect(gaming.length).toBeGreaterThanOrEqual(22);
+    expect(gaming.length).toBeGreaterThanOrEqual(40);
     expect(anime.length).toBeGreaterThanOrEqual(28);
     expect(spidey.length).toBeGreaterThanOrEqual(7);
     expect(amharic.length).toBe(ethio.length);

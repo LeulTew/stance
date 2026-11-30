@@ -16,12 +16,22 @@ const OPTION_SPLITS = {
   Q023: ['Fire', 'Water', 'Earth', 'Air'],
   Q035: ['Hip Hop', 'R&B', 'Pop', 'Afrobeats'],
   Q040: ['Arsenal', 'Liverpool', 'Man Utd', 'Chelsea', 'Man City', 'Another club'],
+  Q048: ['PlayStation', 'Xbox', 'PC', 'Nintendo'],
+  Q049: ['EA FC', 'eFootball'],
+  Q050: ['GTA', 'Red Dead'],
+  Q051: ['Solo story', 'Sweaty ranked'],
+  Q057: ['Minecraft', 'Fortnite'],
   Q094: ['Quality time', 'Physical touch', 'Words', 'Gifts', 'Acts of service'],
 };
 const TEXT_FIXES = {
   Q002: 'which hogwarts house are u',
   Q035: 'hip hop, r&b, pop or afrobeats',
   Q040: 'prem team check, who u support',
+  Q048: 'pick one platform for life, the rest disappear',
+  Q049: 'football night with the boys, what are u booting up?',
+  Q050: 'u can only keep one rockstar franchise forever',
+  Q051: 'friday night after a long week, what are u launching?',
+  Q057: 'be honest: which one raised ur group chat?',
   Q094: 'ur main love language',
 };
 const CATEGORY_OVERRIDES = {
@@ -30,6 +40,20 @@ const CATEGORY_OVERRIDES = {
   Q050: 'Gaming',
   Q051: 'Gaming',
   Q057: 'Gaming',
+};
+const HEAT_OVERRIDES = {
+  Q048: 'War Zone',
+  Q049: 'War Zone',
+  Q050: 'War Zone',
+  Q051: 'Debate',
+  Q057: 'Debate',
+};
+const AUDIENCE_OVERRIDES = {
+  Q048: 'Everyone',
+  Q049: 'Friends / GC',
+  Q050: 'Everyone',
+  Q051: 'Everyone',
+  Q057: 'Everyone',
 };
 const OUT_CONVEX_META = path.join(ROOT, 'convex', 'questionMeta.ts');
 
@@ -284,13 +308,15 @@ function main() {
     }
 
     const rawCategory = cleanNoEmDash(category);
+    const effectiveHeat = HEAT_OVERRIDES[id] ?? heatLevel;
+    const effectiveAudience = AUDIENCE_OVERRIDES[id] ?? audience;
     questions.push({
       id,
       question: TEXT_FIXES[id] ?? cleanNoEmDash(questionText),
       category: CATEGORY_OVERRIDES[id] ?? (rawCategory === 'Tech & Gaming' ? 'Tech' : rawCategory),
-      audienceRaw: cleanNoEmDash(audience).replace('GF / Close', 'Closest Friends'),
-      audienceTags: parseAudienceTags(audience),
-      heatLevel,
+      audienceRaw: cleanNoEmDash(effectiveAudience).replace('GF / Close', 'Closest Friends'),
+      audienceTags: parseAudienceTags(effectiveAudience),
+      heatLevel: effectiveHeat,
       options,
       allowBoth: audit.allowBoth,
       allowNeither: audit.allowNeither,

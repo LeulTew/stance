@@ -190,19 +190,19 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q048": {
     "category": "Gaming",
-    "question": "playstation xbox or pc"
+    "question": "pick one platform for life, the rest disappear"
   },
   "Q049": {
     "category": "Gaming",
-    "question": "fifa (ea fc) or pes (efootball)"
+    "question": "football night with the boys, what are u booting up?"
   },
   "Q050": {
     "category": "Gaming",
-    "question": "gta or red dead redemption"
+    "question": "u can only keep one rockstar franchise forever"
   },
   "Q051": {
     "category": "Gaming",
-    "question": "story mode single player or competitive multiplayer"
+    "question": "friday night after a long week, what are u launching?"
   },
   "Q052": {
     "category": "Tech",
@@ -226,7 +226,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q057": {
     "category": "Gaming",
-    "question": "minecraft or fortnite"
+    "question": "be honest: which one raised ur group chat?"
   },
   "Q058": {
     "category": "Tech",
@@ -622,11 +622,11 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q156": {
     "category": "Gaming",
-    "question": "gaming audio: full game sound, ur playlist or total quiet?"
+    "question": "how do u actually play with audio?"
   },
   "Q157": {
     "category": "Gaming",
-    "question": "solo gaming mood: brutal boss fight or cozy indie game?"
+    "question": "unwinding solo: dying 40 times to a boss or farming crops?"
   },
   "Q158": {
     "category": "Tech",
@@ -634,7 +634,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q159": {
     "category": "Gaming",
-    "question": "shooters: mouse & keyboard or controller?"
+    "question": "shooters: real aim on mouse or controller aim assist?"
   },
   "Q160": {
     "category": "Movies & Fandoms",
@@ -666,59 +666,59 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q167": {
     "category": "Gaming",
-    "question": "gta 5, san andreas or gta 4?"
+    "question": "greatest gta of all time, no nostalgia bias"
   },
   "Q168": {
     "category": "Gaming",
-    "question": "gaming squad size u actually enjoy?"
+    "question": "best way to queue up with zero drama?"
   },
   "Q169": {
     "category": "Gaming",
-    "question": "difficulty setting on a brand new game?"
+    "question": "should soulslikes have an easy mode slider?"
   },
   "Q170": {
     "category": "Gaming",
-    "question": "open-world games: main story first or every side quest?"
+    "question": "open world game drops: u rushing main story or clearing every ? icon?"
   },
   "Q171": {
     "category": "Gaming",
-    "question": "losing a ranked match: run it straight back or log off?"
+    "question": "u just lost a ranked match at 1 am: run it back or log off?"
   },
   "Q172": {
     "category": "Gaming",
-    "question": "gaming late night: full squad comms or solo campaign?"
+    "question": "voice chat etiquette: open mic or push to talk?"
   },
   "Q173": {
     "category": "Gaming",
-    "question": "buy games on launch day or wait for a deep sale?"
+    "question": "new $80 game drops: u preordering or waiting a year for 75% off?"
   },
   "Q174": {
     "category": "Gaming",
-    "question": "cutscenes in story games: watch every frame or skip?"
+    "question": "be honest: u watching every cutscene or mashing skip to play?"
   },
   "Q175": {
     "category": "Gaming",
-    "question": "in-game skins & battle passes: worth it or pure scam?"
+    "question": "real talk: paying $25 for a gun skin, drip or pure scam?"
   },
   "Q176": {
     "category": "Gaming",
-    "question": "pc frames vs console plug-and-play convenience?"
+    "question": "200 fps at a desk or 60 fps on the couch with zero setup?"
   },
   "Q177": {
     "category": "Gaming",
-    "question": "spoiler rule for a big new game release?"
+    "question": "new rpg drops: u going in blind or pulling up day 1 build guides?"
   },
   "Q178": {
     "category": "Gaming",
-    "question": "sports game mode u sink more hours into?"
+    "question": "ea fc truth: u grinding ultimate team or rebuilding in career mode?"
   },
   "Q179": {
     "category": "Gaming",
-    "question": "couch co-op with friends at home or online party chat?"
+    "question": "best night with the squad: same couch split screen or online party?"
   },
   "Q180": {
     "category": "Gaming",
-    "question": "finish one game before buying the next or 50-game backlog?"
+    "question": "physical discs u actually own or all-digital convenience?"
   },
   "Q181": {
     "category": "Anime & Cartoons",
@@ -767,6 +767,78 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   "Q192": {
     "category": "Anime & Cartoons",
     "question": "best anime animation style era?"
+  },
+  "Q193": {
+    "category": "Gaming",
+    "question": "real talk: if u beat an elden ring boss with mimic tear, does it count?"
+  },
+  "Q194": {
+    "category": "Gaming",
+    "question": "gta 6 at $80: fair price for a masterpiece or pure greed?"
+  },
+  "Q195": {
+    "category": "Gaming",
+    "question": "u claim the weekly free epic game just to never open it?"
+  },
+  "Q196": {
+    "category": "Gaming",
+    "question": "handheld king right now: switch 2 or steam deck oled?"
+  },
+  "Q197": {
+    "category": "Gaming",
+    "question": "tactical shooter goat: valorant or cs2?"
+  },
+  "Q198": {
+    "category": "Gaming",
+    "question": "whats carrying gaming right now: $80 aaa blockbusters or $20 indies?"
+  },
+  "Q199": {
+    "category": "Gaming",
+    "question": "when u sell a clutch round, whats ur go-to excuse?"
+  },
+  "Q200": {
+    "category": "Gaming",
+    "question": "modding a game for 4 hours then quitting after 20 mins: u ever done this?"
+  },
+  "Q201": {
+    "category": "Gaming",
+    "question": "ur streaming a story game in discord and ur friend starts telling u every move"
+  },
+  "Q202": {
+    "category": "Gaming",
+    "question": "spend 45 mins making ur character then get a helmet: u hiding the helmet?"
+  },
+  "Q203": {
+    "category": "Gaming",
+    "question": "publisher drops a lazy $70 remaster of a classic, u buying or emulating?"
+  },
+  "Q204": {
+    "category": "Gaming",
+    "question": "its 2 am and ur duo says one more game, u staying on?"
+  },
+  "Q205": {
+    "category": "Gaming",
+    "question": "ur role in every team game: insta-lock dps or forced to play healer?"
+  },
+  "Q206": {
+    "category": "Gaming",
+    "question": "the 2-week minecraft server with the boys: u grinding daily or quitting day 4?"
+  },
+  "Q207": {
+    "category": "Gaming",
+    "question": "ur friend begs everyone to buy a $40 co-op game then quits after 2 hours, valid crashout?"
+  },
+  "Q208": {
+    "category": "Gaming",
+    "question": "$10 chaotic co-op games like lethal company and repo: peak gaming or pure slop?"
+  },
+  "Q209": {
+    "category": "Gaming",
+    "question": "game pass at $30 a month: still worth it or cancel immediately?"
+  },
+  "Q210": {
+    "category": "Gaming",
+    "question": "conceding a 90th minute goal in ea fc: scripting or skill issue?"
   }
 };
 export const CATEGORY_TOTALS: Record<string, number> = {
@@ -775,7 +847,7 @@ export const CATEGORY_TOTALS: Record<string, number> = {
   "Music & Culture": 11,
   "Sports": 10,
   "Tech": 21,
-  "Gaming": 22,
+  "Gaming": 40,
   "Food & Drinks": 13,
   "Daily Habits": 12,
   "Mindset & Relationships": 12,

@@ -813,25 +813,26 @@
   },
   {
     "id": "Q048",
-    "question": "playstation xbox or pc",
+    "question": "pick one platform for life, the rest disappear",
     "category": "Gaming",
-    "audienceRaw": "Friends / GC",
+    "audienceRaw": "Everyone",
     "audienceTags": [
-      "Friends / GC"
+      "Everyone"
     ],
     "heatLevel": "War Zone",
     "options": [
       "PlayStation",
       "Xbox",
-      "PC"
+      "PC",
+      "Nintendo"
     ],
     "allowBoth": false,
-    "allowNeither": true,
+    "allowNeither": false,
     "visualAssetConcept": "DualSense controller vs mechanical custom keyboard"
   },
   {
     "id": "Q049",
-    "question": "fifa (ea fc) or pes (efootball)",
+    "question": "football night with the boys, what are u booting up?",
     "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -839,8 +840,8 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "FIFA / EA FC",
-      "PES / eFootball"
+      "EA FC",
+      "eFootball"
     ],
     "allowBoth": false,
     "allowNeither": true,
@@ -848,35 +849,35 @@
   },
   {
     "id": "Q050",
-    "question": "gta or red dead redemption",
+    "question": "u can only keep one rockstar franchise forever",
     "category": "Gaming",
-    "audienceRaw": "Friends / GC",
+    "audienceRaw": "Everyone",
     "audienceTags": [
-      "Friends / GC"
+      "Everyone"
     ],
-    "heatLevel": "Debate",
+    "heatLevel": "War Zone",
     "options": [
       "GTA",
       "Red Dead"
     ],
-    "allowBoth": true,
-    "allowNeither": true,
+    "allowBoth": false,
+    "allowNeither": false,
     "visualAssetConcept": "Palm tree helicopter silhouette vs cowboy hat & revolver"
   },
   {
     "id": "Q051",
-    "question": "story mode single player or competitive multiplayer",
+    "question": "friday night after a long week, what are u launching?",
     "category": "Gaming",
-    "audienceRaw": "Friends / GC",
+    "audienceRaw": "Everyone",
     "audienceTags": [
-      "Friends / GC"
+      "Everyone"
     ],
-    "heatLevel": "Chill",
+    "heatLevel": "Debate",
     "options": [
-      "Story mode",
-      "Competitive online"
+      "Solo story",
+      "Sweaty ranked"
     ],
-    "allowBoth": true,
+    "allowBoth": false,
     "allowNeither": false,
     "visualAssetConcept": "Save-point campfire icon vs headset & rank badge"
   },
@@ -967,18 +968,18 @@
   },
   {
     "id": "Q057",
-    "question": "minecraft or fortnite",
+    "question": "be honest: which one raised ur group chat?",
     "category": "Gaming",
-    "audienceRaw": "Friends / GC",
+    "audienceRaw": "Everyone",
     "audienceTags": [
-      "Friends / GC"
+      "Everyone"
     ],
     "heatLevel": "Debate",
     "options": [
       "Minecraft",
       "Fortnite"
     ],
-    "allowBoth": true,
+    "allowBoth": false,
     "allowNeither": true,
     "visualAssetConcept": "Pixelated diamond pickaxe vs battle bus silhouette"
   },
@@ -2667,38 +2668,38 @@
   },
   {
     "id": "Q156",
-    "question": "gaming audio: full game sound, ur playlist or total quiet?",
+    "question": "how do u actually play with audio?",
     "category": "Gaming",
-    "audienceRaw": "Everyone",
+    "audienceRaw": "Friends / GC",
     "audienceTags": [
-      "Everyone"
+      "Friends / GC"
     ],
     "heatLevel": "Debate",
     "options": [
       "Game audio",
-      "Own music",
-      "Total quiet"
+      "Own playlist",
+      "Muted"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Speaker audio vs music keyboard vs muted bell"
+    "visualAssetConcept": "Game audio: over-ear gaming headset with sound waves | Own playlist: glowing musical notes over headphones | Muted: speaker icon with bold red mute slash"
   },
   {
     "id": "Q157",
-    "question": "solo gaming mood: brutal boss fight or cozy indie game?",
+    "question": "unwinding solo: dying 40 times to a boss or farming crops?",
     "category": "Gaming",
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
     ],
-    "heatLevel": "War Zone",
+    "heatLevel": "Debate",
     "options": [
-      "Boss fight",
-      "Cozy indie"
+      "Brutal boss",
+      "Cozy farm"
     ],
-    "allowBoth": true,
-    "allowNeither": true,
-    "visualAssetConcept": "Crossed boss swords vs cozy sprouting garden"
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Brutal boss: flaming horned skull and greatsword | Cozy farm: pixel watering can with sprouting sunflower and wooden fence"
   },
   {
     "id": "Q158",
@@ -2719,20 +2720,20 @@
   },
   {
     "id": "Q159",
-    "question": "shooters: mouse & keyboard or controller?",
+    "question": "shooters: real aim on mouse or controller aim assist?",
     "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
     ],
-    "heatLevel": "Debate",
+    "heatLevel": "War Zone",
     "options": [
       "Mouse + keys",
       "Controller"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Gaming mouse vs console gamepad"
+    "visualAssetConcept": "Mouse + keys: gaming mouse beside glowing WASD keycaps | Controller: sleek dual-analog gamepad with glowing target reticle"
   },
   {
     "id": "Q160",
@@ -2860,7 +2861,7 @@
   },
   {
     "id": "Q167",
-    "question": "gta 5, san andreas or gta 4?",
+    "question": "greatest gta of all time, no nostalgia bias",
     "category": "Gaming",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2868,17 +2869,18 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "GTA V",
       "San Andreas",
-      "GTA IV"
+      "GTA IV",
+      "GTA V",
+      "GTA VI"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "GTA V skyline vs San Andreas cab vs Liberty City voltage"
+    "visualAssetConcept": "San Andreas: green bandana and vintage BMX bike | GTA IV: dark grey city skyline in rain | GTA V: gold bullion stack and palm tree | GTA VI: pink-and-teal neon beach sunset"
   },
   {
     "id": "Q168",
-    "question": "gaming squad size u actually enjoy?",
+    "question": "best way to queue up with zero drama?",
     "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2886,35 +2888,34 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Solo",
+      "Solo queue",
       "Duos",
-      "Full 4-stack"
+      "Full stack"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Solo controller vs crossed blades vs squad huddle"
+    "visualAssetConcept": "Solo queue: lone hooded player icon with headset | Duos: two matching controllers clinking together | Full stack: five linked player badges in a tight squad circle"
   },
   {
     "id": "Q169",
-    "question": "difficulty setting on a brand new game?",
+    "question": "should soulslikes have an easy mode slider?",
     "category": "Gaming",
-    "audienceRaw": "Everyone",
+    "audienceRaw": "Nerds / Fans",
     "audienceTags": [
-      "Everyone"
+      "Nerds / Fans"
     ],
-    "heatLevel": "Debate",
+    "heatLevel": "War Zone",
     "options": [
-      "Easy for vibes",
-      "Normal",
-      "Hardest mode"
+      "Add easy mode",
+      "Git gud"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Couch relaxation vs standard dice vs skull challenge"
+    "visualAssetConcept": "Add easy mode: glowing UI slider set to chill with green shield | Git gud: battered iron knight helmet with crossed swords and bonfire spark"
   },
   {
     "id": "Q170",
-    "question": "open-world games: main story first or every side quest?",
+    "question": "open world game drops: u rushing main story or clearing every ? icon?",
     "category": "Gaming",
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
@@ -2922,16 +2923,16 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "Rush story",
+      "Main story",
       "Every side quest"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Rocket speedrun vs explored world map"
+    "visualAssetConcept": "Main story: golden compass needle pointing straight to a crown | Every side quest: cluttered treasure map covered in question mark pins"
   },
   {
     "id": "Q171",
-    "question": "losing a ranked match: run it straight back or log off?",
+    "question": "u just lost a ranked match at 1 am: run it back or log off?",
     "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -2939,33 +2940,33 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Cant end on an L",
-      "Log off peaceful"
+      "Run it back",
+      "Log off"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Requeue flame vs peaceful sleep mode"
+    "visualAssetConcept": "Run it back: glowing red rematch arrows with 2 AM clock | Log off: peaceful power button with crescent moon and sleeping zzz"
   },
   {
     "id": "Q172",
-    "question": "gaming late night: full squad comms or solo campaign?",
+    "question": "voice chat etiquette: open mic or push to talk?",
     "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
     ],
-    "heatLevel": "Chill",
+    "heatLevel": "War Zone",
     "options": [
-      "Loud squad party",
-      "Quiet story mode"
+      "Open mic",
+      "Push to talk"
     ],
-    "allowBoth": true,
+    "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Voice chat headset vs crescent moon solo story"
+    "visualAssetConcept": "Open mic: hot red microphone radiating loud soundwaves and snack crumbs | Push to talk: finger pressing a crisp glowing keyboard mic key"
   },
   {
     "id": "Q173",
-    "question": "buy games on launch day or wait for a deep sale?",
+    "question": "new $80 game drops: u preordering or waiting a year for 75% off?",
     "category": "Gaming",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -2973,33 +2974,50 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Day one preorder",
+      "Day one buy",
       "Wait for sale"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Launch rocket vs saved bag of coins"
+    "visualAssetConcept": "Day one buy: shiny launch-day receipt with $80 price tag and hype flames | Wait for sale: bright green -75% discount price tag with patient hourglass"
   },
   {
     "id": "Q174",
-    "question": "cutscenes in story games: watch every frame or skip?",
+    "question": "be honest: u watching every cutscene or mashing skip to play?",
     "category": "Gaming",
-    "audienceRaw": "Everyone",
+    "audienceRaw": "Friends / GC",
     "audienceTags": [
-      "Everyone"
+      "Friends / GC"
     ],
-    "heatLevel": "Debate",
+    "heatLevel": "War Zone",
     "options": [
-      "Watch every scene",
-      "Skip and fight"
+      "Watch it all",
+      "Mash skip"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Cinema clapper board vs skip forward button"
+    "visualAssetConcept": "Watch it all: cinema clapperboard and popcorn bucket | Mash skip: glowing fast-forward double-arrow button being smashed"
   },
   {
     "id": "Q175",
-    "question": "in-game skins & battle passes: worth it or pure scam?",
+    "question": "real talk: paying $25 for a gun skin, drip or pure scam?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Worth the drip",
+      "Pure scam"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Worth the drip: neon crystalline sci-fi blaster with sparkles | Pure scam: plain grey starter blaster next to a burning $25 bill"
+  },
+  {
+    "id": "Q176",
+    "question": "200 fps at a desk or 60 fps on the couch with zero setup?",
     "category": "Gaming",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -3007,50 +3025,33 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Buy the drip",
-      "Default skin only"
+      "PC max frames",
+      "Couch console"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Fortnite cosmetics vs basic default shield"
+    "visualAssetConcept": "PC max frames: curved ultrawide monitor displaying 200 FPS counter | Couch console: plush sofa icon with wireless controller and big TV"
   },
   {
-    "id": "Q176",
-    "question": "pc frames vs console plug-and-play convenience?",
+    "id": "Q177",
+    "question": "new rpg drops: u going in blind or pulling up day 1 build guides?",
     "category": "Gaming",
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
     ],
-    "heatLevel": "War Zone",
+    "heatLevel": "Debate",
     "options": [
-      "Max frames on PC",
-      "Console on couch"
-    ],
-    "allowBoth": true,
-    "allowNeither": false,
-    "visualAssetConcept": "RGB gaming PC tower vs console living room box"
-  },
-  {
-    "id": "Q177",
-    "question": "spoiler rule for a big new game release?",
-    "category": "Gaming",
-    "audienceRaw": "Everyone",
-    "audienceTags": [
-      "Everyone"
-    ],
-    "heatLevel": "Chill",
-    "options": [
-      "Mute everything",
-      "Watch guides day 1"
+      "Go in blind",
+      "Day 1 guides"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Blind no-spoiler monkey vs strategy guide book"
+    "visualAssetConcept": "Go in blind: glowing explorer lantern with mystery fog | Day 1 guides: open glowing strategy wiki book with stat charts"
   },
   {
     "id": "Q178",
-    "question": "sports game mode u sink more hours into?",
+    "question": "ea fc truth: u grinding ultimate team or rebuilding in career mode?",
     "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -3058,16 +3059,16 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Career / Manager",
-      "Ultimate Team"
+      "Ultimate Team",
+      "Career Mode"
     ],
-    "allowBoth": true,
+    "allowBoth": false,
     "allowNeither": true,
-    "visualAssetConcept": "Tactical manager clipboard vs championship trophy"
+    "visualAssetConcept": "Ultimate Team: glowing gold player pack card bursting with coins | Career Mode: tactical manager clipboard with formation arrows and whistle"
   },
   {
     "id": "Q179",
-    "question": "couch co-op with friends at home or online party chat?",
+    "question": "best night with the squad: same couch split screen or online party?",
     "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -3075,29 +3076,29 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "Same couch passes",
-      "Online headset party"
+      "Same couch",
+      "Online party"
     ],
-    "allowBoth": true,
+    "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Living room couch vs wireless gaming headset"
+    "visualAssetConcept": "Same couch: two controllers and pizza box on a living room sofa | Online party: gaming headset with glowing green voice chat rings"
   },
   {
     "id": "Q180",
-    "question": "finish one game before buying the next or 50-game backlog?",
+    "question": "physical discs u actually own or all-digital convenience?",
     "category": "Gaming",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
     ],
-    "heatLevel": "Chill",
+    "heatLevel": "War Zone",
     "options": [
-      "Finish one first",
-      "Unplayed library"
+      "Physical discs",
+      "All digital"
     ],
     "allowBoth": false,
     "allowNeither": false,
-    "visualAssetConcept": "Completed checkmark vs stuffed shopping bags"
+    "visualAssetConcept": "Physical discs: glossy optical game disc peeking out of a retail case | All digital: glowing cloud download arrow filling a game library grid"
   },
   {
     "id": "Q181",
@@ -3306,5 +3307,313 @@
     "allowBoth": true,
     "allowNeither": false,
     "visualAssetConcept": "Classic CRT television vs modern sakuga sparkles"
+  },
+  {
+    "id": "Q193",
+    "question": "real talk: if u beat an elden ring boss with mimic tear, does it count?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Counts 100%",
+      "Doesnt count"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Counts 100%: silver glowing spirit bell with green checkmark | Doesnt count: lone tarnished sword with crossed-out ghost silhouette"
+  },
+  {
+    "id": "Q194",
+    "question": "gta 6 at $80: fair price for a masterpiece or pure greed?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Worth $80",
+      "Pure greed"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Worth $80: gleaming gold $80 VIP ticket with neon palm glow | Pure greed: angry wallet flying open with red $80 warning tag"
+  },
+  {
+    "id": "Q195",
+    "question": "u claim the weekly free epic game just to never open it?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Guilty",
+      "Steam only"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Guilty: towering stack of unopened gift-wrapped game boxes with dust | Steam only: blue steel valve gear icon shining over a neat shelf"
+  },
+  {
+    "id": "Q196",
+    "question": "handheld king right now: switch 2 or steam deck oled?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Switch 2",
+      "Steam Deck"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Switch 2: sleek matte handheld console with red and blue magnetic joycons | Steam Deck: chunky dark ergonomic PC handheld with bright OLED screen"
+  },
+  {
+    "id": "Q197",
+    "question": "tactical shooter goat: valorant or cs2?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Valorant",
+      "CS2"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Valorant: sharp coral-red tactical spike and glowing energy orb | CS2: metallic yellow-and-navy tactical flashbang and crosshair"
+  },
+  {
+    "id": "Q198",
+    "question": "whats carrying gaming right now: $80 aaa blockbusters or $20 indies?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "$80 AAA",
+      "$20 indies"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "$80 AAA: massive gold-plated blockbuster disc with bloated price tag | $20 indies: glowing pixel heart and playing card bursting with sparks"
+  },
+  {
+    "id": "Q199",
+    "question": "when u sell a clutch round, whats ur go-to excuse?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Lag spike",
+      "Stick drift",
+      "Bad teammates",
+      "My bad"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Lag spike: red broken Wi-Fi bars with 999ms badge | Stick drift: thumbstick tilted sideways with motion lines | Bad teammates: pointing finger at ghost icons | My bad: raised white surrender flag"
+  },
+  {
+    "id": "Q200",
+    "question": "modding a game for 4 hours then quitting after 20 mins: u ever done this?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Every time",
+      "Never me"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Every time: wrench and tangled gear load-order list crashing into an error popup | Never me: clean play button lighting up with zero settings icons"
+  },
+  {
+    "id": "Q201",
+    "question": "ur streaming a story game in discord and ur friend starts telling u every move",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Mute them",
+      "Let them cook"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Mute them: headset with red muted mic icon and stop hand | Let them cook: tiny armchair coach megaphone cheering beside a screen"
+  },
+  {
+    "id": "Q202",
+    "question": "spend 45 mins making ur character then get a helmet: u hiding the helmet?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Hide helmet",
+      "Keep stats"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Hide helmet: stylized hero face with sparkle and crossed-out visor icon | Keep stats: heavy steel knight helmet with glowing +99 armor badge"
+  },
+  {
+    "id": "Q203",
+    "question": "publisher drops a lazy $70 remaster of a classic, u buying or emulating?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Buy remaster",
+      "Emulate free"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Buy remaster: shiny remastered game case with $70 sticker | Emulate free: retro cartridge plugged into a glowing laptop with pirate compass"
+  },
+  {
+    "id": "Q204",
+    "question": "its 2 am and ur duo says one more game, u staying on?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Queue it up",
+      "Go to bed"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Queue it up: glowing 2:00 AM digital clock beside an energy drink can | Go to bed: cozy pillow and turned-off monitor icon"
+  },
+  {
+    "id": "Q205",
+    "question": "ur role in every team game: insta-lock dps or forced to play healer?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Insta-lock DPS",
+      "Forced healer"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Insta-lock DPS: crossed flaming daggers with lightning speed lines | Forced healer: glowing green medical cross and tired support halo"
+  },
+  {
+    "id": "Q206",
+    "question": "the 2-week minecraft server with the boys: u grinding daily or quitting day 4?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Grind daily",
+      "Quit day 4"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Grind daily: glowing diamond pickaxe beside a fortified castle tower | Quit day 4: half-built wooden dirt hut with cobwebs and logout door"
+  },
+  {
+    "id": "Q207",
+    "question": "ur friend begs everyone to buy a $40 co-op game then quits after 2 hours, valid crashout?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Valid crashout",
+      "Let it slide"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Valid crashout: steaming red alarm bell over a $40 receipt past the 2-hour timer | Let it slide: chill shrugging hand beside a dusty co-op controller"
+  },
+  {
+    "id": "Q208",
+    "question": "$10 chaotic co-op games like lethal company and repo: peak gaming or pure slop?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Peak gaming",
+      "Pure slop"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Peak gaming: funny yellow hazmat helmet with proximity-mic laugh waves | Pure slop: generic cardboard game box with $10 bargain sticker"
+  },
+  {
+    "id": "Q209",
+    "question": "game pass at $30 a month: still worth it or cancel immediately?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Still worth",
+      "Cancel it"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Still worth: green subscription pass card overflowing with game discs | Cancel it: pair of red scissors snipping a $30/mo membership card"
+  },
+  {
+    "id": "Q210",
+    "question": "conceding a 90th minute goal in ea fc: scripting or skill issue?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "100% scripted",
+      "Skill issue"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "100% scripted: glowing 90:00 scoreboard with puppet strings over a soccer ball | Skill issue: referee holding up a bright red card with a smirk"
   }
 ]

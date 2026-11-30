@@ -1,4 +1,4 @@
-# Smart Option Audit (All 192 Questions)
+# Smart Option Audit (All 210 Questions)
 
 | ID | Category | Heat | Options | allowBoth | allowNeither | Rationale |
 |---|---|---|---|---|---|---|
@@ -49,16 +49,16 @@
 | Q045 | Sports | Debate | Prime Neymar / Prime Hazard | false | false | Prime winger rivalry duel |
 | Q046 | Sports | Chill | Lifting weights / Cardio / Running | true | true | Train both or neither |
 | Q047 | Tech | War Zone | iPhone / Android | false | false | Daily mobile OS duel |
-| Q048 | Gaming | War Zone | PlayStation / Xbox / PC | false | true | Main platform or non-gamer |
-| Q049 | Gaming | War Zone | FIFA / EA FC / PES / eFootball | false | true | Pick one sim or play neither |
-| Q050 | Gaming | Debate | GTA / Red Dead | true | true | Love both Rockstar titles or neither |
-| Q051 | Gaming | Chill | Story mode / Competitive online | true | false | Play both single and multiplayer |
+| Q048 | Gaming | War Zone | PlayStation / Xbox / PC / Nintendo | false | false | Platform loyalty check with zero escape hatch |
+| Q049 | Gaming | War Zone | EA FC / eFootball | false | true | FIFA / EA FC vs eFootball or non-football gamer |
+| Q050 | Gaming | War Zone | GTA / Red Dead | false | false | GTA chaos vs Red Dead storytelling |
+| Q051 | Gaming | Debate | Solo story / Sweaty ranked | false | false | Friday night solo immersion vs ranked stress |
 | Q052 | Tech | War Zone | Dark mode / Light mode | false | false | Binary interface mode |
 | Q053 | Tech | Debate | Spotify / Apple Music | false | true | Primary app or third service like YouTube Music |
 | Q054 | Tech | Debate | Wired / Wireless | true | false | Use both depending on situation |
 | Q055 | Tech | Debate | Mac / Windows | false | true | Primary OS or Linux/neither |
 | Q056 | Tech | Chill | Short form / YouTube long form | true | false | Watch both formats |
-| Q057 | Gaming | Debate | Minecraft / Fortnite | true | true | Play both or neither |
+| Q057 | Gaming | Debate | Minecraft / Fortnite | false | true | Minecraft server nostalgia vs Fortnite squad nights |
 | Q058 | Tech | Chill | Notifications on / Permanent DND | false | false | Binary phone alert stance |
 | Q059 | Food & Drinks | War Zone | Valid / Criminal offense | false | false | Binary valid vs crime verdict |
 | Q060 | Food & Drinks | Debate | Coffee / Tea | true | true | Drink both or caffeine-free |
@@ -157,10 +157,10 @@
 | Q153 | Tech | War Zone | Read the logs / Paste to AI | true | false | Most engineers scan the error line once then bounce to AI |
 | Q154 | Tech | War Zone | Vim / Neovim / VS Code / Cursor | false | true | u reach for one muscle-memory editor, though jetbrains and nano users exist |
 | Q155 | Tech | Debate | Deploy Friday / Wait Monday | false | false | binary engineering ethics dilemma with no middle ground |
-| Q156 | Gaming | Debate | Game audio / Own music / Total quiet | false | false | Footsteps vs lo-fi playlist vs pure silence splits every gamer |
-| Q157 | Gaming | War Zone | Boss fight / Cozy indie | true | true | gamers swing between boss stress and cozy recovery, or play multiplayer only |
+| Q156 | Gaming | Debate | Game audio / Own playlist / Muted | false | false | Competitive players treat muted or music-blasting teammates like criminals because they miss every footstep cue. |
+| Q157 | Gaming | Debate | Brutal boss / Cozy farm | false | false | Splits players who need real challenge to feel alive from players who refuse to touch anything with a health bar after work. |
 | Q158 | Tech | Chill | Under 5 tabs / 50+ tab chaos | false | false | mutually exclusive tab hygiene personalities |
-| Q159 | Gaming | Debate | Mouse + keys / Controller | false | false | classic input rivalry that splits every lobby |
+| Q159 | Gaming | War Zone | Mouse + keys / Controller | false | false | Calling out aim assist immediately triggers the whole-arm vs left-stick argument in every crossplay FPS squad. |
 | Q160 | Movies & Fandoms | War Zone | Raimi suit / TASM2 suit / Stark suit | false | false | forced-choice suit showdown where only one spider-man takes the belt |
 | Q161 | Movies & Fandoms | War Zone | Tobey train save / Andrew catching MJ | false | false | Two unforgettable big-screen Spider-Man saves go head to head |
 | Q162 | Movies & Fandoms | Debate | Killmonger / Magneto / Thanos | false | true | u crown one villain, or reject all three as unhinged |
@@ -168,20 +168,20 @@
 | Q164 | Anime & Cartoons | War Zone | Vegeta / Sasuke / Zuko | false | false | iconic redemption rivalry that forces a single pick |
 | Q165 | Anime & Cartoons | Debate | Attack on Titan / Jujutsu Kaisen / Berserk | false | true | u pick one least-doomed world, or admit instant death in all three |
 | Q166 | Anime & Cartoons | Chill | Subbed / Dubbed | true | false | plenty of fans watch subbed live then rewatch dubbed |
-| Q167 | Gaming | War Zone | GTA V / San Andreas / GTA IV | false | false | gta nostalgia splits every friend group across generations |
-| Q168 | Gaming | Debate | Solo / Duos / Full 4-stack | false | false | solo focus, duo comms or chaotic four-stack energy |
-| Q169 | Gaming | Debate | Easy for vibes / Normal / Hardest mode | false | false | story tourists vs trophy hunters |
-| Q170 | Gaming | Chill | Rush story / Every side quest | false | false | either credits roll fast or u hit 100% map completion |
-| Q171 | Gaming | War Zone | Cant end on an L / Log off peaceful | false | false | one loss turns into a 3 am spiral or a clean exit |
-| Q172 | Gaming | Chill | Loud squad party / Quiet story mode | true | false | some nights need mic chaos, others need quiet immersion |
-| Q173 | Gaming | Debate | Day one preorder / Wait for sale | false | false | pay full price to dodge spoilers or buy everything half off |
-| Q174 | Gaming | Debate | Watch every scene / Skip and fight | false | false | story appreciators vs pure gameplay addicts |
-| Q175 | Gaming | War Zone | Buy the drip / Default skin only | false | false | cosmetic collectors vs default-skin purists |
-| Q176 | Gaming | War Zone | Max frames on PC / Console on couch | true | false | high-refresh desk builds vs zero-setup couch gaming |
-| Q177 | Gaming | Chill | Mute everything / Watch guides day 1 | false | false | blind first playthroughs vs day-one optimization guides |
-| Q178 | Gaming | Debate | Career / Manager / Ultimate Team | true | true | rebuilding a lower-league club vs sweating weekend league |
-| Q179 | Gaming | Chill | Same couch passes / Online headset party | true | false | passing controllers in one room vs queueing from home |
-| Q180 | Gaming | Chill | Finish one first / Unplayed library | false | false | disciplined finishers vs impulse sale collectors |
+| Q167 | Gaming | War Zone | San Andreas / GTA IV / GTA V / GTA VI | false | false | Updating the classic 3-way split with GTA VI forces generational purists, physics defenders, and launch-day hype fans to fight. |
+| Q168 | Gaming | Debate | Solo queue / Duos / Full stack | false | false | Duos swear by low-stress chemistry while full stacks love chaotic comms and solo players hate getting held hostage by premades. |
+| Q169 | Gaming | War Zone | Add easy mode / Git gud | false | false | Replaces a bland difficulty survey with the loudest accessibility vs shared-challenge debate in modern gaming. |
+| Q170 | Gaming | Chill | Main story / Every side quest | false | false | Completionists spend 80 hours ignoring the main plot while story-first players call bloated open-world checklists a chore. |
+| Q171 | Gaming | War Zone | Run it back / Log off | false | false | Tightens the options to 1-3 words for poster cards while keeping the universal cant-end-on-an-L tilt spiral. |
+| Q172 | Gaming | War Zone | Open mic / Push to talk | false | false | Replaces a redundant late-night question with the Discord war over friends chewing chips and blasting fans on open mic. |
+| Q173 | Gaming | Debate | Day one buy / Wait for sale | false | false | Patient gamers roast day-one buyers as unpaid beta testers while launch-day fans refuse to miss the cultural moment. |
+| Q174 | Gaming | War Zone | Watch it all / Mash skip | false | false | Story purists lose their minds watching friends skip 20 minutes of plot and then ask who the villain is. |
+| Q175 | Gaming | War Zone | Worth the drip / Pure scam | false | false | Cosmetic buyers swear crisp skin audio gives aimbot placebo while default-skin purists laugh at $25 virtual pixels. |
+| Q176 | Gaming | War Zone | PC max frames / Couch console | false | false | Forcing a side sharpens the hardware-enthusiast performance fight against plug-and-play living-room comfort. |
+| Q177 | Gaming | Debate | Go in blind / Day 1 guides | false | false | Discovery purists hate optimizing the fun out of a game while busy adults refuse to miss secret endings or brick a 60-hour build. |
+| Q178 | Gaming | Debate | Ultimate Team / Career Mode | false | true | Career Mode fans blame Ultimate Team microtransactions for killing offline features while FUT grinders call offline AI boring. |
+| Q179 | Gaming | Chill | Same couch / Online party | false | false | Nostalgia for passing controllers on one couch clashes with the reality that online voice chat keeps adult squads gaming. |
+| Q180 | Gaming | War Zone | Physical discs / All digital | false | false | Replaces a boring backlog survey with the heated 2025-2026 game ownership war over Switch 2 Game-Key Cards and delisted libraries. |
 | Q181 | Anime & Cartoons | Debate | Never skip OPs / Instant skip | false | false | watching the opening builds hype vs speedrunning the arc |
 | Q182 | Anime & Cartoons | Debate | Skip all filler / Watch it all | false | false | filler guides save weeks vs cozy side-story episodes |
 | Q183 | Anime & Cartoons | War Zone | Read the manga / Anime-only wait | false | false | dodging spoilers weekly vs animated soundtrack payoff |
@@ -194,3 +194,21 @@
 | Q190 | Anime & Cartoons | Debate | Tournament bracket / Brutal training arc | true | false | chunin exam brackets vs mountain solitude powerups |
 | Q191 | Anime & Cartoons | War Zone | Attack on Titan / Death Note | false | false | wall mystery twists vs cat-and-mouse genius chess |
 | Q192 | Anime & Cartoons | Chill | 90s cel grit / Modern sakuga | true | false | hand-painted 90s shading vs hyper-fluid digital fight choreography |
+| Q193 | Gaming | War Zone | Counts 100% / Doesnt count | false | false | The single most radioactive Soulsborne argument of the last three years pits game-mechanic pragmatism against solo-melee purists. |
+| Q194 | Gaming | War Zone | Worth $80 / Pure greed | false | false | Players split hard over whether Rockstar decade-long polish justifies $80 or gives weaker AAA publishers cover to hike prices. |
+| Q195 | Gaming | Chill | Guilty / Steam only | false | false | PC gamers universally roast themselves for hoarding 100 free Epic games and then paying for the exact same title on Steam. |
+| Q196 | Gaming | War Zone | Switch 2 / Steam Deck | false | true | Pits Nintendo plug-and-play exclusives against Valve cheaper Steam sales, emulation freedom, and OLED display. |
+| Q197 | Gaming | War Zone | Valorant / CS2 | false | true | Valorant players cite cleaner matchmaking and anti-cheat while CS2 vets swear Counter-Strike has the higher pure mechanical ceiling. |
+| Q198 | Gaming | War Zone | $80 AAA / $20 indies | false | false | Hits the 2025-2026 clash where small $20 hits like Silksong and Balatro outshone bloated $80 live-service releases. |
+| Q199 | Gaming | Debate | Lag spike / Stick drift / Bad teammates / My bad | false | false | Every group chat immediately tags the friend who blames 200ms ping or stick drift every single time they whiff. |
+| Q200 | Gaming | Chill | Every time / Never me | false | false | PC RPG and sandbox players instantly bond over the Skyrim and Fallout modding death-loop where tinkering replaces actually playing. |
+| Q201 | Gaming | War Zone | Mute them / Let them cook | false | false | Backseat gaming in Discord screen-shares is one of the fastest ways to start a real argument in a friend group. |
+| Q202 | Gaming | Debate | Hide helmet / Keep stats | false | false | Fashion Souls players refuse to cover a sculpted face while immersion purists mock invisible armor. |
+| Q203 | Gaming | War Zone | Buy remaster / Emulate free | false | false | Directly taps the heated 2025-2026 clash over full-price cash-grab remasters vs fan-built emulators and native PC recompilations. |
+| Q204 | Gaming | Debate | Queue it up / Go to bed | false | false | Exposes who ruins their sleep schedule out of pure squad loyalty and who actually respects their 8 AM alarm. |
+| Q205 | Gaming | War Zone | Insta-lock DPS / Forced healer | false | false | Support mains constantly roast main-character-syndrome duelists who lock DPS in half a second and still go negative. |
+| Q206 | Gaming | Debate | Grind daily / Quit day 4 | false | false | Every squad knows the exact friend who begs to rent a realm, beats the Ender Dragon in 72 hours, and ghosts the server. |
+| Q207 | Gaming | War Zone | Valid crashout / Let it slide | false | false | Crossing Steam 2-hour refund window right before the hype-man friend gets bored is a universal group-chat betrayal. |
+| Q208 | Gaming | Debate | Peak gaming / Pure slop | false | false | The 2025-2026 friendslop boom splits squads between players laughing till 3 AM for $10 and critics tired of low-budget viral clones. |
+| Q209 | Gaming | War Zone | Still worth / Cancel it | false | true | After 2026 price hikes pushed Ultimate to $30 a month with cloud caps, even longtime Xbox loyalists are split on keeping it. |
+| Q210 | Gaming | War Zone | 100% scripted / Skill issue | false | false | Every football group chat splits instantly between DDA conspiracy theorists and friends yelling that u just choked the lead. |

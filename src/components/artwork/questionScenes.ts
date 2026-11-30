@@ -333,7 +333,7 @@ export const QUESTION_SCENES: Record<string, SceneConfig> = {
   Q046: { mode: 'duel', left: 'barbell', right: 'runner', leftCutout: 'barbell', rightCutout: 'running-shoe' },
   Q047: { mode: 'duel', left: 'phone-cam', right: 'phone-slab', leftCutout: 'iphone', rightCutout: 'android' },
   Q048: {
-    mode: 'trio',
+    mode: 'multi',
     left: 'controller',
     center: 'stick',
     right: 'keyboard',
@@ -341,6 +341,7 @@ export const QUESTION_SCENES: Record<string, SceneConfig> = {
       { emblem: 'controller', cutout: 'playstation', label: 'PlayStation' },
       { emblem: 'stick', cutout: 'xbox', label: 'Xbox' },
       { emblem: 'keyboard', cutout: 'gaming-pc', label: 'PC' },
+      { emblem: 'controller', cutout: 'nintendo', label: 'Nintendo' },
     ],
   },
   Q049: { mode: 'duel', left: 'stick', right: 'pitch-board' },

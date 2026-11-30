@@ -192,22 +192,22 @@
     "id": "gaming-arena",
     "name": "Game Room",
     "sourceName": "Game Room",
-    "bestFor": "Consoles, squads & ranked lobbies",
+    "bestFor": "Consoles, squads & 2 AM ranked lobbies",
     "questionIds": [
       "Q048",
       "Q049",
       "Q051",
       "Q057",
-      "Q156",
-      "Q157",
-      "Q159",
       "Q167",
-      "Q168",
+      "Q169",
       "Q171",
-      "Q175",
-      "Q176"
+      "Q193",
+      "Q194",
+      "Q196",
+      "Q197",
+      "Q204"
     ],
-    "telegramTemplate": "I wanna know where u stand?\n\nplaystation xbox or pc\ngta 5 san andreas or gta 4\nsolo duos or full 4-stack\ncant end on an L or log off peaceful\nbuy the drip or default skin only\nmax frames on pc or console on couch"
+    "telegramTemplate": "I wanna know where u stand?\n\nplaystation xbox pc or nintendo\nmimic tear in elden ring: counts or doesnt count\ngta 6 at $80: worth it or pure greed\nswitch 2 or steam deck oled\nvalorant or cs2\n2 am one more game: queue it up or go to bed"
   },
   {
     "id": "anime-vault",

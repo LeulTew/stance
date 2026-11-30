@@ -42,7 +42,7 @@ const SPECIAL: Record<string, DuelTheme> = {
   Q041: { bg: '#141210', fg: BONE, sides: [s('#d20a0a', BONE), s('#e8b931', INK)] },
   Q042: { bg: '#121217', fg: BONE, sides: [s('#1e3c78', '#ffcc00'), s('#00a19c', INK)] },
   Q047: { bg: '#1c1c1f', fg: BONE, sides: [s('#e8e8ed', INK), s('#3ddc84', INK)] },
-  Q048: { bg: '#121212', fg: BONE, sides: [s('#0070d1', BONE), s('#107c10', BONE), s('#e8e6e1', INK)] },
+  Q048: { bg: '#121212', fg: BONE, sides: [s('#0070d1', BONE), s('#107c10', BONE), s('#e8e6e1', INK), s('#e60012', BONE)] },
   Q050: { bg: '#1a120c', fg: BONE, sides: [s('#71b84b', INK), s('#a3191d', BONE)] },
   Q052: { bg: '#7a7268', fg: BONE, sides: [s('#15120f', BONE), s('#faf7f0', INK)] },
   Q053: { bg: '#141210', fg: BONE, sides: [s('#1ed760', INK), s('#fa243c', BONE)] },
