@@ -13,6 +13,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArtThumb, Avatar, AvatarStack, Icon, Stamp, Sticker } from '../components/kit';
+import {
+  PLAY100_SIGNUP_URL,
+  Play100InlineAd,
+  Play100MidDeckCard,
+  Play100PromoModal,
+  playSoftUiChime,
+} from '../components/Play100Promo';
 import { centerArt, optionArt } from '../lib/art';
 import { buildChallengeShareUrl } from '../lib/challenge';
 import { getRuntime } from '../lib/runtime';
@@ -85,6 +92,11 @@ function PlayDeckSession({
   const canBack = canRewindPlay(navState);
   const [locked, setLocked] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [gamingPicks, setGamingPicks] = useState(0);
+  const [midBreakOpen, setMidBreakOpen] = useState(false);
+  const [midBreakShown, setMidBreakShown] = useState(false);
+  const [promoModalOpen, setPromoModalOpen] = useState(false);
+  const [adDismissed, setAdDismissed] = useState(false);
   const timer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -112,37 +124,52 @@ function PlayDeckSession({
 
   const pick = useCallback(
     (choice: string) => {
-      if (!q || locked) return;
+      if (!q || locked || midBreakOpen) return;
       if (!setStance(q.id, choice)) {
         toast.error('That answer is too long to save. Ask the creator to shorten it.');
         return;
       }
+      const nextGamingPicks = q.category === 'Gaming' ? gamingPicks + 1 : gamingPicks;
+      if (q.category === 'Gaming') setGamingPicks(nextGamingPicks);
+      const shouldShowMidBreak =
+        q.category === 'Gaming' && !midBreakShown && !adDismissed && nextGamingPicks === 3 && questions.length >= 5;
       setDir(1);
       setLocked(choice);
       if (getRuntime().isTma) haptic('pick');
       else navigator.vibrate?.(12);
       timer.current = window.setTimeout(() => {
         setLocked(null);
-        setNavState((s) => advancePlayNavigation(s, questions, stancesRef.current));
+        const nextNav = advancePlayNavigation(navState, questions, stancesRef.current);
+        setNavState(nextNav);
+        if (shouldShowMidBreak && currentPlayIndex(nextNav) < questions.length) {
+          setMidBreakShown(true);
+          setMidBreakOpen(true);
+        }
       }, 780);
     },
-    [q, locked, setStance, questions]
+    [q, locked, midBreakOpen, setStance, questions, gamingPicks, midBreakShown, adDismissed, navState]
   );
 
   const back = useCallback(() => {
+    if (midBreakOpen) {
+      setMidBreakOpen(false);
+      return;
+    }
     if (!canBack || locked) return;
     setDir(-1);
     if (getRuntime().isTma) haptic('tap');
     setNavState((s) => rewindPlayNavigation(s));
-  }, [canBack, locked]);
+  }, [canBack, locked, midBreakOpen]);
 
   useEffect(() => {
     return registerTelegramBackButton(() => {
-      if (pickerOpen) setPickerOpen(false);
+      if (promoModalOpen) setPromoModalOpen(false);
+      else if (pickerOpen) setPickerOpen(false);
+      else if (midBreakOpen) setMidBreakOpen(false);
       else if (!done && canBack && !locked) back();
       else nav('/');
     });
-  }, [pickerOpen, done, canBack, locked, back, nav]);
+  }, [promoModalOpen, pickerOpen, midBreakOpen, done, canBack, locked, back, nav]);
 
   const jumpTo = useCallback(
     (targetIdx: number) => {
@@ -329,7 +356,24 @@ function PlayDeckSession({
               animate={{ opacity: 1, scale: 1 }}
               transition={SPRING}
             >
-              <DeckDone deckId={deckId} title={deck.title} questions={questions} thenUrl={thenUrl} />
+              <DeckDone
+                deckId={deckId}
+                title={deck.title}
+                questions={questions}
+                thenUrl={thenUrl}
+                onWatchPlay100={() => setPromoModalOpen(true)}
+              />
+            </motion.div>
+          ) : midBreakOpen ? (
+            <motion.div
+              key="play100-mid-break"
+              className="flex min-h-0 flex-1 flex-col justify-center py-2"
+              initial={{ opacity: 0, scale: reduce ? 1 : 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={SPRING}
+            >
+              <Play100MidDeckCard onContinue={() => setMidBreakOpen(false)} />
             </motion.div>
           ) : (
             <motion.section
@@ -360,12 +404,15 @@ function PlayDeckSession({
                   </button>
                 ))}
               </div>
+              {q.category === 'Gaming' && !adDismissed && (
+                <Play100InlineAd onWatch={() => setPromoModalOpen(true)} onDismiss={() => setAdDismissed(true)} />
+              )}
             </motion.section>
           )}
         </AnimatePresence>
       </div>
 
-      {!done && (
+      {!done && !midBreakOpen && (
         <footer
           className="relative z-10 mx-auto flex w-full max-w-[640px] items-center justify-between px-4"
           style={{ paddingBottom: 'max(14px, var(--safe-bottom))' }}
@@ -393,6 +440,7 @@ function PlayDeckSession({
           </button>
         </footer>
       )}
+      <Play100PromoModal open={promoModalOpen} onClose={() => setPromoModalOpen(false)} />
     </div>
   );
 }
@@ -712,11 +760,13 @@ function DeckDone({
   title,
   questions,
   thenUrl,
+  onWatchPlay100,
 }: {
   deckId: string;
   title: string;
   questions: StanceQuestion[];
   thenUrl: string | null;
+  onWatchPlay100: () => void;
 }) {
   const { user, stances, friends, packs, allQuestions, customQuestions } = useAppStore();
   const nav = useNavigate();
@@ -853,6 +903,37 @@ function DeckDone({
               Pick another deck
             </Link>
           </div>
+          {questions.some((item) => item.category === 'Gaming') && (
+            <div className="mt-6 w-full max-w-sm rounded-[22px] bg-[#15120f] p-4 text-left text-[#f4eee4] ring-1 ring-white/15">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded bg-[#d3f36b] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#20231e]">
+                  Play 100
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSoftUiChime();
+                    onWatchPlay100();
+                  }}
+                  className="text-xs font-bold text-[#d3f36b] underline-offset-4 hover:underline"
+                >
+                  ▶ Watch video + sound
+                </button>
+              </div>
+              <p className="poster mt-2 text-[26px] leading-none text-[#f4eee4]">Did u know u can rank ur games?</p>
+              <p className="mt-1 text-xs text-[#cfc6b6]">
+                Build ur own /10 list, save ur queue &amp; compare rankings with friends.
+              </p>
+              <a
+                href={PLAY100_SIGNUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn mt-3 w-full bg-[#d3f36b] text-[#20231e]"
+              >
+                Rank ur games · Quick sign up ↗
+              </a>
+            </div>
+          )}
         </>
       )}
     </section>
