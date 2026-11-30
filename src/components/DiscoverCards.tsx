@@ -496,42 +496,44 @@ export function DiscoverStackDeck({
                 </span>
               </div>
 
-              <div className="my-auto py-2">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <h2 className="poster text-[32px] leading-[0.98] sm:text-[40px]">
-                      <PosterHeadline
-                        text={entry.headline}
-                        pick={entry.choiceLabel}
-                        names={entry.participants.map((p) => p.short)}
-                      />
-                    </h2>
-                    <p className="mt-1.5 text-sm font-semibold text-ink/80 [overflow-wrap:anywhere]">
-                      {entry.detail}
-                    </p>
+              <div className="no-scrollbar min-h-0 w-full flex-1 overflow-y-auto overscroll-contain py-2">
+                <div className="flex min-h-full flex-col justify-center">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h2 className="poster text-[32px] leading-[0.98] sm:text-[40px]">
+                        <PosterHeadline
+                          text={entry.headline}
+                          pick={entry.choiceLabel}
+                          names={entry.participants.map((p) => p.short)}
+                        />
+                      </h2>
+                      <p className="mt-1.5 text-sm font-semibold text-ink/80 [overflow-wrap:anywhere]">
+                        {entry.detail}
+                      </p>
+                    </div>
+                    {primaryArt && (
+                      <div className="shrink-0">
+                        <ArtThumb src={primaryArt} size={96} tilt={8} eager={idx < 2} />
+                      </div>
+                    )}
                   </div>
-                  {primaryArt && (
-                    <div className="shrink-0">
-                      <ArtThumb src={primaryArt} size={96} tilt={8} eager={idx < 2} />
+
+                  {showVotePrompt ? (
+                    <TiebreakerVoteControls entry={entry} onVote={onVote} />
+                  ) : (
+                    <div className="mt-3 space-y-2">
+                      {entry.entryType === 'tiebreaker' && entry.myChoice && (
+                        <Stamp color="#15120f" className="text-base">
+                          Locked: {entry.myChoice}
+                        </Stamp>
+                      )}
+                      <ConsensusBars
+                        sides={entry.sides}
+                        myChoice={entry.myChoice}
+                      />
                     </div>
                   )}
                 </div>
-
-                {showVotePrompt ? (
-                  <TiebreakerVoteControls entry={entry} onVote={onVote} />
-                ) : (
-                  <div className="mt-3 space-y-2">
-                    {entry.entryType === 'tiebreaker' && entry.myChoice && (
-                      <Stamp color="#15120f" className="text-base">
-                        Locked: {entry.myChoice}
-                      </Stamp>
-                    )}
-                    <ConsensusBars
-                      sides={entry.sides}
-                      myChoice={entry.myChoice}
-                    />
-                  </div>
-                )}
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-ink/15 pt-2.5">

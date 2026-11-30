@@ -110,8 +110,8 @@ export function CardPage() {
         className="mx-auto flex min-h-[var(--app-vh)] w-full max-w-[560px] flex-col items-center justify-center px-4 pb-6"
         style={{ paddingTop: 'max(12px, var(--safe-top))', paddingBottom: 'max(16px, var(--safe-bottom))' }}
       >
-        <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, calc((var(--app-vh) - 110px) * 0.8))' }}>
-          <CircleCardView card={card} questionsById={questionsById} />
+        <div className="mx-auto w-full max-w-[480px]">
+          <CircleCardView card={card} questionsById={questionsById} layout="page" />
         </div>
         <p className="mt-4 font-mono text-xs text-dust">Tap to close</p>
       </div>
@@ -131,11 +131,12 @@ export function CardPage() {
         <span className="w-11" />
       </div>
 
-      <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, calc((var(--app-vh) - 210px) * 0.8))' }}>
+      <div className="mx-auto w-full max-w-[480px]">
         <CircleCardView
           card={card}
           questionsById={questionsById}
           interactive
+          layout="page"
           onMore={hasMoreRanked ? () => setShowAllRanked(true) : undefined}
         />
       </div>

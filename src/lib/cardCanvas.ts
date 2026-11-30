@@ -256,8 +256,9 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
     ctx.font = `600 ${3.6 * U}px ${S}`;
     const ex = duoExamples(card, questionsById);
     const items = [...ex.agree.map((q) => ({ q, same: true })), ...ex.clash.map((q) => ({ q, same: false }))];
-    const itemH = 11.6 * U;
-    let iy = bottom - items.length * (itemH + 2 * U) + 2 * U;
+    const minTop = top + ph + 2.5 * U;
+    const itemH = items.length ? Math.min(11.6 * U, (bottom - minTop + 2 * U) / items.length - 2 * U) : 11.6 * U;
+    let iy = Math.max(minTop, bottom - items.length * (itemH + 2 * U) + 2 * U);
     for (const { q, same } of items) {
       rr(ctx, pad, iy, inner, itemH, 3 * U, 'rgba(21,18,15,0.12)');
       ctx.fillStyle = INK;

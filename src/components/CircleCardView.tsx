@@ -78,25 +78,46 @@ function Face({
   );
 }
 
-function Frame({ card, children }: { card: CircleCard; children: ReactNode }) {
+function Frame({
+  card,
+  layout = 'card',
+  children,
+}: {
+  card: CircleCard;
+  layout?: 'card' | 'page';
+  children: ReactNode;
+}) {
   const { bg, fg } = cardColors(card);
   const date = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  const isPage = layout === 'page';
   return (
     <div className="@container w-full">
       <article
-        className="relative flex aspect-[4/5] w-full flex-col overflow-hidden"
-        style={{ background: bg, color: fg, borderRadius: '6cqw', padding: '6.5cqw' }}
+        className={`relative flex w-full flex-col ${isPage ? '' : 'aspect-[4/5] overflow-hidden'}`}
+        style={{
+          background: bg,
+          color: fg,
+          borderRadius: '6cqw',
+          padding: '6.5cqw',
+          minHeight: isPage ? '115cqw' : undefined,
+        }}
         aria-label={`${card.eyebrow}. ${card.title}`}
       >
-        <header className="flex items-center justify-between font-mono font-semibold uppercase" style={{ ...cq(2.9), letterSpacing: '0.06em' }}>
+        <header className="flex shrink-0 items-center justify-between font-mono font-semibold uppercase" style={{ ...cq(2.9), letterSpacing: '0.06em' }}>
           <span className="truncate opacity-75">{card.eyebrow}</span>
           <span className="shrink-0 opacity-75">Stance</span>
         </header>
-        <h2 className="poster mt-[3cqw] [overflow-wrap:anywhere]" style={{ ...cq(card.title.length > 48 ? 7.6 : 9.6), lineHeight: 0.92 }}>
+        <h2 className="poster mt-[3cqw] shrink-0 [overflow-wrap:anywhere]" style={{ ...cq(card.title.length > 48 ? 7.6 : 9.6), lineHeight: 0.92 }}>
           {card.title}
         </h2>
-        <div className="mt-[4cqw] flex min-h-0 flex-1 flex-col">{children}</div>
-        <footer className="mt-[3cqw] flex items-center justify-between font-mono opacity-70" style={cq(2.6)}>
+        <div
+          className={`mt-[4cqw] flex flex-1 flex-col ${
+            isPage ? '' : 'no-scrollbar min-h-0 overflow-y-auto overscroll-contain'
+          }`}
+        >
+          {children}
+        </div>
+        <footer className="mt-[3cqw] flex shrink-0 items-center justify-between font-mono opacity-70" style={cq(2.6)}>
           <span>where-u-stand.vercel.app</span>
           <span className="tnum">{date}</span>
         </footer>
@@ -122,9 +143,11 @@ export const RANKING_PREVIEW_MAX = 6;
 function MatrixCard({
   card,
   interactive,
+  layout = 'card',
 }: {
   card: Extract<CircleCard, { kind: 'matrix' }>;
   interactive: boolean;
+  layout?: 'card' | 'page';
 }) {
   const reduce = useReducedMotion();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -170,7 +193,7 @@ function MatrixCard({
   };
 
   return (
-    <Frame card={card}>
+    <Frame card={card} layout={layout}>
       <div className="flex min-h-0 flex-1 items-center justify-center">
         <table className="border-separate" style={{ borderSpacing: '1cqw' }}>
           <thead>
@@ -285,17 +308,19 @@ export function CircleCardView({
   questionsById,
   onMore,
   interactive = false,
+  layout = 'card',
 }: {
   card: CircleCard;
   questionsById: Map<string, StanceQuestion>;
   onMore?: () => void;
   interactive?: boolean;
+  layout?: 'card' | 'page';
 }) {
   if (card.kind === 'ranking') {
     const rows = card.rows.slice(0, RANKING_PREVIEW_MAX);
     const hidden = card.rows.length - rows.length;
     return (
-      <Frame card={card}>
+      <Frame card={card} layout={layout}>
         <ol className="flex flex-1 flex-col justify-center" style={{ gap: '2.2cqw' }}>
           {rows.map((r, i) => (
             <li key={r.person.id} className="flex items-center" style={{ gap: '2.6cqw' }}>
@@ -332,20 +357,20 @@ export function CircleCardView({
   }
 
   if (card.kind === 'matrix') {
-    return <MatrixCard card={card} interactive={interactive} />;
+    return <MatrixCard card={card} interactive={interactive} layout={layout} />;
   }
 
   if (card.kind === 'duo') {
     const { agree, clash } = duoExamples(card, questionsById);
     return (
-      <Frame card={card}>
-        <div className="flex items-center" style={{ gap: '3cqw' }}>
+      <Frame card={card} layout={layout}>
+        <div className="flex shrink-0 items-center" style={{ gap: '3cqw' }}>
           <Face p={card.a} size={15} />
           <span className="poster" style={cq(6)}>vs</span>
           <Face p={card.b} size={15} />
           <span className="poster tnum ml-auto" style={{ ...cq(24), lineHeight: 0.8 }}>{card.pct}%</span>
         </div>
-        <p className="mt-[3cqw] flex" style={{ gap: '2cqw' }}>
+        <p className="mt-[3cqw] flex shrink-0" style={{ gap: '2cqw' }}>
           {[
             { n: card.agreeOn.length, label: 'SAME', color: VOLT },
             { n: card.clashOn.length, label: 'CLASH', color: HOT },
@@ -356,7 +381,7 @@ export function CircleCardView({
             </span>
           ))}
         </p>
-        <ul className="mt-auto flex min-h-0 flex-col overflow-hidden" style={{ gap: '2cqw' }}>
+        <ul className="mt-auto flex flex-col pt-[3cqw]" style={{ gap: '2cqw' }}>
           {[...agree.map((q) => ({ q, same: true })), ...clash.map((q) => ({ q, same: false }))].map(({ q, same }) => (
             <li key={q.id} className="rounded-[3cqw]" style={{ background: 'rgb(21 18 15 / 0.12)', padding: '2.4cqw 3cqw' }}>
               <p className="truncate font-semibold" style={cq(3.2)}>{capitalizePrompt(q.question)}</p>
@@ -382,7 +407,7 @@ export function CircleCardView({
   const big = card.sides.length <= 2;
   const limit = (art: string | null | undefined) => faceLimit(big, Boolean(art));
   return (
-    <Frame card={card}>
+    <Frame card={card} layout={layout}>
       {card.title !== capitalizePrompt(q.question) && <p className="font-semibold opacity-80 [overflow-wrap:anywhere]" style={cq(3.6)}>{capitalizePrompt(q.question)}</p>}
       <ul className="my-auto flex flex-col" style={{ gap: '2.4cqw' }}>
         {card.sides.map((s) => {

@@ -1,7 +1,9 @@
 import 'fake-indexeddb/auto';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import questions from '../src/data/questions.json';
-import { faceLimit, FACE_MAX, RANKING_PREVIEW_MAX } from '../src/components/CircleCardView';
+import { CircleCardView, faceLimit, FACE_MAX, RANKING_PREVIEW_MAX } from '../src/components/CircleCardView';
 import { buildCircleCards, buildPeople, duoCard, type CircleCard } from '../src/lib/circleCards';
 import { migrateLegacyStorage } from '../src/lib/legacy';
 import { GUEST, openLocalStore } from '../src/lib/localDb';
@@ -202,5 +204,21 @@ describe('legacy storage', () => {
     data.set('where_u_stand_state_v1', JSON.stringify({ stances: { Q101: 'x' } }));
     await migrateLegacyStorage(store);
     expect(await store.loadStances(GUEST)).toHaveLength(1);
+  });
+
+  it('keeps card layout fixed 4:5 with internal scroll outside CardPage and expandable height inside CardPage', () => {
+    const qMap = new Map(qs.map((q) => [q.id, q]));
+    const people = buildPeople(me, mine, friends);
+    const duo = duoCard('duo-1', 'Same braincell', 'Tinella and Leul think alike', people[0], people[1], qs);
+    expect(duo).not.toBeNull();
+
+    const outsideHtml = renderToStaticMarkup(createElement(CircleCardView, { card: duo!, questionsById: qMap }));
+    expect(outsideHtml).toContain('aspect-[4/5]');
+    expect(outsideHtml).toContain('overflow-hidden');
+    expect(outsideHtml).toContain('overflow-y-auto');
+
+    const pageHtml = renderToStaticMarkup(createElement(CircleCardView, { card: duo!, questionsById: qMap, layout: 'page' }));
+    expect(pageHtml).not.toContain('aspect-[4/5]');
+    expect(pageHtml).not.toContain('<article class="relative flex w-full flex-col overflow-hidden"');
   });
 });
