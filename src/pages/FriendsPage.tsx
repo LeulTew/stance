@@ -218,6 +218,8 @@ export function FriendsPage() {
     const res = await addFriendByHandle(targetHandle);
     setBusy(false);
     if (!res.ok) return setError(res.message);
+    // Close the keyboard: the field is done, and a lingering focus kept the dock hidden.
+    (document.activeElement as HTMLElement | null)?.blur?.();
     if (getRuntime().isTma) haptic('success');
     toast.success(res.message);
     setHandleInput('');
@@ -534,7 +536,13 @@ export function FriendsPage() {
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold" dir="auto">{r.profile.displayName}</span>
-                          <span className="block truncate font-mono text-xs text-dust">{subParts.join(' · ')}</span>
+                          <span className="mt-0.5 flex flex-wrap gap-1">
+                            {subParts.map((part) => (
+                              <span key={part} className="rounded-full bg-ink-3 px-2 py-0.5 font-mono text-[11px] text-dust">
+                                {part}
+                              </span>
+                            ))}
+                          </span>
                         </span>
                         {r.relationship === 'accepted' ? (
                           <Link

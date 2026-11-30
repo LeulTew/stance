@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AvatarPicker } from '../components/AvatarPicker';
 import { CreatorLinks } from '../components/CreatorLinks';
-import { BackButton, Icon, Sticker } from '../components/kit';
+import { BackButton, Icon, Stamp, Sticker } from '../components/kit';
 import { pickRandomSwatch, randomAvatarSpec } from '../lib/avatar';
 import { sanitizeHandle } from '../lib/format';
 import { buildTelegramMiniAppUrl, getRuntime, nextPathToStartParam } from '../lib/runtime';
@@ -27,8 +27,9 @@ function RecoveryCode({ code, onDone, title }: { code: string; onDone: () => voi
   return (
     <div className="mt-8 rounded-[24px] bg-ink-2 p-5" role="status">
       <h2 className="poster text-3xl">{title}</h2>
-      <p className="mt-2 text-dust">There is no email reset. If u forget ur password, this code is the only way back in. Save it in ur password manager or notes.</p>
-      <p className="mt-4 select-all break-all rounded-[14px] bg-ink p-4 text-center font-mono text-lg tracking-wider text-volt">{code}</p>
+      <Stamp color="#ff5a47" className="mt-3">Only way back in</Stamp>
+      <p className="mt-3 select-all break-all rounded-[14px] bg-ink p-4 text-center font-mono text-lg tracking-wider text-volt">{code}</p>
+      <p className="mt-2 text-sm text-dust">No email reset. Save it somewhere safe.</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => void copy()} className="btn btn-ghost">
           Copy
@@ -236,7 +237,7 @@ export function AuthPage() {
       {!accountsEnabled ? (
         <div className="mt-8 rounded-[24px] bg-ink-2 p-5">
           <h2 className="poster text-3xl">Accounts are not on yet</h2>
-          <p className="mt-2 text-dust">U can still play. Ur picks stay on this device and move to ur account once accounts open.</p>
+          <p className="mt-2 text-dust">U can still play. Picks wait on this device.</p>
           <Link to="/" className="btn btn-volt mt-5 w-full">
             Keep playing
           </Link>
@@ -308,7 +309,7 @@ export function AuthPage() {
             <p className="mt-4 text-lg text-dust">
               {isTmaUnlinked
                 ? 'Pick a name and handle so ur friends find u.'
-                : 'Make an account to play. It takes 20 seconds, and ur friends find u by ur handle.'}
+                : '20 seconds. Friends find u by handle.'}
             </p>
           )}
 
@@ -418,10 +419,10 @@ export function AuthPage() {
 
           <p className="mt-5 text-center text-sm text-dust">
             {mode === 'reset'
-              ? 'Use the recovery code u saved when u made ur account.'
+              ? 'Use the recovery code u saved.'
               : isTmaUnlinked && mode === 'up'
                 ? 'U can add a web password later in Ur account.'
-                : 'Ur handle is how friends find u and how u sign in. No email needed. Picks u made before signing in move to ur account.'}
+                : 'No email needed. Ur picks come with u.'}
           </p>
         </>
       )}

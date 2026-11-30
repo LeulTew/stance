@@ -125,16 +125,11 @@ export function useKeyboardOpen(): boolean {
       } else {
         baseline = Math.max(baseline, currentFull);
       }
-      if (isEditableElement(document.activeElement) || editable) {
-        setOpen(true);
-        return;
-      }
-      const vvHeight = vv?.height ?? window.innerHeight;
-      const shrunk =
-        window.innerHeight - vvHeight > 60 ||
-        baseline - vvHeight > 120 ||
-        (vv?.scale ?? 1) > 1.02;
-      setOpen(shrunk);
+      // The soft keyboard only exists while a text field is focused, and only on touch screens.
+      // No height guessing: a remembered taller height (URL bar, share sheet, app switch) used to
+      // keep the dock hidden after the keyboard had already gone.
+      const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+      setOpen(touch && (editable || isEditableElement(document.activeElement)));
     };
 
     const onFocusIn = (e: FocusEvent) => {
@@ -142,18 +137,14 @@ export function useKeyboardOpen(): boolean {
         window.clearTimeout(focusOutTimer);
         focusOutTimer = 0;
       }
-      if (isEditableElement(e.target) || isEditableElement(document.activeElement)) {
-        editable = true;
-        setOpen(true);
-        return;
-      }
+      editable = isEditableElement(e.target) || isEditableElement(document.activeElement);
       update();
     };
 
     const onFocusOut = (e: FocusEvent) => {
       if (e.relatedTarget && isEditableElement(e.relatedTarget)) {
         editable = true;
-        setOpen(true);
+        update();
         return;
       }
       if (focusOutTimer) window.clearTimeout(focusOutTimer);
@@ -170,6 +161,12 @@ export function useKeyboardOpen(): boolean {
       update();
     };
 
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      editable = isEditableElement(document.activeElement);
+      update();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
     window.addEventListener('resize', update);
@@ -181,6 +178,7 @@ export function useKeyboardOpen(): boolean {
 
     return () => {
       if (focusOutTimer) window.clearTimeout(focusOutTimer);
+      document.removeEventListener('visibilitychange', onVisible);
       document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
       window.removeEventListener('resize', update);
@@ -254,7 +252,7 @@ export function InstallPrompt() {
 
           {mode === 'ios-inapp' && (
             <p className="mt-3 rounded-[14px] border-2 border-ink bg-ink/10 px-3 py-2.5 text-[15px] font-semibold">
-              This app&apos;s browser can&apos;t install it. Tap ••• or the compass, open in Safari, then tap Share and Add to Home Screen.
+              Open in Safari first, then Share › Add to Home Screen.
             </p>
           )}
 

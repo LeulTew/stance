@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { BottomSheet } from './BottomSheet';
 import { SideEditSheet } from './SideEditSheet';
-import { ArtThumb, BackButton, Icon, Stamp, Sticker } from './kit';
+import { ArtThumb, BackButton, Icon, PhotoAudience, Stamp, Sticker } from './kit';
 import { centerArt, CREATOR_STICKER_GROUPS, resolveArtToken } from '../lib/art';
 import { clearCreateDraft, loadCreateDraft, saveCreateDraft } from '../lib/createDraft';
 import { CREATE_SPARKS, type CreateSpark } from '../lib/createSparks';
@@ -771,11 +771,7 @@ export function CardBuilderCanvas({
             />
           </label>
 
-          {image && (
-            <p className="text-center text-xs text-dust">
-              Friends see ur photo. Public links use ur sticker.
-            </p>
-          )}
+          {image && <PhotoAudience photo={image} />}
 
           <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {CREATOR_STICKER_GROUPS.map((g) => (

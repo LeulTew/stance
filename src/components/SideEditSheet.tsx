@@ -5,7 +5,7 @@ import { CREATOR_STICKER_GROUPS } from '../lib/art';
 import { shrinkImage } from '../lib/image';
 import type { QuestionCategory } from '../types/stance';
 import { BottomSheet } from './BottomSheet';
-import { Icon } from './kit';
+import { Icon, PhotoAudience } from './kit';
 
 export interface SideEditSheetProps {
   open: boolean;
@@ -163,19 +163,7 @@ export function SideEditSheet({
           )}
         </div>
 
-        {imageUrl && (
-          <div className="flex items-center gap-3 rounded-[14px] bg-ink-3 p-2.5">
-            <img
-              src={imageUrl}
-              alt=""
-              draggable={false}
-              className="h-10 w-10 shrink-0 rounded-[10px] object-cover ring-1 ring-bone/30"
-            />
-            <p className="min-w-0 text-xs font-medium leading-snug text-dust">
-              Friends see ur photo. Public links use ur sticker.
-            </p>
-          </div>
-        )}
+        {imageUrl && <PhotoAudience photo={imageUrl} />}
 
         <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {[...CREATOR_STICKER_GROUPS, { id: 'all', label: 'All' }].map((group) => (

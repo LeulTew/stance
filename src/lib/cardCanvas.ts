@@ -13,6 +13,8 @@ const U = W / 100;
 const INK = '#15120f';
 const D = '"Big Shoulders Display Variable", "Arial Narrow", sans-serif';
 const S = '"Onest Variable", system-ui, sans-serif';
+const VOLT = '#d6f84a';
+const HOT = '#ff5a47';
 const M = '"Martian Mono Variable", ui-monospace, monospace';
 
 type Ctx = CanvasRenderingContext2D;
@@ -213,9 +215,14 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
         ctx.textBaseline = 'alphabetic';
       })
     );
-    ctx.fillStyle = 'rgba(244,238,228,0.7)';
-    ctx.font = `500 ${3 * U}px ${S}`;
-    ctx.fillText('% of shared questions picked the same way', pad, bottom);
+    ctx.font = `600 ${2.6 * U}px ${M}`;
+    let lx = pad;
+    for (const [label, color] of [['SAME', VOLT], ['CLASH', HOT]] as const) {
+      rr(ctx, lx, bottom - 2.7 * U, 3 * U, 3 * U, 0.8 * U, color);
+      ctx.fillStyle = 'rgba(244,238,228,0.9)';
+      ctx.fillText(label, lx + 4.4 * U, bottom);
+      lx += 4.4 * U + ctx.measureText(label).width + 4 * U;
+    }
   } else if (card.kind === 'duo') {
     const cy = y + 7.5 * U;
     face(ctx, card.a, pad + 7.5 * U, cy, 15 * U, faceImg(card.a));
@@ -227,8 +234,26 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
     ctx.textAlign = 'right';
     ctx.fillText(`${card.pct}%`, W - pad, cy + 9 * U);
     ctx.textAlign = 'left';
+    let sx = pad;
+    const top = cy + 10.5 * U;
+    const ph = 6.5 * U;
+    for (const [n, label, color] of [[card.agreeOn.length, 'SAME', VOLT], [card.clashOn.length, 'CLASH', HOT]] as const) {
+      ctx.font = `800 ${5 * U}px ${D}`;
+      const nw = ctx.measureText(String(n)).width;
+      ctx.font = `600 ${2.6 * U}px ${M}`;
+      const lw = ctx.measureText(label).width;
+      const w = 6 * U + nw + 1.5 * U + lw;
+      rr(ctx, sx, top, w, ph, ph / 2, INK);
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.font = `800 ${5 * U}px ${D}`;
+      ctx.fillText(String(n), sx + 3 * U, top + ph / 2 + 0.2 * U);
+      ctx.font = `600 ${2.6 * U}px ${M}`;
+      ctx.fillText(label, sx + 3 * U + nw + 1.5 * U, top + ph / 2);
+      ctx.textBaseline = 'alphabetic';
+      sx += w + 2 * U;
+    }
     ctx.font = `600 ${3.6 * U}px ${S}`;
-    ctx.fillText(`Same on ${card.agreeOn.length} · clash on ${card.clashOn.length}`, pad, cy + 15 * U);
     const ex = duoExamples(card, questionsById);
     const items = [...ex.agree.map((q) => ({ q, same: true })), ...ex.clash.map((q) => ({ q, same: false }))];
     const itemH = 11.6 * U;
@@ -237,9 +262,17 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
       rr(ctx, pad, iy, inner, itemH, 3 * U, 'rgba(21,18,15,0.12)');
       ctx.fillStyle = INK;
       ctx.fillText(fit(ctx, capitalizePrompt(q.question), (px) => `600 ${px}px ${S}`, 3.2 * U, 22, inner - 6 * U), pad + 3 * U, iy + 5 * U);
-      const line = same ? `Both: ${card.a.stances[q.id]}` : `${card.a.short}: ${card.a.stances[q.id]} · ${card.b.short}: ${card.b.stances[q.id]}`;
-      ctx.fillStyle = 'rgba(21,18,15,0.8)';
-      ctx.fillText(fit(ctx, line, (px) => `500 ${px}px ${S}`, 3 * U, 20, inner - 6 * U), pad + 3 * U, iy + 9.2 * U);
+      const chips = same ? [`Both: ${card.a.stances[q.id]}`] : [`${card.a.short}: ${card.a.stances[q.id]}`, `${card.b.short}: ${card.b.stances[q.id]}`];
+      const room = (inner - 6 * U - (chips.length - 1) * 1.5 * U) / chips.length;
+      let cx = pad + 3 * U;
+      for (const chip of chips) {
+        const t = fit(ctx, chip, (px) => `500 ${px}px ${S}`, 3 * U, 20, room - 4 * U);
+        const cw = ctx.measureText(t).width + 4 * U;
+        rr(ctx, cx, iy + 6.4 * U, cw, 4.4 * U, 2.2 * U, 'rgba(21,18,15,0.14)');
+        ctx.fillStyle = INK;
+        ctx.fillText(t, cx + 2 * U, iy + 9.6 * U);
+        cx += cw + 1.5 * U;
+      }
       iy += itemH + 2 * U;
     }
   } else {

@@ -648,7 +648,7 @@ describe('friend suggestions', () => {
       },
       mutualCount: 2,
       mutualNames: expect.arrayContaining(['Bob', 'Dina']),
-      sharedQuestionsCount: 2,
+      sharedQuestionsCount: 0, // a non-friend's answers stay private
     });
     expect(list[1]).toEqual({
       profile: {
@@ -660,7 +660,7 @@ describe('friend suggestions', () => {
       },
       mutualCount: 1,
       mutualNames: ['Bob'],
-      sharedQuestionsCount: 1,
+      sharedQuestionsCount: 0,
     });
     expect(JSON.stringify(list)).not.toContain('"X"');
     expect(JSON.stringify(list)).not.toContain('"Y"');
@@ -696,6 +696,36 @@ describe('friend suggestions', () => {
 
     const byPrefix = await alice.as.query(api.friends.searchUsers, { query: '@sam' });
     expect(byPrefix.map((r) => [r.profile.handle, r.relationship])).toEqual([['sammy', 'accepted']]);
+  });
+
+  it('never suggests someone u removed', async () => {
+    const t = backend();
+    const a = await account(t, 'alice');
+    const b = await account(t, 'bob');
+    const c = await account(t, 'carol');
+    await a.as.mutation(api.friends.request, { handle: 'bob' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    await b.as.mutation(api.friends.request, { handle: 'carol' });
+    await c.as.mutation(api.friends.respond, { peerId: b.id, accept: true });
+    await a.as.mutation(api.friends.request, { handle: 'carol' });
+    await c.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    await a.as.mutation(api.friends.remove, { peerId: c.id });
+    expect((await a.as.query(api.friends.suggestions, {})).map((x) => x.profile.handle)).not.toContain('carol');
+  });
+});
+
+describe('telegram webhook', () => {
+  it('refuses updates when no secret is configured, and wrong secrets', async () => {
+    const t = backend();
+    const saved = process.env.TELEGRAM_WEBHOOK_SECRET;
+    delete process.env.TELEGRAM_WEBHOOK_SECRET;
+    const none = await t.fetch('/telegram-webhook', { method: 'POST', body: JSON.stringify({ update_id: 1 }) });
+    expect(none.status).toBe(503);
+    process.env.TELEGRAM_WEBHOOK_SECRET = 'right-secret';
+    const wrong = await t.fetch('/telegram-webhook', { method: 'POST', headers: { 'X-Telegram-Bot-Api-Secret-Token': 'nope' }, body: '{}' });
+    expect(wrong.status).toBe(401);
+    if (saved === undefined) delete process.env.TELEGRAM_WEBHOOK_SECRET;
+    else process.env.TELEGRAM_WEBHOOK_SECRET = saved;
   });
 });
 

@@ -19,11 +19,11 @@ http.route({
   handler: httpAction(async (ctx, request) => {
     const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
     const expectedSecret = (proc?.env?.TELEGRAM_WEBHOOK_SECRET ?? '').trim();
-    if (expectedSecret) {
-      const got = (request.headers.get('X-Telegram-Bot-Api-Secret-Token') ?? '').trim();
-      if (!constantTimeEqual(got, expectedSecret)) {
-        return new Response('Unauthorized', { status: 401 });
-      }
+    // Without a secret anyone could post fake Telegram updates, so refuse instead of trusting.
+    if (!expectedSecret) return new Response('Webhook not configured', { status: 503 });
+    const got = (request.headers.get('X-Telegram-Bot-Api-Secret-Token') ?? '').trim();
+    if (!constantTimeEqual(got, expectedSecret)) {
+      return new Response('Unauthorized', { status: 401 });
     }
 
     let update: unknown;

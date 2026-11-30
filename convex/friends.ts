@@ -6,11 +6,7 @@ import { myFriendships, profileOf } from './circle';
 import { friendshipOf, pairKey, requireUser } from './rules';
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-
-function shortMutualLabel(u: Doc<'users'>): string {
-  const first = u.displayName.trim().split(/\s+/)[0];
-  return first || `@${u.handle}`;
-}
+const MAX_FRIENDS_SCANNED = 50;
 
 async function countSharedQuestions(ctx: QueryCtx, candidateId: Id<'users'>, myQuestionIds: Set<string>): Promise<number> {
   if (myQuestionIds.size === 0) return 0;
@@ -26,6 +22,13 @@ async function countSharedQuestions(ctx: QueryCtx, candidateId: Id<'users'>, myQ
   }
   return shared;
 }
+
+
+function shortMutualLabel(u: Doc<'users'>): string {
+  const first = u.displayName.trim().split(/\s+/)[0];
+  return first || `@${u.handle}`;
+}
+
 
 /**
  * Asks someone to be friends. Asking someone who already asked you accepts. Someone who was
@@ -115,7 +118,6 @@ export const suggestions = query({
   args: {},
   handler: async (ctx) => {
     const me = await requireUser(ctx);
-    const now = Date.now();
     const rows = await myFriendships(ctx, me._id);
 
     const myAcceptedIds = new Set<Id<'users'>>();
@@ -126,28 +128,17 @@ export const suggestions = query({
       if (row.status === 'accepted') {
         myAcceptedIds.add(peerId);
         excludedIds.add(String(peerId));
-      } else if (row.status === 'pending') {
-        excludedIds.add(String(peerId));
-      } else if (row.status === 'declined' && row.updatedAt > now - WEEK) {
+      } else {
+        // Pending, declined or removed: never suggest someone u already dealt with.
         excludedIds.add(String(peerId));
       }
     }
 
     if (myAcceptedIds.size === 0) return [];
 
-    const myStances = await ctx.db
-      .query('stances')
-      .withIndex('by_user', (q) => q.eq('userId', me._id))
-      .collect();
-    const myQuestionIds = new Set<string>();
-    for (const s of myStances) {
-      if (!s.deleted && s.choice !== null) {
-        myQuestionIds.add(s.questionId);
-      }
-    }
-
     const candidateMutuals = new Map<Id<'users'>, Set<Id<'users'>>>();
-    for (const friendId of myAcceptedIds) {
+    // Bounded so big circles stay inside Convex read limits.
+    for (const friendId of [...myAcceptedIds].slice(0, MAX_FRIENDS_SCANNED)) {
       const friendRows = await myFriendships(ctx, friendId);
       for (const f of friendRows) {
         if (f.status !== 'accepted') continue;
@@ -191,7 +182,8 @@ export const suggestions = query({
         }
       }
 
-      const sharedQuestionsCount = await countSharedQuestions(ctx, candidate._id, myQuestionIds);
+      // Not a friend yet, so how much they have answered stays private.
+      const sharedQuestionsCount = 0;
       results.push({
         profile: profileOf(candidate),
         mutualCount: mutualSet.size,

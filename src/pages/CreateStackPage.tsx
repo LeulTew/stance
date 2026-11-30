@@ -264,9 +264,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
         <div className="space-y-1.5">
           {rows.length === 0 ? (
             <div className="rounded-[20px] border-[1.5px] border-dashed border-line px-4 py-6 text-center">
-              <p className="text-sm font-semibold text-dust">
-                Add 2 to 15 cards to build ur stack.
-              </p>
+              <p className="poster tnum text-6xl leading-none text-dust" aria-label="0 of 15 cards. Add 2 to 15.">0/15</p>
               <button type="button" onClick={shuffleFive} className="chip mt-3">
                 <Icon icon={SparklesIcon} size={15} /> Shuffle 5
               </button>
@@ -384,8 +382,10 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
         {canShareSaved ? (
           <>
             {answeredCount < validIds.length && (
-              <p className="text-center text-xs text-dust">
-                Picked {answeredCount}/{validIds.length}. Play first or share as open stack.
+              <p className="flex justify-center">
+                <span className="tnum rounded-full bg-ink-3 px-3 py-1 font-mono text-xs font-semibold text-bone">
+                  {answeredCount}/{validIds.length} picked
+                </span>
               </p>
             )}
             <div className="grid grid-cols-2 gap-2.5">

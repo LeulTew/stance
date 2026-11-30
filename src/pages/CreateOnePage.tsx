@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CardBuilderCanvas } from '../components/CardBuilderCanvas';
 import { DuelPreview } from '../components/DuelPreview';
-import { Icon, PageHead } from '../components/kit';
+import { Icon, PageHead, PhotoAudience } from '../components/kit';
 import { buildChallengeShareUrl } from '../lib/challenge';
 import { clearCreateDraft } from '../lib/createDraft';
 import { copyTextSafe, shareLink } from '../lib/share';
@@ -108,11 +108,7 @@ export function CreateOnePage() {
           hint={madePick ? 'Tap another side to change ur pick' : 'Pick ur side to share this link'}
         />
 
-        {hasPhoto && (
-          <p className="text-center text-xs text-dust">
-            Friends see ur photo. Public links use ur sticker.
-          </p>
-        )}
+        {hasPhoto && <PhotoAudience photo={made.customImageUrl ?? made.optionImages?.find(Boolean)} />}
 
         <div className="flex flex-col gap-2.5">
           {!user ? (

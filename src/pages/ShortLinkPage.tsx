@@ -28,7 +28,7 @@ export function ShortLinkPage() {
       <Empty
         art="/assets/obj/satellite.png"
         title="Could not open it"
-        body={navigator.onLine ? 'The server did not answer. Try again in a moment.' : 'U are offline. Connect and try again.'}
+        body={navigator.onLine ? "Server didn't answer." : 'U are offline.'}
         action={
           <button type="button" onClick={() => window.location.reload()} className="btn btn-volt">
             Try again
@@ -38,7 +38,7 @@ export function ShortLinkPage() {
     );
   }
   if (!state.payload) {
-    return <Empty art="/assets/obj/ghost.png" title="Link broke" body="This link doesn't exist. Ask them to send it again." action={<Link to="/" className="btn btn-volt">Go home</Link>} />;
+    return <Empty art="/assets/obj/ghost.png" title="Link broke" body="Ask them to resend it." action={<Link to="/" className="btn btn-volt">Go home</Link>} />;
   }
   return <VerdictPage payloadOverride={state.payload} backPath={`/v/${code}`} />;
 }

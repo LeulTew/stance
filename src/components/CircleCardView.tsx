@@ -155,7 +155,17 @@ export function CircleCardView({ card, questionsById }: { card: CircleCard; ques
             </tbody>
           </table>
         </div>
-        <p className="opacity-70" style={cq(3)}>% of shared questions picked the same way</p>
+        <p className="flex items-center font-mono font-semibold" style={{ ...cq(2.6), gap: '4cqw' }}>
+          <span className="sr-only">Cells show the % of shared questions picked the same way.</span>
+          <span className="inline-flex items-center" style={{ gap: '1.4cqw' }} aria-hidden="true">
+            <span style={{ width: '3cqw', height: '3cqw', borderRadius: '0.8cqw', background: VOLT }} />
+            SAME
+          </span>
+          <span className="inline-flex items-center" style={{ gap: '1.4cqw' }} aria-hidden="true">
+            <span style={{ width: '3cqw', height: '3cqw', borderRadius: '0.8cqw', background: HOT }} />
+            CLASH
+          </span>
+        </p>
       </Frame>
     );
   }
@@ -170,15 +180,30 @@ export function CircleCardView({ card, questionsById }: { card: CircleCard; ques
           <Face p={card.b} size={15} />
           <span className="poster tnum ml-auto" style={{ ...cq(24), lineHeight: 0.8 }}>{card.pct}%</span>
         </div>
-        <p className="tnum mt-[3cqw] font-semibold" style={cq(3.6)}>
-          Same on {card.agreeOn.length} · clash on {card.clashOn.length}
+        <p className="mt-[3cqw] flex" style={{ gap: '2cqw' }}>
+          {[
+            { n: card.agreeOn.length, label: 'SAME', color: VOLT },
+            { n: card.clashOn.length, label: 'CLASH', color: HOT },
+          ].map((s) => (
+            <span key={s.label} className="tnum inline-flex items-center rounded-full" style={{ background: INK, color: s.color, height: '6.5cqw', padding: '0 3cqw', gap: '1.5cqw' }}>
+              <span className="poster" style={cq(5)}>{s.n}</span>
+              <span className="font-mono font-semibold" style={cq(2.6)}>{s.label}</span>
+            </span>
+          ))}
         </p>
         <ul className="mt-auto flex min-h-0 flex-col overflow-hidden" style={{ gap: '2cqw' }}>
           {[...agree.map((q) => ({ q, same: true })), ...clash.map((q) => ({ q, same: false }))].map(({ q, same }) => (
             <li key={q.id} className="rounded-[3cqw]" style={{ background: 'rgb(21 18 15 / 0.12)', padding: '2.4cqw 3cqw' }}>
               <p className="truncate font-semibold" style={cq(3.2)}>{capitalizePrompt(q.question)}</p>
-              <p className="truncate opacity-80" style={cq(3)}>
-                {same ? `Both: ${card.a.stances[q.id]}` : `${card.a.short}: ${card.a.stances[q.id]} · ${card.b.short}: ${card.b.stances[q.id]}`}
+              <p className="flex min-w-0 font-medium" style={{ ...cq(3), gap: '1.5cqw', marginTop: '1cqw' }}>
+                {(same
+                  ? [`Both: ${card.a.stances[q.id]}`]
+                  : [`${card.a.short}: ${card.a.stances[q.id]}`, `${card.b.short}: ${card.b.stances[q.id]}`]
+                ).map((t) => (
+                  <span key={t} className="min-w-0 truncate rounded-full" style={{ background: 'rgb(21 18 15 / 0.14)', padding: '0.4cqw 2cqw', maxWidth: same ? '100%' : '50%' }}>
+                    {t}
+                  </span>
+                ))}
               </p>
             </li>
           ))}

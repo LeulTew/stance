@@ -1,5 +1,5 @@
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, Image01Icon, StickerIcon } from '@hugeicons/core-free-icons';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { renderAvatarDataUri } from '../lib/avatar';
@@ -196,6 +196,22 @@ export function Empty({ art, title, body, action }: { art: string; title: string
       <h2 className="poster mt-5 text-3xl">{title}</h2>
       {body && <p className="mt-2 max-w-[30ch] text-dust">{body}</p>}
       {action && <div className="mt-6">{action}</div>}
+    </div>
+  );
+}
+
+/** Who sees what: friends get the uploaded photo, public links fall back to the sticker. */
+export function PhotoAudience({ photo, sticker, className = '' }: { photo?: string | null; sticker?: string | null; className?: string }) {
+  return (
+    <div className={`flex flex-wrap items-center justify-center gap-2 ${className}`} role="note" aria-label="Friends see ur photo. Public links use ur sticker.">
+      <span className="chip min-h-8 gap-1.5 px-2.5 font-mono text-[11px]" aria-hidden="true">
+        {photo ? <img src={photo} alt="" className="h-5 w-5 rounded-[6px] object-cover" /> : <Icon icon={Image01Icon} size={14} />}
+        FRIENDS
+      </span>
+      <span className="chip min-h-8 gap-1.5 px-2.5 font-mono text-[11px]" aria-hidden="true">
+        {sticker ? <img src={sticker} alt="" className="sticker h-5 w-5 object-contain" /> : <Icon icon={StickerIcon} size={14} />}
+        PUBLIC
+      </span>
     </div>
   );
 }

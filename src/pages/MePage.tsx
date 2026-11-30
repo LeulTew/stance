@@ -204,9 +204,19 @@ export function MePage() {
         <div className="min-w-0 flex-1">
           <p className="poster truncate text-3xl" dir="auto">{user.displayName}</p>
           <p className="truncate font-mono text-sm text-dust">@{user.handle}</p>
-          <p className="tnum mt-1 text-sm text-dust">
-            {formatPlural(Object.keys(stances).length, 'pick')} · {formatPlural(circle, 'friend')}
-          </p>
+          <div className="mt-2 flex gap-5">
+            {(
+              [
+                [Object.keys(stances).length, 'PICKS'],
+                [circle, 'FRIENDS'],
+              ] as const
+            ).map(([n, label]) => (
+              <span key={label} className="flex flex-col">
+                <span className="poster tnum text-3xl leading-none">{n}</span>
+                <span className="font-mono text-[11px] text-dust">{label}</span>
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 

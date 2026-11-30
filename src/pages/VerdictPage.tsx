@@ -1,4 +1,4 @@
-import { Download04Icon, TelegramIcon } from '@hugeicons/core-free-icons';
+import { Download04Icon, SquareLock01Icon, TelegramIcon } from '@hugeicons/core-free-icons';
 import NumberFlow from '@number-flow/react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -256,7 +256,7 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
   }
 
   if (!comparison) {
-    return <Empty art="/assets/obj/ghost.png" title="Link broke" body="This verdict link is cut off or expired. Ask them to send it again." action={<Link to="/" className="btn btn-volt">Go home</Link>} />;
+    return <Empty art="/assets/obj/ghost.png" title="Link broke" body="Ask them to resend it." action={<Link to="/" className="btn btn-volt">Go home</Link>} />;
   }
 
   const total = decoded ? (focusIds?.length ?? decoded.answers.length) : Object.keys(friend?.stances ?? {}).length;
@@ -289,7 +289,9 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
         <Link to={`/play/challenge?ids=${ids}${titleQuery}&then=${encodeURIComponent(back)}`} className="btn btn-volt mt-8 w-full text-lg">
           Answer {formatPlural(Math.min(15, comparison.unansweredByMe.length), 'question')}
         </Link>
-        <p className="mt-3 text-center text-sm text-dust">Their picks stay hidden till u lock urs.</p>
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-dust">
+          <Icon icon={SquareLock01Icon} size={16} /> Hidden till u lock in.
+        </p>
       </section>
     );
   }

@@ -87,8 +87,7 @@ export function GuessedPage() {
                         <div key={p.questionId} className="rounded-[16px] bg-ink px-3 py-2.5">
                           <p className="text-xs font-semibold text-dust">{q ? capitalizePrompt(q.question) : 'A question'}</p>
                           <p className="mt-1 text-sm">
-                            <span className={right ? 'text-volt' : 'text-hot'}>{right ? 'Right' : 'Wrong'}</span>
-                            {' · '}
+                            <span className={`mr-2 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold text-ink ${right ? 'bg-volt' : 'bg-hot'}`}>{right ? 'RIGHT' : 'WRONG'}</span>
                             {first} said <b>{p.guess}</b>
                             {!right && (
                               <>
