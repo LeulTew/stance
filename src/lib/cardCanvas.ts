@@ -1,4 +1,4 @@
-import { cardColors, duoExamples, faceLimit, heat } from '../components/CircleCardView';
+import { cardColors, duoExamples, faceLimit, heat, RANKING_PREVIEW_MAX } from '../components/CircleCardView';
 import type { StanceQuestion } from '../types/stance';
 import { optionArt } from './art';
 import { loadAvatarImage } from './avatar';
@@ -159,7 +159,7 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
   ctx.textAlign = 'left';
 
   if (card.kind === 'ranking') {
-    const rows = card.rows.slice(0, 6);
+    const rows = card.rows.slice(0, RANKING_PREVIEW_MAX);
     const rowH = 11.4 * U;
     let ry = y + Math.max(0, (bottom - y - rows.length * rowH) / 2);
     rows.forEach((r, i) => {

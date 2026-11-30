@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import questions from '../src/data/questions.json';
-import { faceLimit, FACE_MAX } from '../src/components/CircleCardView';
+import { faceLimit, FACE_MAX, RANKING_PREVIEW_MAX } from '../src/components/CircleCardView';
 import { buildCircleCards, buildPeople, duoCard, type CircleCard } from '../src/lib/circleCards';
 import { migrateLegacyStorage } from '../src/lib/legacy';
 import { GUEST, openLocalStore } from '../src/lib/localDb';
@@ -156,6 +156,16 @@ describe('circle cards', () => {
     const ghost = buildPeople(me, { ...mine, ZZZ: 'x' }, [friend('sara', 'Sara', { ...friends[0].stances, ZZZ: 'x' })]);
     const r = buildCircleCards(ghost, qs).find((c) => c.kind === 'ranking');
     expect(r?.kind === 'ranking' && r.rows[0].shared).toBe(5);
+  });
+
+  it('retains all 10 ranked friends beyond RANKING_PREVIEW_MAX for the full list drawer', () => {
+    const tenFriends = Array.from({ length: 10 }, (_, idx) =>
+      friend(`f${idx}`, `Friend ${idx + 1}`, idx % 2 === 0 ? { ...friends[0].stances } : { ...friends[2].stances })
+    );
+    const tenCards = buildCircleCards(buildPeople(me, mine, tenFriends), qs);
+    const ranking = tenCards.find((c) => c.kind === 'ranking');
+    expect(RANKING_PREVIEW_MAX).toBe(6);
+    expect(ranking?.kind === 'ranking' && ranking.rows).toHaveLength(10);
   });
 });
 

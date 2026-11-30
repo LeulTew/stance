@@ -2,8 +2,9 @@ import { ArrowLeft01Icon, ArrowRight01Icon, Download04Icon, Share08Icon, Telegra
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CircleCardView } from '../components/CircleCardView';
-import { BackButton, Empty, Icon } from '../components/kit';
+import { BottomSheet } from '../components/BottomSheet';
+import { CircleCardView, heat, RANKING_PREVIEW_MAX } from '../components/CircleCardView';
+import { Avatar, BackButton, Empty, Icon } from '../components/kit';
 import { downloadBlob, renderCardPng, shareCardImage } from '../lib/cardCanvas';
 import { getRuntime } from '../lib/runtime';
 import { shareLink } from '../lib/share';
@@ -19,10 +20,15 @@ export function CardPage() {
   const all = duo ? [duo] : deck;
   const [busy, setBusy] = useState<'share' | 'save' | null>(null);
   const [cleanView, setCleanView] = useState(false);
+  const [showAllRanked, setShowAllRanked] = useState(false);
   const index = all.findIndex((c) => c.id === id);
   const card = all[index];
   const [png, setPng] = useState<{ sig: string; blob: Blob } | null>(null);
   const sig = useMemo(() => (card ? JSON.stringify(card) : ''), [card]);
+
+  useEffect(() => {
+    setShowAllRanked(false);
+  }, [id]);
 
   useEffect(() => {
     if (!cleanView) return;
@@ -91,6 +97,8 @@ export function CardPage() {
     nav(`/card/${next.id}`, { replace: true });
   };
 
+  const hasMoreRanked = card.kind === 'ranking' && card.rows.length > RANKING_PREVIEW_MAX;
+
   if (cleanView) {
     return (
       <div
@@ -124,7 +132,11 @@ export function CardPage() {
       </div>
 
       <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, calc((var(--app-vh) - 210px) * 0.8))' }}>
-        <CircleCardView card={card} questionsById={questionsById} />
+        <CircleCardView
+          card={card}
+          questionsById={questionsById}
+          onMore={hasMoreRanked ? () => setShowAllRanked(true) : undefined}
+        />
       </div>
 
       <button type="button" onClick={() => void exportCard('share')} disabled={busy !== null} className="btn btn-volt mt-4 w-full text-lg">
@@ -151,10 +163,63 @@ export function CardPage() {
           </button>
         )}
       </div>
+      {hasMoreRanked && (
+        <button type="button" onClick={() => setShowAllRanked(true)} className="btn btn-ghost mt-2 w-full">
+          See all {card.rows.length} ranked
+        </button>
+      )}
       {card.kind === 'split' && (
         <Link to={`/play/${card.question.id}`} className="mx-auto mt-2 flex min-h-11 items-center text-sm font-semibold text-bone underline underline-offset-4">
           {card.sides.some((side) => side.people.some((p) => p.isMe)) ? 'Change ur pick on this one' : 'Add ur pick on this one'}
         </Link>
+      )}
+
+      {card.kind === 'ranking' && (
+        <BottomSheet
+          open={showAllRanked}
+          onClose={() => setShowAllRanked(false)}
+          title={`All ${card.rows.length} ranked`}
+          right={<span className="tnum font-mono text-xs text-dust">Match %</span>}
+        >
+          <ol className="space-y-2 pb-2">
+            {card.rows.map((r, i) => {
+              const barColor = heat(r.pct);
+              return (
+                <li key={r.person.id}>
+                  <Link
+                    to={`/friends/${encodeURIComponent(r.person.handle)}`}
+                    onClick={() => setShowAllRanked(false)}
+                    className="flex min-h-[64px] items-center gap-3 rounded-[20px] bg-ink-2 px-3.5 py-2.5 transition-transform active:scale-[0.98]"
+                  >
+                    <span className="poster tnum w-6 shrink-0 text-center text-2xl text-dust">{i + 1}</span>
+                    <Avatar
+                      name={r.person.name}
+                      handle={r.person.handle}
+                      color={r.person.color}
+                      avatar={r.person.avatar}
+                      size={40}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate font-semibold text-bone">{r.person.name}</span>
+                        <span className="tnum shrink-0 font-mono text-[11px] text-dust">{r.shared} shared</span>
+                      </span>
+                      <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink-3">
+                        <span
+                          className="block h-full rounded-full"
+                          style={{ width: `${Math.max(r.pct, 3)}%`, background: barColor }}
+                        />
+                      </span>
+                    </span>
+                    <span className="poster tnum w-14 shrink-0 text-right text-3xl" style={{ color: barColor }}>
+                      {r.pct}%
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </BottomSheet>
       )}
     </div>
   );

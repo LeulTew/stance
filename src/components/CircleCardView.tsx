@@ -91,9 +91,21 @@ export function duoExamples(card: Extract<CircleCard, { kind: 'duo' }>, question
   return { agree, clash };
 }
 
-export function CircleCardView({ card, questionsById }: { card: CircleCard; questionsById: Map<string, StanceQuestion> }) {
+/** Ranked friends shown on the fixed 4:5 share card before opening the full list. */
+export const RANKING_PREVIEW_MAX = 6;
+
+export function CircleCardView({
+  card,
+  questionsById,
+  onMore,
+}: {
+  card: CircleCard;
+  questionsById: Map<string, StanceQuestion>;
+  onMore?: () => void;
+}) {
   if (card.kind === 'ranking') {
-    const rows = card.rows.slice(0, 6);
+    const rows = card.rows.slice(0, RANKING_PREVIEW_MAX);
+    const hidden = card.rows.length - rows.length;
     return (
       <Frame card={card}>
         <ol className="flex flex-1 flex-col justify-center" style={{ gap: '2.2cqw' }}>
@@ -111,7 +123,22 @@ export function CircleCardView({ card, questionsById }: { card: CircleCard; ques
             </li>
           ))}
         </ol>
-        {card.rows.length > rows.length && <p className="font-semibold opacity-70" style={cq(3)}>+{card.rows.length - rows.length} more in ur circle</p>}
+        {hidden > 0 &&
+          (onMore ? (
+            <button
+              type="button"
+              onClick={onMore}
+              className="mt-[1.5cqw] inline-flex w-fit items-center gap-[1.8cqw] rounded-full font-semibold transition-transform active:scale-95"
+              style={{ ...cq(3), background: INK, color: VOLT, padding: '1.2cqw 3.2cqw' }}
+            >
+              <span>+{hidden} more</span>
+              <span className="opacity-80">See all {card.rows.length}</span>
+            </button>
+          ) : (
+            <p className="font-semibold opacity-75" style={cq(3)}>
+              +{hidden} more in ur circle (tap for all {card.rows.length})
+            </p>
+          ))}
       </Frame>
     );
   }
