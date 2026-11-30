@@ -49,6 +49,8 @@ describe('friend pack and category filters', () => {
       'spidey-verse',
       'tech-wars',
       'code-webs-shonen',
+      'gaming-arena',
+      'anime-vault',
     ]);
 
     const withCustom = buildPackScopes(packs, [...base, custom], [custom]);
@@ -83,7 +85,7 @@ describe('friend pack and category filters', () => {
     const allCats = buildCategoryScopes(base);
     expect(allCats[0].id).toBe('all');
     expect(allCats[0].label).toBe('All categories');
-    expect(allCats).toHaveLength(11); // All categories + 10 base categories
+    expect(allCats).toHaveLength(12); // All categories + 11 base categories
   });
 
   it('normalizes invalid or mismatched pack and category filters safely back to all', () => {

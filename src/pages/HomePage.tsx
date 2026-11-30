@@ -71,7 +71,7 @@ export function HomePage() {
   const side = packs.filter((p) => FLAGSHIP_SIDE_IDS.has(p.id));
   const spotlightPacks = packs.filter((p) => p.id !== 'quick-15' && !FLAGSHIP_SIDE_IDS.has(p.id));
   const sideTone = ['#FFB494', '#FF9A2E', '#D6F84A'];
-  const spotlightTone = ['#C6A7FF', '#FF5A47', '#5CA8FF'];
+  const spotlightTone = ['#C6A7FF', '#FF5A47', '#5CA8FF', '#F58CFF', '#FF9A2E'];
 
   return (
     <div>

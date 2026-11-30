@@ -14,7 +14,8 @@ export const TONES: Record<QuestionCategory, Tone> = {
   'Anime & Cartoons': { bg: '#FF9A2E', deep: '#C96A07', short: 'Anime', slug: 'cat-anime' },
   'Music & Culture': { bg: '#FF6FB0', deep: '#C93E7E', short: 'Music', slug: 'cat-music' },
   Sports: { bg: '#2FD982', deep: '#169A55', short: 'Sports', slug: 'cat-sports' },
-  'Tech & Gaming': { bg: '#5CA8FF', deep: '#2A6FC2', short: 'Tech', slug: 'cat-tech' },
+  Tech: { bg: '#5CA8FF', deep: '#2A6FC2', short: 'Tech', slug: 'cat-tech' },
+  Gaming: { bg: '#F58CFF', deep: '#B241BD', short: 'Gaming', slug: 'cat-gaming' },
   'Food & Drinks': { bg: '#FFCB33', deep: '#C79300', short: 'Food', slug: 'cat-food' },
   'Daily Habits': { bg: '#44E3D2', deep: '#159E90', short: 'Habits', slug: 'cat-habits' },
   'Mindset & Relationships': { bg: '#FFB494', deep: '#D07650', short: 'Heart', slug: 'cat-mindset' },
@@ -26,6 +27,7 @@ export const TONES: Record<QuestionCategory, Tone> = {
 export const CATEGORY_ORDER = Object.keys(TONES).filter((c) => c !== 'Custom') as QuestionCategory[];
 
 export function tone(category: string): Tone {
+  if (category === 'Tech & Gaming') return TONES.Tech;
   return TONES[category as QuestionCategory] ?? TONES.Custom;
 }
 

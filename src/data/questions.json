@@ -797,7 +797,7 @@
   {
     "id": "Q047",
     "question": "iphone or android",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -814,7 +814,7 @@
   {
     "id": "Q048",
     "question": "playstation xbox or pc",
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -832,7 +832,7 @@
   {
     "id": "Q049",
     "question": "fifa (ea fc) or pes (efootball)",
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -849,7 +849,7 @@
   {
     "id": "Q050",
     "question": "gta or red dead redemption",
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -866,7 +866,7 @@
   {
     "id": "Q051",
     "question": "story mode single player or competitive multiplayer",
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -883,7 +883,7 @@
   {
     "id": "Q052",
     "question": "dark mode or light mode",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -900,7 +900,7 @@
   {
     "id": "Q053",
     "question": "spotify or apple music",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -917,7 +917,7 @@
   {
     "id": "Q054",
     "question": "wired earphones or wireless earbuds",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -934,7 +934,7 @@
   {
     "id": "Q055",
     "question": "mac or windows",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -951,7 +951,7 @@
   {
     "id": "Q056",
     "question": "tiktok / reels or youtube long form",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -968,7 +968,7 @@
   {
     "id": "Q057",
     "question": "minecraft or fortnite",
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -985,7 +985,7 @@
   {
     "id": "Q058",
     "question": "notifications all on or permanent do not disturb",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1821,7 +1821,7 @@
   {
     "id": "Q107",
     "question": "tabs or spaces",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -1839,7 +1839,7 @@
   {
     "id": "Q108",
     "question": "ai coding tools everyday or write every line urself",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -1857,7 +1857,7 @@
   {
     "id": "Q109",
     "question": "loud clicky mechanical keyboard or silent keys",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1874,7 +1874,7 @@
   {
     "id": "Q110",
     "question": "live in the terminal or stick to the gui",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -1892,7 +1892,7 @@
   {
     "id": "Q111",
     "question": "120hz smoothness or 4k sharpness if u only get one",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1909,7 +1909,7 @@
   {
     "id": "Q112",
     "question": "dual monitors or one giant ultrawide",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -1926,7 +1926,7 @@
   {
     "id": "Q113",
     "question": "ship fast n fix later or polish till its spotless",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -1943,7 +1943,7 @@
   {
     "id": "Q114",
     "question": "wired earphones or wireless earbuds",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1960,7 +1960,7 @@
   {
     "id": "Q115",
     "question": "cloud sync everything or own ur local drives",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1977,7 +1977,7 @@
   {
     "id": "Q116",
     "question": "dark mode editor or light mode editor",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -2614,7 +2614,7 @@
   {
     "id": "Q153",
     "question": "hit a weird bug: read the stack trace or paste into ai?",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -2632,7 +2632,7 @@
   {
     "id": "Q154",
     "question": "ur go-to editor when u have to fix a prod bug fast?",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -2651,7 +2651,7 @@
   {
     "id": "Q155",
     "question": "risky refactor at 4:45pm friday?",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2668,7 +2668,7 @@
   {
     "id": "Q156",
     "question": "gaming audio: full game sound, ur playlist or total quiet?",
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2686,7 +2686,7 @@
   {
     "id": "Q157",
     "question": "solo gaming mood: brutal boss fight or cozy indie game?",
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2703,7 +2703,7 @@
   {
     "id": "Q158",
     "question": "browser tabs open right now?",
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2720,7 +2720,7 @@
   {
     "id": "Q159",
     "question": "shooters: mouse & keyboard or controller?",
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2857,5 +2857,454 @@
     "allowBoth": true,
     "allowNeither": false,
     "visualAssetConcept": "Yellow subtitle cinema screen vs broadcast studio mic"
+  },
+  {
+    "id": "Q167",
+    "question": "gta 5, san andreas or gta 4?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "GTA V",
+      "San Andreas",
+      "GTA IV"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "GTA V skyline vs San Andreas cab vs Liberty City voltage"
+  },
+  {
+    "id": "Q168",
+    "question": "gaming squad size u actually enjoy?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Solo",
+      "Duos",
+      "Full 4-stack"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Solo controller vs crossed blades vs squad huddle"
+  },
+  {
+    "id": "Q169",
+    "question": "difficulty setting on a brand new game?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Easy for vibes",
+      "Normal",
+      "Hardest mode"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Couch relaxation vs standard dice vs skull challenge"
+  },
+  {
+    "id": "Q170",
+    "question": "open-world games: main story first or every side quest?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Rush story",
+      "Every side quest"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Rocket speedrun vs explored world map"
+  },
+  {
+    "id": "Q171",
+    "question": "losing a ranked match: run it straight back or log off?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Cant end on an L",
+      "Log off peaceful"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Requeue flame vs peaceful sleep mode"
+  },
+  {
+    "id": "Q172",
+    "question": "gaming late night: full squad comms or solo campaign?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Loud squad party",
+      "Quiet story mode"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Voice chat headset vs crescent moon solo story"
+  },
+  {
+    "id": "Q173",
+    "question": "buy games on launch day or wait for a deep sale?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Day one preorder",
+      "Wait for sale"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Launch rocket vs saved bag of coins"
+  },
+  {
+    "id": "Q174",
+    "question": "cutscenes in story games: watch every frame or skip?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Watch every scene",
+      "Skip and fight"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cinema clapper board vs skip forward button"
+  },
+  {
+    "id": "Q175",
+    "question": "in-game skins & battle passes: worth it or pure scam?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Buy the drip",
+      "Default skin only"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Fortnite cosmetics vs basic default shield"
+  },
+  {
+    "id": "Q176",
+    "question": "pc frames vs console plug-and-play convenience?",
+    "category": "Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Max frames on PC",
+      "Console on couch"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "RGB gaming PC tower vs console living room box"
+  },
+  {
+    "id": "Q177",
+    "question": "spoiler rule for a big new game release?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Mute everything",
+      "Watch guides day 1"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Blind no-spoiler monkey vs strategy guide book"
+  },
+  {
+    "id": "Q178",
+    "question": "sports game mode u sink more hours into?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Career / Manager",
+      "Ultimate Team"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Tactical manager clipboard vs championship trophy"
+  },
+  {
+    "id": "Q179",
+    "question": "couch co-op with friends at home or online party chat?",
+    "category": "Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Same couch passes",
+      "Online headset party"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Living room couch vs wireless gaming headset"
+  },
+  {
+    "id": "Q180",
+    "question": "finish one game before buying the next or 50-game backlog?",
+    "category": "Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Finish one first",
+      "Unplayed library"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Completed checkmark vs stuffed shopping bags"
+  },
+  {
+    "id": "Q181",
+    "question": "opening theme skip button: never skip a banger or instant skip?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Never skip OPs",
+      "Instant skip"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Music headphones vs skip forward track"
+  },
+  {
+    "id": "Q182",
+    "question": "anime filler arcs: watch every episode or skip straight to canon?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Skip all filler",
+      "Watch it all"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Fast forward button vs complete manga volume"
+  },
+  {
+    "id": "Q183",
+    "question": "read the manga ahead or stay anime-only till it airs?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Read the manga",
+      "Anime-only wait"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Open manga book vs living room TV"
+  },
+  {
+    "id": "Q184",
+    "question": "cleaner shonen power system overall?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Nen (HxH)",
+      "Chakra",
+      "Haki / Devil Fruit"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Aura crystal orb vs Naruto ninja scroll vs Luffy straw hat"
+  },
+  {
+    "id": "Q185",
+    "question": "most terrifying anime villain aura?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Sukuna",
+      "Itachi",
+      "Light (Kira)"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sukuna vs Itachi vs Light Yagami"
+  },
+  {
+    "id": "Q186",
+    "question": "who carries heavier crew loyalty in one piece?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Zoro on Thriller Bark",
+      "Captain Luffy"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Zoro vs Luffy"
+  },
+  {
+    "id": "Q187",
+    "question": "how should a top-tier anime drop?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Weekly episode hype",
+      "Full season binge"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Weekly calendar release vs all-night binge bolt"
+  },
+  {
+    "id": "Q188",
+    "question": "new-gen shonen crown goes to?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Jujutsu Kaisen",
+      "Demon Slayer",
+      "Chainsaw Man"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Gojo eyes vs crossed demon blades vs chainsaw edge"
+  },
+  {
+    "id": "Q189",
+    "question": "which anime mentor would u actually want training u?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Gojo",
+      "Kakashi",
+      "Uncle Iroh"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Gojo blindfold vs Kakashi tactic book vs jasmine tea cup"
+  },
+  {
+    "id": "Q190",
+    "question": "best anime hype arc formula?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Tournament bracket",
+      "Brutal training arc"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Tournament trophy vs gravity training bolt"
+  },
+  {
+    "id": "Q191",
+    "question": "attack on titan or death note on a first-time watch?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Attack on Titan",
+      "Death Note"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Colossal Titan vs L detective standoff"
+  },
+  {
+    "id": "Q192",
+    "question": "best anime animation style era?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "90s cel grit",
+      "Modern sakuga"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic CRT television vs modern sakuga sparkles"
   }
 ]

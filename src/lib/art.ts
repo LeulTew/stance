@@ -108,6 +108,29 @@ const OBJECT_ART: Record<string, string[]> = {
   Q164: ['', '', 'fire'],
   Q165: ['', '', 'dagger'],
   Q166: ['television', ''],
+  // Gaming & Anime expansions (Q167-Q192)
+  Q167: ['', 'taxi', 'high-voltage'],
+  Q168: ['video-game', 'crossed-swords', 'people-hugging'],
+  Q169: ['couch-and-lamp', 'game-die', 'skull'],
+  Q170: ['rocket', 'world-map'],
+  Q171: ['fire', 'zzz'],
+  Q172: ['', 'crescent-moon'],
+  Q173: ['rocket', 'money-bag'],
+  Q174: ['clapper-board', 'next-track-button'],
+  Q175: ['', 'shield'],
+  Q177: ['see-no-evil-monkey', 'open-book'],
+  Q178: ['clipboard', 'trophy'],
+  Q179: ['couch-and-lamp', ''],
+  Q180: ['check-mark-button', 'shopping-bags'],
+  Q181: ['', 'next-track-button'],
+  Q182: ['next-track-button', 'open-book'],
+  Q183: ['open-book', 'television'],
+  Q184: ['crystal-ball', '', ''],
+  Q187: ['spiral-calendar', 'high-voltage'],
+  Q188: ['', 'crossed-swords', 'dagger'],
+  Q189: ['', 'open-book', 'hot-beverage'],
+  Q190: ['trophy', 'high-voltage'],
+  Q192: ['television', 'sparkles'],
 };
 
 const EXPANSION_ITEM_ART: Record<string, string[]> = {
@@ -142,6 +165,19 @@ const EXPANSION_ITEM_ART: Record<string, string[]> = {
   Q164: ['vegeta', 'sasuke', ''],
   Q165: ['eren', 'sukuna', ''],
   Q166: ['', 'dub-studio-mic'],
+  // Gaming & Anime expansions (Q167-Q192)
+  Q167: ['gta', '', ''],
+  Q172: ['headphones', ''],
+  Q175: ['fortnite', ''],
+  Q176: ['gaming-pc', 'playstation'],
+  Q179: ['', 'headphones'],
+  Q181: ['headphones', ''],
+  Q184: ['', 'naruto', 'luffy'],
+  Q185: ['sukuna', 'itachi', 'light-yagami'],
+  Q186: ['zoro', 'luffy'],
+  Q188: ['gojo', '', ''],
+  Q189: ['gojo', '', ''],
+  Q191: ['colossal-titan', 'l-lawliet'],
 };
 
 const CUSTOM_BADGE_ART: Record<string, string> = {

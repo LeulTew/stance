@@ -91,7 +91,7 @@ describe('resolveArtToken & curated assets', () => {
       expect(fs.existsSync(diskPath), `Missing asset file for ${entry.token}: ${diskPath}`).toBe(true);
     }
 
-    expect(CREATE_SPARKS).toHaveLength(5);
+    expect(CREATE_SPARKS).toHaveLength(6);
     for (const spark of CREATE_SPARKS) {
       for (const token of spark.optionArtIds) {
         const resolved = resolveArtToken(token);

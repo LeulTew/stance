@@ -24,6 +24,13 @@ const TEXT_FIXES = {
   Q040: 'prem team check, who u support',
   Q094: 'ur main love language',
 };
+const CATEGORY_OVERRIDES = {
+  Q048: 'Gaming',
+  Q049: 'Gaming',
+  Q050: 'Gaming',
+  Q051: 'Gaming',
+  Q057: 'Gaming',
+};
 const OUT_CONVEX_META = path.join(ROOT, 'convex', 'questionMeta.ts');
 
 /**
@@ -276,10 +283,11 @@ function main() {
       throw new Error(`Question ${id} has unexpected heatLevel: ${heatLevel}`);
     }
 
+    const rawCategory = cleanNoEmDash(category);
     questions.push({
       id,
       question: TEXT_FIXES[id] ?? cleanNoEmDash(questionText),
-      category: cleanNoEmDash(category),
+      category: CATEGORY_OVERRIDES[id] ?? (rawCategory === 'Tech & Gaming' ? 'Tech' : rawCategory),
       audienceRaw: cleanNoEmDash(audience).replace('GF / Close', 'Closest Friends'),
       audienceTags: parseAudienceTags(audience),
       heatLevel,

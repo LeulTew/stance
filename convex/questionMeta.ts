@@ -185,51 +185,51 @@ export const QUESTION_META: Record<string, { category: string; question: string 
     "question": "gym lifting weights or running / cardio"
   },
   "Q047": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "iphone or android"
   },
   "Q048": {
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "question": "playstation xbox or pc"
   },
   "Q049": {
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "question": "fifa (ea fc) or pes (efootball)"
   },
   "Q050": {
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "question": "gta or red dead redemption"
   },
   "Q051": {
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "question": "story mode single player or competitive multiplayer"
   },
   "Q052": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "dark mode or light mode"
   },
   "Q053": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "spotify or apple music"
   },
   "Q054": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "wired earphones or wireless earbuds"
   },
   "Q055": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "mac or windows"
   },
   "Q056": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "tiktok / reels or youtube long form"
   },
   "Q057": {
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "question": "minecraft or fortnite"
   },
   "Q058": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "notifications all on or permanent do not disturb"
   },
   "Q059": {
@@ -425,43 +425,43 @@ export const QUESTION_META: Record<string, { category: string; question: string 
     "question": "fight 1 horse sized duck or 100 duck sized horses"
   },
   "Q107": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "tabs or spaces"
   },
   "Q108": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "ai coding tools everyday or write every line urself"
   },
   "Q109": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "loud clicky mechanical keyboard or silent keys"
   },
   "Q110": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "live in the terminal or stick to the gui"
   },
   "Q111": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "120hz smoothness or 4k sharpness if u only get one"
   },
   "Q112": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "dual monitors or one giant ultrawide"
   },
   "Q113": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "ship fast n fix later or polish till its spotless"
   },
   "Q114": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "wired earphones or wireless earbuds"
   },
   "Q115": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "cloud sync everything or own ur local drives"
   },
   "Q116": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "dark mode editor or light mode editor"
   },
   "Q117": {
@@ -609,31 +609,31 @@ export const QUESTION_META: Record<string, { category: string; question: string 
     "question": "ቤት ሲናፍቅ የምትመርጠው?"
   },
   "Q153": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "hit a weird bug: read the stack trace or paste into ai?"
   },
   "Q154": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "ur go-to editor when u have to fix a prod bug fast?"
   },
   "Q155": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "risky refactor at 4:45pm friday?"
   },
   "Q156": {
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "question": "gaming audio: full game sound, ur playlist or total quiet?"
   },
   "Q157": {
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "question": "solo gaming mood: brutal boss fight or cozy indie game?"
   },
   "Q158": {
-    "category": "Tech & Gaming",
+    "category": "Tech",
     "question": "browser tabs open right now?"
   },
   "Q159": {
-    "category": "Tech & Gaming",
+    "category": "Gaming",
     "question": "shooters: mouse & keyboard or controller?"
   },
   "Q160": {
@@ -663,14 +663,119 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   "Q166": {
     "category": "Anime & Cartoons",
     "question": "how do u watch a brand new seasonal anime drop?"
+  },
+  "Q167": {
+    "category": "Gaming",
+    "question": "gta 5, san andreas or gta 4?"
+  },
+  "Q168": {
+    "category": "Gaming",
+    "question": "gaming squad size u actually enjoy?"
+  },
+  "Q169": {
+    "category": "Gaming",
+    "question": "difficulty setting on a brand new game?"
+  },
+  "Q170": {
+    "category": "Gaming",
+    "question": "open-world games: main story first or every side quest?"
+  },
+  "Q171": {
+    "category": "Gaming",
+    "question": "losing a ranked match: run it straight back or log off?"
+  },
+  "Q172": {
+    "category": "Gaming",
+    "question": "gaming late night: full squad comms or solo campaign?"
+  },
+  "Q173": {
+    "category": "Gaming",
+    "question": "buy games on launch day or wait for a deep sale?"
+  },
+  "Q174": {
+    "category": "Gaming",
+    "question": "cutscenes in story games: watch every frame or skip?"
+  },
+  "Q175": {
+    "category": "Gaming",
+    "question": "in-game skins & battle passes: worth it or pure scam?"
+  },
+  "Q176": {
+    "category": "Gaming",
+    "question": "pc frames vs console plug-and-play convenience?"
+  },
+  "Q177": {
+    "category": "Gaming",
+    "question": "spoiler rule for a big new game release?"
+  },
+  "Q178": {
+    "category": "Gaming",
+    "question": "sports game mode u sink more hours into?"
+  },
+  "Q179": {
+    "category": "Gaming",
+    "question": "couch co-op with friends at home or online party chat?"
+  },
+  "Q180": {
+    "category": "Gaming",
+    "question": "finish one game before buying the next or 50-game backlog?"
+  },
+  "Q181": {
+    "category": "Anime & Cartoons",
+    "question": "opening theme skip button: never skip a banger or instant skip?"
+  },
+  "Q182": {
+    "category": "Anime & Cartoons",
+    "question": "anime filler arcs: watch every episode or skip straight to canon?"
+  },
+  "Q183": {
+    "category": "Anime & Cartoons",
+    "question": "read the manga ahead or stay anime-only till it airs?"
+  },
+  "Q184": {
+    "category": "Anime & Cartoons",
+    "question": "cleaner shonen power system overall?"
+  },
+  "Q185": {
+    "category": "Anime & Cartoons",
+    "question": "most terrifying anime villain aura?"
+  },
+  "Q186": {
+    "category": "Anime & Cartoons",
+    "question": "who carries heavier crew loyalty in one piece?"
+  },
+  "Q187": {
+    "category": "Anime & Cartoons",
+    "question": "how should a top-tier anime drop?"
+  },
+  "Q188": {
+    "category": "Anime & Cartoons",
+    "question": "new-gen shonen crown goes to?"
+  },
+  "Q189": {
+    "category": "Anime & Cartoons",
+    "question": "which anime mentor would u actually want training u?"
+  },
+  "Q190": {
+    "category": "Anime & Cartoons",
+    "question": "best anime hype arc formula?"
+  },
+  "Q191": {
+    "category": "Anime & Cartoons",
+    "question": "attack on titan or death note on a first-time watch?"
+  },
+  "Q192": {
+    "category": "Anime & Cartoons",
+    "question": "best anime animation style era?"
   }
 };
 export const CATEGORY_TOTALS: Record<string, number> = {
   "Movies & Fandoms": 24,
-  "Anime & Cartoons": 16,
+  "Anime & Cartoons": 28,
   "Music & Culture": 11,
   "Sports": 10,
-  "Tech & Gaming": 29,
+  "Tech": 21,
+  "Gaming": 22,
   "Food & Drinks": 13,
   "Daily Habits": 12,
   "Mindset & Relationships": 12,

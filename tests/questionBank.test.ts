@@ -15,8 +15,8 @@ const questions = questionsData as StanceQuestion[];
 const packs = packsData as CuratedPack[];
 
 describe('expanded question bank & curated packs', () => {
-  it('validates all 166 questions, IDs, categories, and Convex metadata parity', () => {
-    expect(questions).toHaveLength(166);
+  it('validates all 192 questions, IDs, categories, and Convex metadata parity', () => {
+    expect(questions).toHaveLength(192);
 
     const counts: Record<string, number> = {};
     for (const q of questions) {
@@ -36,14 +36,18 @@ describe('expanded question bank & curated packs', () => {
     expect(CATEGORY_TOTALS).toEqual(counts);
   });
 
-  it('includes Ethio & Habesha topics cleanly in Amharic, Spidey, and expanded Tech', () => {
+  it('includes Ethio & Habesha topics cleanly in Amharic, Spidey, Tech, Gaming, and Anime', () => {
     const ethio = questions.filter((q) => q.category === 'Ethio & Habesha');
-    const tech = questions.filter((q) => q.category === 'Tech & Gaming');
+    const tech = questions.filter((q) => q.category === 'Tech');
+    const gaming = questions.filter((q) => q.category === 'Gaming');
+    const anime = questions.filter((q) => q.category === 'Anime & Cartoons');
     const spidey = questions.filter((q) => /spidey|spider|peter parker|gwen stacy|symbiote|web shooters/i.test(q.question));
     const amharic = questions.filter((q) => /[\u1200-\u137F]/.test(q.question) || q.options.some((o) => /[\u1200-\u137F]/.test(o)));
 
     expect(ethio.length).toBeGreaterThanOrEqual(28);
     expect(tech.length).toBeGreaterThanOrEqual(20);
+    expect(gaming.length).toBeGreaterThanOrEqual(22);
+    expect(anime.length).toBeGreaterThanOrEqual(28);
     expect(spidey.length).toBeGreaterThanOrEqual(7);
     expect(amharic.length).toBe(ethio.length);
     for (const q of ethio) {
@@ -70,7 +74,7 @@ describe('expanded question bank & curated packs', () => {
     }
   });
 
-  it('validates all 9 default curated packs resolve to known questions cleanly', () => {
+  it('validates all 11 default curated packs resolve to known questions cleanly', () => {
     expect(packs.map((p) => p.id)).toEqual([
       'quick-15',
       'closest-friends',
@@ -81,6 +85,8 @@ describe('expanded question bank & curated packs', () => {
       'spidey-verse',
       'tech-wars',
       'code-webs-shonen',
+      'gaming-arena',
+      'anime-vault',
     ]);
     const validIds = new Set(questions.map((q) => q.id));
     for (const pack of packs) {

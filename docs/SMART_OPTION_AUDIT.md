@@ -1,4 +1,4 @@
-# Smart Option Audit (All 166 Questions)
+# Smart Option Audit (All 192 Questions)
 
 | ID | Category | Heat | Options | allowBoth | allowNeither | Rationale |
 |---|---|---|---|---|---|---|
@@ -48,18 +48,18 @@
 | Q044 | Sports | Debate | Football / Basketball | true | true | Follow both sports or neither |
 | Q045 | Sports | Debate | Prime Neymar / Prime Hazard | false | false | Prime winger rivalry duel |
 | Q046 | Sports | Chill | Lifting weights / Cardio / Running | true | true | Train both or neither |
-| Q047 | Tech & Gaming | War Zone | iPhone / Android | false | false | Daily mobile OS duel |
-| Q048 | Tech & Gaming | War Zone | PlayStation / Xbox / PC | false | true | Main platform or non-gamer |
-| Q049 | Tech & Gaming | War Zone | FIFA / EA FC / PES / eFootball | false | true | Pick one sim or play neither |
-| Q050 | Tech & Gaming | Debate | GTA / Red Dead | true | true | Love both Rockstar titles or neither |
-| Q051 | Tech & Gaming | Chill | Story mode / Competitive online | true | false | Play both single and multiplayer |
-| Q052 | Tech & Gaming | War Zone | Dark mode / Light mode | false | false | Binary interface mode |
-| Q053 | Tech & Gaming | Debate | Spotify / Apple Music | false | true | Primary app or third service like YouTube Music |
-| Q054 | Tech & Gaming | Debate | Wired / Wireless | true | false | Use both depending on situation |
-| Q055 | Tech & Gaming | Debate | Mac / Windows | false | true | Primary OS or Linux/neither |
-| Q056 | Tech & Gaming | Chill | Short form / YouTube long form | true | false | Watch both formats |
-| Q057 | Tech & Gaming | Debate | Minecraft / Fortnite | true | true | Play both or neither |
-| Q058 | Tech & Gaming | Chill | Notifications on / Permanent DND | false | false | Binary phone alert stance |
+| Q047 | Tech | War Zone | iPhone / Android | false | false | Daily mobile OS duel |
+| Q048 | Gaming | War Zone | PlayStation / Xbox / PC | false | true | Main platform or non-gamer |
+| Q049 | Gaming | War Zone | FIFA / EA FC / PES / eFootball | false | true | Pick one sim or play neither |
+| Q050 | Gaming | Debate | GTA / Red Dead | true | true | Love both Rockstar titles or neither |
+| Q051 | Gaming | Chill | Story mode / Competitive online | true | false | Play both single and multiplayer |
+| Q052 | Tech | War Zone | Dark mode / Light mode | false | false | Binary interface mode |
+| Q053 | Tech | Debate | Spotify / Apple Music | false | true | Primary app or third service like YouTube Music |
+| Q054 | Tech | Debate | Wired / Wireless | true | false | Use both depending on situation |
+| Q055 | Tech | Debate | Mac / Windows | false | true | Primary OS or Linux/neither |
+| Q056 | Tech | Chill | Short form / YouTube long form | true | false | Watch both formats |
+| Q057 | Gaming | Debate | Minecraft / Fortnite | true | true | Play both or neither |
+| Q058 | Tech | Chill | Notifications on / Permanent DND | false | false | Binary phone alert stance |
 | Q059 | Food & Drinks | War Zone | Valid / Criminal offense | false | false | Binary valid vs crime verdict |
 | Q060 | Food & Drinks | Debate | Coffee / Tea | true | true | Drink both or caffeine-free |
 | Q061 | Food & Drinks | Chill | Sweet / Savory | true | false | Enjoy both sweet and savory breakfast |
@@ -108,16 +108,16 @@
 | Q104 | 2 AM Debates | Debate | Know WHEN / Know HOW | false | true | Either knowledge or refuse knowing |
 | Q105 | 2 AM Debates | Debate | Live forever / Normal lifespan | false | false | Lifespan binary |
 | Q106 | 2 AM Debates | Chill | 1 giant duck / 100 tiny horses | false | false | Hypothetical combat duel |
-| Q107 | Tech & Gaming | Debate | Tabs / Spaces | false | false | Classic indentation holy war |
-| Q108 | Tech & Gaming | War Zone | With AI / By hand | true | false | Many devs mix autocomplete with hand-written core code |
-| Q109 | Tech & Gaming | Debate | Clicky mech / Silent keys | true | false | Office vs home desk keyboard vibe |
-| Q110 | Tech & Gaming | War Zone | Terminal / GUI | true | false | Workflow preference across terminal and GUI apps |
-| Q111 | Tech & Gaming | Chill | 120Hz smooth / 4K crisp | false | false | Explicit single-pick hardware tradeoff |
-| Q112 | Tech & Gaming | Debate | Dual screen / Ultrawide | false | true | Some people stick to a single laptop screen |
-| Q113 | Tech & Gaming | War Zone | Ship fast / Polish first | true | false | MVP speed vs craft discipline |
-| Q114 | Tech & Gaming | Debate | Wired / Wireless | true | false | People use wireless outside and wired at a desk |
-| Q115 | Tech & Gaming | Chill | Cloud sync / Local SSD | true | false | Redundancy uses both cloud and local backups |
-| Q116 | Tech & Gaming | War Zone | Dark IDE / Light IDE | false | false | Binary editor theme camp |
+| Q107 | Tech | Debate | Tabs / Spaces | false | false | Classic indentation holy war |
+| Q108 | Tech | War Zone | With AI / By hand | true | false | Many devs mix autocomplete with hand-written core code |
+| Q109 | Tech | Debate | Clicky mech / Silent keys | true | false | Office vs home desk keyboard vibe |
+| Q110 | Tech | War Zone | Terminal / GUI | true | false | Workflow preference across terminal and GUI apps |
+| Q111 | Tech | Chill | 120Hz smooth / 4K crisp | false | false | Explicit single-pick hardware tradeoff |
+| Q112 | Tech | Debate | Dual screen / Ultrawide | false | true | Some people stick to a single laptop screen |
+| Q113 | Tech | War Zone | Ship fast / Polish first | true | false | MVP speed vs craft discipline |
+| Q114 | Tech | Debate | Wired / Wireless | true | false | People use wireless outside and wired at a desk |
+| Q115 | Tech | Chill | Cloud sync / Local SSD | true | false | Redundancy uses both cloud and local backups |
+| Q116 | Tech | War Zone | Dark IDE / Light IDE | false | false | Binary editor theme camp |
 | Q117 | Movies & Fandoms | War Zone | Peter Parker / Miles Morales | true | false | Both hold the Spider-Man mantle together |
 | Q118 | Movies & Fandoms | War Zone | Spider-Verse / Live action | true | false | Can love both animated and live-action Spider-Man films |
 | Q119 | Movies & Fandoms | Debate | Green Goblin / Doc Ock | false | false | Greatest villain forced duel |
@@ -154,13 +154,13 @@
 | Q150 | Ethio & Habesha | Debate | ንጥር ቅቤ / ቃሪያ | true | false | spiced butter and kariya together is a staple combo |
 | Q151 | Ethio & Habesha | War Zone | ነጭ ጤፍ / ቀይ ጤፍ | false | false | White-teff softness vs red-teff earthy flavor rivalry |
 | Q152 | Ethio & Habesha | Chill | ቆሎ / ዳቦ ቆሎ / እንቁላል ፍርፍር | true | false | snacking on kolo while waiting for egg firfir is standard behavior |
-| Q153 | Tech & Gaming | War Zone | Read the logs / Paste to AI | true | false | Most engineers scan the error line once then bounce to AI |
-| Q154 | Tech & Gaming | War Zone | Vim / Neovim / VS Code / Cursor | false | true | u reach for one muscle-memory editor, though jetbrains and nano users exist |
-| Q155 | Tech & Gaming | Debate | Deploy Friday / Wait Monday | false | false | binary engineering ethics dilemma with no middle ground |
-| Q156 | Tech & Gaming | Debate | Game audio / Own music / Total quiet | false | false | Footsteps vs lo-fi playlist vs pure silence splits every gamer |
-| Q157 | Tech & Gaming | War Zone | Boss fight / Cozy indie | true | true | gamers swing between boss stress and cozy recovery, or play multiplayer only |
-| Q158 | Tech & Gaming | Chill | Under 5 tabs / 50+ tab chaos | false | false | mutually exclusive tab hygiene personalities |
-| Q159 | Tech & Gaming | Debate | Mouse + keys / Controller | false | false | classic input rivalry that splits every lobby |
+| Q153 | Tech | War Zone | Read the logs / Paste to AI | true | false | Most engineers scan the error line once then bounce to AI |
+| Q154 | Tech | War Zone | Vim / Neovim / VS Code / Cursor | false | true | u reach for one muscle-memory editor, though jetbrains and nano users exist |
+| Q155 | Tech | Debate | Deploy Friday / Wait Monday | false | false | binary engineering ethics dilemma with no middle ground |
+| Q156 | Gaming | Debate | Game audio / Own music / Total quiet | false | false | Footsteps vs lo-fi playlist vs pure silence splits every gamer |
+| Q157 | Gaming | War Zone | Boss fight / Cozy indie | true | true | gamers swing between boss stress and cozy recovery, or play multiplayer only |
+| Q158 | Tech | Chill | Under 5 tabs / 50+ tab chaos | false | false | mutually exclusive tab hygiene personalities |
+| Q159 | Gaming | Debate | Mouse + keys / Controller | false | false | classic input rivalry that splits every lobby |
 | Q160 | Movies & Fandoms | War Zone | Raimi suit / TASM2 suit / Stark suit | false | false | forced-choice suit showdown where only one spider-man takes the belt |
 | Q161 | Movies & Fandoms | War Zone | Tobey train save / Andrew catching MJ | false | false | Two unforgettable big-screen Spider-Man saves go head to head |
 | Q162 | Movies & Fandoms | Debate | Killmonger / Magneto / Thanos | false | true | u crown one villain, or reject all three as unhinged |
@@ -168,3 +168,29 @@
 | Q164 | Anime & Cartoons | War Zone | Vegeta / Sasuke / Zuko | false | false | iconic redemption rivalry that forces a single pick |
 | Q165 | Anime & Cartoons | Debate | Attack on Titan / Jujutsu Kaisen / Berserk | false | true | u pick one least-doomed world, or admit instant death in all three |
 | Q166 | Anime & Cartoons | Chill | Subbed / Dubbed | true | false | plenty of fans watch subbed live then rewatch dubbed |
+| Q167 | Gaming | War Zone | GTA V / San Andreas / GTA IV | false | false | gta nostalgia splits every friend group across generations |
+| Q168 | Gaming | Debate | Solo / Duos / Full 4-stack | false | false | solo focus, duo comms or chaotic four-stack energy |
+| Q169 | Gaming | Debate | Easy for vibes / Normal / Hardest mode | false | false | story tourists vs trophy hunters |
+| Q170 | Gaming | Chill | Rush story / Every side quest | false | false | either credits roll fast or u hit 100% map completion |
+| Q171 | Gaming | War Zone | Cant end on an L / Log off peaceful | false | false | one loss turns into a 3 am spiral or a clean exit |
+| Q172 | Gaming | Chill | Loud squad party / Quiet story mode | true | false | some nights need mic chaos, others need quiet immersion |
+| Q173 | Gaming | Debate | Day one preorder / Wait for sale | false | false | pay full price to dodge spoilers or buy everything half off |
+| Q174 | Gaming | Debate | Watch every scene / Skip and fight | false | false | story appreciators vs pure gameplay addicts |
+| Q175 | Gaming | War Zone | Buy the drip / Default skin only | false | false | cosmetic collectors vs default-skin purists |
+| Q176 | Gaming | War Zone | Max frames on PC / Console on couch | true | false | high-refresh desk builds vs zero-setup couch gaming |
+| Q177 | Gaming | Chill | Mute everything / Watch guides day 1 | false | false | blind first playthroughs vs day-one optimization guides |
+| Q178 | Gaming | Debate | Career / Manager / Ultimate Team | true | true | rebuilding a lower-league club vs sweating weekend league |
+| Q179 | Gaming | Chill | Same couch passes / Online headset party | true | false | passing controllers in one room vs queueing from home |
+| Q180 | Gaming | Chill | Finish one first / Unplayed library | false | false | disciplined finishers vs impulse sale collectors |
+| Q181 | Anime & Cartoons | Debate | Never skip OPs / Instant skip | false | false | watching the opening builds hype vs speedrunning the arc |
+| Q182 | Anime & Cartoons | Debate | Skip all filler / Watch it all | false | false | filler guides save weeks vs cozy side-story episodes |
+| Q183 | Anime & Cartoons | War Zone | Read the manga / Anime-only wait | false | false | dodging spoilers weekly vs animated soundtrack payoff |
+| Q184 | Anime & Cartoons | War Zone | Nen (HxH) / Chakra / Haki / Devil Fruit | false | false | strict aura contracts vs elemental jutsu vs pirate willpower |
+| Q185 | Anime & Cartoons | War Zone | Sukuna / Itachi / Light (Kira) | false | false | malevolent shrine menace vs akatsuki genjutsu vs death note calm |
+| Q186 | Anime & Cartoons | War Zone | Zoro on Thriller Bark / Captain Luffy | true | false | silent first-mate sacrifice vs captain liberation energy |
+| Q187 | Anime & Cartoons | Chill | Weekly episode hype / Full season binge | false | false | sunday timeline theories vs finishing 24 episodes in one night |
+| Q188 | Anime & Cartoons | War Zone | Jujutsu Kaisen / Demon Slayer / Chainsaw Man | false | false | shibuya chaos vs ufotable animation vs raw unhinged cinema |
+| Q189 | Anime & Cartoons | Debate | Gojo / Kakashi / Uncle Iroh | false | false | limitless talent, copy-ninja drill or jasmine tea wisdom |
+| Q190 | Anime & Cartoons | Debate | Tournament bracket / Brutal training arc | true | false | chunin exam brackets vs mountain solitude powerups |
+| Q191 | Anime & Cartoons | War Zone | Attack on Titan / Death Note | false | false | wall mystery twists vs cat-and-mouse genius chess |
+| Q192 | Anime & Cartoons | Chill | 90s cel grit / Modern sakuga | true | false | hand-painted 90s shading vs hyper-fluid digital fight choreography |

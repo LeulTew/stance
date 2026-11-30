@@ -30,7 +30,8 @@ function defaultGroupForCategory(category: QuestionCategory): string {
   switch (category) {
     case 'Food & Drinks':
       return 'food';
-    case 'Tech & Gaming':
+    case 'Tech':
+    case 'Gaming':
     case 'Sports':
       return 'tech-sports';
     case '2 AM Debates':

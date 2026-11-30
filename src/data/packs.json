@@ -187,5 +187,47 @@
       "Q166"
     ],
     "telegramTemplate": "I wanna know where u stand?\n\nread logs or paste to ai\nvim vs code or cursor\ndeploy friday or wait monday\nraimi vs tasm2 vs stark suit\ntobey train save or andrew catching mj\nssj2 gohan gear 5 luffy or mugetsu ichigo\nvegeta sasuke or zuko"
+  },
+  {
+    "id": "gaming-arena",
+    "name": "Game Room",
+    "sourceName": "Game Room",
+    "bestFor": "Consoles, squads & ranked lobbies",
+    "questionIds": [
+      "Q048",
+      "Q049",
+      "Q051",
+      "Q057",
+      "Q156",
+      "Q157",
+      "Q159",
+      "Q167",
+      "Q168",
+      "Q171",
+      "Q175",
+      "Q176"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nplaystation xbox or pc\ngta 5 san andreas or gta 4\nsolo duos or full 4-stack\ncant end on an L or log off peaceful\nbuy the drip or default skin only\nmax frames on pc or console on couch"
+  },
+  {
+    "id": "anime-vault",
+    "name": "Anime Vault",
+    "sourceName": "Anime Vault",
+    "bestFor": "Shonen rivalries, OPs & lore debates",
+    "questionIds": [
+      "Q014",
+      "Q016",
+      "Q018",
+      "Q163",
+      "Q164",
+      "Q165",
+      "Q181",
+      "Q184",
+      "Q185",
+      "Q188",
+      "Q189",
+      "Q191"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nnever skip OPs or instant skip\nnen chakra or haki devil fruit\nsukuna itachi or light kira\njjk demon slayer or chainsaw man\ngojo kakashi or uncle iroh\nattack on titan or death note"
   }
 ]
