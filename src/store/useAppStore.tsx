@@ -10,7 +10,7 @@ import { getRuntime } from '../lib/runtime';
 import { CURRENT_RELEASE, isReleaseUnseen, readDismissedRelease, writeDismissedRelease, type AppRelease } from '../lib/releases';
 import { SyncEngine, type SyncStatus } from '../lib/sync';
 import { newStackId } from '../lib/validate';
-import type { CuratedPack, CustomStack, FriendRecord, FriendSuggestion, StanceQuestion, UserProfile } from '../types/stance';
+import type { CuratedPack, CustomStack, FriendRecord, FriendSearchResult, FriendSuggestion, StanceQuestion, UserProfile } from '../types/stance';
 
 /** Old pack ids that still appear in shared links. */
 const DECK_ALIASES: Record<string, string> = { 'gf-close': 'closest-friends' };
@@ -51,6 +51,7 @@ interface AppContextValue {
   syncNow: () => Promise<void>;
   refreshCircle: () => Promise<void>;
   refreshSuggestions: () => Promise<void>;
+  searchFriends: (query: string) => Promise<FriendSearchResult[]>;
   /** False when the pick could not be saved (too long or empty). */
   setStance: (questionId: string, choice: string) => boolean;
   clearStance: (questionId: string) => void;
@@ -577,6 +578,18 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
   const acceptFriend = useCallback(async (id: string) => void (await friendAction((acc) => acc.respondFriend(id, true))), [friendAction]);
   const declineFriend = useCallback(async (id: string) => void (await friendAction((acc) => acc.respondFriend(id, false))), [friendAction]);
   const removeFriend = useCallback(async (id: string) => void (await friendAction((acc) => acc.removeFriend(id))), [friendAction]);
+  const searchFriends = useCallback<AppContextValue['searchFriends']>(
+    async (query) => {
+      const acc = accountRef.current;
+      if (!acc || !signedIn || !navigator.onLine) return [];
+      try {
+        return await acc.searchUsers(query);
+      } catch {
+        return [];
+      }
+    },
+    [signedIn],
+  );
 
   const publishCustomQuestion = useCallback<AppContextValue['publishCustomQuestion']>(
     async (q, initialChoice) => {
@@ -701,7 +714,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       const pack = packs.find((p) => p.id === deckId);
       if (pack) return { title: pack.name, subtitle: pack.bestFor, questions: fromIds(pack.questionIds) };
 
-      if (deckId === 'all-106' || deckId === 'all') return { title: 'All 106', subtitle: 'Complete bank', questions: baseQuestions };
+      if (deckId === 'all-106' || deckId === 'all') return { title: `All ${baseQuestions.length}`, subtitle: 'Complete bank', questions: baseQuestions };
       if (deckId === 'friends-custom') return { title: 'Friend Questions', subtitle: 'From ur circle', questions: customQuestions };
 
       const slugToCategory: Record<string, string> = {
@@ -714,6 +727,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
         'cat-habits': 'Daily Habits',
         'cat-mindset': 'Mindset & Relationships',
         'cat-2am': '2 AM Debates',
+        'cat-ethio': 'Ethio & Habesha',
       };
       const decoded = decodeURIComponent(deckId);
       const catName = slugToCategory[decoded] ?? decoded;
@@ -795,6 +809,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     syncNow,
     refreshCircle,
     refreshSuggestions,
+    searchFriends,
     setStance,
     clearStance,
     isHandleAvailable,

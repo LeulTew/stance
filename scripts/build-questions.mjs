@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { EXPANSION_PACKS, EXPANSION_QUESTIONS } from './question-expansions.mjs';
 import { SMART_OPTION_AUDIT } from './smart-option-audit.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -9,6 +10,21 @@ const ROOT = path.resolve(__dirname, '..');
 const XLSX_PATH = path.join(ROOT, 'data-source', 'where_u_stand_master_bank.xlsx');
 const OUT_QUESTIONS = path.join(ROOT, 'src', 'data', 'questions.json');
 const OUT_PACKS = path.join(ROOT, 'src', 'data', 'packs.json');
+const MAX_OPTIONS = 8;
+const OPTION_SPLITS = {
+  Q002: ['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'],
+  Q023: ['Fire', 'Water', 'Earth', 'Air'],
+  Q035: ['Hip Hop', 'R&B', 'Pop', 'Afrobeats'],
+  Q040: ['Arsenal', 'Liverpool', 'Man Utd', 'Chelsea', 'Man City', 'Another club'],
+  Q094: ['Quality time', 'Physical touch', 'Words', 'Gifts', 'Acts of service'],
+};
+const TEXT_FIXES = {
+  Q002: 'which hogwarts house are u',
+  Q035: 'hip hop, r&b, pop or afrobeats',
+  Q040: 'prem team check, who u support',
+  Q094: 'ur main love language',
+};
+const OUT_CONVEX_META = path.join(ROOT, 'convex', 'questionMeta.ts');
 
 /**
  * Minimal zero-dependency ZIP archive reader using Node built-in zlib.
@@ -250,11 +266,10 @@ function main() {
     }
 
     let options = [optA, optB, optC].map((s) => cleanNoEmDash(s ?? '')).filter(Boolean);
-    if (id === 'Q023') {
-      options = ['Fire', 'Water', 'Earth / Air'];
-    }
-    if (options.length < 2 || options.length > 3) {
-      throw new Error(`Question ${id} must have 2 or 3 primary options, got ${options.length}`);
+    // The sheet has three option columns, so some answers were merged there. Split them back out.
+    if (OPTION_SPLITS[id]) options = OPTION_SPLITS[id];
+    if (options.length < 2 || options.length > MAX_OPTIONS) {
+      throw new Error(`Question ${id} must have 2 to ${MAX_OPTIONS} options, got ${options.length}`);
     }
 
     if (!['Chill', 'Debate', 'War Zone'].includes(heatLevel)) {
@@ -263,7 +278,7 @@ function main() {
 
     questions.push({
       id,
-      question: cleanNoEmDash(questionText),
+      question: TEXT_FIXES[id] ?? cleanNoEmDash(questionText),
       category: cleanNoEmDash(category),
       audienceRaw: cleanNoEmDash(audience).replace('GF / Close', 'Closest Friends'),
       audienceTags: parseAudienceTags(audience),
@@ -276,13 +291,47 @@ function main() {
   }
 
   if (questions.length !== 106) {
-    throw new Error(`Expected exactly 106 questions, parsed ${questions.length}`);
+    throw new Error(`Expected exactly 106 Excel base questions, parsed ${questions.length}`);
   }
 
-  const idSet = new Set(questions.map((q) => q.id));
-  for (let i = 1; i <= 106; i++) {
+  const baseIdSet = new Set(questions.map((q) => q.id));
+  const auditReasons = new Map(
+    Object.entries(SMART_OPTION_AUDIT).map(([k, v]) => [k, v.reason]),
+  );
+
+  for (const exp of EXPANSION_QUESTIONS) {
+    if (!/^Q\d{3}$/.test(exp.id)) {
+      throw new Error(`Expansion question ID ${exp.id} must match Q###`);
+    }
+    if (baseIdSet.has(exp.id)) {
+      throw new Error(`Duplicate question ID in expansion: ${exp.id}`);
+    }
+    if (!['Chill', 'Debate', 'War Zone'].includes(exp.heatLevel)) {
+      throw new Error(`Expansion ${exp.id} has invalid heatLevel: ${exp.heatLevel}`);
+    }
+    if (!Array.isArray(exp.options) || exp.options.length < 2 || exp.options.length > MAX_OPTIONS) {
+      throw new Error(`Expansion ${exp.id} must have 2 to ${MAX_OPTIONS} options`);
+    }
+    baseIdSet.add(exp.id);
+    auditReasons.set(exp.id, exp.reason ?? '');
+    questions.push({
+      id: exp.id,
+      question: cleanNoEmDash(exp.question),
+      category: cleanNoEmDash(exp.category),
+      audienceRaw: cleanNoEmDash(exp.audienceRaw),
+      audienceTags: exp.audienceTags,
+      heatLevel: exp.heatLevel,
+      options: exp.options.map((o) => cleanNoEmDash(o)),
+      allowBoth: Boolean(exp.allowBoth),
+      allowNeither: Boolean(exp.allowNeither),
+      visualAssetConcept: cleanNoEmDash(exp.visualAssetConcept ?? ''),
+    });
+  }
+
+  const totalCount = questions.length;
+  for (let i = 1; i <= totalCount; i++) {
     const expected = `Q${String(i).padStart(3, '0')}`;
-    if (!idSet.has(expected)) {
+    if (!baseIdSet.has(expected)) {
       throw new Error(`Missing question ID ${expected}`);
     }
   }
@@ -340,22 +389,54 @@ function main() {
     });
   }
 
+  for (const ep of EXPANSION_PACKS) {
+    if (packs.some((p) => p.id === ep.id)) {
+      throw new Error(`Duplicate pack ID: ${ep.id}`);
+    }
+    for (const qid of ep.questionIds) {
+      if (!baseIdSet.has(qid)) {
+        throw new Error(`Pack ${ep.id} references unknown question ${qid}`);
+      }
+    }
+    packs.push({
+      id: ep.id,
+      name: ep.name,
+      sourceName: ep.sourceName,
+      bestFor: ep.bestFor,
+      questionIds: ep.questionIds,
+      telegramTemplate: cleanNoEmDash(ep.telegramTemplate),
+    });
+  }
+
   const bothEnabled = questions.filter((q) => q.allowBoth).length;
   const neitherEnabled = questions.filter((q) => q.allowNeither).length;
   const strictlyForced = questions.filter((q) => !q.allowBoth && !q.allowNeither).length;
+
+  const questionMeta = {};
+  const categoryTotals = {};
+  for (const q of questions) {
+    questionMeta[q.id] = { category: q.category, question: q.question };
+    categoryTotals[q.category] = (categoryTotals[q.category] ?? 0) + 1;
+  }
 
   if (!verifyOnly) {
     fs.mkdirSync(path.dirname(OUT_QUESTIONS), { recursive: true });
     fs.writeFileSync(OUT_QUESTIONS, JSON.stringify(questions, null, 2) + '\n');
     fs.writeFileSync(OUT_PACKS, JSON.stringify(packs, null, 2) + '\n');
+    fs.writeFileSync(
+      OUT_CONVEX_META,
+      `/* Generated from src/data/questions.json */\n` +
+        `export const QUESTION_META: Record<string, { category: string; question: string }> = ${JSON.stringify(questionMeta, null, 2)};\n` +
+        `export const CATEGORY_TOTALS: Record<string, number> = ${JSON.stringify(categoryTotals, null, 2)};\n`,
+    );
 
     const auditLines = [
-      '# Smart Option Audit (All 106 Questions)',
+      `# Smart Option Audit (All ${totalCount} Questions)`,
       '',
       '| ID | Category | Heat | Options | allowBoth | allowNeither | Rationale |',
       '|---|---|---|---|---|---|---|',
       ...questions.map((q) => {
-        const rationale = SMART_OPTION_AUDIT[q.id]?.reason ?? '';
+        const rationale = auditReasons.get(q.id) ?? '';
         return `| ${q.id} | ${q.category} | ${q.heatLevel} | ${q.options.join(' / ')} | ${q.allowBoth} | ${q.allowNeither} | ${rationale} |`;
       }),
       '',
@@ -365,7 +446,7 @@ function main() {
   }
 
   console.log(
-    `[build-questions] Verified 106 questions (${strictlyForced} forced-choice duels, ${bothEnabled} allowBoth, ${neitherEnabled} allowNeither) and ${packs.length} packs.`
+    `[build-questions] Verified ${totalCount} questions (${strictlyForced} forced-choice duels, ${bothEnabled} allowBoth, ${neitherEnabled} allowNeither) and ${packs.length} packs.`
   );
 }
 

@@ -170,9 +170,9 @@ function PlayDeckSession({
       if (pickerOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey || !q) return;
       const k = e.key.toLowerCase();
-      const idx = ['a', 'b', 'c', 'd'].indexOf(k);
+      const idx = k.length === 1 ? 'abcdefgh'.indexOf(k) : -1;
       if (idx > -1 && q.options[idx]) pick(q.options[idx]);
-      else if (k >= '1' && k <= '5' && choices[+k - 1]) pick(choices[+k - 1]);
+      else if (k >= '1' && k <= '9' && choices[+k - 1]) pick(choices[+k - 1]);
       else if (k === 'arrowleft' && q.options.length === 2) pick(q.options[0]);
       else if (k === 'arrowright' && q.options.length === 2) pick(q.options[1]);
       else if (k === 'backspace') back();
@@ -397,14 +397,17 @@ function PlayDeckSession({
   );
 }
 
+const ETHIOPIC_RE = /[\u1200-\u137F]/;
+
 function Question({ q, tag, previous }: { q: StanceQuestion; tag?: string; previous?: string }) {
   const art = centerArt(q);
   const text = capitalizePrompt(q.question);
   const size = text.length > 60 ? 'text-[34px] sm:text-5xl' : text.length > 34 ? 'text-[40px] sm:text-6xl' : 'text-[48px] sm:text-7xl';
+  const amharic = ETHIOPIC_RE.test(text);
   return (
     <div className={`flex flex-col items-center text-center ${previous ? 'pb-3 pt-2.5' : 'pb-4 pt-5'}`}>
       {art && <Sticker src={art} size={84} tilt={-6} eager className="mb-3" />}
-      <h1 id="q-title" className={`poster max-w-[16ch] ${size}`}>
+      <h1 id="q-title" className={`poster max-w-[16ch] ${size} ${amharic ? '!leading-[1.12]' : ''}`}>
         {text}
       </h1>
       {tag && <p className="mt-2 font-mono text-xs uppercase tracking-wider opacity-70">{tag}</p>}
@@ -454,20 +457,22 @@ function Duel({
   });
 
   if (!isDuel) {
-    const compact = q.options.length === 4;
+    const compact = q.options.length >= 4;
+    const grid = q.options.length > 4;
     return (
-      <div className={`flex min-h-0 flex-1 flex-col justify-center ${compact ? 'gap-2' : 'gap-3'}`}>
+      <div className={grid ? 'grid min-h-0 flex-1 auto-rows-fr grid-cols-2 content-center gap-2' : `flex min-h-0 flex-1 flex-col justify-center ${compact ? 'gap-2' : 'gap-3'}`}>
         {q.options.map((o, i) => (
           <OptionRow
             key={o}
             label={o}
             art={arts[i]}
-            k={'ABCD'[i] ?? String(i + 1)}
+            k={'ABCDEFGH'[i] ?? String(i + 1)}
             side={sides[i]}
             state={stateOf(o, locked, previous)}
             onPick={onPick}
             friends={friendsOn(o)}
             compact={compact}
+            stacked={grid}
           />
         ))}
       </div>
@@ -567,8 +572,8 @@ function OptionTile({
         )}
       </span>
       <span
-        className="poster w-full text-center [overflow-wrap:anywhere]"
-        style={{ fontSize: `min(${label.length > 14 ? 40 : 52}px, calc((min(100vw, 640px) - 80px) / ${Math.max(5, ...label.split(/\s+/).map((w) => w.length)) * 0.98}))` }}
+        className={`poster w-full text-center [overflow-wrap:anywhere] ${ETHIOPIC_RE.test(label) ? '!leading-[1.12]' : ''}`}
+        style={{ fontSize: `min(${label.length > 14 ? 40 : 52}px, calc((min(100vw, 640px) - 80px) / (${Math.max(5, ...label.split(/\s+/).map((w) => w.length))} * 1.12)))` }}
       >
         {label}
       </span>
@@ -610,16 +615,52 @@ function OptionRow({
   onPick,
   friends,
   compact = false,
+  stacked = false,
 }: {
   label: string;
   art: string | null;
   k: string;
+  stacked?: boolean;
   side: Side;
   state: TileState;
   onPick: (c: string) => void;
   friends: Array<{ name: string; handle: string; color: string; avatar?: string }>;
   compact?: boolean;
 }) {
+  if (stacked) {
+    // Five or more options: a 2-column grid of square-ish tiles, art on top and name below.
+    return (
+      <motion.button
+        type="button"
+        onClick={() => onPick(label)}
+        aria-pressed={state === 'won' || state === 'prev'}
+        animate={tileMotion(state)}
+        transition={SPRING}
+        whileTap={{ scale: 0.96 }}
+        style={{ background: side.bg, color: side.fg }}
+        className={`relative flex min-h-[112px] w-full flex-col items-center justify-center gap-1 rounded-[24px] px-2 py-2 text-center ${
+          state === 'prev' ? 'outline outline-4 outline-offset-[-4px] outline-current' : ''
+        }`}
+      >
+        <span className="grid h-16 w-16 place-items-center">
+          {art ? (
+            <ArtThumb src={art} size={60} tilt={-4} eager photoClassName="h-14 w-14 rounded-[16px]" />
+          ) : (
+            <span className="poster text-4xl opacity-20">{k}</span>
+          )}
+        </span>
+        <span className="poster text-[clamp(18px,5.4vw,26px)] leading-none [overflow-wrap:anywhere]">{label}</span>
+        {state === 'won' ? (
+          <span className="absolute right-2 top-2 flex items-center gap-1">
+            {friends.length > 0 && <AvatarStack people={friends} size={20} max={2} />}
+            <Stamp className="text-[11px]" color={side.fg}>Locked</Stamp>
+          </span>
+        ) : state === 'prev' ? (
+          <Stamp className="absolute right-2 top-2 text-[11px]" color={side.fg}>Ur pick</Stamp>
+        ) : null}
+      </motion.button>
+    );
+  }
   return (
     <motion.button
       type="button"

@@ -84,5 +84,108 @@
       "Q106"
     ],
     "telegramTemplate": "I wanna know where u stand?\n\nmore doors or more wheels in the world\n100 regular guys vs 1 silverback gorilla who wins\ncereal first or milk first\nis water wet\nis a hotdog a sandwich\ntime travel to the past or future\ninvisibility or teleportation\naliens real or are we alone\nknow when u die or know how u die\nlive forever or normal lifespan\nfight 1 horse sized duck or 100 duck sized horses"
+  },
+  {
+    "id": "ethio-vibes",
+    "name": "Ethio Vibes",
+    "sourceName": "Ethio & Habesha",
+    "bestFor": "Addis, buna & diaspora",
+    "questionIds": [
+      "Q136",
+      "Q125",
+      "Q126",
+      "Q127",
+      "Q128",
+      "Q129",
+      "Q130",
+      "Q132",
+      "Q133",
+      "Q135",
+      "Q138",
+      "Q141"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nbuna sugar or pure (ጥሬ)\nshiro or beyaynetu\ndoro wat egg stays or pass\ntibs or kitfo\nmitmita or berbere\nteddy afro or tilahun gessesse\naddis or hawassa\nchechebsa or firfir\nmacchiato or jebena buna"
+  },
+  {
+    "id": "ethio-buna-to-bole",
+    "name": "Buna to Bole",
+    "sourceName": "Buna to Bole",
+    "bestFor": "Addis group chats & table debates",
+    "questionIds": [
+      "Q143",
+      "Q144",
+      "Q145",
+      "Q146",
+      "Q147",
+      "Q148",
+      "Q149",
+      "Q150",
+      "Q151",
+      "Q152"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\njebena abol or macchiato\nbeyaynetu or shiro tegamino\nkitfo tire leb leb or well done\nchechebsa ful or firfir\ngolden 70s jazz or teddy afro\ntej in berele or tella\nblue lada taxi or minibus\n100% pure teff or mix"
+  },
+  {
+    "id": "spidey-verse",
+    "name": "Spidey Verse",
+    "sourceName": "Spidey & Hero Wars",
+    "bestFor": "Web heads & hero debates",
+    "questionIds": [
+      "Q004",
+      "Q117",
+      "Q118",
+      "Q119",
+      "Q120",
+      "Q121",
+      "Q122",
+      "Q123",
+      "Q124",
+      "Q001",
+      "Q003",
+      "Q013"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nbest spidey tobey andrew or tom\npeter parker or miles morales\nspider-verse or live action\ngreen goblin or doc ock\norganic webs or web tech\nsymbiote black or classic suit\nmj or gwen stacy\nno way home or into the spider-verse"
+  },
+  {
+    "id": "tech-wars",
+    "name": "Tech & Dev",
+    "sourceName": "Tech & Dev Wars",
+    "bestFor": "Setups, AI & daily tools",
+    "questionIds": [
+      "Q047",
+      "Q052",
+      "Q055",
+      "Q107",
+      "Q108",
+      "Q109",
+      "Q110",
+      "Q111",
+      "Q112",
+      "Q113",
+      "Q114",
+      "Q116"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\niphone or android\ndark mode or light mode\nmac or windows\ntabs or spaces\nai pair or pure manual\nclicky mech or silent keys\nterminal or full gui\nship fast or polish first"
+  },
+  {
+    "id": "code-webs-shonen",
+    "name": "Code, Webs & Shonen",
+    "sourceName": "Code, Webs & Shonen",
+    "bestFor": "Dev teams, Marvel & anime debates",
+    "questionIds": [
+      "Q153",
+      "Q154",
+      "Q155",
+      "Q157",
+      "Q159",
+      "Q160",
+      "Q161",
+      "Q162",
+      "Q163",
+      "Q164",
+      "Q165",
+      "Q166"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nvibe coding ai or hand-typed\nvim vs code or cursor\nship friday or wait monday\nraimi vs tasm2 vs stark suit\nmiles morales or peter b parker\nssj2 gohan gear 5 luffy or mugetsu ichigo\nvegeta sasuke or zuko"
   }
 ]

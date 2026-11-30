@@ -22,7 +22,7 @@ const s = (bg: string, fg: string): Side => ({ bg, fg });
 /** Hand-made kits for the rivalries everyone knows. Colors follow the real teams, brands and characters. */
 const SPECIAL: Record<string, DuelTheme> = {
   Q001: { bg: '#1b1d2b', fg: BONE, sides: [s('#b3121b', '#f2c14e'), s('#1f4aa8', BONE)], tag: 'Civil War' },
-  Q002: { bg: '#1a1612', fg: BONE, sides: [s('#740001', '#e8b931'), s('#1a472a', '#c9cfc9'), s('#0e1a40', '#c9a15a')] },
+  Q002: { bg: '#1a1612', fg: BONE, sides: [s('#740001', '#e8b931'), s('#1a472a', '#c9cfc9'), s('#0e1a40', '#c9a15a'), s('#ecb939', INK)] },
   Q003: { bg: '#0f1a2e', fg: BONE, sides: [s('#24262b', '#f5c518'), s('#0b3d91', '#ffd23a')] },
   Q005: { bg: '#0d0f1c', fg: BONE, sides: [s('#2e7bff', BONE), s('#d7141a', BONE)] },
   Q006: { bg: '#f2d6a2', fg: INK, sides: [s('#7f8fa6', INK), s('#c68b4e', INK)] },
@@ -38,7 +38,7 @@ const SPECIAL: Record<string, DuelTheme> = {
   Q037: { bg: '#0e1a2b', fg: BONE, sides: [s('#75aadb', INK), s('#c8102e', BONE)], tag: 'The GOAT debate' },
   Q038: { bg: '#1a1410', fg: BONE, sides: [s('#ce1141', BONE), s('#fdb927', INK), s('#552583', '#fdb927')] },
   Q039: { bg: '#141414', fg: BONE, sides: [s('#f4f2ec', '#1b2a6b'), s('#a50044', '#edbb00')], tag: 'El Clasico' },
-  Q040: { bg: '#38003c', fg: BONE, sides: [s('#e5141b', BONE), s('#1c2c5b', '#fbe122'), s('#6cabdd', INK)] },
+  Q040: { bg: '#38003c', fg: BONE, sides: [s('#db0007', BONE), s('#c8102e', '#f6eb61'), s('#1a1a1a', '#da291c'), s('#034694', BONE), s('#6cabdd', INK), s('#e90052', BONE)] },
   Q041: { bg: '#141210', fg: BONE, sides: [s('#d20a0a', BONE), s('#e8b931', INK)] },
   Q042: { bg: '#121217', fg: BONE, sides: [s('#1e3c78', '#ffcc00'), s('#00a19c', INK)] },
   Q047: { bg: '#1c1c1f', fg: BONE, sides: [s('#e8e8ed', INK), s('#3ddc84', INK)] },
@@ -53,6 +53,17 @@ const SPECIAL: Record<string, DuelTheme> = {
   Q065: { bg: '#141210', fg: BONE, sides: [s('#e41e2b', BONE), s('#004b93', BONE)] },
   Q072: { bg: '#2a2350', fg: BONE, sides: [s('#ffc94a', INK), s('#141a3c', '#d6dcff')] },
   Q081: { bg: '#f3e3c8', fg: INK, sides: [s('#c98a3e', INK), s('#3a3a3a', BONE)] },
+  Q116: { bg: '#141720', fg: BONE, sides: [s('#1b1f2b', '#7ec8ff'), s('#faf7f0', INK)] },
+  Q117: { bg: '#151218', fg: BONE, sides: [s('#c91b24', BONE), s('#17171d', '#ff4757')], tag: 'Passing the Mask' },
+  Q121: { bg: '#141418', fg: BONE, sides: [s('#1d1d22', BONE), s('#d92027', '#ffd23f')] },
+  Q125: { bg: '#27170e', fg: BONE, sides: [s('#efe2cc', INK), s('#4c2d19', BONE)], tag: 'Buna Rules' },
+  Q135: { bg: '#181426', fg: BONE, sides: [s('#d6f84a', INK), s('#44e3d2', INK)] },
+  Q137: { bg: '#221810', fg: BONE, sides: [s('#ffcb33', INK), s('#ff5a47', INK)] },
+  Q143: { bg: '#24160e', fg: BONE, sides: [s('#3a2417', BONE), s('#f3e3c8', INK)], tag: 'Morning Abol' },
+  Q149: { bg: '#131d2b', fg: BONE, sides: [s('#4da6ff', INK), s('#e8f4ff', INK)], tag: 'Addis Streets' },
+  Q155: { bg: '#1d1215', fg: BONE, sides: [s('#d72638', BONE), s('#efe8dc', INK)], tag: 'Friday 4:45 PM' },
+  Q160: { bg: '#16131c', fg: BONE, sides: [s('#b3121b', BONE), s('#d93829', '#fff4d4'), s('#1f4aa8', BONE)] },
+  Q161: { bg: '#141218', fg: BONE, sides: [s('#1d1d24', '#ff3b5c'), s('#c42029', BONE)], tag: 'Into the Verse' },
 };
 
 export function duelTheme(q: StanceQuestion): DuelTheme {

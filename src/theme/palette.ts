@@ -19,6 +19,7 @@ export const TONES: Record<QuestionCategory, Tone> = {
   'Daily Habits': { bg: '#44E3D2', deep: '#159E90', short: 'Habits', slug: 'cat-habits' },
   'Mindset & Relationships': { bg: '#FFB494', deep: '#D07650', short: 'Heart', slug: 'cat-mindset' },
   '2 AM Debates': { bg: '#D6F84A', deep: '#93B10C', short: '2 AM', slug: 'cat-2am' },
+  'Ethio & Habesha': { bg: '#C6A7FF', deep: '#865DD9', short: 'Ethio', slug: 'cat-ethio' },
   Custom: { bg: '#EDE6DA', deep: '#B5AA97', short: 'Custom', slug: 'friends-custom' },
 };
 

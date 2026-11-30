@@ -18,7 +18,7 @@
   },
   {
     "id": "Q002",
-    "question": "gryffindor or slytherin (or ravenclaw / hufflepuff)",
+    "question": "which hogwarts house are u",
     "category": "Movies & Fandoms",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -28,7 +28,8 @@
     "options": [
       "Gryffindor",
       "Slytherin",
-      "Ravenclaw / Hufflepuff"
+      "Ravenclaw",
+      "Hufflepuff"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -388,7 +389,8 @@
     "options": [
       "Fire",
       "Water",
-      "Earth / Air"
+      "Earth",
+      "Air"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -583,7 +585,7 @@
   },
   {
     "id": "Q035",
-    "question": "hip hop / rnb or pop / afrobeats",
+    "question": "hip hop, r&b, pop or afrobeats",
     "category": "Music & Culture",
     "audienceRaw": "Everyone",
     "audienceTags": [
@@ -591,8 +593,10 @@
     ],
     "heatLevel": "Chill",
     "options": [
-      "Hip Hop / R&B",
-      "Pop / Afrobeats"
+      "Hip Hop",
+      "R&B",
+      "Pop",
+      "Afrobeats"
     ],
     "allowBoth": true,
     "allowNeither": true,
@@ -669,7 +673,7 @@
   },
   {
     "id": "Q040",
-    "question": "prem team check arsenal man utd chelsea liverpool or city",
+    "question": "prem team check, who u support",
     "category": "Sports",
     "audienceRaw": "Friends / GC",
     "audienceTags": [
@@ -677,9 +681,12 @@
     ],
     "heatLevel": "War Zone",
     "options": [
-      "Arsenal / Liverpool",
-      "Man Utd / Chelsea",
-      "Man City / Other"
+      "Arsenal",
+      "Liverpool",
+      "Man Utd",
+      "Chelsea",
+      "Man City",
+      "Another club"
     ],
     "allowBoth": false,
     "allowNeither": false,
@@ -1589,7 +1596,7 @@
   },
   {
     "id": "Q094",
-    "question": "love languages time / touch or words / gifts",
+    "question": "ur main love language",
     "category": "Mindset & Relationships",
     "audienceRaw": "Closest Friends",
     "audienceTags": [
@@ -1597,8 +1604,11 @@
     ],
     "heatLevel": "Debate",
     "options": [
-      "Time / Touch",
-      "Words / Gifts"
+      "Quality time",
+      "Physical touch",
+      "Words",
+      "Gifts",
+      "Acts of service"
     ],
     "allowBoth": true,
     "allowNeither": false,
@@ -1807,5 +1817,1046 @@
     "allowBoth": false,
     "allowNeither": false,
     "visualAssetConcept": "Towering mallard silhouette vs stampede of miniature ponies"
+  },
+  {
+    "id": "Q107",
+    "question": "tabs or spaces",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Nerds / Friends",
+    "audienceTags": [
+      "Nerds / Fans",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Tabs",
+      "Spaces"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Keyboard tab key vs spaced grid blocks"
+  },
+  {
+    "id": "Q108",
+    "question": "ai coding copilot every day or write every line urself",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Nerds / Friends",
+    "audienceTags": [
+      "Nerds / Fans",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "AI pair",
+      "Pure manual"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Robot assistant vs solo laptop"
+  },
+  {
+    "id": "Q109",
+    "question": "loud clicky mechanical keyboard or quiet low profile",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Clicky mech",
+      "Silent keys"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Mechanical switch keys vs slim laptop keys"
+  },
+  {
+    "id": "Q110",
+    "question": "live in the terminal or cozy gui clicks",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Nerds / Friends",
+    "audienceTags": [
+      "Nerds / Fans",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Terminal",
+      "Full GUI"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Command line box vs desktop window"
+  },
+  {
+    "id": "Q111",
+    "question": "120hz smoothness or 4k sharpness if u only get one",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "120Hz smooth",
+      "4K crisp"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Fast lightning refresh vs ultra crisp eye detail"
+  },
+  {
+    "id": "Q112",
+    "question": "dual monitors or one giant ultrawide",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Dual screen",
+      "Ultrawide"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Two paired displays vs single wide monitor"
+  },
+  {
+    "id": "Q113",
+    "question": "ship fast n fix later or polish till its spotless",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Ship fast",
+      "Polish first"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Rocket launch vs sparkle polish"
+  },
+  {
+    "id": "Q114",
+    "question": "wired dependability or clean wireless setup",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Wired",
+      "Wireless"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Wired earphones vs wireless earbuds"
+  },
+  {
+    "id": "Q115",
+    "question": "cloud sync everything or own ur local drives",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Cloud sync",
+      "Local SSD"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Cloud storage icon vs solid state drive"
+  },
+  {
+    "id": "Q116",
+    "question": "midnight dark ide or bright sunny editor",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Nerds / Friends",
+    "audienceTags": [
+      "Nerds / Fans",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Dark IDE",
+      "Light IDE"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Moonlit code screen vs sun theme editor"
+  },
+  {
+    "id": "Q117",
+    "question": "peter parker or miles morales as the main spidey",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Peter Parker",
+      "Miles Morales"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic Spidey vs Miles black-red spider crest"
+  },
+  {
+    "id": "Q118",
+    "question": "animated spider-verse or live action mcu spidey",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Spider-Verse",
+      "Live action"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Multiverse prism vs live-action cinema camera"
+  },
+  {
+    "id": "Q119",
+    "question": "green goblin or doc ock as spidey greatest villain",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Green Goblin",
+      "Doc Ock"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Pumpkin bomb chaos vs mechanical arms"
+  },
+  {
+    "id": "Q120",
+    "question": "organic built-in webs or homemade web shooters",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Organic webs",
+      "Web tech"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Natural spider web vs wrist web gadget"
+  },
+  {
+    "id": "Q121",
+    "question": "venom symbiote black suit or classic red n blue",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Symbiote black",
+      "Red & blue"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Black spider emblem vs classic red-blue Spider-Man"
+  },
+  {
+    "id": "Q122",
+    "question": "mj or gwen stacy as peter parker best match",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "MJ",
+      "Gwen Stacy"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Two comic romance crests"
+  },
+  {
+    "id": "Q123",
+    "question": "no way home or into the spider-verse which hit harder",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "No Way Home",
+      "Into Spider-Verse"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Three Spideys portal vs Spider-Verse art"
+  },
+  {
+    "id": "Q124",
+    "question": "web swinging over new york or flying in an iron man suit",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Web swinging",
+      "Iron Man suit"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Spider web swing vs Iron Man flight suit"
+  },
+  {
+    "id": "Q125",
+    "question": "buna with sugar or black/salt (ጥሬ ቡና - እንዴት ይጠጣ?)",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "With sugar",
+      "No sugar (ጥሬ)"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Traditional coffee cup vs roasted coffee beans"
+  },
+  {
+    "id": "Q126",
+    "question": "shiro tagamino (ሽሮ) or full beyaynetu (በያይነቱ) at lunch",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Shiro (ሽሮ)",
+      "Beyaynetu (በያይነቱ)"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Clay pot shiro stew vs colorful fasting platter"
+  },
+  {
+    "id": "Q127",
+    "question": "doro wat boiled egg (እንቁላል) mandatory or pass it on",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Egg stays",
+      "Pass the egg"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Spiced doro egg vs clean drumstick plate"
+  },
+  {
+    "id": "Q128",
+    "question": "shekla tibs sizzling (ሸክላ ጥብስ) or kitfo (ክትፎ)",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Shekla Tibs",
+      "Kitfo (ክትፎ)"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Clay skillet beef vs seasoned kitfo platter"
+  },
+  {
+    "id": "Q129",
+    "question": "mitmita (ሚጥሚጣ) heat or berbere (በርበሬ) depth",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Mitmita (ሚጥሚጣ)",
+      "Berbere (በርበሬ)"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Fiery bird-eye chili vs deep red berbere spice"
+  },
+  {
+    "id": "Q130",
+    "question": "teddy afro or tilahun gessesse as the eternal goat (ንጉሥ)",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Teddy Afro",
+      "Tilahun Gessesse"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Modern stadium anthem mic vs golden classic microphone"
+  },
+  {
+    "id": "Q131",
+    "question": "aster aweke or gossaye tesfaye for a night drive playlist",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Aster Aweke",
+      "Gossaye"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Queen vocals mic vs soulful ballad headphones"
+  },
+  {
+    "id": "Q132",
+    "question": "sweet honey tej (ጠጅ) or cold st. george / tella",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Closest Friends",
+    "audienceTags": [
+      "Closest Friends",
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Tej (ጠጅ)",
+      "Tella / Beer"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Berele honey wine vs chilled traditional mug"
+  },
+  {
+    "id": "Q133",
+    "question": "chechebsa (ጨጨብሳ) breakfast or injera firfir (ፍርፍር)",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Chechebsa (ጨጨብሳ)",
+      "Firfir (ፍርፍር)"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Spiced flatbread chechebsa vs soaked injera firfir"
+  },
+  {
+    "id": "Q134",
+    "question": "wedding eskista (እስክስታ) circle or chill at the table",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Eskista (እስክስታ)",
+      "Table chill"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Kebero drum vs wedding table vibe"
+  },
+  {
+    "id": "Q135",
+    "question": "addis ababa hustle (አዲስ) or hawassa lake chill (ሐዋሳ)",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Addis (አዲስ)",
+      "Hawassa (ሐዋሳ)"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Capital city skyline vs lake breeze sunset"
+  },
+  {
+    "id": "Q136",
+    "question": "የጠዋት ቡና (morning buna) or የምሽት ሻይ (night shay)",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "ቡና (Buna)",
+      "ሻይ (Shay)"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Morning buna cup vs cinnamon night tea"
+  },
+  {
+    "id": "Q137",
+    "question": "enqutatash adey abeba or meskel bonfire (መስቀል)",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Enqutatash",
+      "Meskel (መስቀል)"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Yellow Adey Abeba sunflower vs Demera torch flame"
+  },
+  {
+    "id": "Q138",
+    "question": "ride app comfort or blue lada / minibus taxi chaos",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Ride app",
+      "Lada / Taxi"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Phone ride pin vs classic blue taxi"
+  },
+  {
+    "id": "Q139",
+    "question": "gena (ገና) family feast or timket (ጥምቀት) streets",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Gena (ገና)",
+      "Timket (ጥምቀት)"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Holiday candle warmth vs festival drums"
+  },
+  {
+    "id": "Q140",
+    "question": "spris (ስፕሪስ - half tea half coffee) genius or stick to one",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Spris genius",
+      "Pick one pure"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Layered cafe cup vs classic dark buna"
+  },
+  {
+    "id": "Q141",
+    "question": "addis glass macchiato (ማኪያቶ) or jebena cup (ጀበና ቡና)",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Macchiato",
+      "Jebena buna"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Layered milk glass macchiato vs traditional clay jebena cup"
+  },
+  {
+    "id": "Q142",
+    "question": "ethiopian 13-month calendar pride (13 ወር ፀጋ) or universal clock sanity",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "13 months pride",
+      "Universal clock"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Calendar 13 pride vs standard clock"
+  },
+  {
+    "id": "Q143",
+    "question": "morning ቡና setup: how do u take ur first cup?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Jebena abol",
+      "Macchiato"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Clay jebena pot & cini vs fluted Ethiopian macchiato glass"
+  },
+  {
+    "id": "Q144",
+    "question": "friday lunch hits. what is taking over the tray?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Beyaynetu",
+      "Shiro tegamino"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Colorful beyaynetu tray vs bubbling clay shiro tegamino"
+  },
+  {
+    "id": "Q145",
+    "question": "how should kitfo actually be served?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Tire (raw)",
+      "Leb leb",
+      "Betam yebesele"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Raw kitfo vs medium leb leb vs well-done kitfo bowl"
+  },
+  {
+    "id": "Q146",
+    "question": "weekend breakfast run in አዲስ: pick ur champion",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Chechebsa",
+      "Ful with bread",
+      "Firfir"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Honey berbere chechebsa vs ful bread rolls vs berbere firfir"
+  },
+  {
+    "id": "Q147",
+    "question": "greatest ethiopian music era to play at a family function?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Golden 70s jazz",
+      "Teddy Afro era",
+      "New wave Addis"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Vintage brass sax + vinyl vs ribbon mic vs neon sampler headphones"
+  },
+  {
+    "id": "Q148",
+    "question": "holiday table drink when the whole family pulls up?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Closest Friends",
+    "audienceTags": [
+      "Closest Friends",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Tej in berele",
+      "Homemade tella",
+      "St George beer"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Glass berele flask vs dark horn wancha cup vs cold amber bottle"
+  },
+  {
+    "id": "Q149",
+    "question": "ultimate street ride nostalgia in አዲስ?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Blue Lada taxi",
+      "Blue minibus"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sky-blue Lada 1200 sedan taxi vs sky-blue Addis minibus van"
+  },
+  {
+    "id": "Q150",
+    "question": "what really makes ሽሮ taste like home?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Extra niter kibbe",
+      "Raw green chili"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Wooden spoon of spiced butter vs glossy green kariya chili"
+  },
+  {
+    "id": "Q151",
+    "question": "injera debate: what is the true elite texture?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "100% pure teff",
+      "Teff + barley mix"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Dark spongy pure teff roll vs pale mixed teff injera roll"
+  },
+  {
+    "id": "Q152",
+    "question": "late night diaspora craving when u miss home?",
+    "category": "Ethio & Habesha",
+    "audienceRaw": "Closest Friends",
+    "audienceTags": [
+      "Closest Friends",
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Kolo & ቡና",
+      "Dabo kolo",
+      "እንቁላል firfir"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Woven basket of roasted kolo vs dabo kolo bites vs egg firfir skillet"
+  },
+  {
+    "id": "Q153",
+    "question": "writing production code in 2026: how do u actually ship?",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Nerds / Friends",
+    "audienceTags": [
+      "Nerds / Fans",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Vibe coding AI",
+      "Hand-typed code"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing neural sparkle laptop vs retro green syntax terminal"
+  },
+  {
+    "id": "Q154",
+    "question": "ur go-to editor when u have to fix a prod bug fast?",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Nerds / Friends",
+    "audienceTags": [
+      "Nerds / Fans",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Vim / Neovim",
+      "VS Code",
+      "Cursor"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Emerald geometric gem vs blue folded ribbon vs matte cube prism"
+  },
+  {
+    "id": "Q155",
+    "question": "what do u do with a risky refactor at 4:45pm friday?",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Ship to prod",
+      "Wait till Monday"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glossy red deploy button vs closed weekend laptop with coffee"
+  },
+  {
+    "id": "Q156",
+    "question": "best desk weapon for a 6 hour gaming or coding session?",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Clicky mech",
+      "Silent linear",
+      "Laptop keys"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cyan mech switch vs 65% charcoal board vs slim aluminum laptop deck"
+  },
+  {
+    "id": "Q157",
+    "question": "single-player gaming peak: what hits harder?",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "FromSoft boss",
+      "Cozy indie sim"
+    ],
+    "allowBoth": true,
+    "allowNeither": true,
+    "visualAssetConcept": "Coiled sword in glowing embers vs pastel watering can and turnip"
+  },
+  {
+    "id": "Q158",
+    "question": "how do u keep ur browser sane while debugging?",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "5 tabs max",
+      "70+ tab chaos"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Minimal 3-tab browser vs bursting 70-tab smoking browser window"
+  },
+  {
+    "id": "Q159",
+    "question": "controller vs mouse & keyboard for shooters?",
+    "category": "Tech & Gaming",
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Mouse + keys",
+      "Controller aim"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Lightweight gaming mouse with WASD caps vs pro matte gamepad"
+  },
+  {
+    "id": "Q160",
+    "question": "real talk: which live-action spider-man suit is the goat?",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Raimi raised web",
+      "TASM2 big eyes",
+      "Tom Stark suit"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Silver-web Raimi mask vs glossy white TASM2 mask vs mechanical Stark mask"
+  },
+  {
+    "id": "Q161",
+    "question": "miles morales vs peter parker: better spider-verse arc?",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Miles Morales",
+      "Peter B. Parker"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Black spray-web mask + sneaker vs red mask + coffee & sweatpants"
+  },
+  {
+    "id": "Q162",
+    "question": "peak marvel villain who was lowkey kinda right?",
+    "category": "Movies & Fandoms",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Killmonger",
+      "Magneto",
+      "Thanos"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Gold jaguar mask vs crimson magnetic helm vs ornate gem gauntlet"
+  },
+  {
+    "id": "Q163",
+    "question": "who had the coldest anime transformation of all time?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "SSJ2 Gohan",
+      "Gear 5 Luffy",
+      "Mugetsu Ichigo"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden lightning hair vs white cloud straw hat vs obsidian wrapped blade"
+  },
+  {
+    "id": "Q164",
+    "question": "better written rival redemption arc from start to finish?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Vegeta",
+      "Sasuke Uchiha",
+      "Zuko"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Saiyan battle armor vs red triad katana vs Blue Spirit dual blades"
+  },
+  {
+    "id": "Q165",
+    "question": "which dark anime world would u survive 5 minutes longer in?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Nerds / Fans",
+    "audienceTags": [
+      "Nerds / Fans"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "AOT walls",
+      "Jujutsu Tokyo",
+      "Berserk Midland"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Scout snap blades vs sealed purple talisman vs iron Dragonslayer greatsword"
+  },
+  {
+    "id": "Q166",
+    "question": "how do u watch a brand new seasonal anime drop?",
+    "category": "Anime & Cartoons",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "JP sub day one",
+      "Wait for Eng dub"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Yellow subtitle cinema tablet vs broadcast studio mic with waveforms"
   }
 ]

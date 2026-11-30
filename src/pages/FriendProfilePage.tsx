@@ -22,6 +22,14 @@ export function FriendProfilePage() {
   const nav = useNavigate();
   const [filter, setFilter] = useState<Filter>('all');
   const [removing, setRemoving] = useState(false);
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const toggle = (cat: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) next.delete(cat);
+      else next.add(cat);
+      return next;
+    });
 
   useEffect(() => {
     if (authState === 'signedIn' && sync.online) void refreshCircle();
@@ -167,6 +175,21 @@ export function FriendProfilePage() {
         </span>
       </header>
 
+      {playedInScope.length > 0 && (
+        <Link
+          to={`/guess/${friend.profile.handle}?ids=${playedInScope.map((q) => q.id).join(',')}`}
+          className="lift mt-5 flex min-h-[72px] items-center gap-3 rounded-[22px] border-2 border-dashed border-volt/60 px-3 py-2"
+        >
+          <img src="/assets/obj/crystal-ball.png" alt="" className="h-12 w-12 shrink-0 object-contain" />
+          <span className="min-w-0 flex-1">
+            <span className="poster block text-2xl leading-none text-volt">Guess {first}'s picks</span>
+            <span className="block truncate text-sm text-dust">
+              {Math.min(10, playedInScope.length)} cards · their answer, not urs
+            </span>
+          </span>
+        </Link>
+      )}
+
       <div className="mt-5 space-y-2.5">
         <FriendFilterBar
           packScopes={packScopes}
@@ -204,24 +227,60 @@ export function FriendProfilePage() {
               : 'Nothing here yet.'}
         </p>
       )}
-      {groups.map((g) => (
-        <section key={g.cat} className="mt-7">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="poster flex items-center gap-2 text-2xl" style={{ color: tone(g.cat).bg }}>
-              <span className="inline-block h-3 w-3 shrink-0 rounded-[3px]" style={{ background: tone(g.cat).bg }} aria-hidden="true" />
-              {g.cat}
-            </h2>
-            <span className="tnum rounded-full bg-ink-2 px-2.5 py-1 font-mono text-xs text-dust">
-              {g.sharedCount > 0 ? `${g.sameCount}/${g.sharedCount} same` : `${g.playedCount}/${g.items.length} played`}
-            </span>
-          </div>
-          <ul className="space-y-2.5">
-            {g.items.map((r) => (
-              <PickRow key={r.q.id} q={r.q} left={r.mine} right={r.theirs} rightName={first} />
-            ))}
-          </ul>
-        </section>
-      ))}
+      {groups.map((g) => {
+        // Categories start closed so long friend lists stay short. A lone category is always open.
+        const isOpen = groups.length === 1 || open.has(g.cat);
+        const panelId = `picks-${tone(g.cat).slug}`;
+        return (
+          <section key={g.cat} className="mt-3 first:mt-6">
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              disabled={groups.length === 1}
+              onClick={() => toggle(g.cat)}
+              className="flex min-h-14 w-full items-center justify-between gap-2 rounded-[20px] bg-ink-2 px-4 py-2 text-left transition-transform duration-150 active:scale-[0.98] disabled:active:scale-100"
+            >
+              <span className="poster flex min-w-0 items-center gap-2 text-2xl" style={{ color: tone(g.cat).bg }}>
+                <span className="inline-block h-3 w-3 shrink-0 rounded-[3px]" style={{ background: tone(g.cat).bg }} aria-hidden="true" />
+                <span className="truncate">{tone(g.cat).short}</span>
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
+                <span className="tnum rounded-full bg-ink px-2.5 py-1 font-mono text-xs text-dust">
+                  {g.sharedCount > 0 ? `${g.sameCount}/${g.sharedCount} same` : `${g.playedCount}/${g.items.length} played`}
+                </span>
+                {groups.length > 1 && (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    className={`h-5 w-5 text-dust transition-transform duration-200 ease-out ${isOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                )}
+              </span>
+            </button>
+            <div
+              id={panelId}
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+                isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+              }`}
+              inert={!isOpen}
+            >
+              <ul className="min-h-0 space-y-2.5 overflow-hidden pt-2.5">
+                {g.items.map((r) => (
+                  <PickRow key={r.q.id} q={r.q} left={r.mine} right={r.theirs} rightName={first} />
+                ))}
+              </ul>
+            </div>
+          </section>
+        );
+      })}
 
       {activePack === 'all' && filter === 'all' && unplayedInScope.length > 0 && (
         <div className="mt-8 flex items-center justify-between gap-3 rounded-[20px] bg-ink-2 p-4">

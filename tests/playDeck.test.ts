@@ -101,12 +101,13 @@ describe('playDeck navigation auto-skip', () => {
       stances: Object.fromEntries(quick.questionIds.map((id) => [id, byId.get(id)!.options[0]])),
     };
 
-    // Friend who completed all 12 Anime & Cartoons cards (agreeing on 9/12 -> 75%) MUST appear.
+    // Friend who completed all Anime & Cartoons cards (agreeing on 75% -> 12/16) MUST appear.
+    const agreeCount = Math.round(animeQs.length * 0.75);
     const animeFinisher: FriendRecord = {
       status: 'accepted',
       profile: { id: 'u2', handle: 'lee', displayName: 'Lee', monogramColor: '#D6F84A', createdAt: '2026-01-01' },
       stances: Object.fromEntries(
-        animeQs.map((q, i) => [q.id, i < 9 ? q.options[0] : (q.options[1] ?? q.options[0])])
+        animeQs.map((q, i) => [q.id, i < agreeCount ? q.options[0] : (q.options[1] ?? q.options[0])])
       ),
     };
 

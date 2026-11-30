@@ -7,7 +7,7 @@ import { api } from '../../convex/_generated/api';
 import { createConvexRemote, toProfile, watchCircle, withTimeout } from '../lib/convexRemote';
 import { getRuntime, getSignedOutSuppressionKey } from '../lib/runtime';
 import type { Remote } from '../lib/sync';
-import type { FriendSuggestion } from '../types/stance';
+import type { FriendSearchResult, FriendSuggestion } from '../types/stance';
 import { AppProvider } from './useAppStore';
 
 /** `timedOut`: no answer in time, but the server may still have done it. */
@@ -57,6 +57,7 @@ export interface AccountBridge {
   respondFriend: (peerId: string, accept: boolean) => Promise<string>;
   removeFriend: (peerId: string) => Promise<string>;
   getFriendSuggestions: () => Promise<FriendSuggestion[]>;
+  searchUsers: (query: string) => Promise<FriendSearchResult[]>;
   bootTelegram: (opts?: { force?: boolean }) => Promise<void>;
   completeTelegramSignUp: (p: { handle: string; displayName: string; color: string; avatar?: string }) => Promise<AuthResult>;
   signInAndLinkTelegram: (p: { handle: string; password: string }) => Promise<AuthResult>;
@@ -345,6 +346,17 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
         const rows = await withTimeout(client.query(api.friends.suggestions, {}));
         return rows.map((row) => ({
           profile: toProfile(row.profile),
+          mutualCount: row.mutualCount,
+          mutualNames: row.mutualNames,
+          sharedQuestionsCount: row.sharedQuestionsCount,
+        }));
+      },
+      async searchUsers(query) {
+        if (!navigator.onLine) return [];
+        const rows = await withTimeout(client.query(api.friends.searchUsers, { query }));
+        return rows.map((row) => ({
+          profile: toProfile(row.profile),
+          relationship: row.relationship,
           mutualCount: row.mutualCount,
           mutualNames: row.mutualNames,
           sharedQuestionsCount: row.sharedQuestionsCount,

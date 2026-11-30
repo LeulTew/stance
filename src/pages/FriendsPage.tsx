@@ -1,5 +1,15 @@
-import { ArrowRight01Icon, Cancel01Icon, Copy01Icon, Search01Icon, Share08Icon, Tick02Icon, UserAdd01Icon } from '@hugeicons/core-free-icons';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight01Icon,
+  Cancel01Icon,
+  Copy01Icon,
+  QrCodeIcon,
+  Search01Icon,
+  Share08Icon,
+  Tick02Icon,
+  UserAdd01Icon,
+} from '@hugeicons/core-free-icons';
+import QRCode from 'qrcode';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FriendFilterBar } from '../components/FriendFilterBar';
@@ -7,10 +17,13 @@ import { SegmentedTabs, type SegmentedOption } from '../components/SegmentedTabs
 import { Avatar, Empty, Icon, PageHead } from '../components/kit';
 import { formatPlural, sanitizeHandle } from '../lib/format';
 import { resolveFriendScope, type CategoryFilterId, type PackFilterId } from '../lib/friendFilters';
+import { extractHandleOrQuery, resolveInviteShareUrl } from '../lib/friendSearch';
 import { computeComparison } from '../lib/insights';
 import { copyTextSafe, shareLink } from '../lib/share';
+import { getRuntime } from '../lib/runtime';
+import { haptic } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
-import type { FriendRecord } from '../types/stance';
+import type { FriendRecord, FriendSearchResult } from '../types/stance';
 
 type Tab = 'circle' | 'requests' | 'add';
 
@@ -54,6 +67,7 @@ export function FriendsPage() {
     customQuestions,
     refreshCircle,
     refreshSuggestions,
+    searchFriends,
     addFriendByHandle,
     acceptFriend,
     declineFriend,
@@ -90,29 +104,79 @@ export function FriendsPage() {
     setParams(next, { replace: true });
   };
 
-  const [handle, setHandle] = useState(invitedBy);
+  const [handleInput, setHandleInput] = useState(invitedBy);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [working, setWorking] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<FriendSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [showQr, setShowQr] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (invitedBy) setHandle(invitedBy);
+    if (invitedBy) setHandleInput(invitedBy);
   }, [invitedBy]);
-
-  const initialTabRef = useRef(true);
 
   useEffect(() => {
     if (authState === 'signedIn' && sync.online) void refreshCircle();
   }, [authState, sync.online, refreshCircle]);
 
   useEffect(() => {
-    if (initialTabRef.current) {
-      initialTabRef.current = false;
+    if (authState !== 'signedIn' || !sync.online) return;
+    if (tab === 'add' || acceptedFriends.length < 4) {
+      void refreshSuggestions();
+    }
+  }, [authState, sync.online, tab, acceptedFriends.length, refreshSuggestions]);
+
+  const parsedInput = useMemo(() => extractHandleOrQuery(handleInput), [handleInput]);
+
+  useEffect(() => {
+    if (tab !== 'add' || authState !== 'signedIn' || !sync.online) {
+      setSearchResults([]);
+      setSearching(false);
       return;
     }
-    if (authState === 'signedIn' && sync.online && tab === 'add') void refreshSuggestions();
-  }, [authState, sync.online, tab, refreshSuggestions]);
+    const cleanQ = parsedInput.searchQuery;
+    if (cleanQ.length < 2) {
+      setSearchResults([]);
+      setSearching(false);
+      return;
+    }
+    let cancelled = false;
+    setSearching(true);
+    const timer = window.setTimeout(() => {
+      void searchFriends(cleanQ).then((rows) => {
+        if (cancelled) return;
+        setSearchResults(rows);
+        setSearching(false);
+      });
+    }, 210);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [tab, authState, sync.online, parsedInput.searchQuery, searchFriends]);
+
+  useEffect(() => {
+    if (!showQr || !user) return;
+    let active = true;
+    const qrTarget = resolveInviteShareUrl(user.handle, location.origin);
+    void QRCode.toDataURL(qrTarget, {
+      width: 240,
+      margin: 1,
+      color: { dark: '#15120f', light: '#f4eee4' },
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showQr, user]);
 
   const scopedFiltered = activePack !== 'all' || activeCat !== 'all';
 
@@ -147,13 +211,16 @@ export function FriendsPage() {
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!handle.trim()) return setError('Type their @handle');
+    const targetHandle = sanitizeHandle(parsedInput.searchQuery);
+    if (!targetHandle) return setError('Type their @handle or paste an invite link');
     setBusy(true);
-    const res = await addFriendByHandle(handle);
+    const res = await addFriendByHandle(targetHandle);
     setBusy(false);
     if (!res.ok) return setError(res.message);
+    if (getRuntime().isTma) haptic('success');
     toast.success(res.message);
-    setHandle('');
+    setHandleInput('');
+    setSearchResults([]);
     setError(null);
     setTab(res.result === 'friends' ? 'circle' : 'requests');
   };
@@ -162,6 +229,7 @@ export function FriendsPage() {
     setWorking(id);
     try {
       await fn(id);
+      if (getRuntime().isTma) haptic('success');
       toast.success(done);
     } catch (e) {
       toast.error((e as Error).message);
@@ -178,7 +246,15 @@ export function FriendsPage() {
         toast.error(res.message);
         return;
       }
+      if (getRuntime().isTma) haptic('success');
       toast.success(res.message);
+      setSearchResults((prev) =>
+        prev.map((row) =>
+          row.profile.id === profileId
+            ? { ...row, relationship: res.result === 'friends' ? 'accepted' : 'pending_outgoing' }
+            : row,
+        ),
+      );
     } finally {
       setWorking(null);
     }
@@ -304,6 +380,41 @@ export function FriendsPage() {
                   ? '% unlocks once they finish every question in this filter.'
                   : '% is how often u pick the same side on shared questions.'}
               </p>
+              {circle.length < 3 && friendSuggestions.length > 0 && (
+                <div className="mt-6 rounded-[22px] bg-ink-2 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="poster text-xl">People u may know</h2>
+                    <button type="button" onClick={() => setTab('add')} className="text-xs font-semibold text-volt">
+                      See all ({friendSuggestions.length})
+                    </button>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Avatar
+                        name={friendSuggestions[0].profile.displayName}
+                        handle={friendSuggestions[0].profile.handle}
+                        color={friendSuggestions[0].profile.monogramColor}
+                        avatar={friendSuggestions[0].profile.avatar}
+                        size={40}
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">{friendSuggestions[0].profile.displayName}</span>
+                        <span className="block truncate font-mono text-xs text-dust">
+                          @{friendSuggestions[0].profile.handle} · {formatPlural(friendSuggestions[0].mutualCount, 'mutual')}
+                        </span>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={working === friendSuggestions[0].profile.id}
+                      onClick={() => void addSuggested(friendSuggestions[0].profile.id, friendSuggestions[0].profile.handle)}
+                      className="btn btn-volt min-h-11 shrink-0 rounded-[14px] px-4 text-sm font-semibold"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </section>
@@ -352,24 +463,33 @@ export function FriendsPage() {
         <section aria-label="Add friends" className="space-y-6">
           <form onSubmit={add} noValidate>
             <label htmlFor="add-handle" className="mb-2 block text-sm font-semibold text-dust">
-              {invitedBy ? `@${invitedBy} invited u. Add them:` : 'Their handle'}
+              {invitedBy ? `@${invitedBy} invited u. Add them:` : 'Name, @handle, or invite link'}
             </label>
             <div className="flex gap-2">
               <div className="relative min-w-0 flex-1">
-                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-dust">@</span>
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dust">
+                  <Icon icon={Search01Icon} size={18} />
+                </span>
                 <input
                   id="add-handle"
-                  className="field pl-9 font-mono"
-                  value={handle}
+                  className="field pl-11"
+                  value={handleInput}
                   onChange={(e) => {
-                    setHandle(sanitizeHandle(e.target.value));
+                    const nextRaw = e.target.value;
+                    const parsed = extractHandleOrQuery(nextRaw);
+                    if (parsed.extractedHandle) {
+                      setHandleInput(parsed.extractedHandle);
+                      toast.success(`Found @${parsed.extractedHandle}`);
+                    } else {
+                      setHandleInput(nextRaw);
+                    }
                     setError(null);
                   }}
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
-                  enterKeyHint="send"
-                  placeholder="handle"
+                  enterKeyHint="search"
+                  placeholder="Name or @handle"
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? 'add-err' : undefined}
                 />
@@ -384,6 +504,76 @@ export function FriendsPage() {
               </p>
             )}
           </form>
+
+          {parsedInput.searchQuery.length >= 2 && (
+            <section aria-labelledby="search-res-h" className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 id="search-res-h" className="poster text-2xl">Matches</h2>
+                <span className="text-xs font-medium text-dust">
+                  {searching ? 'Searching...' : formatPlural(searchResults.length, 'person', 'people')}
+                </span>
+              </div>
+              {searchResults.length > 0 ? (
+                <ul className="space-y-2">
+                  {searchResults.map((r) => {
+                    const isBusy = working === r.profile.id;
+                    const subParts = [`@${r.profile.handle}`];
+                    if (r.mutualCount > 0) subParts.push(formatPlural(r.mutualCount, 'mutual'));
+                    if (r.sharedQuestionsCount > 0) subParts.push(formatPlural(r.sharedQuestionsCount, 'shared'));
+                    return (
+                      <li key={r.profile.id} className="flex min-h-[72px] items-center gap-3 rounded-[22px] bg-ink-2 p-3">
+                        <Avatar
+                          name={r.profile.displayName}
+                          handle={r.profile.handle}
+                          color={r.profile.monogramColor}
+                          avatar={r.profile.avatar}
+                          size={46}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold" dir="auto">{r.profile.displayName}</span>
+                          <span className="block truncate font-mono text-xs text-dust">{subParts.join(' · ')}</span>
+                        </span>
+                        {r.relationship === 'accepted' ? (
+                          <Link
+                            to={`/friends/${r.profile.handle}`}
+                            className="inline-flex min-h-11 shrink-0 items-center rounded-[14px] bg-ink-3 px-3.5 text-sm font-semibold text-volt"
+                          >
+                            Friends
+                          </Link>
+                        ) : r.relationship === 'pending_outgoing' ? (
+                          <span className="inline-flex min-h-11 shrink-0 items-center rounded-[14px] bg-ink-3 px-3.5 text-sm font-semibold text-dust">
+                            Sent
+                          </span>
+                        ) : r.relationship === 'pending_incoming' ? (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void addSuggested(r.profile.id, r.profile.handle)}
+                            className="btn btn-volt min-h-11 shrink-0 rounded-[14px] px-4 text-sm font-semibold disabled:opacity-50"
+                          >
+                            {isBusy ? 'One sec' : 'Accept'}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void addSuggested(r.profile.id, r.profile.handle)}
+                            className="btn btn-volt min-h-11 shrink-0 rounded-[14px] px-4 text-sm font-semibold disabled:opacity-50"
+                          >
+                            {isBusy ? 'Sending' : 'Add'}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : !searching ? (
+                <p className="rounded-[18px] bg-ink-2 px-4 py-3 text-sm text-dust">
+                  No one matched &ldquo;{parsedInput.searchQuery}&rdquo;. Check spelling or send ur invite link below.
+                </p>
+              ) : null}
+            </section>
+          )}
 
           {friendSuggestions.length > 0 && (
             <section aria-labelledby="mutuals-h" className="space-y-3">
@@ -432,15 +622,35 @@ export function FriendsPage() {
             <div className="rounded-[24px] bg-ink-2 p-4">
               <p className="text-sm font-semibold text-dust">Or let them add u</p>
               <p className="mt-1 font-mono text-2xl [overflow-wrap:anywhere]">@{user.handle}</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => void copyHandle()} className="btn btn-ghost">
-                  <Icon icon={Copy01Icon} size={18} /> Copy
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <button type="button" onClick={() => void copyHandle()} className="btn btn-ghost px-3 text-sm">
+                  <Icon icon={Copy01Icon} size={18} />
+                  <span>Copy</span>
                 </button>
-                <button type="button" onClick={() => void shareInvite()} className="btn btn-volt">
-                  <Icon icon={Share08Icon} size={18} /> Invite link
+                <button
+                  type="button"
+                  aria-expanded={showQr}
+                  onClick={() => {
+                    if (getRuntime().isTma) haptic('tap');
+                    setShowQr((v) => !v);
+                  }}
+                  className={`btn px-3 text-sm ${showQr ? 'btn-volt' : 'btn-ghost'}`}
+                >
+                  <Icon icon={QrCodeIcon} size={18} />
+                  <span>QR</span>
+                </button>
+                <button type="button" onClick={() => void shareInvite()} className="btn btn-volt px-3 text-sm">
+                  <Icon icon={Share08Icon} size={18} />
+                  <span>Invite</span>
                 </button>
               </div>
-              <p className="mt-3 text-sm text-dust">The link opens Stance with ur handle filled in.</p>
+              {showQr && qrDataUrl && (
+                <div className="mt-4 flex flex-col items-center rounded-[20px] bg-bone p-4 text-ink">
+                  <img src={qrDataUrl} alt={`QR invite for @${user.handle}`} width={196} height={196} className="rounded-xl" />
+                  <p className="mt-2 font-mono text-xs font-bold">@{user.handle} · Scan to add me</p>
+                </div>
+              )}
+              <p className="mt-3 text-sm text-dust">The link or QR opens Stance with ur handle ready to add.</p>
             </div>
           )}
         </section>

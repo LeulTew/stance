@@ -38,7 +38,18 @@ describe('friend pack and category filters', () => {
   it('builds pack scopes with "All packs" default and omits Custom when none exist', () => {
     const withoutCustom = buildPackScopes(packs, base, []);
     expect(withoutCustom[0]).toEqual({ id: 'all', label: 'All packs', questionIds: base.map((q) => q.id) });
-    expect(withoutCustom.map((s) => s.id)).toEqual(['all', 'quick-15', 'closest-friends', 'fandom-anime', '2am-chaos']);
+    expect(withoutCustom.map((s) => s.id)).toEqual([
+      'all',
+      'quick-15',
+      'closest-friends',
+      'fandom-anime',
+      '2am-chaos',
+      'ethio-vibes',
+      'ethio-buna-to-bole',
+      'spidey-verse',
+      'tech-wars',
+      'code-webs-shonen',
+    ]);
 
     const withCustom = buildPackScopes(packs, [...base, custom], [custom]);
     expect(withCustom.map((s) => s.id)).toContain('custom');
@@ -48,15 +59,15 @@ describe('friend pack and category filters', () => {
     expect(hasAnyAnswer('Q098', [{}, {}])).toBe(false);
     expect(hasAnyAnswer('Q098', [{}, { Q098: 'Milk first' }])).toBe(true);
 
-    // Only Q004 (Fandom & Anime) answered by friend, Q098 (2 AM Chaos) answered by me.
-    // Quick 15 and Closest Friends have 0 from both of us and must be omitted.
+    // Only Q004 (Fandom & Anime + Spidey Verse) answered by friend, Q098 (2 AM Chaos) answered by me.
+    // Other packs have 0 from both of us and must be omitted.
     const myStances = { Q098: 'Milk first' };
     const friendStances = { Q004: 'Tobey' };
     const scopes = buildPackScopes(packs, [...base, custom], [custom], [myStances, friendStances]);
-    expect(scopes.map((s) => s.id)).toEqual(['all', 'fandom-anime', '2am-chaos']);
+    expect(scopes.map((s) => s.id)).toEqual(['all', 'fandom-anime', '2am-chaos', 'spidey-verse']);
 
     // When both have 0 across all packs, only the root 'all' remains so the dropdown hides.
-    const noneInPacks = buildPackScopes(packs, base, [], [{ Q003: 'Batman' }, { Q050: 'Coffee' }]);
+    const noneInPacks = buildPackScopes(packs, base, [], [{ Q012: 'Comedy' }, { Q050: 'GTA' }]);
     expect(noneInPacks.map((s) => s.id)).toEqual(['all']);
   });
 
@@ -72,7 +83,7 @@ describe('friend pack and category filters', () => {
     const allCats = buildCategoryScopes(base);
     expect(allCats[0].id).toBe('all');
     expect(allCats[0].label).toBe('All categories');
-    expect(allCats).toHaveLength(10); // All categories + 9 base categories
+    expect(allCats).toHaveLength(11); // All categories + 10 base categories
   });
 
   it('normalizes invalid or mismatched pack and category filters safely back to all', () => {
@@ -96,7 +107,7 @@ describe('friend pack and category filters', () => {
     });
     expect(resolved.activePack).toBe('fandom-anime');
     expect(resolved.activeCat).toBe('all');
-    expect(resolved.packScopes.map((p) => p.id)).toEqual(['all', 'fandom-anime']);
+    expect(resolved.packScopes.map((p) => p.id)).toEqual(['all', 'fandom-anime', 'spidey-verse']);
     expect(resolved.categoryScopes.map((c) => c.id)).toEqual(['all', 'Movies & Fandoms', 'Anime & Cartoons']);
 
     // Render dropdowns: displays 'All packs' and 'All categories' (no bare duplicate 'All').
@@ -124,7 +135,7 @@ describe('friend pack and category filters', () => {
       packs,
       allQuestions: base,
       customQuestions: [],
-      stanceSets: [{ Q003: 'Batman' }, {}],
+      stanceSets: [{ Q012: 'Comedy' }, {}],
     });
     expect(emptyResolved.activePack).toBe('all');
     const emptyHtml = renderToStaticMarkup(

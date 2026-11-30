@@ -205,3 +205,126 @@ export const suggestions = query({
       .slice(0, 12);
   },
 });
+
+/** Prefix/substring directory search by handle or display name for instant friend adding. */
+export const searchUsers = query({
+  args: { query: v.string() },
+  handler: async (ctx, { query: rawQuery }) => {
+    const me = await requireUser(ctx);
+    const cleaned = rawQuery.trim().replace(/^@+/, '').toLowerCase();
+    if (cleaned.length < 2) return [];
+
+    const now = Date.now();
+    const myRows = await myFriendships(ctx, me._id);
+    const myAcceptedIds = new Set<Id<'users'>>();
+    const relationByPeer = new Map<
+      string,
+      { rel: 'accepted' | 'pending_outgoing' | 'pending_incoming' | 'declined_recent'; updatedAt: number }
+    >();
+
+    for (const row of myRows) {
+      const peerId = row.a === me._id ? row.b : row.a;
+      if (row.status === 'accepted') {
+        myAcceptedIds.add(peerId);
+        relationByPeer.set(String(peerId), { rel: 'accepted', updatedAt: row.updatedAt });
+      } else if (row.status === 'pending') {
+        relationByPeer.set(String(peerId), {
+          rel: row.requesterId === me._id ? 'pending_outgoing' : 'pending_incoming',
+          updatedAt: row.updatedAt,
+        });
+      } else if (row.status === 'declined' && row.updatedAt > now - WEEK) {
+        relationByPeer.set(String(peerId), { rel: 'declined_recent', updatedAt: row.updatedAt });
+      }
+    }
+
+    // Map friend-of-friend mutual counts so search highlights mutual connections naturally.
+    const mutualsByPeer = new Map<string, Set<Id<'users'>>>();
+    for (const fid of myAcceptedIds) {
+      const friendRows = await myFriendships(ctx, fid);
+      for (const f of friendRows) {
+        if (f.status !== 'accepted') continue;
+        const candId = String(f.a === fid ? f.b : f.a);
+        if (candId === String(me._id)) continue;
+        let set = mutualsByPeer.get(candId);
+        if (!set) {
+          set = new Set<Id<'users'>>();
+          mutualsByPeer.set(candId, set);
+        }
+        set.add(fid);
+      }
+    }
+
+    const myStances = await ctx.db
+      .query('stances')
+      .withIndex('by_user', (q) => q.eq('userId', me._id))
+      .collect();
+    const myQuestionIds = new Set<string>();
+    for (const s of myStances) {
+      if (!s.deleted && s.choice !== null) myQuestionIds.add(s.questionId);
+    }
+
+    const allUsers = await ctx.db.query('users').collect();
+    const scored: Array<{ user: Doc<'users'>; score: number; rel: 'none' | 'accepted' | 'pending_outgoing' | 'pending_incoming' }> = [];
+
+    for (const u of allUsers) {
+      if (u._id === me._id || !u.handle) continue;
+      const relInfo = relationByPeer.get(String(u._id));
+      if (relInfo?.rel === 'declined_recent') continue;
+
+      const handleLower = u.handle.toLowerCase();
+      const nameLower = u.displayName.toLowerCase();
+      const handleMatch = handleLower.includes(cleaned);
+      const nameMatch = nameLower.includes(cleaned);
+      if (!handleMatch && !nameMatch) continue;
+
+      let score = 0;
+      if (handleLower === cleaned) score += 120;
+      else if (handleLower.startsWith(cleaned)) score += 70;
+      else if (handleMatch) score += 30;
+
+      if (nameLower === cleaned) score += 80;
+      else if (nameLower.startsWith(cleaned)) score += 45;
+      else if (nameMatch) score += 20;
+
+      const mutualCount = mutualsByPeer.get(String(u._id))?.size ?? 0;
+      score += mutualCount * 15;
+
+      scored.push({
+        user: u,
+        score,
+        rel: relInfo ? relInfo.rel : 'none',
+      });
+    }
+
+    scored.sort((a, b) => b.score - a.score || a.user.handle.localeCompare(b.user.handle));
+    const top = scored.slice(0, 8);
+    const friendDocs = new Map<Id<'users'>, Doc<'users'> | null>();
+    const results = [];
+
+    for (const item of top) {
+      const mSet = mutualsByPeer.get(String(item.user._id));
+      const mutualNames: string[] = [];
+      if (mSet) {
+        for (const fid of mSet) {
+          if (mutualNames.length >= 2) break;
+          let doc = friendDocs.get(fid);
+          if (doc === undefined) {
+            doc = await ctx.db.get(fid);
+            friendDocs.set(fid, doc);
+          }
+          if (doc && doc.handle) mutualNames.push(shortMutualLabel(doc));
+        }
+      }
+      const sharedQuestionsCount = await countSharedQuestions(ctx, item.user._id, myQuestionIds);
+      results.push({
+        profile: profileOf(item.user),
+        relationship: item.rel,
+        mutualCount: mSet?.size ?? 0,
+        mutualNames,
+        sharedQuestionsCount,
+      });
+    }
+
+    return results;
+  },
+});

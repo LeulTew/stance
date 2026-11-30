@@ -10,6 +10,7 @@ export type QuestionCategory =
   | 'Daily Habits'
   | 'Mindset & Relationships'
   | '2 AM Debates'
+  | 'Ethio & Habesha'
   | 'Custom';
 
 export interface StanceQuestion {
@@ -67,6 +68,14 @@ export interface FriendRecord {
 
 export interface FriendSuggestion {
   profile: UserProfile;
+  mutualCount: number;
+  mutualNames: string[];
+  sharedQuestionsCount: number;
+}
+
+export interface FriendSearchResult {
+  profile: UserProfile;
+  relationship: 'none' | 'accepted' | 'pending_outgoing' | 'pending_incoming';
   mutualCount: number;
   mutualNames: string[];
   sharedQuestionsCount: number;

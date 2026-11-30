@@ -592,7 +592,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const inApp = authState === 'signedIn' || authState === 'guest';
-  const playing = pathname.startsWith('/play');
+  const playing = pathname.startsWith('/play') || pathname.startsWith('/guess');
   const immersive =
     !inApp ||
     playing ||

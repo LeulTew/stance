@@ -53,12 +53,15 @@ export function HomePage() {
     heroPlayed = true;
   }, []);
 
+  const FLAGSHIP_SIDE_IDS = new Set(['closest-friends', 'fandom-anime', '2am-chaos']);
   const deck = (id: string) => getDeckQuestions(id).questions;
   const count = (qs: StanceQuestion[]) => qs.filter((q) => stances[q.id]).length;
   const quick = deck('quick-15');
   const quickDone = count(quick);
-  const side = packs.filter((p) => p.id !== 'quick-15');
+  const side = packs.filter((p) => FLAGSHIP_SIDE_IDS.has(p.id));
+  const spotlightPacks = packs.filter((p) => p.id !== 'quick-15' && !FLAGSHIP_SIDE_IDS.has(p.id));
   const sideTone = ['#FFB494', '#FF9A2E', '#D6F84A'];
+  const spotlightTone = ['#C6A7FF', '#FF5A47', '#5CA8FF'];
 
   return (
     <div>
@@ -208,7 +211,7 @@ export function HomePage() {
         className="lift mt-3 flex min-h-[88px] items-center justify-between gap-3 rounded-[26px] border-[1.5px] border-line bg-ink-2 px-5"
       >
         <div>
-          <h2 className="poster text-[34px]">All 106</h2>
+          <h2 className="poster text-[34px]">All {baseQuestions.length}</h2>
           <Progress done={count(baseQuestions)} total={baseQuestions.length} dark />
         </div>
         <Fan srcs={arts(baseQuestions.filter((_, i) => i % 17 === 3), 4)} size={46} spread={8} />
@@ -247,6 +250,37 @@ export function HomePage() {
           );
         })}
       </ul>
+
+      {spotlightPacks.length > 0 && (
+        <>
+          <h2 className="poster mb-3 mt-9 text-[32px]">Fresh decks</h2>
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-2">
+            {spotlightPacks.map((p, i) => {
+              const qs = deck(p.id);
+              return (
+                <li key={p.id} className="w-[218px] shrink-0 snap-start">
+                  <Link
+                    to={`/play/${p.id}`}
+                    className="lift halftone relative flex min-h-[112px] flex-col justify-between overflow-hidden rounded-[22px] p-3.5 text-ink"
+                    style={{ background: spotlightTone[i % spotlightTone.length] }}
+                  >
+                    <div className="relative z-10 pr-16">
+                      <h3 className="poster text-[24px] leading-[0.95]">{p.name}</h3>
+                      <p className="mt-0.5 text-[11px] font-semibold text-ink/75">{p.bestFor}</p>
+                    </div>
+                    <span className="absolute bottom-2 right-2">
+                      <Fan srcs={arts(qs, 2)} size={48} spread={12} />
+                    </span>
+                    <div className="relative z-10 mt-3">
+                      <Progress done={count(qs)} total={qs.length} />
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
 
       <h2 className="poster mb-3 mt-10 text-[32px]">More games</h2>
       <div className="grid grid-cols-2 gap-3">

@@ -665,6 +665,38 @@ describe('friend suggestions', () => {
     expect(JSON.stringify(list)).not.toContain('"X"');
     expect(JSON.stringify(list)).not.toContain('"Y"');
   });
+
+  it('searches by handle or display name, flags relationships, and excludes declined peers', async () => {
+    const t = backend();
+    const alice = await account(t, 'alice', 'Alice K');
+    const sara = await account(t, 'sara_eth', 'Sara Tesfaye');
+    const sam = await account(t, 'sammy', 'Samira H');
+    const decl = await account(t, 'decl', 'Declined Sam');
+
+    // Mutual setup: alice <-> sam -> mutual sara
+    await alice.as.mutation(api.friends.request, { handle: 'sammy' });
+    await sam.as.mutation(api.friends.respond, { peerId: alice.id, accept: true });
+    await sam.as.mutation(api.friends.request, { handle: 'sara_eth' });
+    await sara.as.mutation(api.friends.respond, { peerId: sam.id, accept: true });
+
+    // Declined peer within 7 days must not surface
+    await decl.as.mutation(api.friends.request, { handle: 'alice' });
+    await alice.as.mutation(api.friends.respond, { peerId: decl.id, accept: false });
+
+    expect(await alice.as.query(api.friends.searchUsers, { query: 's' })).toEqual([]);
+
+    const byName = await alice.as.query(api.friends.searchUsers, { query: 'Sara' });
+    expect(byName).toHaveLength(1);
+    expect(byName[0]).toMatchObject({
+      profile: { handle: 'sara_eth', displayName: 'Sara Tesfaye' },
+      relationship: 'none',
+      mutualCount: 1,
+      mutualNames: ['Samira'],
+    });
+
+    const byPrefix = await alice.as.query(api.friends.searchUsers, { query: '@sam' });
+    expect(byPrefix.map((r) => [r.profile.handle, r.relationship])).toEqual([['sammy', 'accepted']]);
+  });
 });
 
 describe('telegram bot announcements and friend notifications', () => {

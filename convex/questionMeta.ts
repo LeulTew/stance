@@ -6,7 +6,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q002": {
     "category": "Movies & Fandoms",
-    "question": "gryffindor or slytherin (or ravenclaw / hufflepuff)"
+    "question": "which hogwarts house are u"
   },
   "Q003": {
     "category": "Movies & Fandoms",
@@ -138,7 +138,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q035": {
     "category": "Music & Culture",
-    "question": "hip hop / rnb or pop / afrobeats"
+    "question": "hip hop, r&b, pop or afrobeats"
   },
   "Q036": {
     "category": "Music & Culture",
@@ -158,7 +158,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q040": {
     "category": "Sports",
-    "question": "prem team check arsenal man utd chelsea liverpool or city"
+    "question": "prem team check, who u support"
   },
   "Q041": {
     "category": "Sports",
@@ -374,7 +374,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q094": {
     "category": "Mindset & Relationships",
-    "question": "love languages time / touch or words / gifts"
+    "question": "ur main love language"
   },
   "Q095": {
     "category": "Mindset & Relationships",
@@ -423,16 +423,257 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   "Q106": {
     "category": "2 AM Debates",
     "question": "fight 1 horse sized duck or 100 duck sized horses"
+  },
+  "Q107": {
+    "category": "Tech & Gaming",
+    "question": "tabs or spaces"
+  },
+  "Q108": {
+    "category": "Tech & Gaming",
+    "question": "ai coding copilot every day or write every line urself"
+  },
+  "Q109": {
+    "category": "Tech & Gaming",
+    "question": "loud clicky mechanical keyboard or quiet low profile"
+  },
+  "Q110": {
+    "category": "Tech & Gaming",
+    "question": "live in the terminal or cozy gui clicks"
+  },
+  "Q111": {
+    "category": "Tech & Gaming",
+    "question": "120hz smoothness or 4k sharpness if u only get one"
+  },
+  "Q112": {
+    "category": "Tech & Gaming",
+    "question": "dual monitors or one giant ultrawide"
+  },
+  "Q113": {
+    "category": "Tech & Gaming",
+    "question": "ship fast n fix later or polish till its spotless"
+  },
+  "Q114": {
+    "category": "Tech & Gaming",
+    "question": "wired dependability or clean wireless setup"
+  },
+  "Q115": {
+    "category": "Tech & Gaming",
+    "question": "cloud sync everything or own ur local drives"
+  },
+  "Q116": {
+    "category": "Tech & Gaming",
+    "question": "midnight dark ide or bright sunny editor"
+  },
+  "Q117": {
+    "category": "Movies & Fandoms",
+    "question": "peter parker or miles morales as the main spidey"
+  },
+  "Q118": {
+    "category": "Movies & Fandoms",
+    "question": "animated spider-verse or live action mcu spidey"
+  },
+  "Q119": {
+    "category": "Movies & Fandoms",
+    "question": "green goblin or doc ock as spidey greatest villain"
+  },
+  "Q120": {
+    "category": "Movies & Fandoms",
+    "question": "organic built-in webs or homemade web shooters"
+  },
+  "Q121": {
+    "category": "Movies & Fandoms",
+    "question": "venom symbiote black suit or classic red n blue"
+  },
+  "Q122": {
+    "category": "Movies & Fandoms",
+    "question": "mj or gwen stacy as peter parker best match"
+  },
+  "Q123": {
+    "category": "Movies & Fandoms",
+    "question": "no way home or into the spider-verse which hit harder"
+  },
+  "Q124": {
+    "category": "Movies & Fandoms",
+    "question": "web swinging over new york or flying in an iron man suit"
+  },
+  "Q125": {
+    "category": "Ethio & Habesha",
+    "question": "buna with sugar or black/salt (ጥሬ ቡና - እንዴት ይጠጣ?)"
+  },
+  "Q126": {
+    "category": "Ethio & Habesha",
+    "question": "shiro tagamino (ሽሮ) or full beyaynetu (በያይነቱ) at lunch"
+  },
+  "Q127": {
+    "category": "Ethio & Habesha",
+    "question": "doro wat boiled egg (እንቁላል) mandatory or pass it on"
+  },
+  "Q128": {
+    "category": "Ethio & Habesha",
+    "question": "shekla tibs sizzling (ሸክላ ጥብስ) or kitfo (ክትፎ)"
+  },
+  "Q129": {
+    "category": "Ethio & Habesha",
+    "question": "mitmita (ሚጥሚጣ) heat or berbere (በርበሬ) depth"
+  },
+  "Q130": {
+    "category": "Ethio & Habesha",
+    "question": "teddy afro or tilahun gessesse as the eternal goat (ንጉሥ)"
+  },
+  "Q131": {
+    "category": "Ethio & Habesha",
+    "question": "aster aweke or gossaye tesfaye for a night drive playlist"
+  },
+  "Q132": {
+    "category": "Ethio & Habesha",
+    "question": "sweet honey tej (ጠጅ) or cold st. george / tella"
+  },
+  "Q133": {
+    "category": "Ethio & Habesha",
+    "question": "chechebsa (ጨጨብሳ) breakfast or injera firfir (ፍርፍር)"
+  },
+  "Q134": {
+    "category": "Ethio & Habesha",
+    "question": "wedding eskista (እስክስታ) circle or chill at the table"
+  },
+  "Q135": {
+    "category": "Ethio & Habesha",
+    "question": "addis ababa hustle (አዲስ) or hawassa lake chill (ሐዋሳ)"
+  },
+  "Q136": {
+    "category": "Ethio & Habesha",
+    "question": "የጠዋት ቡና (morning buna) or የምሽት ሻይ (night shay)"
+  },
+  "Q137": {
+    "category": "Ethio & Habesha",
+    "question": "enqutatash adey abeba or meskel bonfire (መስቀል)"
+  },
+  "Q138": {
+    "category": "Ethio & Habesha",
+    "question": "ride app comfort or blue lada / minibus taxi chaos"
+  },
+  "Q139": {
+    "category": "Ethio & Habesha",
+    "question": "gena (ገና) family feast or timket (ጥምቀት) streets"
+  },
+  "Q140": {
+    "category": "Ethio & Habesha",
+    "question": "spris (ስፕሪስ - half tea half coffee) genius or stick to one"
+  },
+  "Q141": {
+    "category": "Ethio & Habesha",
+    "question": "addis glass macchiato (ማኪያቶ) or jebena cup (ጀበና ቡና)"
+  },
+  "Q142": {
+    "category": "Ethio & Habesha",
+    "question": "ethiopian 13-month calendar pride (13 ወር ፀጋ) or universal clock sanity"
+  },
+  "Q143": {
+    "category": "Ethio & Habesha",
+    "question": "morning ቡና setup: how do u take ur first cup?"
+  },
+  "Q144": {
+    "category": "Ethio & Habesha",
+    "question": "friday lunch hits. what is taking over the tray?"
+  },
+  "Q145": {
+    "category": "Ethio & Habesha",
+    "question": "how should kitfo actually be served?"
+  },
+  "Q146": {
+    "category": "Ethio & Habesha",
+    "question": "weekend breakfast run in አዲስ: pick ur champion"
+  },
+  "Q147": {
+    "category": "Ethio & Habesha",
+    "question": "greatest ethiopian music era to play at a family function?"
+  },
+  "Q148": {
+    "category": "Ethio & Habesha",
+    "question": "holiday table drink when the whole family pulls up?"
+  },
+  "Q149": {
+    "category": "Ethio & Habesha",
+    "question": "ultimate street ride nostalgia in አዲስ?"
+  },
+  "Q150": {
+    "category": "Ethio & Habesha",
+    "question": "what really makes ሽሮ taste like home?"
+  },
+  "Q151": {
+    "category": "Ethio & Habesha",
+    "question": "injera debate: what is the true elite texture?"
+  },
+  "Q152": {
+    "category": "Ethio & Habesha",
+    "question": "late night diaspora craving when u miss home?"
+  },
+  "Q153": {
+    "category": "Tech & Gaming",
+    "question": "writing production code in 2026: how do u actually ship?"
+  },
+  "Q154": {
+    "category": "Tech & Gaming",
+    "question": "ur go-to editor when u have to fix a prod bug fast?"
+  },
+  "Q155": {
+    "category": "Tech & Gaming",
+    "question": "what do u do with a risky refactor at 4:45pm friday?"
+  },
+  "Q156": {
+    "category": "Tech & Gaming",
+    "question": "best desk weapon for a 6 hour gaming or coding session?"
+  },
+  "Q157": {
+    "category": "Tech & Gaming",
+    "question": "single-player gaming peak: what hits harder?"
+  },
+  "Q158": {
+    "category": "Tech & Gaming",
+    "question": "how do u keep ur browser sane while debugging?"
+  },
+  "Q159": {
+    "category": "Tech & Gaming",
+    "question": "controller vs mouse & keyboard for shooters?"
+  },
+  "Q160": {
+    "category": "Movies & Fandoms",
+    "question": "real talk: which live-action spider-man suit is the goat?"
+  },
+  "Q161": {
+    "category": "Movies & Fandoms",
+    "question": "miles morales vs peter parker: better spider-verse arc?"
+  },
+  "Q162": {
+    "category": "Movies & Fandoms",
+    "question": "peak marvel villain who was lowkey kinda right?"
+  },
+  "Q163": {
+    "category": "Anime & Cartoons",
+    "question": "who had the coldest anime transformation of all time?"
+  },
+  "Q164": {
+    "category": "Anime & Cartoons",
+    "question": "better written rival redemption arc from start to finish?"
+  },
+  "Q165": {
+    "category": "Anime & Cartoons",
+    "question": "which dark anime world would u survive 5 minutes longer in?"
+  },
+  "Q166": {
+    "category": "Anime & Cartoons",
+    "question": "how do u watch a brand new seasonal anime drop?"
   }
 };
 export const CATEGORY_TOTALS: Record<string, number> = {
-  "Movies & Fandoms": 13,
-  "Anime & Cartoons": 12,
+  "Movies & Fandoms": 24,
+  "Anime & Cartoons": 16,
   "Music & Culture": 11,
   "Sports": 10,
-  "Tech & Gaming": 12,
+  "Tech & Gaming": 29,
   "Food & Drinks": 13,
   "Daily Habits": 12,
   "Mindset & Relationships": 12,
-  "2 AM Debates": 11
+  "2 AM Debates": 11,
+  "Ethio & Habesha": 28
 };
