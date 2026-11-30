@@ -1076,4 +1076,66 @@ describe('one account on web and Telegram, and the bot', () => {
     expect(sent.some((s) => s.method === 'sendMessage' && s.body.chat_id === '8002')).toBe(true);
     vi.useRealTimers();
   });
+
+  it('sends clean HTML owner reports and player stats without dot-separated AI slop', async () => {
+    process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
+    process.env.OWNER_TELEGRAM_ID = '9001';
+
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    const b = await account(t, 'bethel', 'Bethel');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(a.id as Id<'users'>, { telegramId: '9001', lastSurface: 'tma' });
+      await ctx.db.patch(b.id as Id<'users'>, { telegramId: '9002', lastSurface: 'pwa' });
+    });
+    await a.as.mutation(api.stances.push, { rows: [pick('Q001', 'Team Iron Man', Date.now())], expectedUser: a.id });
+    await b.as.mutation(api.stances.push, { rows: [pick('Q001', 'Team Iron Man', Date.now())], expectedUser: b.id });
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+
+    const calls: Array<{ url: string; text: string; parseMode?: string; hasPhoto?: boolean }> = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/api/render-stats')) {
+        return new Response(new Uint8Array([137, 80, 78, 71]), { status: 200 });
+      }
+      if (init?.body instanceof FormData) {
+        calls.push({
+          url,
+          text: String(init.body.get('caption') ?? ''),
+          parseMode: init.body.get('parse_mode') ? String(init.body.get('parse_mode')) : undefined,
+          hasPhoto: init.body.has('photo'),
+        });
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      calls.push({
+        url,
+        text: String(body.text ?? ''),
+        parseMode: typeof body.parse_mode === 'string' ? body.parse_mode : undefined,
+      });
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as typeof fetch;
+
+    await t.action(internal.bot.handleTelegramUpdate, {
+      update: { message: { text: '/report', chat: { id: 9001 }, from: { id: 9001 } } },
+    });
+    const reportCall = calls.find((c) => c.url.includes('/sendPhoto'));
+    expect(reportCall).toBeTruthy();
+    expect(reportCall?.parseMode).toBe('HTML');
+    expect(reportCall?.text).toContain('<b>Stance right now</b>');
+    expect(reportCall?.text).toContain('accounts');
+    expect(reportCall?.text).toContain('Telegram 1, PWA 1, Web 0');
+    expect(reportCall?.text).not.toContain('·');
+    expect(reportCall?.text).not.toMatch(/DAILY PULSE|ON-DEMAND REPORT|USAGE & ENGAGEMENT/);
+
+    calls.length = 0;
+    await t.action(internal.bot.handleTelegramUpdate, {
+      update: { message: { text: '/stats', chat: { id: 9001 }, from: { id: 9001 } } },
+    });
+    const statsCall = calls.find((c) => c.url.includes('/sendPhoto'));
+    expect(statsCall?.parseMode).toBe('HTML');
+    expect(statsCall?.text).toContain('<b>@abel</b> (1 pick). Top match: <b>@bethel</b> (100%).');
+    expect(statsCall?.text).not.toContain('·');
+  });
 });

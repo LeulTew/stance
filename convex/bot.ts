@@ -9,7 +9,7 @@ const DIGEST_COOLDOWN_MS = 6 * 24 * 60 * 60 * 1000;
 const STACKS_CAMPAIGN = 'stacks_v2_2026_11';
 const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
 const STACKS_BODY =
-  'Build 2 to 15 card stacks with a custom name, tap Starter Sparks or upload side photos, and craft ur DiceBear sticker look on ur account page.';
+  'Bundle 2 to 15 cards into named stacks, tap Starter Sparks or upload side photos, and roll ur DiceBear sticker look on ur account page.';
 
 /** `url` opens the Mini App at that page; `data` is a button the bot answers in the chat. */
 type TgButton = { text: string; url: string } | { text: string; data: string } | { text: string; link: string };
@@ -228,6 +228,10 @@ async function tgSendPhoto(
   }
 }
 
+function nounCount(n: number, singular: string, plural: string): string {
+  return `${n} ${n === 1 ? singular : plural}`;
+}
+
 function formatPlayerTextFallback(p: {
   handle: string;
   totalPicks: number;
@@ -236,16 +240,16 @@ function formatPlayerTextFallback(p: {
   friends: Array<{ handle: string; shared: number; matchPct: number }>;
 }): string {
   const lines = [
-    `<b>Stance pulse for @${escHtml(p.handle)}</b>`,
-    `${p.totalPicks} picks (+${p.weekPicks} this week) · ${p.friendCount} friends`,
+    `<b>This week for @${escHtml(p.handle)}</b>`,
+    `${nounCount(p.totalPicks, 'pick', 'picks')} (+${p.weekPicks} this week), ${nounCount(p.friendCount, 'friend', 'friends')}`,
   ];
   if (p.friends.length > 0) {
-    lines.push('', '<b>Friend match</b>');
+    lines.push('', '<b>Closest matches</b>');
     for (const f of p.friends) {
       lines.push(`- @${escHtml(f.handle)}: ${f.matchPct}% (${f.shared} shared)`);
     }
   }
-  lines.push('', '<i>Mute weekly stats anytime with /mute</i>');
+  lines.push('', '<i>Send /mute to pause weekly stats</i>');
   return lines.join('\n');
 }
 
@@ -260,10 +264,11 @@ export const sendPlayerStatsToChat = internalAction({
     if (markDigest && payload.totalPicks === 0 && payload.friendCount === 0) return false;
 
     const safeHandle = escHtml(payload.handle);
+    const pickLabel = nounCount(payload.totalPicks, 'pick', 'picks');
     const caption =
       payload.friends.length > 0
-        ? `<b>@${safeHandle}</b> · ${payload.totalPicks} picks · top match: <b>@${escHtml(payload.friends[0].handle)}</b> (${payload.friends[0].matchPct}%). /mute to pause weekly stats.`
-        : `<b>@${safeHandle}</b> · ${payload.totalPicks} picks · add friends to compare ur stances. /mute to pause weekly stats.`;
+        ? `<b>@${safeHandle}</b> (${pickLabel}). Top match: <b>@${escHtml(payload.friends[0].handle)}</b> (${payload.friends[0].matchPct}%).\n\n<i>Send /mute to pause weekly stats</i>`
+        : `<b>@${safeHandle}</b> (${pickLabel}). Add friends to compare picks.\n\n<i>Send /mute to pause weekly stats</i>`;
 
     const isMinimal = payload.totalPicks === 0 || payload.friendCount === 0;
     const buttons: TgButton[][] = [
@@ -298,23 +303,31 @@ export const sendOwnerReport = internalAction({
     if (!botToken || !ownerChatId) return false;
 
     const report = await ctx.runQuery(internal.analytics.computeOwnerUsageReport, {
-      periodLabel: periodLabel ?? 'DAILY PULSE',
+      periodLabel: periodLabel ?? 'TODAY',
     });
 
+    const heading =
+      report.periodLabel === 'RIGHT NOW'
+        ? 'Stance right now'
+        : report.periodLabel === 'TODAY'
+          ? 'Stance today'
+          : `Stance (${escHtml(report.periodLabel)})`;
+
     const summary = [
-      `Stance Usage (${report.periodLabel})`,
-      `Users: ${report.totalUsers} (+${report.newUsers24h} 24h / +${report.newUsers7d} 7d)`,
-      `DAU: ${report.dau} · WAU: ${report.wau} · Friends: ${report.acceptedFriendships}`,
-      `Picks: ${report.totalPicks} (+${report.picks24h} 24h / +${report.picks7d} 7d)`,
-      `Surfaces: TG ${report.surfaces.tma} · PWA ${report.surfaces.pwa} · Web ${report.surfaces.web}`,
+      `<b>${heading}</b>`,
+      '',
+      `<b>${report.dau}</b> active in 24h (<b>${report.wau}</b> this week)`,
+      `${nounCount(report.totalUsers, 'account', 'accounts')} (+${report.newUsers24h} today, +${report.newUsers7d} in 7d)`,
+      `${nounCount(report.totalPicks, 'pick', 'picks')} (+${report.picks24h} today) across ${nounCount(report.acceptedFriendships, 'friendship', 'friendships')}`,
+      `Telegram ${report.surfaces.tma}, PWA ${report.surfaces.pwa}, Web ${report.surfaces.web} (${report.dualSurfaceUsers}/${report.telegramLinkedUsers} tg+web)`,
     ].join('\n');
 
     const png = await renderCardPng(report as unknown as Record<string, unknown>);
     if (png) {
-      const ok = await tgSendPhoto(botToken, ownerChatId, png, summary);
+      const ok = await tgSendPhoto(botToken, ownerChatId, png, summary, { parseMode: 'HTML' });
       if (ok) return true;
     }
-    return tgSendMessage(botToken, ownerChatId, summary);
+    return tgSendMessage(botToken, ownerChatId, summary, { parseMode: 'HTML' });
   },
 });
 
@@ -539,7 +552,7 @@ export const runWeeklyDigests = internalAction({
 export const runDailyOwnerReport = internalAction({
   args: {},
   handler: async (ctx): Promise<void> => {
-    await ctx.runAction(internal.bot.sendOwnerReport, { periodLabel: 'DAILY PULSE' });
+    await ctx.runAction(internal.bot.sendOwnerReport, { periodLabel: 'TODAY' });
   },
 });
 
@@ -903,7 +916,7 @@ ${APP_URL}/l/${res.token}`,
         await tgSendMessage(botToken, chatId, 'This command is owner-only.');
         return;
       }
-      await ctx.runAction(internal.bot.sendOwnerReport, { chatId, periodLabel: 'ON-DEMAND REPORT' });
+      await ctx.runAction(internal.bot.sendOwnerReport, { chatId, periodLabel: 'RIGHT NOW' });
       return;
     }
 

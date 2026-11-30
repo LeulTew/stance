@@ -245,7 +245,7 @@ export const computeOwnerUsageReport = internalQuery({
 
     return {
       kind: 'owner_report' as const,
-      periodLabel: periodLabel ?? 'DAILY PULSE',
+      periodLabel: periodLabel ?? 'TODAY',
       totalUsers: allUsers.length,
       dau: active24hUsers.size,
       wau: active7dUsers.size,
