@@ -1,5 +1,5 @@
 import { ArrowRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { CreatorLinks } from '../components/CreatorLinks';
@@ -44,9 +44,31 @@ function Fan({ srcs, size, spread = 10 }: { srcs: string[]; size: number; spread
 let heroPlayed = false;
 
 export function HomePage() {
-  const { user, unseenRelease, dismissRelease, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode } =
+  const { user, unseenRelease, dismissRelease, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode, friends } =
     useAppStore();
+  const guessable = friends
+    .filter((f) => f.status === 'accepted' && Object.keys(f.stances).length >= 3)
+    .sort((a, b) => Object.keys(b.stances).length - Object.keys(a.stances).length);
   const reduce = useReducedMotion();
+  // Scroll-linked hand-off: the big title shrinks toward the top-left and the sticky bar picks it up.
+  const scrollY = useMotionValue(0);
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>('.stance-viewport');
+    const read = () => scrollY.set(el ? el.scrollTop : window.scrollY);
+    const target: HTMLElement | Window = el ?? window;
+    read();
+    target.addEventListener('scroll', read, { passive: true });
+    return () => target.removeEventListener('scroll', read);
+  }, [scrollY]);
+  const heroOpacity = useTransform(scrollY, [0, 150], [1, 0]);
+  const heroTransform = useTransform(scrollY, (y) => {
+    if (reduce) return 'none';
+    const t = Math.min(1, Math.max(0, y / 150));
+    return `translateY(${t * 40}px) scale(${1 - t * 0.55})`;
+  });
+  const miniOpacity = useTransform(scrollY, [110, 170], [0, 1]);
+  const brandOpacity = useTransform(scrollY, [90, 140], [1, 0]);
+  const miniTransform = useTransform(scrollY, (y) => (reduce ? 'none' : `translateY(${Math.max(0, 1 - (y - 110) / 60) * 8}px)`));
   const shouldReveal = !reduce && !heroPlayed;
 
   useEffect(() => {
@@ -65,8 +87,20 @@ export function HomePage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between pb-2">
-        <span className="poster text-lg text-dust">Stance</span>
+      <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-[var(--bg)] px-4 pb-2 pt-[var(--safe-top)]">
+        {/* The hero title hands off to this small one as it scrolls away, so the line is never lost. */}
+        <span className="relative h-7 min-w-0 flex-1">
+          <motion.span style={{ opacity: brandOpacity }} className="poster absolute inset-y-0 left-0 flex items-center text-lg text-dust">
+            Stance
+          </motion.span>
+          <motion.span
+            style={{ opacity: miniOpacity, transform: miniTransform }}
+            aria-hidden="true"
+            className="poster absolute inset-y-0 left-0 flex items-center whitespace-nowrap text-[22px]"
+          >
+            Where <span className="px-[0.2em] text-volt">u</span> stand?
+          </motion.span>
+        </span>
         {user ? (
           <Link to="/me" aria-label="Ur account" className="rounded-full active:scale-95">
             <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} avatar={user.avatar} size={40} />
@@ -138,9 +172,10 @@ export function HomePage() {
         )}
       </AnimatePresence>
 
-      <h1
+      <motion.h1
         aria-label="I wanna know where u stand?"
-        className="poster pb-6 pt-3 text-[clamp(60px,18vw,104px)]"
+        style={{ opacity: heroOpacity, transform: heroTransform }}
+        className="poster origin-top-left pb-6 pt-3 text-[clamp(60px,18vw,104px)]"
       >
         <span className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
           <motion.span
@@ -162,7 +197,7 @@ export function HomePage() {
             where <span className="text-volt">u</span> stand?
           </motion.span>
         </span>
-      </h1>
+      </motion.h1>
 
       <Link
         to="/play/quick-15"
@@ -225,6 +260,26 @@ export function HomePage() {
           <h2 className="poster text-[28px]">From ur friends</h2>
           <Progress done={count(customQuestions)} total={customQuestions.length} dark />
         </Link>
+      )}
+
+      {guessable.length > 0 && (
+        <section aria-label="Guess a friend" className="mt-3 rounded-[26px] border-2 border-dashed border-volt/60 p-4">
+          <div className="flex items-center gap-3">
+            <img src="/assets/obj/crystal-ball.png" alt="" className="h-10 w-10 shrink-0 object-contain" />
+            <span className="min-w-0">
+              <span className="poster block text-[26px] leading-none text-volt">Guess a friend</span>
+              <span className="block text-sm text-dust">Pick what they said, not what u would</span>
+            </span>
+          </div>
+          <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4">
+            {guessable.map((f) => (
+              <Link key={f.profile.id} to={`/guess/${f.profile.handle}`} className="flex w-16 shrink-0 flex-col items-center gap-1 active:scale-95">
+                <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} avatar={f.profile.avatar} size={52} />
+                <span className="w-full truncate text-center text-xs font-semibold">{f.profile.displayName.split(' ')[0]}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
       <h2 className="poster mb-3 mt-10 text-[32px]">By topic</h2>

@@ -1,9 +1,6 @@
 import {
-  FireIcon,
-  Layers01Icon,
   LayoutIcon,
   ShuffleIcon,
-  SparklesIcon,
 } from '@hugeicons/core-free-icons';
 import { AnimatePresence } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -291,7 +288,7 @@ export function DiscoverPage() {
               <div className="mb-2.5 flex items-baseline justify-between gap-2">
                 <h2 className="poster text-2xl text-bone">Ur circle</h2>
                 <span className="font-mono text-[11px] uppercase tracking-wider text-dust">
-                  {circle.length} cards
+                  Tap one to send it
                 </span>
               </div>
               <div className="relative">
@@ -299,7 +296,7 @@ export function DiscoverPage() {
                   {circle.map((c) => (
                     <li
                       key={c.id}
-                      className="w-[62%] max-w-[238px] shrink-0 snap-start"
+                      className="w-[78%] max-w-[340px] shrink-0 snap-start"
                     >
                       <Link
                         to={`/card/${c.id}`}
@@ -321,63 +318,6 @@ export function DiscoverPage() {
             </section>
           )}
 
-          {viewMode === 'feed' && (pulse.tiebreakerCount > 0 || pulse.unanimousCount > 0 || pulse.splitCount > 0) && (
-            <section
-              aria-label="Circle groupthink pulse"
-              className="mb-4 grid grid-cols-3 gap-2"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  if (getRuntime().isTma) haptic('tap');
-                  setFilter(pulse.tiebreakerCount > 0 ? 'tiebreaker' : 'for_you');
-                }}
-                className="flex min-h-14 flex-col justify-between rounded-[18px] bg-ink-2 px-2.5 py-2.5 text-left transition-colors active:bg-ink-3 sm:px-3"
-              >
-                <span className="flex items-center gap-1 whitespace-nowrap font-mono text-[9px] uppercase tracking-wider text-volt sm:text-[10px]">
-                  <Icon icon={FireIcon} size={12} stroke={2.3} />
-                  <span>Need u</span>
-                </span>
-                <span className="poster tnum text-2xl text-bone">
-                  {pulse.tiebreakerCount}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (getRuntime().isTma) haptic('tap');
-                  setFilter('consensus');
-                }}
-                className="flex min-h-14 flex-col justify-between rounded-[18px] bg-ink-2 px-2.5 py-2.5 text-left transition-colors active:bg-ink-3 sm:px-3"
-              >
-                <span className="flex items-center gap-1 whitespace-nowrap font-mono text-[9px] uppercase tracking-wider text-dust sm:text-[10px]">
-                  <Icon icon={SparklesIcon} size={12} stroke={2.1} />
-                  <span>Locks</span>
-                </span>
-                <span className="poster tnum text-2xl text-bone">
-                  {pulse.unanimousCount}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (getRuntime().isTma) haptic('tap');
-                  setFilter('for_you');
-                }}
-                className="flex min-h-14 flex-col justify-between rounded-[18px] bg-ink-2 px-2.5 py-2.5 text-left transition-colors active:bg-ink-3 sm:px-3"
-              >
-                <span className="flex items-center gap-1 whitespace-nowrap font-mono text-[9px] uppercase tracking-wider text-dust sm:text-[10px]">
-                  <Icon icon={Layers01Icon} size={12} stroke={2.1} />
-                  <span>Splits</span>
-                </span>
-                <span className="poster tnum text-2xl text-bone">
-                  {pulse.splitCount}
-                </span>
-              </button>
-            </section>
-          )}
 
           <div className="mb-4 flex items-center gap-2">
             <div className="relative min-w-0 flex-1">

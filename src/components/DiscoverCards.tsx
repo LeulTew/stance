@@ -189,9 +189,10 @@ function TiebreakerVoteControls({
 
   return (
     <div className="mt-3">
-      <p className="mb-2 text-xs font-semibold text-ink/80">
-        {capitalizePrompt(q.question)}
-      </p>
+      {/* The card's detail line often already is the question; don't print it twice. */}
+      {q.question.trim().toLowerCase() !== entry.detail?.trim().toLowerCase() && (
+        <p className="mb-2 text-xs font-semibold text-ink/80">{capitalizePrompt(q.question)}</p>
+      )}
       <div className={two || q.options.length > 3 ? 'grid grid-cols-2 gap-2' : 'space-y-2'}>
         {q.options.map((opt, idx) => {
           const art = arts[idx];
@@ -203,7 +204,7 @@ function TiebreakerVoteControls({
               className="flex min-h-12 items-center gap-2.5 rounded-[16px] bg-ink px-3 py-2 text-left text-bone shadow-[0_3px_0_rgb(21_18_15_/_0.3)] transition-transform active:translate-y-0.5 active:scale-[0.98]"
             >
               {art && <ArtThumb src={art} size={32} className="shrink-0" />}
-              <span className="poster min-w-0 flex-1 truncate text-lg leading-none">
+              <span className="poster line-clamp-2 min-w-0 flex-1 text-lg leading-[0.95] [overflow-wrap:anywhere]">
                 <bdi dir="auto">{opt}</bdi>
               </span>
             </button>
