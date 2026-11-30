@@ -502,6 +502,8 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
 
 const CONVEX_URL = import.meta.env.VITE_CONVEX_URL as string | undefined;
 const client = CONVEX_URL ? new ConvexReactClient(CONVEX_URL) : null;
+/** True when a Convex deployment is configured, so Convex hooks are safe to call. */
+export const hasConvex = Boolean(client);
 
 /** Accounts when a Convex deployment is configured; otherwise guest mode on this device. */
 export function AccountProvider({ children }: { children: ReactNode }) {

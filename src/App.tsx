@@ -43,6 +43,7 @@ const FriendProfilePage = page(() => import('./pages/FriendProfilePage'), 'Frien
 const VerdictPage = page(() => import('./pages/VerdictPage'), 'VerdictPage');
 const CardPage = page(() => import('./pages/CardPage'), 'CardPage');
 const GuessPage = page(() => import('./pages/GuessPage'), 'GuessPage');
+const GuessedPage = page(() => import('./pages/GuessedPage'), 'GuessedPage');
 const MePage = page(() => import('./pages/MePage'), 'MePage');
 const ShortLinkPage = page(() => import('./pages/ShortLinkPage'), 'ShortLinkPage');
 const InvitePage = page(() => import('./pages/ShortLinkPage'), 'InvitePage');
@@ -120,6 +121,7 @@ export function App() {
                   <Route path="/friends" element={<FriendsPage />} />
                   <Route path="/friends/:handle" element={<FriendProfilePage />} />
                   <Route path="/guess/:handle" element={<GuessPage />} />
+                  <Route path="/guessed" element={<GuessedPage />} />
                   <Route path="/me" element={<MePage />} />
                   <Route path="/create" element={<CreatePage />} />
                   <Route path="/create/one" element={<CreateOnePage />} />

@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArtThumb, Avatar, BackButton, Empty, Stamp } from '../components/kit';
 import { optionArt } from '../lib/art';
+import { useSubmitGuessRound, type GuessAnswer } from '../lib/guessRemote';
 import { capitalizePrompt } from '../lib/format';
 import { useAppStore } from '../store/useAppStore';
 import { duelTheme } from '../theme/duels';
@@ -35,26 +36,47 @@ function scoreLine(score: number, total: number, first: string) {
 export function GuessPage() {
   const { handle } = useParams();
   const [params] = useSearchParams();
-  const { friends, allQuestions } = useAppStore();
+  const { friends, allQuestions, authState } = useAppStore();
+  const submitRound = useSubmitGuessRound();
   const reduce = useReducedMotion();
   const friend = friends.find((f) => f.profile.handle === handle && f.status === 'accepted');
   const [seed, setSeed] = useState(0);
 
-  const deck = useMemo<StanceQuestion[]>(() => {
-    if (!friend) return [];
+  // Draw the deck once per round. Friend data refreshes in the background, and re-drawing on
+  // every refresh swapped the card under the player. Only "Again" (seed) draws a new deck.
+  const [deckIds, setDeckIds] = useState<string[] | null>(null);
+  const ready = Boolean(friend);
+  useEffect(() => {
+    if (!friend) return;
     const only = params.get('ids')?.split(',').filter(Boolean);
     const pool = allQuestions.filter((q) => {
       const theirs = friend.stances[q.id];
       return theirs && (!only || only.includes(q.id)) && [...q.options, 'Both', 'Neither'].includes(theirs);
     });
-    return shuffle(pool).slice(0, ROUND);
-    // seed reshuffles on "Again".
+    setDeckIds(shuffle(pool).slice(0, ROUND).map((q) => q.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [friend, allQuestions, params, seed]);
+  }, [ready, handle, seed]);
+  const deck = useMemo<StanceQuestion[]>(() => {
+    const byId = new Map(allQuestions.map((q) => [q.id, q]));
+    return (deckIds ?? []).map((id) => byId.get(id)).filter((q): q is StanceQuestion => Boolean(q));
+  }, [deckIds, allQuestions]);
 
   const [i, setI] = useState(0);
   const [guess, setGuess] = useState<string | null>(null);
   const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<GuessAnswer[]>([]);
+  const sentRef = useRef(false);
+  const canSend = authState === 'signedIn' && Boolean(submitRound);
+
+  // When the last card is answered, send the round once so the friend sees how well u know them.
+  useEffect(() => {
+    if (!friend || !submitRound || !canSend || sentRef.current) return;
+    if (!deckIds?.length || answers.length < deckIds.length) return;
+    sentRef.current = true;
+    submitRound(friend.profile.id, answers).catch(() => {
+      // Offline or signed out mid-round: the score still shows here, the friend just isn't pinged.
+    });
+  }, [answers, deckIds, friend, submitRound, canSend]);
 
   if (!friend) {
     return (
@@ -79,6 +101,7 @@ export function GuessPage() {
     />
   );
 
+  if (deckIds === null) return <div className="min-h-[60svh]" aria-busy="true" />;
   if (deck.length === 0) {
     return (
       <Empty
@@ -106,6 +129,7 @@ export function GuessPage() {
           {score}/{deck.length}
         </p>
         <p className="mt-2 max-w-[26ch] text-lg font-semibold">{scoreLine(score, deck.length, first)}</p>
+        {canSend && <p className="mt-1 text-sm text-dust">{first} gets ur score.</p>}
         <div className="mt-8 flex gap-3">
           <button
             type="button"
@@ -114,6 +138,8 @@ export function GuessPage() {
               setSeed((n) => n + 1);
               setI(0);
               setScore(0);
+              setAnswers([]);
+              sentRef.current = false;
               setGuess(null);
             }}
           >
@@ -140,6 +166,7 @@ export function GuessPage() {
     if (guess !== null) return;
     setGuess(c);
     if (c === theirs) setScore((n) => n + 1);
+    setAnswers((a) => [...a, { questionId: q.id, guess: c }]);
     navigator.vibrate?.(c === theirs ? 8 : [6, 40, 6]);
   };
 
@@ -171,7 +198,7 @@ export function GuessPage() {
           className="mt-4 flex flex-1 flex-col rounded-[28px] p-3"
           style={{ background: theme.bg, color: theme.fg }}
         >
-          <h1 className="poster px-1 pt-1 text-[clamp(28px,8vw,40px)] leading-[0.95]">{capitalizePrompt(q.question)}</h1>
+          <h1 className={`poster px-1 pt-1 text-[clamp(28px,8vw,40px)] ${/[\u1200-\u137F]/.test(q.question) ? '!leading-[1.12]' : 'leading-[0.95]'}`}>{capitalizePrompt(q.question)}</h1>
 
           <div className={`mt-3 grid flex-1 content-center gap-2 ${grid ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {q.options.map((o, k) => {

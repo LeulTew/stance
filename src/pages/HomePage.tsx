@@ -1,3 +1,4 @@
+import { GuessedAlert } from '../components/GuessedAlert';
 import { ArrowRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
@@ -223,6 +224,8 @@ export function HomePage() {
           {!reduce && <HeroLetters />}
         </motion.h1>
       </motion.div>
+
+      <GuessedAlert onlyNew className="mb-3 mt-2" />
 
       <Link
         to="/play/quick-15"

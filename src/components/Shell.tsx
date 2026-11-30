@@ -1,3 +1,4 @@
+import { useGuessesAboutMe } from '../lib/guessRemote';
 import {
   GameController03Icon,
   Home09Icon,
@@ -165,8 +166,11 @@ function DockBar({
 }) {
   const { pathname } = useLocation();
   const routerNavigate = useNavigate();
-  const { packs, stances, friends } = useAppStore();
-  const requests = friends.filter((f) => f.status === 'pending_incoming').length;
+  const { packs, stances, friends, authState } = useAppStore();
+  const guessed = useGuessesAboutMe(authState === 'signedIn');
+  // Friend requests plus unseen "friend guessed u" rounds both live under Friends.
+  const requests =
+    friends.filter((f) => f.status === 'pending_incoming').length + (guessed ?? []).filter((r) => !r.seen).length;
   const nextDeck = packs.find((p) => p.questionIds.some((id) => !stances[id]))?.id ?? 'all-106';
   const active = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
   const selectedIndex = NAV_TABS.findIndex((t) => active(t.to));
@@ -496,7 +500,7 @@ function DockBar({
       aria-hidden={keyboardHidden || undefined}
       inert={keyboardHidden ? true : undefined}
       className={`stance-dock-nav pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 ${keyboardHidden ? 'keyboard-hidden' : ''}`}
-      style={{ paddingBottom: 'max(10px, var(--safe-bottom))' }}
+      style={{ paddingBottom: 'calc(10px + var(--tg-content-safe-area-inset-bottom, 0px))' }}
     >
       <div
         ref={dockRef}
@@ -566,7 +570,7 @@ function DockBar({
                     {t.to === '/friends' && requests > 0 && (
                       <span className="tnum absolute -right-2.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hot px-1 font-mono text-[10px] text-ink">
                         {requests}
-                        <span className="sr-only"> friend requests</span>
+                        <span className="sr-only"> new in friends</span>
                       </span>
                     )}
                   </span>
@@ -633,7 +637,7 @@ export function Shell({ children }: { children: ReactNode }) {
           id="main"
           ref={mainRef}
           tabIndex={-1}
-          className={immersive ? 'focus:outline-none' : 'mx-auto w-full max-w-[640px] px-4 pb-32 focus:outline-none'}
+          className={immersive ? 'focus:outline-none' : 'mx-auto w-full max-w-[640px] px-4 pb-28 focus:outline-none'}
           style={immersive ? undefined : { paddingTop: 'max(16px, var(--safe-top))' }}
         >
           {children}

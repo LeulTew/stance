@@ -1,3 +1,4 @@
+import { GuessedAlert } from '../components/GuessedAlert';
 import {
   ArrowRight01Icon,
   Cancel01Icon,
@@ -290,6 +291,8 @@ export function FriendsPage() {
           )
         }
       />
+
+      <GuessedAlert className="mb-4" />
 
       <SegmentedTabs<Tab>
         mode="group"

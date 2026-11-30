@@ -134,6 +134,19 @@ export default defineSchema({
     .index('by_kind_at', ['kind', 'at']),
 
   /** Tracks per-user Telegram announcement deliveries for idempotency and retries. */
+  /** A finished "Guess ur friend" round: `guesserId` guessed `targetId`'s picks. */
+  guessResults: defineTable({
+    guesserId: v.id('users'),
+    targetId: v.id('users'),
+    score: v.number(),
+    total: v.number(),
+    picks: v.array(v.object({ questionId: v.string(), guess: v.string(), actual: v.string() })),
+    createdAt: v.number(),
+    seenAt: v.optional(v.number()),
+  })
+    .index('by_target', ['targetId', 'createdAt'])
+    .index('by_guesser_target', ['guesserId', 'targetId', 'createdAt']),
+
   botDeliveries: defineTable({
     campaign: v.string(),
     userId: v.id('users'),

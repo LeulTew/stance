@@ -344,6 +344,45 @@ export const notifyFriendEvent = internalAction({
   },
 });
 
+export const getGuessNotificationContext = internalQuery({
+  args: { resultId: v.id('guessResults') },
+  handler: async (ctx, { resultId }) => {
+    const r = await ctx.db.get(resultId);
+    if (!r) return null;
+    const [from, to] = await Promise.all([ctx.db.get(r.guesserId), ctx.db.get(r.targetId)]);
+    if (!from?.handle || !to?.handle || !to.telegramId || to.botDigestOptOut) return null;
+    return {
+      fromHandle: from.handle,
+      fromDisplayName: from.displayName || from.handle,
+      toTelegramId: to.telegramId,
+      score: r.score,
+      total: r.total,
+    };
+  },
+});
+
+/** Tells a player on Telegram that a friend just guessed their picks. */
+export const notifyGuessResult = internalAction({
+  args: { resultId: v.id('guessResults') },
+  handler: async (ctx, { resultId }): Promise<boolean> => {
+    const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+    if (!botToken) return false;
+    const info = await ctx.runQuery(internal.bot.getGuessNotificationContext, { resultId });
+    if (!info) return false;
+    const name = escHtml(info.fromDisplayName);
+    const ratio = info.total ? info.score / info.total : 0;
+    const verdict = ratio === 1 ? 'they know u scary well.' : ratio >= 0.7 ? 'they know u pretty well.' : ratio >= 0.4 ? 'they kinda know u.' : 'they do NOT know u lol.';
+    const text = `<b>${name}</b> tried to guess ur picks on Stance and got <b>${info.score}/${info.total}</b>. ${verdict}\n\n<i>Mute pings anytime with /mute</i>`;
+    const buttons: TgButton[][] = [
+      [
+        { text: 'See their guesses', url: `${APP_URL}/guessed` },
+        { text: `Guess ${info.fromDisplayName.split(' ')[0]} back`, url: `${APP_URL}/guess/${encodeURIComponent(info.fromHandle)}` },
+      ],
+    ];
+    return tgSendMessage(botToken, info.toTelegramId, text, { buttons, parseMode: 'HTML' });
+  },
+});
+
 type AnnounceArgs = {
   campaign: string;
   title: string;

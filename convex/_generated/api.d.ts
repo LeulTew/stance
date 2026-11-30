@@ -14,6 +14,7 @@ import type * as bot from "../bot.js";
 import type * as challenges from "../challenges.js";
 import type * as circle from "../circle.js";
 import type * as friends from "../friends.js";
+import type * as guesses from "../guesses.js";
 import type * as questions from "../questions.js";
 import type * as recovery from "../recovery.js";
 import type * as rules from "../rules.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   challenges: typeof challenges;
   circle: typeof circle;
   friends: typeof friends;
+  guesses: typeof guesses;
   questions: typeof questions;
   recovery: typeof recovery;
   rules: typeof rules;
