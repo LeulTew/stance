@@ -45,9 +45,9 @@ function PersonRow({ f, sub, children }: { f: FriendRecord; sub: string; childre
         size={46}
       />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{f.profile.displayName}</span>
-        <span className="block truncate font-mono text-xs text-dust">
-          @{f.profile.handle}, {sub}
+        <span className="block font-semibold [overflow-wrap:anywhere]">{f.profile.displayName}</span>
+        <span className="block font-mono text-xs text-dust [overflow-wrap:anywhere]">
+          @{f.profile.handle} · {sub}
         </span>
       </span>
       {children}
@@ -357,10 +357,10 @@ export function FriendsPage() {
                           size={48}
                         />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-semibold">{f.profile.displayName}</span>
-                          <span className="tnum block truncate text-sm text-dust">
-                            @{f.profile.handle} ({shared > 0 ? `${shared} shared, ` : ''}
-                            {answeredInScope}/{scopedQuestions.length} played)
+                          <span className="block font-semibold [overflow-wrap:anywhere]">{f.profile.displayName}</span>
+                          <span className="tnum block text-xs text-dust [overflow-wrap:anywhere]">
+                            @{f.profile.handle} · {shared > 0 ? `${shared} shared · ` : ''}
+                            {answeredInScope}/{scopedQuestions.length}
                           </span>
                         </span>
                         <span className={`poster tnum shrink-0 text-4xl ${matchTone(pct)}`}>
@@ -403,9 +403,9 @@ export function FriendsPage() {
                         size={40}
                       />
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold">{friendSuggestions[0].profile.displayName}</span>
-                        <span className="block truncate font-mono text-xs text-dust">
-                          @{friendSuggestions[0].profile.handle}, {formatPlural(friendSuggestions[0].mutualCount, 'mutual')}
+                        <span className="block text-sm font-semibold [overflow-wrap:anywhere]">{friendSuggestions[0].profile.displayName}</span>
+                        <span className="block font-mono text-xs text-dust [overflow-wrap:anywhere]">
+                          @{friendSuggestions[0].profile.handle} · {formatPlural(friendSuggestions[0].mutualCount, 'mutual')}
                         </span>
                       </span>
                     </div>
@@ -607,9 +607,9 @@ export function FriendsPage() {
                         size={46}
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold" dir="auto">{s.profile.displayName}</span>
-                        <span className="block truncate font-mono text-xs text-dust">@{s.profile.handle}</span>
-                        <span className="block truncate text-xs text-dust">{mutualText}{sharedText}</span>
+                        <span className="block font-semibold [overflow-wrap:anywhere]" dir="auto">{s.profile.displayName}</span>
+                        <span className="block font-mono text-xs text-dust [overflow-wrap:anywhere]">@{s.profile.handle}</span>
+                        <span className="block text-xs text-dust [overflow-wrap:anywhere]">{mutualText}{sharedText}</span>
                       </span>
                       <button
                         type="button"

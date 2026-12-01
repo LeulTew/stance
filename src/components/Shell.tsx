@@ -88,10 +88,10 @@ function measureDock(dock: HTMLElement): Geometry | null {
     dock: bar,
     centerObstacle,
     bounds: {
-      left: 2,
-      top: 0.5,
-      right: Math.max(2, dock.clientWidth - 2),
-      bottom: Math.max(0.5, dock.clientHeight - 0.5),
+      left: 4,
+      top: 4,
+      right: Math.max(4, dock.clientWidth - 4),
+      bottom: Math.max(4, dock.clientHeight - 4),
     },
   };
 }
@@ -504,7 +504,7 @@ function DockBar({
     >
       <div
         ref={dockRef}
-        className="stance-dock pointer-events-auto relative flex h-16 w-full max-w-[440px] items-center rounded-[24px] border-[1.5px] border-line bg-ink-2 px-1.5"
+        className="stance-dock pointer-events-auto relative flex h-16 w-full max-w-[440px] items-center rounded-[23.5px] border-[1.5px] border-line bg-ink-2 px-1"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -563,7 +563,7 @@ function DockBar({
                     event.preventDefault();
                     navigate(t.navIndex, undefined, event.detail !== 0);
                   }}
-                  className="stance-dock-link relative mx-auto flex h-14 max-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[16.5px] text-[11px] font-semibold"
+                  className="stance-dock-link relative flex h-[53px] w-full flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-semibold"
                 >
                   <span className="stance-dock-icon relative">
                     <Icon icon={t.icon} size={22} stroke={on ? 2.3 : 1.8} />
