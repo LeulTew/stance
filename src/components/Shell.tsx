@@ -563,7 +563,7 @@ function DockBar({
                     event.preventDefault();
                     navigate(t.navIndex, undefined, event.detail !== 0);
                   }}
-                  className="stance-dock-link relative mx-auto flex h-14 max-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-semibold"
+                  className="stance-dock-link relative mx-auto flex h-14 max-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[16.5px] text-[11px] font-semibold"
                 >
                   <span className="stance-dock-icon relative">
                     <Icon icon={t.icon} size={22} stroke={on ? 2.3 : 1.8} />

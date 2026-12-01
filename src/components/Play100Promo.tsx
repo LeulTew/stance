@@ -19,14 +19,14 @@ const PROMO_CLIPS: readonly PromoClip[] = [
   {
     id: 'compare',
     label: 'Rank & compare',
-    caption: 'Pin favorites, build ur own /10 list & compare rankings with friends.',
+    caption: 'Build ur /10 list and compare with friends.',
     src: '/media/play100-compare.mp4',
     poster: '/media/play100-compare.jpg',
   },
   {
     id: 'the100',
     label: 'The 100',
-    caption: 'Explore 100 ranked games from #01 Red Dead Redemption 2 down to #100.',
+    caption: '100 ranked games, #01 to #100.',
     src: '/media/play100-the100.mp4',
     poster: '/media/play100-the100.jpg',
   },
@@ -208,13 +208,13 @@ export function Play100InlineAd({
 
       <div className="min-w-0 flex-1 text-left">
         <div className="flex items-center gap-1.5">
-          <span className="rounded bg-[#d3f36b] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#20231e]">
+          <span className="shrink-0 rounded bg-[#d3f36b] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#20231e]">
             Play 100
           </span>
-          <span className="truncate text-xs font-bold text-[#f4eee4]">Did u know u can rank ur games?</span>
+          <span className="text-xs font-bold text-[#f4eee4]">Rank ur games</span>
         </div>
-        <p className="mt-0.5 truncate text-[11px] text-[#c7beaf]">
-          Score /10, reorder ur list &amp; compare with friends
+        <p className="mt-0.5 text-[11px] text-[#c7beaf]">
+          /10 lists with friends
         </p>
       </div>
 
@@ -249,7 +249,7 @@ export function Play100MidDeckCard({ onContinue }: { onContinue: () => void }) {
   return (
     <section
       aria-label="Did you know you can rank your games on Play 100?"
-      className="my-auto flex w-full flex-col gap-3 rounded-[26px] bg-[#15120f] p-4 text-[#f4eee4] ring-1 ring-white/15 shadow-[0_14px_40px_rgb(0_0_0/0.4)]"
+      className="my-auto flex w-full flex-col gap-3 rounded-[28px] bg-[#15120f] p-4 text-[#f4eee4] ring-1 ring-white/15 shadow-[0_14px_40px_rgb(0_0_0/0.4)]"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -257,7 +257,7 @@ export function Play100MidDeckCard({ onContinue }: { onContinue: () => void }) {
             Play 100
           </span>
           <h2 className="poster mt-1.5 text-[34px] leading-[0.96] text-[#f4eee4]">
-            Did u know u can rank ur games?
+            Rank ur games
           </h2>
         </div>
       </div>
@@ -349,7 +349,7 @@ export function Play100PromoModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[520px] rounded-[26px] bg-[#15120f] p-4 text-[#f4eee4] ring-1 ring-white/15 shadow-2xl">
+      <div className="w-full max-w-[520px] rounded-[28px] bg-[#15120f] p-4 text-[#f4eee4] ring-1 ring-white/15 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="inline-block rounded-full bg-[#d3f36b] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#20231e]">

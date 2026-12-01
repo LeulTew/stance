@@ -579,7 +579,7 @@ export function PickRow({ q, left, right, rightName }: { q: StanceQuestion; left
   const t = tone(q.category);
   const same = Boolean(left && right && left === right);
   return (
-    <li className="rounded-[22px] border-[1.5px] border-line bg-ink-2 p-3.5">
+    <li className="rounded-[29.5px] border-[1.5px] border-line bg-ink-2 p-3.5">
       <p className="text-sm text-dust [overflow-wrap:anywhere]">{capitalizePrompt(q.question)}</p>
       <div className="mt-2.5 grid grid-cols-2 gap-2">
         {[

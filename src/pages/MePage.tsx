@@ -265,7 +265,7 @@ export function MePage() {
       </section>
 
       {!hasPassword && (
-        <section className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="web-pw-h">
+        <section className="mt-6 rounded-[30px] bg-ink-2 p-3.5" aria-labelledby="web-pw-h">
           <h2 id="web-pw-h" className="poster text-2xl">
             Play outside Telegram
           </h2>
@@ -308,14 +308,14 @@ export function MePage() {
       )}
 
       {(hasPassword || code) && (
-        <section className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="rec-h">
+        <section className="mt-6 rounded-[30px] bg-ink-2 p-3.5" aria-labelledby="rec-h">
           <h2 id="rec-h" className="poster text-2xl">
             Recovery code
           </h2>
           {code ? (
             <div role="status">
               <p className="mt-1 text-sm text-dust">Save it now. It is shown only once.</p>
-              <p className="mt-3 select-all break-all rounded-[14px] bg-ink p-3 text-center font-mono text-lg tracking-wider text-volt">{code}</p>
+              <p className="mt-3 select-all break-all rounded-[16px] bg-ink p-3 text-center font-mono text-lg tracking-wider text-volt">{code}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => void copy()} className="btn btn-ghost">
                   Copy
@@ -343,7 +343,7 @@ export function MePage() {
         </section>
       )}
 
-      <section className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="tg-h">
+      <section className="mt-6 rounded-[28px] bg-ink-2 p-3.5" aria-labelledby="tg-h">
         <div className="flex items-center justify-between gap-3">
           <h2 id="tg-h" className="poster text-2xl">
             Telegram
@@ -403,7 +403,7 @@ export function MePage() {
         {telegramLinked && (
           <fieldset className="mt-4">
             <legend className="mb-2 font-mono text-[11px] text-dust">PINGS</legend>
-            <ul className="divide-y divide-line overflow-hidden rounded-[18px] bg-ink">
+            <ul className="divide-y divide-line overflow-clip rounded-[14px] bg-ink">
               {NOTIFY_ROWS.map(([kind, label]) => {
                 const on = notify[kind];
                 return (

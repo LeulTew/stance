@@ -33,7 +33,7 @@ export function GuessedAlert({ onlyNew = false, className = '' }: { onlyNew?: bo
           {first} guessed u {latest.score}/{latest.total}
           {others > 0 && <span className="text-dust"> +{others} more</span>}
         </span>
-        <span className="block truncate text-sm text-dust">See how well they know u</span>
+        <span className="block text-sm text-dust">See how well they know u</span>
       </span>
       {fresh.length > 0 ? (
         <span className="tnum shrink-0 rounded-full bg-volt px-2.5 py-1 font-mono text-xs font-bold text-ink">{fresh.length} new</span>

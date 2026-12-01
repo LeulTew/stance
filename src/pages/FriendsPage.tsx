@@ -386,7 +386,7 @@ export function FriendsPage() {
                 </p>
               )}
               {circle.length < 3 && friendSuggestions.length > 0 && (
-                <div className="mt-6 rounded-[22px] bg-ink-2 p-4">
+                <div className="mt-6 rounded-[28px] bg-ink-2 p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="poster text-xl">People u may know</h2>
                     <button type="button" onClick={() => setTab('add')} className="text-xs font-semibold text-volt">
@@ -515,7 +515,7 @@ export function FriendsPage() {
               <div className="flex items-baseline justify-between gap-2">
                 <h2 id="search-res-h" className="poster text-2xl">Matches</h2>
                 <span className="text-xs font-medium text-dust">
-                  {searching ? 'Searching...' : formatPlural(searchResults.length, 'person', 'people')}
+                  {searching ? 'Searching' : formatPlural(searchResults.length, 'person', 'people')}
                 </span>
               </div>
               {searchResults.length > 0 ? (
@@ -526,7 +526,7 @@ export function FriendsPage() {
                     if (r.mutualCount > 0) subParts.push(formatPlural(r.mutualCount, 'mutual'));
                     if (r.sharedQuestionsCount > 0) subParts.push(formatPlural(r.sharedQuestionsCount, 'shared'));
                     return (
-                      <li key={r.profile.id} className="flex min-h-[72px] items-center gap-3 rounded-[22px] bg-ink-2 p-3">
+                      <li key={r.profile.id} className="flex min-h-[72px] items-center gap-3 rounded-[26px] bg-ink-2 p-3">
                         <Avatar
                           name={r.profile.displayName}
                           handle={r.profile.handle}
@@ -598,7 +598,7 @@ export function FriendsPage() {
                   const sharedText = s.sharedQuestionsCount > 0 ? `, ${formatPlural(s.sharedQuestionsCount, 'shared pick')}` : '';
                   const isBusy = working === s.profile.id;
                   return (
-                    <li key={s.profile.id} className="flex min-h-[72px] items-center gap-3 rounded-[22px] bg-ink-2 p-3">
+                    <li key={s.profile.id} className="flex min-h-[72px] items-center gap-3 rounded-[26px] bg-ink-2 p-3">
                       <Avatar
                         name={s.profile.displayName}
                         handle={s.profile.handle}
@@ -627,7 +627,7 @@ export function FriendsPage() {
           )}
 
           {user && (
-            <div className="rounded-[24px] bg-ink-2 p-4">
+            <div className="rounded-[30px] bg-ink-2 p-3.5">
               <p className="text-sm font-semibold text-dust">Or let them add u</p>
               <p className="mt-1 font-mono text-2xl [overflow-wrap:anywhere]">@{user.handle}</p>
               <div className="mt-3 grid grid-cols-3 gap-2">
@@ -653,7 +653,7 @@ export function FriendsPage() {
                 </button>
               </div>
               {showQr && qrDataUrl && (
-                <div className="mt-4 flex flex-col items-center rounded-[20px] bg-bone p-4 text-ink">
+                <div className="mt-4 flex flex-col items-center rounded-[16px] bg-bone p-4 text-ink">
                   <img src={qrDataUrl} alt={`QR invite for @${user.handle}`} width={196} height={196} className="rounded-xl" />
                   <p className="mt-2 font-mono text-xs font-bold">@{user.handle}</p>
                 </div>

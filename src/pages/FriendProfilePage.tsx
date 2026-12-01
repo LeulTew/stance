@@ -166,8 +166,8 @@ export function FriendProfilePage() {
         />
         <div className="min-w-0 flex-1">
           <h1 className="poster text-[40px] [overflow-wrap:anywhere]">{friend.profile.displayName}</h1>
-          <p className="tnum truncate font-mono text-xs text-dust">
-            @{friend.profile.handle} ({playedInScope.length}/{scopedQuestions.length} played, {formatPlural(c.overlapCount, 'shared', 'shared')})
+          <p className="tnum font-mono text-xs text-dust [overflow-wrap:anywhere]">
+            @{friend.profile.handle} · {playedInScope.length}/{scopedQuestions.length} · {formatPlural(c.overlapCount, 'shared', 'shared')}
           </p>
         </div>
         <span className={`poster tnum shrink-0 text-5xl ${showMatchPct ? 'text-volt' : 'text-dust'}`}>
@@ -183,7 +183,7 @@ export function FriendProfilePage() {
           <img src="/assets/obj/crystal-ball.png" alt="" className="h-11 w-11 shrink-0 object-contain" />
           <span className="min-w-0 flex-1">
             <span className="poster block text-2xl leading-none text-volt">Guess {first}'s picks</span>
-            <span className="mt-0.5 block truncate text-sm text-dust">
+            <span className="mt-0.5 block text-sm text-dust">
               {Math.min(10, playedInScope.length)} cards
             </span>
           </span>

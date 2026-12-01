@@ -299,7 +299,7 @@ export function InstallPrompt() {
                 />
               )}
               <p className="mt-2.5 rounded-[14px] bg-ink/10 px-3 py-2 text-sm font-semibold text-ink/85">
-                Or tap ... to open in Safari / Chrome.
+                Or tap ⋯ to open in Safari / Chrome.
               </p>
             </>
           )}
@@ -391,7 +391,7 @@ export function InstallButton() {
           </button>
         )}
         {(tgMiniAppUrl || helpOpen) && (
-          <p className="mt-1 text-sm text-dust">Or tap ... to open in Safari / Chrome.</p>
+          <p className="mt-1 text-sm text-dust">Or tap ⋯ to open in Safari / Chrome.</p>
         )}
       </div>
     );

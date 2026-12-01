@@ -25,10 +25,10 @@ function RecoveryCode({ code, onDone, title }: { code: string; onDone: () => voi
     }
   };
   return (
-    <div className="mt-8 rounded-[24px] bg-ink-2 p-5" role="status">
+    <div className="mt-8 rounded-[28px] bg-ink-2 p-4" role="status">
       <h2 className="poster text-3xl">{title}</h2>
       <Stamp color="#ff5a47" className="mt-3">Only way back in</Stamp>
-      <p className="mt-3 select-all break-all rounded-[14px] bg-ink p-4 text-center font-mono text-lg tracking-wider text-volt">{code}</p>
+      <p className="mt-3 select-all break-all rounded-[12px] bg-ink p-4 text-center font-mono text-lg tracking-wider text-volt">{code}</p>
       <p className="mt-2 text-sm text-dust">Save it. No email reset.</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => void copy()} className="btn btn-ghost">
@@ -259,10 +259,10 @@ export function AuthPage() {
           <p className="poster mt-5 text-3xl">Getting ur Telegram</p>
         </div>
       ) : showTmaQuickReturn ? (
-        <div className="mt-8 space-y-3 rounded-[24px] bg-ink-2 p-5">
+        <div className="mt-8 space-y-3 rounded-[30px] bg-ink-2 p-3.5">
           <h2 className="poster text-3xl">Jump back in</h2>
           {tgError ? (
-            <p role="alert" className="rounded-[14px] bg-hot/15 p-3 text-sm text-hot">
+            <p role="alert" className="rounded-[16px] bg-hot/15 p-3 text-sm text-hot">
               {tgError}
             </p>
           ) : (
@@ -289,7 +289,7 @@ export function AuthPage() {
       ) : (
         <>
           {openMiniAppUrl && runtime.isTgInApp && (
-            <div className="mt-6 rounded-[22px] bg-ink-2 p-4">
+            <div className="mt-6 rounded-[30px] bg-ink-2 p-3.5">
               <p className="text-sm font-semibold text-dust">Faster with 1 tap inside Telegram.</p>
               <a href={openMiniAppUrl} {...mobileLinkProps} className="btn btn-volt mt-3 w-full">
                 <Icon icon={TelegramIcon} size={20} /> Open mini app
