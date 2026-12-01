@@ -183,7 +183,7 @@ export function GuessPage() {
       <div className="flex items-center justify-between gap-2 pb-3">
         <BackButton to={back} />
         <span className="tnum font-mono text-xs text-dust">
-          {i + 1}/{deck.length} · {score} right
+          {i + 1}/{deck.length}, {score} right
         </span>
       </div>
 
@@ -224,9 +224,9 @@ export function GuessPage() {
                   transition={SPRING}
                   whileTap={guess === null ? { scale: 0.96 } : undefined}
                   style={{ background: side.bg, color: side.fg }}
-                  className={`relative flex min-h-[96px] items-center gap-2 rounded-[22px] px-2 py-2 ${
+                  className={`relative flex min-h-[96px] items-center gap-2 rounded-[16px] px-2 py-2 ${
                     grid ? 'flex-col justify-center text-center' : 'text-left'
-                  } ${isMine && !right ? 'outline-dashed outline-[3px] outline-offset-[-3px] outline-current' : ''}`}
+                  } ${isMine && !right ? 'outline outline-[3px] outline-offset-[-3px] outline-current' : ''}`}
                 >
                   {arts[k] && <ArtThumb src={arts[k]!} size={grid ? 64 : 56} tilt={-4} eager />}
                   <span className={`poster min-w-0 text-[clamp(20px,6vw,30px)] [overflow-wrap:anywhere] ${/[\u1200-\u137F]/.test(o) ? '!leading-[1.12]' : 'leading-none'}`}>{o}</span>

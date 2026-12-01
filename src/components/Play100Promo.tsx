@@ -254,7 +254,7 @@ export function Play100MidDeckCard({ onContinue }: { onContinue: () => void }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <span className="inline-block rounded-full bg-[#d3f36b] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#20231e]">
-            Play 100 · Mid break
+            Play 100
           </span>
           <h2 className="poster mt-1.5 text-[34px] leading-[0.96] text-[#f4eee4]">
             Did u know u can rank ur games?

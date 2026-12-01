@@ -129,7 +129,7 @@ export function FriendProfilePage() {
     const theirs = questionIds.filter((id) => Boolean(friend.stances[id])).length;
     if (theirs > 0) return `${label} (${theirs}/${questionIds.length})`;
     const mine = questionIds.filter((id) => Boolean(stances[id])).length;
-    return `${label} (0/${questionIds.length} · u ${mine})`;
+    return `${label} (0/${questionIds.length}, u ${mine})`;
   };
 
   return (
@@ -167,7 +167,7 @@ export function FriendProfilePage() {
         <div className="min-w-0 flex-1">
           <h1 className="poster text-[40px] [overflow-wrap:anywhere]">{friend.profile.displayName}</h1>
           <p className="tnum truncate font-mono text-xs text-dust">
-            @{friend.profile.handle} · {playedInScope.length}/{scopedQuestions.length} played, {formatPlural(c.overlapCount, 'shared', 'shared')}
+            @{friend.profile.handle} ({playedInScope.length}/{scopedQuestions.length} played, {formatPlural(c.overlapCount, 'shared', 'shared')})
           </p>
         </div>
         <span className={`poster tnum shrink-0 text-5xl ${showMatchPct ? 'text-volt' : 'text-dust'}`}>
@@ -184,7 +184,7 @@ export function FriendProfilePage() {
           <span className="min-w-0 flex-1">
             <span className="poster block text-2xl leading-none text-volt">Guess {first}'s picks</span>
             <span className="mt-0.5 block truncate text-sm text-dust">
-              {Math.min(10, playedInScope.length)} cards · their answer, not urs
+              {Math.min(10, playedInScope.length)} cards, their answer, not urs
             </span>
           </span>
           <span className="inline-flex shrink-0 items-center rounded-full bg-volt px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-ink">
@@ -287,7 +287,7 @@ export function FriendProfilePage() {
       {activePack === 'all' && filter === 'all' && unplayedInScope.length > 0 && (
         <div className="mt-8 flex items-center justify-between gap-3 rounded-[20px] bg-ink-2 p-4">
           <span className="tnum text-sm text-dust">
-            {playedInScope.length} of {scopedQuestions.length} picked by {first} · {unplayedInScope.length} not played yet
+            {playedInScope.length} of {scopedQuestions.length} picked by {first}, {unplayedInScope.length} not played yet
           </span>
           <button type="button" onClick={() => setFilter('unplayed')} className="chip shrink-0">
             Show unplayed

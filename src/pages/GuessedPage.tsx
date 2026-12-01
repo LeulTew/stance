@@ -115,7 +115,7 @@ export function GuessedPage() {
                         )}
                       </span>
                       <span className="mt-0.5 block text-xs text-dust">
-                        {ago(r.createdAt)} · {pct}% match
+                        {ago(r.createdAt)}, {pct}% match
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2">

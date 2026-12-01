@@ -306,7 +306,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
                         <span className="mt-0.5 flex items-center gap-1.5 text-[11px]">
                           <span className="font-semibold" style={{ color: t.bg }}>{sourceLabel}</span>
                           {myChoice && (
-                            <span className="truncate font-semibold text-volt">· {myChoice}</span>
+                            <span className="truncate font-semibold text-volt">Picked {myChoice}</span>
                           )}
                         </span>
                       </span>

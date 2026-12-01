@@ -368,7 +368,7 @@ export function DiscoverPage() {
 
           {shown.length === 0 ? (
             <Empty
-              art="/assets/obj/sparkles.png"
+              art="/assets/obj/mirror.png"
               title="No picks in this mix yet"
               body={
                 filter === 'tiebreaker'

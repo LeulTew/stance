@@ -47,7 +47,7 @@ function PersonRow({ f, sub, children }: { f: FriendRecord; sub: string; childre
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{f.profile.displayName}</span>
         <span className="block truncate font-mono text-xs text-dust">
-          @{f.profile.handle} · {sub}
+          @{f.profile.handle}, {sub}
         </span>
       </span>
       {children}
@@ -359,8 +359,8 @@ export function FriendsPage() {
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{f.profile.displayName}</span>
                           <span className="tnum block truncate text-sm text-dust">
-                            @{f.profile.handle} · {shared > 0 ? `${shared} shared, ` : ''}
-                            {answeredInScope}/{scopedQuestions.length} played
+                            @{f.profile.handle} ({shared > 0 ? `${shared} shared, ` : ''}
+                            {answeredInScope}/{scopedQuestions.length} played)
                           </span>
                         </span>
                         <span className={`poster tnum shrink-0 text-4xl ${matchTone(pct)}`}>
@@ -405,7 +405,7 @@ export function FriendsPage() {
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold">{friendSuggestions[0].profile.displayName}</span>
                         <span className="block truncate font-mono text-xs text-dust">
-                          @{friendSuggestions[0].profile.handle} · {formatPlural(friendSuggestions[0].mutualCount, 'mutual')}
+                          @{friendSuggestions[0].profile.handle}, {formatPlural(friendSuggestions[0].mutualCount, 'mutual')}
                         </span>
                       </span>
                     </div>
@@ -595,7 +595,7 @@ export function FriendsPage() {
                     s.mutualNames.length > 0
                       ? `${formatPlural(s.mutualCount, 'mutual')} (${s.mutualNames.join(', ')})`
                       : formatPlural(s.mutualCount, 'mutual');
-                  const sharedText = s.sharedQuestionsCount > 0 ? ` · ${formatPlural(s.sharedQuestionsCount, 'shared pick')}` : '';
+                  const sharedText = s.sharedQuestionsCount > 0 ? `, ${formatPlural(s.sharedQuestionsCount, 'shared pick')}` : '';
                   const isBusy = working === s.profile.id;
                   return (
                     <li key={s.profile.id} className="flex min-h-[72px] items-center gap-3 rounded-[22px] bg-ink-2 p-3">
@@ -655,7 +655,7 @@ export function FriendsPage() {
               {showQr && qrDataUrl && (
                 <div className="mt-4 flex flex-col items-center rounded-[20px] bg-bone p-4 text-ink">
                   <img src={qrDataUrl} alt={`QR invite for @${user.handle}`} width={196} height={196} className="rounded-xl" />
-                  <p className="mt-2 font-mono text-xs font-bold">@{user.handle} · Scan to add me</p>
+                  <p className="mt-2 font-mono text-xs font-bold">@{user.handle} (Scan to add me)</p>
                 </div>
               )}
             </div>

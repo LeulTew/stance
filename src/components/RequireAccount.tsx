@@ -27,9 +27,7 @@ export function RequireAccount() {
 
   return (
     <div className="flex min-h-[70svh] flex-col items-center justify-center text-center" aria-busy="true" aria-live="polite">
-      <span className="animate-pulse">
-        <Sticker src="/assets/obj/crossed-swords.png" size={84} tilt={-8} eager />
-      </span>
+      <Sticker src="/assets/obj/crossed-swords.png" size={84} tilt={-8} eager />
       <p className="poster mt-5 text-3xl">Getting ur account</p>
       {slow && (
         <div className="mt-4 max-w-[30ch] text-dust">

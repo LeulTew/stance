@@ -255,9 +255,7 @@ export function AuthPage() {
         />
       ) : showTmaBootLoading ? (
         <div className="flex min-h-[45svh] flex-col items-center justify-center text-center" aria-busy="true" aria-live="polite">
-          <span className="animate-pulse">
-            <Sticker src="/assets/obj/crossed-swords.png" size={72} tilt={-6} eager />
-          </span>
+          <Sticker src="/assets/obj/crossed-swords.png" size={72} tilt={-6} eager />
           <p className="poster mt-5 text-3xl">Getting ur Telegram</p>
         </div>
       ) : showTmaQuickReturn ? (
