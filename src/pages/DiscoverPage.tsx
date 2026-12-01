@@ -272,7 +272,7 @@ export function DiscoverPage() {
           title="Answer with a friend to unlock did u know"
           body={
             count
-              ? `U picked ${formatPlural(count, 'question')}. Add a friend to see where u line up and break group ties.`
+              ? `U picked ${formatPlural(count, 'question')}. Add a friend to unlock.`
               : 'Pick a deck, add one friend, and come back.'
           }
           action={
@@ -372,8 +372,8 @@ export function DiscoverPage() {
               title="No picks in this mix yet"
               body={
                 filter === 'tiebreaker'
-                  ? 'U answered every split ur friends started so far. Switch to For u or play a new deck.'
-                  : 'Play another deck with friends or reset ur tuned mix.'
+                  ? 'All caught up on splits.'
+                  : 'Nothing in this mix.'
               }
               action={
                 <div className="flex flex-wrap justify-center gap-2">

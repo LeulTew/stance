@@ -122,7 +122,7 @@ export function HomePage() {
 
       {needsRecoveryCode && (
         <Link to="/me" className="lift mt-2 flex items-center justify-between gap-3 rounded-[20px] bg-hot/15 p-4">
-          <span className="text-sm font-semibold text-bone">Ur account has no recovery code yet. Make one so a forgotten password can't lock u out.</span>
+          <span className="text-sm font-semibold text-bone">No recovery code yet. Make one now.</span>
           <span className="poster shrink-0 text-lg text-hot">Fix</span>
         </Link>
       )}
@@ -216,7 +216,7 @@ export function HomePage() {
             <Fan srcs={arts(quick, 3)} size={96} />
           </span>
         </div>
-        <span className="relative z-10 mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-2xl bg-ink px-5 font-semibold text-bone">
+        <span className="relative z-10 mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-ink px-5 font-semibold text-bone">
           {quickDone === 0 ? 'Start' : quickDone >= quick.length ? 'Replay' : 'Keep going'}
           <Icon icon={ArrowRight01Icon} size={18} />
         </span>
@@ -267,12 +267,12 @@ export function HomePage() {
       )}
 
       {guessable.length > 0 && (
-        <section aria-label="Guess a friend" className="mt-3 rounded-[26px] border border-line bg-ink-2 p-4">
+        <section aria-label="Guess a friend" className="mt-3 rounded-[28px] border border-line bg-ink-2 p-4">
           <div className="flex items-center gap-3">
             <img src="/assets/obj/crystal-ball.png" alt="" className="h-10 w-10 shrink-0 object-contain" />
             <span className="min-w-0">
               <span className="poster block text-[26px] leading-none text-volt">Guess a friend</span>
-              <span className="block text-sm text-dust">Pick what they said, not what u would</span>
+              <span className="block text-sm text-dust">Pick what they said</span>
             </span>
           </div>
           <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2.5 overflow-x-auto px-4 pb-1">
@@ -281,7 +281,7 @@ export function HomePage() {
                 key={f.profile.id}
                 to={`/guess/${f.profile.handle}`}
                 aria-label={`Guess ${f.profile.displayName}'s picks`}
-                className="flex w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-[18px] border border-line bg-ink px-2 py-2.5 shadow-[0_3px_0_#0c0a08] transition-[transform,box-shadow] duration-150 active:translate-y-[2px] active:shadow-none"
+                className="flex w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-[12px] border border-line bg-ink px-2 py-2.5 shadow-[0_3px_0_#0c0a08] transition-[transform,box-shadow] duration-150 active:translate-y-[2px] active:shadow-none"
               >
                 <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} avatar={f.profile.avatar} size={46} />
                 <span className="w-full truncate text-center text-xs font-semibold text-bone">{f.profile.displayName.split(' ')[0]}</span>

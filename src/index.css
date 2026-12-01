@@ -252,7 +252,8 @@ p {
   position: absolute;
   inset: 0;
   z-index: 0;
-  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: padding-box;
   border-radius: 22.5px;
   pointer-events: none;
 }

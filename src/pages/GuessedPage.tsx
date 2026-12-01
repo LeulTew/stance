@@ -48,7 +48,7 @@ export function GuessedPage() {
         <Empty
           art="/assets/obj/crystal-ball.png"
           title="Sign in to see this"
-          body="When friends guess ur picks, their scores land here."
+          body="See how well friends know u."
           action={<Link to="/auth" className="btn btn-volt">Make an account</Link>}
         />
       </div>
@@ -68,22 +68,22 @@ export function GuessedPage() {
         <Empty
           art="/assets/obj/crystal-ball.png"
           title="No guesses yet"
-          body="When a friend plays Guess ur picks, u see how well they know u here."
+          body="Ask a friend to guess ur picks."
           action={<Link to="/friends" className="btn btn-volt">Go to friends</Link>}
         />
       ) : (
         <>
           {stats && (
             <div className="mb-4 grid grid-cols-3 gap-2 rounded-[24px] border border-line bg-ink-2 p-2.5">
-              <div className="rounded-[14px] bg-ink px-3 py-2.5">
+              <div className="rounded-[13px] bg-ink px-3 py-2.5">
                 <span className="block font-mono text-[10px] uppercase tracking-wider text-dust">Rounds</span>
                 <span className="poster tnum mt-0.5 block text-2xl leading-none text-bone">{stats.totalRounds}</span>
               </div>
-              <div className="rounded-[14px] bg-ink px-3 py-2.5">
+              <div className="rounded-[13px] bg-ink px-3 py-2.5">
                 <span className="block font-mono text-[10px] uppercase tracking-wider text-dust">Top score</span>
                 <span className="poster tnum mt-0.5 block text-2xl leading-none text-volt">{stats.bestLabel}</span>
               </div>
-              <div className="rounded-[14px] bg-ink px-3 py-2.5">
+              <div className="rounded-[13px] bg-ink px-3 py-2.5">
                 <span className="block font-mono text-[10px] uppercase tracking-wider text-dust">Unread</span>
                 <span className="poster tnum mt-0.5 block text-2xl leading-none text-bone">{stats.unseenCount}</span>
               </div>
@@ -97,7 +97,7 @@ export function GuessedPage() {
               const isOpen = open === id;
               const pct = r.total ? Math.round((r.score / r.total) * 100) : 0;
               return (
-                <li key={id} className="overflow-hidden rounded-[24px] border border-line bg-ink-2">
+                <li key={id} className="overflow-clip rounded-[24px] border border-line bg-ink-2">
                   <button
                     type="button"
                     aria-expanded={isOpen}

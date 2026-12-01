@@ -236,7 +236,7 @@ export function CreatePage() {
                 const allPicked = stackQs.length > 0 && picked >= stackQs.length;
 
                 return (
-                  <article key={stack.id} className="rounded-[22px] bg-ink-2 p-4">
+                  <article key={stack.id} className="rounded-[26px] bg-ink-2 p-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-3">
                         {arts.length > 0 && (
@@ -284,19 +284,19 @@ export function CreatePage() {
                         type="button"
                         disabled={sharingId === stack.id || stackQs.length === 0}
                         onClick={() => void shareStackItem(stack)}
-                        className="flex min-h-11 items-center justify-center gap-1 rounded-[13px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
+                        className="flex min-h-11 items-center justify-center gap-1 rounded-[12px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
                       >
                         <Icon icon={TelegramIcon} size={15} /> Share
                       </button>
                       <Link
                         to={`/play/${stack.id}`}
-                        className="flex min-h-11 items-center justify-center gap-1 rounded-[13px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
+                        className="flex min-h-11 items-center justify-center gap-1 rounded-[12px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
                       >
                         <Icon icon={PlayIcon} size={15} /> Play
                       </Link>
                       <Link
                         to={`/create/stack/${stack.id}`}
-                        className="flex min-h-11 items-center justify-center gap-1 rounded-[13px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
+                        className="flex min-h-11 items-center justify-center gap-1 rounded-[12px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
                       >
                         <Icon icon={Edit02Icon} size={15} /> Edit
                       </Link>
@@ -305,7 +305,7 @@ export function CreatePage() {
                         aria-label="Delete stack"
                         disabled={deletingId === stack.id}
                         onClick={() => void handleDeleteStack(stack)}
-                        className="grid min-h-11 w-11 place-items-center rounded-[13px] bg-ink-3 text-hot transition-transform active:scale-95 disabled:opacity-50"
+                        className="grid min-h-11 w-11 place-items-center rounded-[12px] bg-ink-3 text-hot transition-transform active:scale-95 disabled:opacity-50"
                       >
                         <Icon icon={Delete02Icon} size={17} />
                       </button>
@@ -323,7 +323,7 @@ export function CreatePage() {
                 const unsynced = isCustomUnsynced(q.id);
                 const voters = acceptedFriends.filter((f) => Boolean(f.stances[q.id]));
                 return (
-                  <article key={q.id} className="rounded-[22px] bg-ink-2 p-4">
+                  <article key={q.id} className="rounded-[26px] bg-ink-2 p-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs font-semibold" style={{ color: t.bg }}>
                         {t.short}
@@ -379,19 +379,19 @@ export function CreatePage() {
                         type="button"
                         disabled={sharingId === q.id}
                         onClick={() => void shareAsk(q)}
-                        className="flex min-h-11 items-center justify-center gap-1 rounded-[13px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
+                        className="flex min-h-11 items-center justify-center gap-1 rounded-[12px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
                       >
                         <Icon icon={TelegramIcon} size={15} /> Share
                       </button>
                       <Link
                         to={`/play/${q.id}`}
-                        className="flex min-h-11 items-center justify-center gap-1 rounded-[13px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
+                        className="flex min-h-11 items-center justify-center gap-1 rounded-[12px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
                       >
                         <Icon icon={PlayIcon} size={15} /> Play
                       </Link>
                       <Link
                         to={`/create/one?remix=${q.id}`}
-                        className="flex min-h-11 items-center justify-center gap-1 rounded-[13px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
+                        className="flex min-h-11 items-center justify-center gap-1 rounded-[12px] bg-ink-3 px-2 text-xs font-semibold transition-transform active:scale-95"
                       >
                         <Icon icon={RefreshIcon} size={15} /> Remix
                       </Link>
@@ -400,7 +400,7 @@ export function CreatePage() {
                         aria-label="Delete question"
                         disabled={deletingId === q.id}
                         onClick={() => void handleDeleteAsk(q)}
-                        className="grid min-h-11 w-11 place-items-center rounded-[13px] bg-ink-3 text-hot transition-transform active:scale-95 disabled:opacity-50"
+                        className="grid min-h-11 w-11 place-items-center rounded-[12px] bg-ink-3 text-hot transition-transform active:scale-95 disabled:opacity-50"
                       >
                         <Icon icon={Delete02Icon} size={17} />
                       </button>

@@ -311,7 +311,7 @@ export function FriendsPage() {
             <Empty
               art="/assets/obj/couch-and-lamp.png"
               title="Nobody here yet"
-              body="Add friends by handle, or send them ur invite link."
+              body="Add a handle or send ur link."
               action={
                 <button type="button" onClick={() => setTab('add')} className="btn btn-volt">
                   <Icon icon={UserAdd01Icon} size={20} /> Add friends
@@ -380,11 +380,11 @@ export function FriendsPage() {
                 })}
                 {shown.length === 0 && <li className="py-6 text-center text-dust">No friend matches “{query}”.</li>}
               </ul>
-              <p className="mt-4 text-center text-sm text-dust">
-                {scopedFiltered
-                  ? '% unlocks once they finish every question in this filter.'
-                  : '% is how often u pick the same side on shared questions.'}
-              </p>
+              {scopedFiltered && (
+                <p className="mt-4 text-center text-sm text-dust">
+                  % unlocks once they finish every question in this filter.
+                </p>
+              )}
               {circle.length < 3 && friendSuggestions.length > 0 && (
                 <div className="mt-6 rounded-[22px] bg-ink-2 p-4">
                   <div className="flex items-center justify-between gap-2">
@@ -428,7 +428,7 @@ export function FriendsPage() {
       {tab === 'requests' && (
         <section aria-label="Requests" className="space-y-8">
           {incoming.length === 0 && outgoing.length === 0 && (
-            <Empty art="/assets/obj/wrapped-gift.png" title="No requests" body="When someone adds u, it shows up here." />
+            <Empty art="/assets/obj/wrapped-gift.png" title="No requests" />
           )}
           {incoming.length > 0 && (
             <div>
@@ -580,7 +580,7 @@ export function FriendsPage() {
                 </ul>
               ) : !searching ? (
                 <p className="rounded-[18px] bg-ink-2 px-4 py-3 text-sm text-dust">
-                  No one matched &ldquo;{parsedInput.searchQuery}&rdquo;. Check spelling or send ur invite link below.
+                  No match for &ldquo;{parsedInput.searchQuery}&rdquo;.
                 </p>
               ) : null}
             </section>
@@ -655,7 +655,7 @@ export function FriendsPage() {
               {showQr && qrDataUrl && (
                 <div className="mt-4 flex flex-col items-center rounded-[20px] bg-bone p-4 text-ink">
                   <img src={qrDataUrl} alt={`QR invite for @${user.handle}`} width={196} height={196} className="rounded-xl" />
-                  <p className="mt-2 font-mono text-xs font-bold">@{user.handle} (Scan to add me)</p>
+                  <p className="mt-2 font-mono text-xs font-bold">@{user.handle}</p>
                 </div>
               )}
             </div>

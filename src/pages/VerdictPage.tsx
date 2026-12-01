@@ -198,8 +198,8 @@ export function VerdictPage({ payloadOverride, backPath }: { payloadOverride?: s
         <div className="rounded-[28px] bg-volt p-5 text-ink">
           <Stamp className="text-2xl">Locked in</Stamp>
           <h1 className="poster mt-3 text-[clamp(40px,12vw,60px)]">{decoded.deckTitle}</h1>
-          <p className="mt-1 font-medium">
-            U answered {answeredStackCount} of {formatPlural(stackQuestions.length, 'card')}.
+          <p className="tnum mt-1 font-medium">
+            {answeredStackCount}/{stackQuestions.length} answered
           </p>
         </div>
 

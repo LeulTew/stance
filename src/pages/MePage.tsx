@@ -269,7 +269,7 @@ export function MePage() {
           <h2 id="web-pw-h" className="poster text-2xl">
             Play outside Telegram
           </h2>
-          <p className="mt-1 text-sm text-dust">Use a password to sign in on web or PWA.</p>
+          <p className="mt-1 text-sm text-dust">Sign in on web or PWA.</p>
           <form onSubmit={submitWebPassword} noValidate className="mt-3 space-y-3">
             <label htmlFor="me-web-pw" className="sr-only">
               Password (10+ characters)
@@ -327,14 +327,14 @@ export function MePage() {
             </div>
           ) : needsRecoveryCode ? (
             <>
-              <p className="mt-1 text-sm text-hot">U don&apos;t have one yet. Without it, a forgotten password means a lost account.</p>
+              <p className="mt-1 text-sm text-hot">No code yet. Needed if u forget ur password.</p>
               <button type="button" disabled={busy} onClick={() => void makeCode(false)} className="btn btn-volt mt-3 w-full">
                 Make my recovery code
               </button>
             </>
           ) : (
             <>
-              <p className="mt-1 text-sm text-dust">It resets ur password if u forget it. Lost it? Make a new one; the old one stops working.</p>
+              <p className="mt-1 text-sm text-dust">Resets a forgotten password.</p>
               <button type="button" disabled={busy} onClick={() => void makeCode(true)} className="btn btn-ghost mt-3 w-full">
                 Make a new code
               </button>

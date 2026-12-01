@@ -29,7 +29,7 @@ function RecoveryCode({ code, onDone, title }: { code: string; onDone: () => voi
       <h2 className="poster text-3xl">{title}</h2>
       <Stamp color="#ff5a47" className="mt-3">Only way back in</Stamp>
       <p className="mt-3 select-all break-all rounded-[14px] bg-ink p-4 text-center font-mono text-lg tracking-wider text-volt">{code}</p>
-      <p className="mt-2 text-sm text-dust">No email reset. Save it somewhere safe.</p>
+      <p className="mt-2 text-sm text-dust">Save it. No email reset.</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => void copy()} className="btn btn-ghost">
           Copy
@@ -323,7 +323,7 @@ export function AuthPage() {
                 type="button"
                 aria-pressed={mode === k || (k === 'in' && mode === 'reset')}
                 onClick={() => switchMode(k)}
-                className={`min-h-11 rounded-[13px] font-semibold transition-colors ${mode === k || (k === 'in' && mode === 'reset') ? 'bg-bone text-ink' : 'text-dust'}`}
+                className={`min-h-11 rounded-[12px] font-semibold transition-colors ${mode === k || (k === 'in' && mode === 'reset') ? 'bg-bone text-ink' : 'text-dust'}`}
               >
                 {l}
               </button>

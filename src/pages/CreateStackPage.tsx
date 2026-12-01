@@ -288,7 +288,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                    className="flex min-h-[68px] items-center justify-between gap-2 rounded-[16px] bg-ink-2 p-2.5"
+                    className="flex min-h-[68px] items-center justify-between gap-2 rounded-[20px] bg-ink-2 p-2.5"
                   >
                     <button
                       type="button"
@@ -318,7 +318,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
                         aria-label={`Move card ${i + 1} up`}
                         disabled={i === 0}
                         onClick={() => moveRow(i, -1)}
-                        className="grid h-11 w-11 place-items-center rounded-[11px] text-bone transition-transform active:scale-95 disabled:opacity-25"
+                        className="grid h-11 w-11 place-items-center rounded-[10px] text-bone transition-transform active:scale-95 disabled:opacity-25"
                       >
                         <Icon icon={ArrowUp01Icon} size={17} />
                       </button>
@@ -327,7 +327,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
                         aria-label={`Move card ${i + 1} down`}
                         disabled={i === rows.length - 1}
                         onClick={() => moveRow(i, 1)}
-                        className="grid h-11 w-11 place-items-center rounded-[11px] text-bone transition-transform active:scale-95 disabled:opacity-25"
+                        className="grid h-11 w-11 place-items-center rounded-[10px] text-bone transition-transform active:scale-95 disabled:opacity-25"
                       >
                         <Icon icon={ArrowDown01Icon} size={17} />
                       </button>
@@ -338,7 +338,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
                           if (getRuntime().isTma) haptic('tap');
                           setQuestionIds((prev) => prev.filter((id) => id !== q.id));
                         }}
-                        className="grid h-11 w-11 place-items-center rounded-[11px] text-dust transition-transform active:scale-95"
+                        className="grid h-11 w-11 place-items-center rounded-[10px] text-dust transition-transform active:scale-95"
                       >
                         <Icon icon={Cancel01Icon} size={17} />
                       </button>

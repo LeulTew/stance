@@ -184,7 +184,7 @@ export function FriendProfilePage() {
           <span className="min-w-0 flex-1">
             <span className="poster block text-2xl leading-none text-volt">Guess {first}'s picks</span>
             <span className="mt-0.5 block truncate text-sm text-dust">
-              {Math.min(10, playedInScope.length)} cards, their answer, not urs
+              {Math.min(10, playedInScope.length)} cards
             </span>
           </span>
           <span className="inline-flex shrink-0 items-center rounded-full bg-volt px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-ink">

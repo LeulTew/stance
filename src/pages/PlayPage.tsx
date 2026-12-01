@@ -297,7 +297,7 @@ function PlayDeckSession({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4 }}
               transition={{ duration: 0.18, ease: POPOVER_EASE }}
-              className="absolute left-4 right-4 top-full z-30 mt-2 origin-top-right overflow-hidden rounded-[22px] border-2 border-line bg-ink-2 text-bone"
+              className="absolute left-4 right-4 top-full z-30 mt-2 origin-top-right overflow-clip rounded-[22px] border-2 border-line bg-ink-2 text-bone"
             >
               <div className="flex items-center justify-between border-b border-line px-4 py-3">
                 <span className="poster text-xl tracking-wide">{deck.title}</span>
@@ -316,7 +316,7 @@ function PlayDeckSession({
                         role="option"
                         aria-selected={active}
                         onClick={() => jumpTo(i)}
-                        className={`flex min-h-12 w-full items-center gap-3 rounded-[16px] px-3 py-2 text-left transition-colors ${
+                        className={`flex min-h-12 w-full items-center gap-3 rounded-[14px] px-3 py-2 text-left transition-colors ${
                           active ? 'bg-ink-3 ring-1 ring-volt/70' : 'hover:bg-ink-3/60'
                         }`}
                       >
