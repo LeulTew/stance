@@ -195,12 +195,12 @@ export function Play100InlineAd({
           playSoftUiChime();
           onWatch();
         }}
-        className="group relative h-11 w-[74px] shrink-0 overflow-hidden rounded-[12px] bg-black active:scale-95"
+        className="group relative h-11 w-[74px] shrink-0 overflow-hidden rounded-[10px] bg-black active:scale-95"
         aria-label="Watch Play 100 promo video with sound"
       >
         <img src="/media/play100-compare.jpg" alt="" className="h-full w-full object-cover opacity-90" />
         <span className="absolute inset-0 grid place-items-center bg-black/30 transition-colors group-hover:bg-black/15">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#d3f36b] text-[10px] font-black text-[#20231e]">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#d3f36b] pl-[1px] text-[10px] font-black text-[#20231e]">
             ▶
           </span>
         </span>

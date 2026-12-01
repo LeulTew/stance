@@ -38,7 +38,7 @@ export function SegmentedTabs<T extends string>({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-[13px] bg-bone transition-transform duration-200 [transition-timing-function:var(--ease-out)]"
+        className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-[12px] bg-bone transition-transform duration-200 [transition-timing-function:var(--ease-out)]"
         style={{
           width: `calc((100% - 12px) / ${options.length})`,
           transform: `translate3d(${activeIdx * 100}%, 0, 0)`,
@@ -61,7 +61,7 @@ export function SegmentedTabs<T extends string>({
               if (getRuntime().isTma) haptic('tap');
               onChange(opt.value);
             }}
-            className={`relative z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-[13px] px-2 text-sm font-semibold transition-colors duration-150 ${
+            className={`relative z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] px-2 text-sm font-semibold transition-colors duration-150 ${
               selected ? 'text-ink' : 'text-dust'
             }`}
           >
