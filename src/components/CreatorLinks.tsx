@@ -34,7 +34,7 @@ export function CreatorLinks({ variant = 'strip' }: { variant?: 'strip' | 'card'
 
   if (variant === 'card') {
     return (
-      <section className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="creator-h">
+      <section className="mt-6 rounded-[28px] bg-ink-2 p-3.5" aria-labelledby="creator-h">
         <div className="flex items-baseline justify-between gap-2">
           <h2 id="creator-h" className="poster text-2xl">
             Built by {CREATOR.shortName}

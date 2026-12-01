@@ -235,7 +235,7 @@ export function MePage() {
         <SyncBadge />
       </div>
 
-      <section id="sticker" className="mt-6 rounded-[26px] bg-ink-2 p-4" aria-labelledby="sticker-h">
+      <section id="sticker" className="mt-6 rounded-[28px] bg-ink-2 p-3.5" aria-labelledby="sticker-h">
         <h2 id="sticker-h" className="poster text-2xl">Ur sticker</h2>
         <div className="mt-3">
           <AvatarPicker

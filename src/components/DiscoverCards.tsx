@@ -139,7 +139,7 @@ function ConsensusBars({
         return (
           <li
             key={side.choice}
-            className="relative overflow-hidden rounded-[14px] bg-ink/12 px-3 py-2"
+            className="relative overflow-clip rounded-[14px] bg-ink/12 px-3 py-2"
           >
             <div
               aria-hidden="true"
@@ -200,7 +200,7 @@ function TiebreakerVoteControls({
               key={opt}
               type="button"
               onClick={() => onVote(entry, opt)}
-              className="flex min-h-12 items-center gap-2.5 rounded-[16px] bg-ink px-3 py-2 text-left text-bone shadow-[0_3px_0_rgb(21_18_15_/_0.3)] transition-transform active:translate-y-0.5 active:scale-[0.98]"
+              className="flex min-h-12 items-center gap-2.5 rounded-[14px] bg-ink px-3 py-2 text-left text-bone shadow-[0_3px_0_rgb(21_18_15_/_0.3)] transition-transform active:translate-y-0.5 active:scale-[0.98]"
             >
               {art && <ArtThumb src={art} size={32} className="shrink-0" />}
               <span className="poster line-clamp-2 min-w-0 flex-1 text-lg leading-[0.95] [overflow-wrap:anywhere]">
@@ -322,7 +322,7 @@ export function DiscoverFeedCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.22, delay: Math.min(index, 6) * 0.028 }}
-      className="relative overflow-hidden rounded-[28px] p-4 text-ink shadow-[0_6px_0_rgb(0_0_0_/_0.3)] sm:p-5"
+      className="relative overflow-clip rounded-[30px] p-4 text-ink shadow-[0_6px_0_rgb(0_0_0_/_0.3)]"
       style={{ background: t.bg }}
     >
       <div className="relative z-10">

@@ -330,7 +330,7 @@ export function CardBuilderCanvas({
 
       <section
         aria-label="Card builder"
-        className="w-full overflow-hidden rounded-[28px] p-3.5 transition-colors duration-300"
+        className="w-full overflow-clip rounded-[28px] p-3.5 transition-colors duration-300"
         style={{
           backgroundColor: theme.bg,
           color: theme.fg,
@@ -437,7 +437,7 @@ export function CardBuilderCanvas({
                   type="button"
                   onClick={() => openSideEditor(i)}
                   style={{ backgroundColor: side.bg, color: side.fg }}
-                  className={`relative flex min-h-[128px] w-full min-w-0 flex-col items-center justify-between overflow-hidden rounded-[22px] px-2.5 pb-3 pt-2.5 text-center transition-transform active:scale-[0.97] ${
+                  className={`relative flex min-h-[128px] w-full min-w-0 flex-col items-center justify-between overflow-clip rounded-[14px] px-2.5 pb-3 pt-2.5 text-center transition-transform active:scale-[0.97] ${
                     !trimmed ? 'border-[1.5px] border-dashed border-current/30' : ''
                   } ${isPicked ? 'outline outline-[3px] outline-offset-[-3px] outline-current' : ''}`}
                 >
@@ -506,7 +506,7 @@ export function CardBuilderCanvas({
                   type="button"
                   onClick={() => openSideEditor(i)}
                   style={{ backgroundColor: side.bg, color: side.fg }}
-                  className={`relative flex min-h-[58px] w-full min-w-0 items-center gap-3 overflow-hidden rounded-[18px] px-3 py-2 text-left transition-transform active:scale-[0.98] ${
+                  className={`relative flex min-h-[58px] w-full min-w-0 items-center gap-3 overflow-clip rounded-[14px] px-3 py-2 text-left transition-transform active:scale-[0.98] ${
                     !trimmed ? 'border-[1.5px] border-dashed border-current/30' : ''
                   } ${isPicked ? 'outline outline-[3px] outline-offset-[-3px] outline-current' : ''}`}
                 >

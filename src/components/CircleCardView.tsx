@@ -93,7 +93,7 @@ function Frame({
   return (
     <div className="@container w-full">
       <article
-        className={`relative flex w-full flex-col ${isPage ? '' : 'aspect-[4/5] overflow-hidden'}`}
+        className={`relative flex w-full flex-col ${isPage ? '' : 'aspect-[4/5] overflow-clip'}`}
         style={{
           background: bg,
           color: fg,

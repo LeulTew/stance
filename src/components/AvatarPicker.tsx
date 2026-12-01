@@ -93,7 +93,7 @@ export function AvatarPicker({
   const selectValue = parsed ? parsed.style : allowInitials ? 'initials' : '';
 
   return (
-    <div className={`rounded-[22px] border border-line bg-ink-2 ${compact ? 'space-y-3.5 p-3.5' : 'space-y-4 p-4'}`}>
+    <div className={compact ? 'space-y-3.5' : 'space-y-4 rounded-[28px] border border-line bg-ink-2 p-3.5'}>
       <div className="flex items-center gap-3.5">
         <div
           className="grid shrink-0 place-items-center overflow-hidden rounded-full ring-[3px] ring-bone shadow-[0_6px_0_rgb(21_18_15/0.35)]"
@@ -121,7 +121,7 @@ export function AvatarPicker({
               id={selectId}
               value={selectValue}
               onChange={handleStyleChange}
-              className="h-11 w-full appearance-none rounded-[14px] border border-line bg-ink-3 pl-3 pr-9 text-base font-semibold text-bone transition-colors focus:border-volt focus:outline-none"
+              className="h-11 w-full appearance-none rounded-[13px] border border-line bg-ink-3 pl-3 pr-9 text-base font-semibold text-bone transition-colors focus:border-volt focus:outline-none"
             >
               {!allowInitials && !parsed && (
                 <option value="" disabled className="bg-ink-2 text-dust">
@@ -144,7 +144,7 @@ export function AvatarPicker({
             type="button"
             onClick={handleRoll}
             aria-label="Roll new look"
-            className="btn btn-ghost min-h-11 w-full rounded-[14px] px-3 text-sm font-semibold text-bone"
+            className="btn btn-ghost min-h-11 w-full rounded-[13px] px-3 text-sm font-semibold text-bone"
           >
             <span
               className="inline-flex transition-transform duration-300 [transition-timing-function:var(--ease-out)]"
