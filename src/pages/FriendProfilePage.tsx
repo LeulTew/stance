@@ -187,8 +187,8 @@ export function FriendProfilePage() {
               {Math.min(10, playedInScope.length)} cards · their answer, not urs
             </span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-volt px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-ink">
-            Play →
+          <span className="inline-flex shrink-0 items-center rounded-full bg-volt px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-ink">
+            Play
           </span>
         </Link>
       )}

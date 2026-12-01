@@ -38,7 +38,7 @@ export function GuessedAlert({ onlyNew = false, className = '' }: { onlyNew?: bo
       {fresh.length > 0 ? (
         <span className="tnum shrink-0 rounded-full bg-volt px-2.5 py-1 font-mono text-xs font-bold text-ink">{fresh.length} new</span>
       ) : (
-        <span className="shrink-0 rounded-full bg-ink px-3 py-1 font-mono text-xs font-semibold text-bone">Open →</span>
+        <span className="shrink-0 rounded-full bg-ink px-3 py-1 font-mono text-xs font-semibold text-bone">Open</span>
       )}
     </Link>
   );
