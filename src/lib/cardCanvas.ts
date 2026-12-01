@@ -50,9 +50,51 @@ function wrap(ctx: Ctx, text: string, font: (px: number) => string, start: numbe
   return { lines: [fit(ctx, text, font, min, min, maxW)], px: min };
 }
 
-function rr(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) {
+function squirclePath(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+  if (r <= 0 || w <= 0 || h <= 0) {
+    ctx.rect(x, y, w, h);
+    return;
+  }
+  const maxR = Math.min(w, h) / 2;
+  if (r >= maxR * 0.96) {
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  const c = Math.min(r * 1.18, maxR);
+  const steps = 10;
+  const n = 4;
+  const pt = (cx: number, cy: number, sx: number, sy: number, t: number): [number, number] => {
+    const a = Math.pow(Math.cos(t), 2 / n);
+    const b = Math.pow(Math.sin(t), 2 / n);
+    return [cx + sx * c * a, cy + sy * c * b];
+  };
+  ctx.moveTo(x + c, y);
+  ctx.lineTo(x + w - c, y);
+  for (let i = 1; i <= steps; i++) {
+    const [px, py] = pt(x + w - c, y + c, 1, -1, ((Math.PI / 2) * (steps - i)) / steps);
+    ctx.lineTo(px, py);
+  }
+  ctx.lineTo(x + w, y + h - c);
+  for (let i = 1; i <= steps; i++) {
+    const [px, py] = pt(x + w - c, y + h - c, 1, 1, ((Math.PI / 2) * i) / steps);
+    ctx.lineTo(px, py);
+  }
+  ctx.lineTo(x + c, y + h);
+  for (let i = 1; i <= steps; i++) {
+    const [px, py] = pt(x + c, y + h - c, -1, 1, ((Math.PI / 2) * (steps - i)) / steps);
+    ctx.lineTo(px, py);
+  }
+  ctx.lineTo(x, y + c);
+  for (let i = 1; i <= steps; i++) {
+    const [px, py] = pt(x + c, y + c, -1, -1, ((Math.PI / 2) * i) / steps);
+    ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function rr(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) {
+  squirclePath(ctx, x, y, w, h, r);
   ctx.fillStyle = fill;
   ctx.fill();
 }
@@ -296,8 +338,7 @@ export async function renderCardPng(card: CircleCard, questionsById: Map<string,
     sides.forEach((s, i) => {
       rr(ctx, pad, sy, inner, sideH, 4 * U, 'rgba(21,18,15,0.12)');
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(pad, sy, inner, sideH, 4 * U);
+      squirclePath(ctx, pad, sy, inner, sideH, 4 * U);
       ctx.clip();
       ctx.fillStyle = 'rgba(21,18,15,0.14)';
       ctx.fillRect(pad, sy, inner * (s.people.length / card.total), sideH);
