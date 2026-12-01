@@ -25,18 +25,20 @@ export function GuessedAlert({ onlyNew = false, className = '' }: { onlyNew?: bo
   return (
     <Link
       to="/guessed"
-      className={`lift flex min-h-[64px] items-center gap-3 rounded-[22px] border-2 border-dashed border-volt/60 px-3 py-2 ${className}`}
+      className={`flex min-h-[68px] items-center gap-3 rounded-[22px] border-[1.5px] border-volt/45 bg-ink-2 px-3.5 py-2.5 shadow-[0_4px_0_#0c0a08] transition-[transform,box-shadow] duration-150 active:translate-y-[3px] active:shadow-[0_1px_0_#0c0a08] ${className}`}
     >
       <AvatarStack people={people} size={34} max={3} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">
+        <span className="block truncate font-semibold text-bone">
           {first} guessed u {latest.score}/{latest.total}
           {others > 0 && <span className="text-dust"> +{others} more</span>}
         </span>
         <span className="block truncate text-sm text-dust">See how well they know u</span>
       </span>
-      {fresh.length > 0 && (
-        <span className="tnum shrink-0 rounded-full bg-volt px-2 py-0.5 font-mono text-xs font-bold text-ink">{fresh.length} new</span>
+      {fresh.length > 0 ? (
+        <span className="tnum shrink-0 rounded-full bg-volt px-2.5 py-1 font-mono text-xs font-bold text-ink">{fresh.length} new</span>
+      ) : (
+        <span className="shrink-0 rounded-full bg-ink px-3 py-1 font-mono text-xs font-semibold text-bone">Open →</span>
       )}
     </Link>
   );

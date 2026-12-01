@@ -178,14 +178,17 @@ export function FriendProfilePage() {
       {playedInScope.length > 0 && (
         <Link
           to={`/guess/${friend.profile.handle}?ids=${playedInScope.map((q) => q.id).join(',')}`}
-          className="lift mt-5 flex min-h-[72px] items-center gap-3 rounded-[22px] border-2 border-dashed border-volt/60 px-3 py-2"
+          className="mt-5 flex min-h-[74px] items-center gap-3 rounded-[22px] border-[1.5px] border-volt/50 bg-ink-2 px-3.5 py-2.5 shadow-[0_4px_0_#0c0a08] transition-[transform,box-shadow] duration-150 active:translate-y-[3px] active:shadow-[0_1px_0_#0c0a08]"
         >
-          <img src="/assets/obj/crystal-ball.png" alt="" className="h-12 w-12 shrink-0 object-contain" />
+          <img src="/assets/obj/crystal-ball.png" alt="" className="h-11 w-11 shrink-0 object-contain" />
           <span className="min-w-0 flex-1">
             <span className="poster block text-2xl leading-none text-volt">Guess {first}'s picks</span>
-            <span className="block truncate text-sm text-dust">
+            <span className="mt-0.5 block truncate text-sm text-dust">
               {Math.min(10, playedInScope.length)} cards · their answer, not urs
             </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-volt px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-ink">
+            Play →
           </span>
         </Link>
       )}

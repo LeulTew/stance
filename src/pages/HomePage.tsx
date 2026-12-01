@@ -267,7 +267,7 @@ export function HomePage() {
       )}
 
       {guessable.length > 0 && (
-        <section aria-label="Guess a friend" className="mt-3 rounded-[26px] border-2 border-dashed border-volt/60 p-4">
+        <section aria-label="Guess a friend" className="mt-3 rounded-[26px] border border-line bg-ink-2 p-4">
           <div className="flex items-center gap-3">
             <img src="/assets/obj/crystal-ball.png" alt="" className="h-10 w-10 shrink-0 object-contain" />
             <span className="min-w-0">
@@ -275,11 +275,19 @@ export function HomePage() {
               <span className="block text-sm text-dust">Pick what they said, not what u would</span>
             </span>
           </div>
-          <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4">
+          <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2.5 overflow-x-auto px-4 pb-1">
             {guessable.map((f) => (
-              <Link key={f.profile.id} to={`/guess/${f.profile.handle}`} className="flex w-16 shrink-0 flex-col items-center gap-1 active:scale-95">
-                <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} avatar={f.profile.avatar} size={52} />
-                <span className="w-full truncate text-center text-xs font-semibold">{f.profile.displayName.split(' ')[0]}</span>
+              <Link
+                key={f.profile.id}
+                to={`/guess/${f.profile.handle}`}
+                aria-label={`Guess ${f.profile.displayName}'s picks`}
+                className="flex w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-[18px] border border-line bg-ink px-2 py-2.5 shadow-[0_3px_0_#0c0a08] transition-[transform,box-shadow] duration-150 active:translate-y-[2px] active:shadow-none"
+              >
+                <Avatar name={f.profile.displayName} handle={f.profile.handle} color={f.profile.monogramColor} avatar={f.profile.avatar} size={46} />
+                <span className="w-full truncate text-center text-xs font-semibold text-bone">{f.profile.displayName.split(' ')[0]}</span>
+                <span className="rounded-full bg-volt px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-ink">
+                  Guess
+                </span>
               </Link>
             ))}
           </div>

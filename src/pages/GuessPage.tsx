@@ -188,7 +188,7 @@ export function GuessPage() {
       </div>
 
       {/* Mode banner: says whose head u are in, every card. */}
-      <div className="flex items-center gap-2.5 rounded-full border-2 border-dashed border-volt/60 py-1.5 pl-1.5 pr-4">
+      <div className="flex items-center gap-2.5 rounded-full border border-volt/35 bg-ink-2 py-1.5 pl-1.5 pr-4">
         {who}
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">
           What did <span className="text-volt">{first}</span> pick?

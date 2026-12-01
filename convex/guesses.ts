@@ -5,8 +5,8 @@ import { profileOf } from './circle';
 import { areFriends, requireUser } from './rules';
 
 const MAX_PICKS = 15;
-/** One Telegram ping per guesser and friend in this window, so replays don't spam. */
-const PING_COOLDOWN_MS = 10 * 60 * 1000;
+/** One Telegram ping per guesser and friend per minute, so instant retries don't double-ping. */
+const PING_COOLDOWN_MS = 60 * 1000;
 
 /**
  * Saves a finished guess round. The score is worked out here from the friend's real picks, so a

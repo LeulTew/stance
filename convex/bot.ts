@@ -484,6 +484,35 @@ export const getGuessNotificationContext = internalQuery({
   },
 });
 
+export const listRecentGuessesForTelegram = internalQuery({
+  args: { telegramId: v.string() },
+  handler: async (ctx, { telegramId }) => {
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_telegramId', (q) => q.eq('telegramId', telegramId))
+      .unique();
+    if (!user || !user.handle) return null;
+    const rows = await ctx.db
+      .query('guessResults')
+      .withIndex('by_target', (q) => q.eq('targetId', user._id))
+      .order('desc')
+      .take(5);
+    const items: Array<{ name: string; handle: string; score: number; total: number; unseen: boolean }> = [];
+    for (const r of rows) {
+      const g = await ctx.db.get(r.guesserId);
+      if (!g?.handle) continue;
+      items.push({
+        name: g.displayName || g.handle,
+        handle: g.handle,
+        score: r.score,
+        total: r.total,
+        unseen: !r.seenAt,
+      });
+    }
+    return { handle: user.handle, items };
+  },
+});
+
 /** Tells a player on Telegram that a friend just guessed their picks. */
 export const notifyGuessResult = internalAction({
   args: { resultId: v.id('guessResults') },
@@ -742,6 +771,7 @@ const HELP_TEXT = [
   '<b>Stance on Telegram</b>',
   '',
   '/requests  friend requests, with Accept and Decline',
+  '/guesses  who guessed ur picks and their scores',
   '/add handle  send a friend request',
   '/invite  ur invite link to share',
   '/stats  ur friend match card',
@@ -960,6 +990,7 @@ ${APP_URL}/l/${res.token}`,
           '',
           '- Tap Open Stance to play decks and add friends.',
           '- /requests to accept friends right here',
+          '- /guesses to see who guessed ur picks',
           '- /add handle to add someone',
           '- /stats to see ur live friend match card',
           '- /whatsnew to see the latest drops',
@@ -995,6 +1026,28 @@ ${APP_URL}/l/${res.token}`,
           ],
         }
       );
+      return;
+    }
+
+    if (cmd === '/guesses') {
+      const res = await ctx.runQuery(internal.bot.listRecentGuessesForTelegram, { telegramId: fromId });
+      if (!res) {
+        await tgSendMessage(botToken, chatId, 'Open Stance first to create or link ur handle, then run /guesses.');
+        return;
+      }
+      if (res.items.length === 0) {
+        await tgSendMessage(botToken, chatId, 'No one has guessed ur picks yet. Send a friend link or tap Open Stance.', {
+          buttons: [[{ text: 'Open Stance', url: APP_URL }]],
+        });
+        return;
+      }
+      const lines = res.items.map(
+        (it) => `- <b>${escHtml(it.name)}</b> (@${escHtml(it.handle)}): <b>${it.score}/${it.total}</b>${it.unseen ? ' (new)' : ''}`
+      );
+      await tgSendMessage(botToken, chatId, `<b>Recent guesses on ur picks</b>\n\n${lines.join('\n')}`, {
+        parseMode: 'HTML',
+        buttons: [[{ text: 'See who guessed u', url: `${APP_URL}/guessed` }]],
+      });
       return;
     }
 
