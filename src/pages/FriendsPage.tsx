@@ -359,7 +359,7 @@ export function FriendsPage() {
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{f.profile.displayName}</span>
                           <span className="tnum block truncate text-sm text-dust">
-                            @{f.profile.handle} · {shared > 0 ? `${shared} shared · ` : ''}
+                            @{f.profile.handle} · {shared > 0 ? `${shared} shared, ` : ''}
                             {answeredInScope}/{scopedQuestions.length} played
                           </span>
                         </span>

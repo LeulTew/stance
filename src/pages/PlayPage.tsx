@@ -930,7 +930,7 @@ function DeckDone({
                 rel="noopener noreferrer"
                 className="btn mt-3 w-full bg-[#d3f36b] text-[#20231e]"
               >
-                Rank ur games · Quick sign up ↗
+                Rank ur games
               </a>
             </div>
           )}

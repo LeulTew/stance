@@ -299,14 +299,14 @@ export function Play100MidDeckCard({ onContinue }: { onContinue: () => void }) {
           rel="noopener noreferrer"
           className="btn flex-1 bg-[#d3f36b] text-[#20231e] shadow-[0_3px_0_rgb(0_0_0/0.35)]"
         >
-          Quick sign up &amp; rank ↗
+          Quick sign up &amp; rank
         </a>
         <button
           type="button"
           onClick={onContinue}
           className="btn border border-white/25 bg-white/10 text-[#f4eee4]"
         >
-          Back to deck →
+          Back to deck
         </button>
       </div>
     </section>

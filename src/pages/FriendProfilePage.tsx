@@ -167,7 +167,7 @@ export function FriendProfilePage() {
         <div className="min-w-0 flex-1">
           <h1 className="poster text-[40px] [overflow-wrap:anywhere]">{friend.profile.displayName}</h1>
           <p className="tnum truncate font-mono text-xs text-dust">
-            @{friend.profile.handle} · {playedInScope.length}/{scopedQuestions.length} played · {formatPlural(c.overlapCount, 'shared', 'shared')}
+            @{friend.profile.handle} · {playedInScope.length}/{scopedQuestions.length} played, {formatPlural(c.overlapCount, 'shared', 'shared')}
           </p>
         </div>
         <span className={`poster tnum shrink-0 text-5xl ${showMatchPct ? 'text-volt' : 'text-dust'}`}>

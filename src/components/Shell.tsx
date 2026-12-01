@@ -1,9 +1,9 @@
 import { useGuessesAboutMe } from '../lib/guessRemote';
 import {
+  FireIcon,
   GameController03Icon,
   Home09Icon,
   PlusSignIcon,
-  SparklesIcon,
   UserGroupIcon,
 } from '@hugeicons/core-free-icons';
 import { MotionConfig } from 'motion/react';
@@ -27,7 +27,7 @@ import { Icon } from './kit';
 
 const TABS = [
   { to: '/', label: 'Decks', icon: Home09Icon, navIndex: 0 },
-  { to: '/discover', label: 'Did u know', icon: SparklesIcon, navIndex: 1 },
+  { to: '/discover', label: 'Did u know', icon: FireIcon, navIndex: 1 },
   { to: 'PLAY', label: 'Play', icon: GameController03Icon, navIndex: -1 },
   { to: '/friends', label: 'Friends', icon: UserGroupIcon, navIndex: 2 },
   { to: '/create', label: 'Create', icon: PlusSignIcon, navIndex: 3 },

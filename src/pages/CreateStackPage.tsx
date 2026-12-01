@@ -4,7 +4,7 @@ import {
   Cancel01Icon,
   PlayIcon,
   PlusSignIcon,
-  SparklesIcon,
+  ShuffleIcon,
   TelegramIcon,
 } from '@hugeicons/core-free-icons';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -266,7 +266,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
             <div className="rounded-[20px] border-[1.5px] border-dashed border-line px-4 py-6 text-center">
               <p className="poster tnum text-6xl leading-none text-dust" aria-label="0 of 15 cards. Add 2 to 15.">0/15</p>
               <button type="button" onClick={shuffleFive} className="chip mt-3">
-                <Icon icon={SparklesIcon} size={15} /> Shuffle 5
+                <Icon icon={ShuffleIcon} size={15} /> Shuffle 5
               </button>
             </div>
           ) : (

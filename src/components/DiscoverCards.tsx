@@ -5,7 +5,6 @@ import {
   CheckmarkCircle02Icon,
   FireIcon,
   Share01Icon,
-  SparklesIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
 } from '@hugeicons/core-free-icons';
@@ -113,7 +112,7 @@ function CuriosityBadge({ tag }: { tag: CuriosityTag }) {
       {tag === 'needs_vote' ? (
         <Icon icon={FireIcon} size={12} stroke={2.4} />
       ) : tag === 'wildcard' ? (
-        <Icon icon={SparklesIcon} size={12} stroke={2.4} />
+        <Icon icon={ArrowUpRight01Icon} size={12} stroke={2.4} />
       ) : null}
       <span>{meta.label}</span>
     </span>
