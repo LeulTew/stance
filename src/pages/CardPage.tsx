@@ -75,7 +75,7 @@ export function CardPage() {
     try {
       blob ??= await renderCardPng(card, questionsById);
       if (mode === 'share') {
-        const res = await shareCardImage(blob, name, `${card.title} · where-u-stand.vercel.app`);
+        const res = await shareCardImage(blob, name, `${card.title} on where-u-stand.vercel.app`);
         if (res === 'downloaded') toast.success('Saved. Drop it in the group chat.');
       } else {
         downloadBlob(blob, name);

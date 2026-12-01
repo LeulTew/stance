@@ -502,7 +502,7 @@ function rerankWithDiversity(
         ? {
             ...chosen,
             curiosityTag: 'wildcard',
-            reason: `Explore · fresh ${chosen.category.split(' ')[0].toLowerCase()} take`,
+            reason: `Fresh ${chosen.category.split(' ')[0].toLowerCase()} take`,
           }
         : chosen;
 

@@ -46,8 +46,9 @@ function PersonRow({ f, sub, children }: { f: FriendRecord; sub: string; childre
       />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold [overflow-wrap:anywhere]">{f.profile.displayName}</span>
-        <span className="block font-mono text-xs text-dust [overflow-wrap:anywhere]">
-          @{f.profile.handle} · {sub}
+        <span className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-dust [overflow-wrap:anywhere]">
+          <span>@{f.profile.handle}</span>
+          <span>{sub}</span>
         </span>
       </span>
       {children}
@@ -358,9 +359,10 @@ export function FriendsPage() {
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold [overflow-wrap:anywhere]">{f.profile.displayName}</span>
-                          <span className="tnum block text-xs text-dust [overflow-wrap:anywhere]">
-                            @{f.profile.handle} · {shared > 0 ? `${shared} shared · ` : ''}
-                            {answeredInScope}/{scopedQuestions.length}
+                          <span className="tnum flex flex-wrap items-center gap-x-2 text-xs text-dust [overflow-wrap:anywhere]">
+                            <span className="font-mono">@{f.profile.handle}</span>
+                            {shared > 0 && <span>{shared} shared</span>}
+                            <span>{answeredInScope}/{scopedQuestions.length}</span>
                           </span>
                         </span>
                         <span className={`poster tnum shrink-0 text-4xl ${matchTone(pct)}`}>
@@ -404,8 +406,9 @@ export function FriendsPage() {
                       />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold [overflow-wrap:anywhere]">{friendSuggestions[0].profile.displayName}</span>
-                        <span className="block font-mono text-xs text-dust [overflow-wrap:anywhere]">
-                          @{friendSuggestions[0].profile.handle} · {formatPlural(friendSuggestions[0].mutualCount, 'mutual')}
+                        <span className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-dust [overflow-wrap:anywhere]">
+                          <span>@{friendSuggestions[0].profile.handle}</span>
+                          <span>{formatPlural(friendSuggestions[0].mutualCount, 'mutual')}</span>
                         </span>
                       </span>
                     </div>

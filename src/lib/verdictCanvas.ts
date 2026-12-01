@@ -152,7 +152,7 @@ export async function renderVerdictPngBlob(params: {
     ctx.fillStyle = BONE;
     ctx.fillText(fit(ctx, capitalizePrompt(r.question.question), (px) => `600 ${px}px ${S}`, 30, 22, 560), 150, y + 48);
     ctx.fillStyle = DUST;
-    const line = r.same ? `Both: ${r.myChoice}` : `U: ${r.myChoice}  ·  ${them}: ${r.theirChoice}`;
+    const line = r.same ? `Both: ${r.myChoice}` : `U: ${r.myChoice} / ${them}: ${r.theirChoice}`;
     ctx.fillText(fit(ctx, line, (px) => `500 ${px}px ${S}`, 26, 18, 820), 150, y + 84);
     y += 122;
   }
