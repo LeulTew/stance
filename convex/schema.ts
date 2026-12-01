@@ -78,6 +78,15 @@ export default defineSchema({
     addresseeId: v.id('users'),
     status: v.union(v.literal('pending'), v.literal('accepted'), v.literal('declined'), v.literal('removed')),
     updatedAt: v.number(),
+    /** Telegram chat messages with Accept/Decline buttons for this pending request. */
+    botPrompts: v.optional(
+      v.array(
+        v.object({
+          chatId: v.string(),
+          messageId: v.number(),
+        })
+      )
+    ),
   })
     .index('by_pair', ['a', 'b'])
     .index('by_a', ['a'])

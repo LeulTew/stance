@@ -50,6 +50,26 @@ export const requestForUser = internalMutation({
   },
 });
 
+type PromptTarget = { chatId: string; messageId: number };
+
+async function schedulePromptSync(
+  ctx: MutationCtx,
+  prompts: PromptTarget[] | undefined,
+  outcome: 'accepted' | 'declined' | 'cancelled',
+  requester: Doc<'users'>,
+  skipPrompt?: PromptTarget
+) {
+  if (!prompts?.length || !requester.handle) return;
+  await ctx.scheduler.runAfter(0, internal.bot.syncFriendPromptMessages, {
+    outcome,
+    prompts,
+    requesterHandle: requester.handle,
+    requesterDisplayName: requester.displayName || requester.handle,
+    skipChatId: skipPrompt?.chatId,
+    skipMessageId: skipPrompt?.messageId,
+  });
+}
+
 async function requestAs(ctx: MutationCtx, me: Doc<'users'>, handle: string) {
   {
     const clean = handle.trim().replace(/^@+/, '').toLowerCase();
@@ -70,7 +90,8 @@ async function requestAs(ctx: MutationCtx, me: Doc<'users'>, handle: string) {
     }
     if (row.status === 'accepted') return 'already_friends' as const;
     if (row.status === 'pending' && row.requesterId === peer._id) {
-      await ctx.db.patch(row._id, { status: 'accepted', updatedAt: now });
+      await ctx.db.patch(row._id, { status: 'accepted', updatedAt: now, botPrompts: undefined });
+      await schedulePromptSync(ctx, row.botPrompts, 'accepted', peer);
       await ctx.scheduler.runAfter(0, internal.bot.notifyFriendEvent, {
         kind: 'accepted',
         fromUserId: me._id,
@@ -80,7 +101,7 @@ async function requestAs(ctx: MutationCtx, me: Doc<'users'>, handle: string) {
     }
     if (row.status === 'pending') return 'requested' as const;
     if (row.status === 'declined' && row.requesterId === me._id && row.updatedAt > now - WEEK) return 'requested' as const;
-    await ctx.db.patch(row._id, { requesterId: me._id, addresseeId: peer._id, status: 'pending', updatedAt: now });
+    await ctx.db.patch(row._id, { requesterId: me._id, addresseeId: peer._id, status: 'pending', updatedAt: now, botPrompts: undefined });
     await ctx.scheduler.runAfter(0, internal.bot.notifyFriendEvent, {
       kind: 'request',
       fromUserId: me._id,
@@ -94,16 +115,21 @@ async function requestAs(ctx: MutationCtx, me: Doc<'users'>, handle: string) {
 /** Only the person who was asked can accept or decline. */
 export const respond = mutation({
   args: { peerId: v.string(), accept: v.boolean() },
-  handler: async (ctx, { peerId, accept }) => respondAs(ctx, await requireUser(ctx), peerId, accept),
+  handler: async (ctx, { peerId, accept }) => (await respondAs(ctx, await requireUser(ctx), peerId, accept)).status,
 });
 
 /** The bot answering a request for a linked player (Accept / Decline buttons). */
 export const respondForUser = internalMutation({
-  args: { userId: v.id('users'), peerId: v.string(), accept: v.boolean() },
-  handler: async (ctx, { userId, peerId, accept }) => {
+  args: {
+    userId: v.id('users'),
+    peerId: v.string(),
+    accept: v.boolean(),
+    skipPrompt: v.optional(v.object({ chatId: v.string(), messageId: v.number() })),
+  },
+  handler: async (ctx, { userId, peerId, accept, skipPrompt }) => {
     const me = await ctx.db.get(userId);
-    if (!me) return 'gone' as const;
-    return respondAs(ctx, me, peerId, accept);
+    if (!me) return { status: 'gone' as const };
+    return respondAs(ctx, me, peerId, accept, skipPrompt);
   },
 });
 
@@ -121,22 +147,46 @@ export const incomingForUser = internalQuery({
   },
 });
 
-async function respondAs(ctx: MutationCtx, me: Doc<'users'>, peerId: string, accept: boolean) {
-  {
-    const peer = ctx.db.normalizeId('users', peerId);
-    if (!peer) return 'gone' as const;
-    const row = await friendshipOf(ctx, me._id, peer);
-    if (!row || row.status !== 'pending' || row.addresseeId !== me._id) return 'gone' as const;
-    await ctx.db.patch(row._id, { status: accept ? 'accepted' : 'declined', updatedAt: Date.now() });
-    if (accept) {
-      await ctx.scheduler.runAfter(0, internal.bot.notifyFriendEvent, {
-        kind: 'accepted',
-        fromUserId: me._id,
-        toUserId: peer,
-      });
-    }
-    return accept ? ('accepted' as const) : ('declined' as const);
+async function respondAs(
+  ctx: MutationCtx,
+  me: Doc<'users'>,
+  peerId: string,
+  accept: boolean,
+  skipPrompt?: PromptTarget
+): Promise<{
+  status: 'accepted' | 'declined' | 'gone';
+  currentStatus?: Doc<'friendships'>['status'];
+  peerHandle?: string;
+  peerDisplayName?: string;
+}> {
+  const peer = ctx.db.normalizeId('users', peerId);
+  if (!peer) return { status: 'gone' };
+  const [row, peerUser] = await Promise.all([friendshipOf(ctx, me._id, peer), ctx.db.get(peer)]);
+  if (!row || row.status !== 'pending' || row.addresseeId !== me._id) {
+    return {
+      status: 'gone',
+      currentStatus: row?.status,
+      peerHandle: peerUser?.handle,
+      peerDisplayName: peerUser?.displayName || peerUser?.handle,
+    };
   }
+  await ctx.db.patch(row._id, { status: accept ? 'accepted' : 'declined', updatedAt: Date.now(), botPrompts: undefined });
+  if (peerUser) {
+    await schedulePromptSync(ctx, row.botPrompts, accept ? 'accepted' : 'declined', peerUser, skipPrompt);
+  }
+  if (accept) {
+    await ctx.scheduler.runAfter(0, internal.bot.notifyFriendEvent, {
+      kind: 'accepted',
+      fromUserId: me._id,
+      toUserId: peer,
+    });
+  }
+  return {
+    status: accept ? 'accepted' : 'declined',
+    currentStatus: accept ? 'accepted' : 'declined',
+    peerHandle: peerUser?.handle,
+    peerDisplayName: peerUser?.displayName || peerUser?.handle,
+  };
 }
 
 /** Unfriend, or cancel a request either of you sent. */
@@ -148,7 +198,14 @@ export const remove = mutation({
     if (!peer) return 'removed' as const;
     const row = await friendshipOf(ctx, me._id, peer);
     if (row && (row.status === 'pending' || row.status === 'accepted')) {
-      await ctx.db.patch(row._id, { status: 'removed', updatedAt: Date.now() });
+      const wasPending = row.status === 'pending';
+      await ctx.db.patch(row._id, { status: 'removed', updatedAt: Date.now(), botPrompts: undefined });
+      if (wasPending && row.botPrompts?.length) {
+        const requester = row.requesterId === me._id ? me : await ctx.db.get(row.requesterId);
+        if (requester) {
+          await schedulePromptSync(ctx, row.botPrompts, 'cancelled', requester);
+        }
+      }
     }
     return 'removed' as const;
   },

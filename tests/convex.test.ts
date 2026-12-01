@@ -1138,4 +1138,87 @@ describe('one account on web and Telegram, and the bot', () => {
     expect(statsCall?.text).toContain('<b>@abel</b> (1 pick). Top match: <b>@bethel</b> (100%).');
     expect(statsCall?.text).not.toContain('·');
   });
+
+  it('updates or hides Telegram request messages when responded to or cancelled from the app', async () => {
+    vi.useFakeTimers();
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    const b = await account(t, 'bethel', 'Bethel');
+    const c = await account(t, 'caleb', 'Caleb');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(a.id as Id<'users'>, { telegramId: '9101' });
+      await ctx.db.patch(b.id as Id<'users'>, { telegramId: '9102' });
+      await ctx.db.patch(c.id as Id<'users'>, { telegramId: '9103' });
+    });
+
+    let nextMsgId = 40;
+    let failDelete = false;
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const method = String(input).split('/').pop() ?? '';
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      sent.push({ method, body });
+      if (method === 'sendMessage') {
+        nextMsgId += 1;
+        return new Response(JSON.stringify({ ok: true, result: { message_id: nextMsgId } }), { status: 200 });
+      }
+      if (method === 'deleteMessage' && failDelete) {
+        return new Response(JSON.stringify({ ok: false }), { status: 400 });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as typeof fetch;
+
+    // 1. Friend request sends msg 41, and /requests sends msg 42 — both tracked and updated on app accept
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    await botUpdate(t, message('9102', '/requests'));
+
+    sent.length = 0;
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+    const edits = sent.filter((s) => s.method === 'editMessageText' && s.body.chat_id === '9102');
+    expect(edits.map((e) => e.body.message_id).sort()).toEqual([41, 42]);
+    for (const edit of edits) {
+      expect(String(edit.body.text)).toContain('is ur friend now.');
+      expect(edit.body.reply_markup).toEqual({
+        inline_keyboard: [[{ text: 'Compare picks', web_app: { url: 'https://where-u-stand.vercel.app/friends/abel' } }]],
+      });
+    }
+
+    // 2. Tapping a pre-existing stale button after already accepted in app heals that message cleanly
+    sent.length = 0;
+    await botUpdate(t, { callback_query: { id: 'cb_old', data: `fr:a:${a.id}`, from: { id: '9102' }, message: { chat: { id: '9102' }, message_id: 9 } } });
+    expect(sent.some((s) => s.method === 'answerCallbackQuery' && s.body.text === 'Already friends ✅')).toBe(true);
+    const healed = sent.find((s) => s.method === 'editMessageText' && s.body.message_id === 9);
+    expect(healed).toBeTruthy();
+    expect(healed?.body.reply_markup).toEqual({
+      inline_keyboard: [[{ text: 'Compare picks', web_app: { url: 'https://where-u-stand.vercel.app/friends/abel' } }]],
+    });
+
+    // 3. Declining in the app deletes the Telegram prompt (and falls back to editMessageText if delete fails)
+    sent.length = 0;
+    await c.as.mutation(api.friends.request, { handle: 'bethel' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    const cPromptId = sent.find((s) => s.method === 'sendMessage' && s.body.chat_id === '9102')?.body.text;
+    expect(cPromptId).toContain('@caleb');
+
+    sent.length = 0;
+    await b.as.mutation(api.friends.respond, { peerId: c.id, accept: false });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(sent.some((s) => s.method === 'deleteMessage' && s.body.chat_id === '9102')).toBe(true);
+
+    // 4. Sender cancelling via remove triggers deleteMessage with editMessageText fallback if >48h
+    failDelete = true;
+    await b.as.mutation(api.friends.request, { handle: 'caleb' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    sent.length = 0;
+    await b.as.mutation(api.friends.remove, { peerId: c.id });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(sent.some((s) => s.method === 'deleteMessage' && s.body.chat_id === '9103')).toBe(true);
+    const cancelFallback = sent.find((s) => s.method === 'editMessageText' && s.body.chat_id === '9103');
+    expect(cancelFallback?.body.text).toBe('Request cancelled.');
+    expect(cancelFallback?.body.reply_markup).toEqual({ inline_keyboard: [] });
+
+    vi.useRealTimers();
+  });
 });

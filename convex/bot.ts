@@ -2,6 +2,7 @@ import { NOTIFY_KINDS, wantsNotify, type NotifyKind } from './link';
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { internalAction, internalMutation, internalQuery, type ActionCtx } from './_generated/server';
+import { friendshipOf } from './rules';
 
 const APP_URL = 'https://where-u-stand.vercel.app';
 const DEFAULT_RENDER_URL = `${APP_URL}/api/render-stats`;
@@ -171,7 +172,12 @@ async function renderCardPng(payload: Record<string, unknown>): Promise<Uint8Arr
   }
 }
 
-async function tgSendMessage(botToken: string, chatId: string, text: string, options?: TgSendOptions): Promise<boolean> {
+async function tgSendMessageResult(
+  botToken: string,
+  chatId: string,
+  text: string,
+  options?: TgSendOptions
+): Promise<{ ok: boolean; messageId?: number }> {
   const body: Record<string, unknown> = {
     chat_id: chatId,
     text,
@@ -190,10 +196,24 @@ async function tgSendMessage(botToken: string, chatId: string, text: string, opt
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    return res.ok;
+    if (!res.ok) return { ok: false };
+    let messageId: number | undefined;
+    try {
+      const json = (await res.json()) as { result?: { message_id?: unknown } };
+      if (typeof json?.result?.message_id === 'number') {
+        messageId = json.result.message_id;
+      }
+    } catch {
+      // ignore non-JSON test mocks
+    }
+    return { ok: true, messageId };
   } catch {
-    return false;
+    return { ok: false };
   }
+}
+
+async function tgSendMessage(botToken: string, chatId: string, text: string, options?: TgSendOptions): Promise<boolean> {
+  return (await tgSendMessageResult(botToken, chatId, text, options)).ok;
 }
 
 async function tgSendPhoto(
@@ -331,6 +351,78 @@ export const sendOwnerReport = internalAction({
   },
 });
 
+export const recordFriendPromptMessage = internalMutation({
+  args: {
+    requesterId: v.id('users'),
+    addresseeId: v.id('users'),
+    chatId: v.string(),
+    messageId: v.number(),
+  },
+  handler: async (ctx, { requesterId, addresseeId, chatId, messageId }) => {
+    const row = await friendshipOf(ctx, requesterId, addresseeId);
+    if (!row || row.status !== 'pending' || row.requesterId !== requesterId) return;
+    const existing = row.botPrompts ?? [];
+    if (existing.some((p) => p.chatId === chatId && p.messageId === messageId)) return;
+    await ctx.db.patch(row._id, { botPrompts: [...existing, { chatId, messageId }].slice(-5) });
+  },
+});
+
+async function applyFriendPromptOutcome(
+  botToken: string,
+  chatId: string,
+  messageId: number,
+  outcome: 'accepted' | 'declined' | 'cancelled',
+  requesterHandle?: string,
+  requesterDisplayName?: string
+): Promise<void> {
+  if (outcome === 'accepted') {
+    const labelName = escHtml(requesterDisplayName || requesterHandle || 'This player');
+    const handlePart = requesterHandle ? ` (@${escHtml(requesterHandle)})` : '';
+    const compareUrl = requesterHandle ? `${APP_URL}/friends/${encodeURIComponent(requesterHandle)}` : `${APP_URL}/friends`;
+    await tgCall(botToken, 'editMessageText', {
+      chat_id: chatId,
+      message_id: messageId,
+      text: `<b>${labelName}</b>${handlePart} is ur friend now.`,
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      reply_markup: buildInlineKeyboard([[{ text: 'Compare picks', url: compareUrl }]]),
+    });
+    return;
+  }
+
+  const deleted = await tgCall(botToken, 'deleteMessage', {
+    chat_id: chatId,
+    message_id: messageId,
+  });
+  if (!deleted) {
+    await tgCall(botToken, 'editMessageText', {
+      chat_id: chatId,
+      message_id: messageId,
+      text: outcome === 'declined' ? 'Request declined.' : 'Request cancelled.',
+      reply_markup: { inline_keyboard: [] },
+    });
+  }
+}
+
+export const syncFriendPromptMessages = internalAction({
+  args: {
+    outcome: v.union(v.literal('accepted'), v.literal('declined'), v.literal('cancelled')),
+    prompts: v.array(v.object({ chatId: v.string(), messageId: v.number() })),
+    requesterHandle: v.string(),
+    requesterDisplayName: v.string(),
+    skipChatId: v.optional(v.string()),
+    skipMessageId: v.optional(v.number()),
+  },
+  handler: async (_ctx, args): Promise<void> => {
+    const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+    if (!botToken) return;
+    for (const p of args.prompts) {
+      if (args.skipChatId === p.chatId && args.skipMessageId === p.messageId) continue;
+      await applyFriendPromptOutcome(botToken, p.chatId, p.messageId, args.outcome, args.requesterHandle, args.requesterDisplayName);
+    }
+  },
+});
+
 export const notifyFriendEvent = internalAction({
   args: {
     kind: v.union(v.literal('request'), v.literal('accepted')),
@@ -362,7 +454,16 @@ export const notifyFriendEvent = internalAction({
           ]
         : [[{ text: 'Compare picks', url: `${APP_URL}/friends/${encodeURIComponent(info.fromHandle)}` }]];
 
-    return tgSendMessage(botToken, info.toTelegramId, text, { buttons, parseMode: 'HTML' });
+    const sent = await tgSendMessageResult(botToken, info.toTelegramId, text, { buttons, parseMode: 'HTML' });
+    if (sent.ok && kind === 'request' && sent.messageId !== undefined) {
+      await ctx.runMutation(internal.bot.recordFriendPromptMessage, {
+        requesterId: fromUserId,
+        addresseeId: toUserId,
+        chatId: info.toTelegramId,
+        messageId: sent.messageId,
+      });
+    }
+    return sent.ok;
   },
 });
 
@@ -668,15 +769,28 @@ async function handleCallback(
   const fr = /^fr:([ad]):(.+)$/.exec(data);
   if (fr) {
     const accept = fr[1] === 'a';
-    const res: string = await ctx.runMutation(internal.friends.respondForUser, { userId: user._id, peerId: fr[2], accept });
-    const text = res === 'accepted' ? 'Friends now ✅' : res === 'declined' ? 'Declined' : 'That request is gone';
+    const skipPrompt = chatId && messageId !== undefined ? { chatId, messageId } : undefined;
+    const res = await ctx.runMutation(internal.friends.respondForUser, {
+      userId: user._id,
+      peerId: fr[2],
+      accept,
+      skipPrompt,
+    });
+    const text =
+      res.status === 'accepted'
+        ? 'Friends now ✅'
+        : res.status === 'declined'
+          ? 'Declined'
+          : res.currentStatus === 'accepted'
+            ? 'Already friends ✅'
+            : 'That request is gone';
     await answer(text);
     if (chatId && messageId !== undefined) {
-      await tgCall(botToken, 'editMessageReplyMarkup', {
-        chat_id: chatId,
-        message_id: messageId,
-        reply_markup: res === 'accepted' ? { inline_keyboard: [[{ text: 'Compare picks', web_app: { url: `${APP_URL}/friends` } }]] } : { inline_keyboard: [] },
-      });
+      if (res.status === 'accepted' || (res.status === 'gone' && res.currentStatus === 'accepted')) {
+        await applyFriendPromptOutcome(botToken, chatId, messageId, 'accepted', res.peerHandle, res.peerDisplayName);
+      } else {
+        await applyFriendPromptOutcome(botToken, chatId, messageId, res.status === 'declined' ? 'declined' : 'cancelled');
+      }
     }
     return;
   }
@@ -757,10 +871,18 @@ export const handleTelegramUpdate = internalAction({
         return;
       }
       for (const r of list) {
-        await tgSendMessage(botToken, chatId, `<b>${escHtml(r.displayName)}</b> (@${escHtml(r.handle)}) wants to be friends.`, {
+        const sent = await tgSendMessageResult(botToken, chatId, `<b>${escHtml(r.displayName)}</b> (@${escHtml(r.handle)}) wants to be friends.`, {
           parseMode: 'HTML',
           buttons: [[{ text: 'Accept', data: `fr:a:${r.id}` }, { text: 'Decline', data: `fr:d:${r.id}` }]],
         });
+        if (sent.ok && sent.messageId !== undefined) {
+          await ctx.runMutation(internal.bot.recordFriendPromptMessage, {
+            requesterId: r.id,
+            addresseeId: u._id,
+            chatId,
+            messageId: sent.messageId,
+          });
+        }
       }
       return;
     }
