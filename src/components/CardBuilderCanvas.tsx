@@ -1,4 +1,4 @@
-import { ArrowDown01Icon, Cancel01Icon, Image01Icon, PlusSignIcon, SparklesIcon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, Cancel01Icon, FireIcon, Image01Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -323,8 +323,8 @@ export function CardBuilderCanvas({
           onClick={() => setSparkOpen(true)}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink-2 px-4 text-sm font-semibold text-bone transition-transform active:scale-95"
         >
-          <Icon icon={SparklesIcon} size={16} />
-          Spark
+          <Icon icon={FireIcon} size={16} />
+          Prompt ideas
         </button>
       </div>
 

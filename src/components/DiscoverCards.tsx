@@ -322,7 +322,7 @@ export function DiscoverFeedCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.22, delay: Math.min(index, 6) * 0.028 }}
-      className="halftone relative overflow-hidden rounded-[28px] p-4 text-ink shadow-[0_6px_0_rgb(0_0_0_/_0.3)] sm:p-5"
+      className="relative overflow-hidden rounded-[28px] p-4 text-ink shadow-[0_6px_0_rgb(0_0_0_/_0.3)] sm:p-5"
       style={{ background: t.bg }}
     >
       <div className="relative z-10">
@@ -480,7 +480,7 @@ export function DiscoverStackDeck({
             <section
               key={entry.key}
               data-slide-idx={idx}
-              className="halftone relative flex h-full snap-start snap-always flex-col justify-between overflow-hidden rounded-[30px] p-4 text-ink sm:p-5"
+              className="relative flex h-full snap-start snap-always flex-col justify-between overflow-hidden rounded-[30px] p-4 text-ink sm:p-5"
               style={{ background: t.bg }}
             >
               <div className="flex items-center justify-between gap-2">

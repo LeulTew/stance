@@ -230,7 +230,7 @@ export function HomePage() {
             <Link
               key={p.id}
               to={`/play/${p.id}`}
-              className={`lift halftone relative flex flex-col justify-between overflow-hidden rounded-[26px] p-4 text-ink ${tall ? 'row-span-2 min-h-[300px]' : 'min-h-[144px]'}`}
+              className={`lift relative flex flex-col justify-between overflow-hidden rounded-[26px] p-4 text-ink ${tall ? 'row-span-2 min-h-[300px]' : 'min-h-[144px]'}`}
               style={{ background: sideTone[i % 3] }}
             >
               <div className="relative z-10">
@@ -328,7 +328,7 @@ export function HomePage() {
                 <li key={p.id} className="w-[218px] shrink-0 snap-start">
                   <Link
                     to={`/play/${p.id}`}
-                    className="lift halftone relative flex min-h-[112px] flex-col justify-between overflow-hidden rounded-[22px] p-3.5 text-ink"
+                    className="lift relative flex min-h-[112px] flex-col justify-between overflow-hidden rounded-[22px] p-3.5 text-ink"
                     style={{ background: spotlightTone[i % spotlightTone.length] }}
                   >
                     <div className="relative z-10 pr-16">

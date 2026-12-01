@@ -122,11 +122,7 @@ p {
   pointer-events: none;
 }
 
-/* Halftone dots printed onto color blocks. */
-.halftone {
-  background-image: radial-gradient(rgb(21 18 15 / 0.16) 1.3px, transparent 1.6px);
-  background-size: 11px 11px;
-}
+/* Halftone dots removed cleanly to keep solid poster surfaces. */
 
 @layer components {
 /* Tactile primary button: flat block that sinks on press. */
