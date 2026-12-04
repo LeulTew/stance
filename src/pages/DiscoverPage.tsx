@@ -251,7 +251,7 @@ export function DiscoverPage() {
 
   return (
     <div>
-      <header className="flex items-center justify-between gap-2 pb-4 pt-2">
+      <header className="stance-sticky-top flex items-center justify-between gap-2 pb-3">
         <h1 className="poster whitespace-nowrap text-[38px] sm:text-[54px]">Did u know</h1>
         {acceptedFriends.length > 0 && (
           <div className="w-[126px] shrink-0 sm:w-[148px]">

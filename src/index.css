@@ -315,6 +315,154 @@ p {
   }
 }
 
+/* 2026 progressive top-edge frost (Mizan frosted glass + Spotify feathered skirt). */
+.stance-top-frost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  height: calc(max(24px, var(--safe-top)) + 44px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+html[data-scrolled="true"] .stance-top-frost {
+  opacity: 1;
+}
+/* Avoid double darkening on routes that render their own sticky frosted bar. */
+html:has(.stance-sticky-top, .stance-sticky-top-immersive) .stance-top-frost {
+  display: none;
+}
+.stance-top-frost-tint,
+.stance-top-frost-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stance-top-frost-tint {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-ink) 88%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 54%, transparent) 52%,
+    transparent 100%
+  );
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .stance-top-frost-blur {
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    backdrop-filter: saturate(1.6) blur(18px);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 45%,
+      rgb(0 0 0 / 0.55) 75%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 45%,
+      rgb(0 0 0 / 0.55) 75%,
+      transparent 100%
+    );
+  }
+}
+
+.stance-sticky-top,
+.stance-sticky-top-immersive {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  isolation: isolate;
+  margin-inline: -16px;
+  padding-inline: 16px;
+}
+.stance-sticky-top {
+  margin-top: calc(-1 * max(16px, var(--safe-top)));
+  padding-top: max(16px, var(--safe-top));
+}
+.stance-sticky-top-immersive {
+  margin-top: calc(-1 * max(12px, var(--safe-top)));
+  padding-top: max(12px, var(--safe-top));
+}
+.stance-sticky-top::before,
+.stance-sticky-top-immersive::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: -20px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-ink) 86%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 70%, transparent) 66%,
+    transparent 100%
+  );
+  transition: opacity 180ms var(--ease-out);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .stance-sticky-top::before,
+  .stance-sticky-top-immersive::before {
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    backdrop-filter: saturate(1.6) blur(18px);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 66%,
+      rgb(0 0 0 / 0.48) 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 66%,
+      rgb(0 0 0 / 0.48) 84%,
+      transparent 100%
+    );
+  }
+}
+html[data-scrolled="true"] :is(.stance-sticky-top, .stance-sticky-top-immersive)::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .stance-top-frost-blur {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    display: none;
+  }
+  .stance-top-frost-tint {
+    background: linear-gradient(
+      to bottom,
+      var(--color-ink) 0%,
+      var(--color-ink) 60%,
+      transparent 100%
+    );
+  }
+  .stance-sticky-top::before,
+  .stance-sticky-top-immersive::before {
+    bottom: 0;
+    background: var(--color-ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stance-top-frost,
+  .stance-sticky-top::before,
+  .stance-sticky-top-immersive::before {
+    transition: none;
+  }
+}
+
 /* Paper grain over everything, never interactive. */
 .grain {
   position: fixed;

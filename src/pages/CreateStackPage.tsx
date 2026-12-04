@@ -230,7 +230,7 @@ function CreateStackSession({ stackId }: { stackId?: string }) {
       style={{ paddingTop: 'max(12px, var(--safe-top))' }}
     >
       <div className="space-y-3.5 pb-4">
-        <header className="flex items-center justify-between gap-3">
+        <header className="stance-sticky-top-immersive flex items-center justify-between gap-3 pb-2">
           <div className="flex min-w-0 items-center gap-3">
             <BackButton to="/create" />
             <h1 className="poster text-[34px] leading-none">

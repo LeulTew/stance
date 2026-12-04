@@ -134,7 +134,7 @@ export function FriendProfilePage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-2 pb-4">
+      <div className="stance-sticky-top flex items-start justify-between gap-2 pb-3">
         <BackButton to={`/friends${backSuffix}`} />
         <span className="flex flex-wrap justify-end gap-2">
           {c.unansweredByMe.length > 0 && (

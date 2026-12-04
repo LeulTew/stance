@@ -123,7 +123,7 @@ export function CardPage() {
       className="mx-auto flex min-h-[var(--app-vh)] w-full max-w-[560px] flex-col px-4 pb-6"
       style={{ paddingTop: 'max(12px, var(--safe-top))', paddingBottom: 'max(20px, var(--safe-bottom))' }}
     >
-      <div className="flex items-center justify-between pb-3">
+      <div className="stance-sticky-top-immersive flex items-center justify-between pb-3">
         <BackButton to={duo ? undefined : '/discover'} />
         <span className="tnum font-mono text-xs text-dust">
           {index + 1} / {all.length}

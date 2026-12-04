@@ -88,7 +88,7 @@ export function HomePage() {
 
   return (
     <div ref={rootRef}>
-      <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-[var(--bg)] px-4 pb-2 pt-[var(--safe-top)]">
+      <div className="stance-sticky-top flex items-center justify-between pb-2.5">
         {/* The hero title shrinks into this small one, so the line stays on screen. */}
         <span className="relative h-7 min-w-0 flex-1">
           <motion.span

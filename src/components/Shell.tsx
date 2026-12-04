@@ -595,6 +595,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { authState } = useAppStore();
   const viewportRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
+  const scrolledRef = useRef(false);
   const inApp = authState === 'signedIn' || authState === 'guest';
   const playing = pathname.startsWith('/play') || pathname === '/guess' || pathname.startsWith('/guess/');
   const immersive =
@@ -604,6 +605,16 @@ export function Shell({ children }: { children: ReactNode }) {
     pathname.startsWith('/card') ||
     pathname.startsWith('/create/');
 
+  const syncScrolled = useCallback((next: boolean) => {
+    if (scrolledRef.current === next) return;
+    scrolledRef.current = next;
+    if (next) {
+      document.documentElement.dataset.scrolled = 'true';
+    } else {
+      delete document.documentElement.dataset.scrolled;
+    }
+  }, []);
+
   useLayoutEffect(() => {
     const vp = viewportRef.current;
     if (vp && (vp.scrollTop !== 0 || vp.scrollLeft !== 0)) {
@@ -612,7 +623,23 @@ export function Shell({ children }: { children: ReactNode }) {
     if (window.scrollY !== 0 || window.scrollX !== 0) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     }
-  }, [pathname]);
+    syncScrolled(false);
+  }, [pathname, playing, syncScrolled]);
+
+  useLayoutEffect(() => {
+    return () => {
+      delete document.documentElement.dataset.scrolled;
+    };
+  }, []);
+
+  const handleViewportScroll = useCallback(() => {
+    if (playing) {
+      syncScrolled(false);
+      return;
+    }
+    const top = viewportRef.current?.scrollTop ?? 0;
+    syncScrolled(top > 8);
+  }, [playing, syncScrolled]);
 
   const handlePointerNavigate = useCallback(() => {
     requestAnimationFrame(() => {
@@ -627,6 +654,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </a>
       <div
         ref={viewportRef}
+        onScroll={playing ? undefined : handleViewportScroll}
         className={
           playing
             ? 'fixed inset-0 overflow-hidden'
@@ -643,6 +671,12 @@ export function Shell({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
+      {!playing && (
+        <div aria-hidden="true" className="stance-top-frost">
+          <span className="stance-top-frost-tint" />
+          <span className="stance-top-frost-blur" />
+        </div>
+      )}
       {!immersive && <InstallPrompt />}
       {!immersive && <Dock onPointerNavigate={handlePointerNavigate} />}
     </MotionConfig>

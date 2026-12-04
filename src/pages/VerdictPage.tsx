@@ -490,7 +490,7 @@ function Verdict({
 
   return (
     <div>
-      <div className="flex items-center justify-between pb-2">
+      <div className="stance-sticky-top flex items-center justify-between pb-2.5">
         <BackButton />
         <span className="poster text-lg text-dust">Verdict</span>
         <span className="w-11" />
