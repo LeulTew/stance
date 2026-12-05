@@ -251,7 +251,7 @@ export function InstallPrompt() {
           )}
 
           {mode === 'ios-inapp' && (
-            <p className="mt-3 rounded-[14px] border-2 border-ink bg-ink/10 px-3 py-2.5 text-[15px] font-semibold">
+            <p className="mt-3 rounded-[8px] border-2 border-ink bg-ink/10 px-3 py-2.5 text-[15px] font-semibold">
               Open in Safari first, then Share › Add to Home Screen.
             </p>
           )}

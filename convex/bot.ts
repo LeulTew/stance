@@ -1398,7 +1398,7 @@ export const handleTelegramUpdate = internalAction({
           thumbnail_url: `${APP_URL}/promo.jpg`,
           video_width: 1080,
           video_height: 1080,
-          video_duration: 18,
+          video_duration: 21,
           title: 'Share Stance Promo Video',
           description: 'Send the Stance promo video + Play button to this chat.',
           caption: `<b>I wanna know where u stand?</b>\nPick a side on ${LIVE_QUESTION_COUNT}+ duels and compare with friends.`,

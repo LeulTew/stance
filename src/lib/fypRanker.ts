@@ -188,7 +188,7 @@ function makeTiebreakerHeadline(
       };
     }
     return {
-      headline: `${formatNamesUpper(a.people.concat(b.people))} SPLIT — UR CALL`,
+      headline: `${formatNamesUpper(a.people.concat(b.people))} SPLIT, UR CALL`,
       choiceLabel: 'UR CALL',
       detail: `${a.choice} leads ${a.people.length}-${b.people.length}`,
     };
@@ -198,8 +198,8 @@ function makeTiebreakerHeadline(
   return {
     headline:
       totalFriendsVoted === 1
-        ? `${only.people[0].short.toUpperCase()} PICKED ${only.choice.toUpperCase()} — AGREE?`
-        : `ALL ${totalFriendsVoted} PICKED ${only.choice.toUpperCase()} — JOIN IN?`,
+        ? `${only.people[0].short.toUpperCase()} PICKED ${only.choice.toUpperCase()}. AGREE?`
+        : `ALL ${totalFriendsVoted} PICKED ${only.choice.toUpperCase()}. JOIN IN?`,
     choiceLabel: only.choice,
     detail: 'Ur pick locks the grouptake',
   };

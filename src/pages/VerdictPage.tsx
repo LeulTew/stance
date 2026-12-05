@@ -591,7 +591,7 @@ export function PickRow({ q, left, right, rightName }: { q: StanceQuestion; left
             className="flex min-h-14 items-center gap-2 rounded-[14px] px-2.5 py-2"
             style={{ background: pick ? (same || i === 0 ? t.bg : '#3a332c') : '#2b2621', color: pick && (same || i === 0) ? '#15120f' : '#f4eee4' }}
           >
-            {art(pick) && <ArtThumb src={art(pick)!} size={34} photoClassName="h-[34px] w-[34px] rounded-[10px]" />}
+            {art(pick) && <ArtThumb src={art(pick)!} size={34} photoClassName="h-[34px] w-[34px] rounded-[6px]" />}
             <span className="min-w-0">
               <span className="block text-[11px] font-semibold opacity-70">{who}</span>
               <span className="block font-semibold leading-tight [overflow-wrap:anywhere]">{pick ?? 'Not yet'}</span>
