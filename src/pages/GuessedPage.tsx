@@ -44,7 +44,7 @@ export function GuessedPage() {
   if (!signedIn) {
     return (
       <div className="pt-1">
-        <PageHead title="Who guessed u" back="/friends" />
+        <PageHead title="Who guessed u" back="/friends" account />
         <Empty
           art="/assets/obj/crystal-ball.png"
           title="Sign in to see this"
@@ -57,7 +57,7 @@ export function GuessedPage() {
 
   return (
     <div className="pt-1">
-      <PageHead title="Who guessed u" back="/friends" />
+      <PageHead title="Who guessed u" back="/friends" account />
       {results === undefined ? (
         <div className="space-y-3" aria-busy="true">
           <div className="h-[74px] rounded-[24px] bg-ink-2 opacity-60" />

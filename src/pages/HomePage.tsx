@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CreatorLinks } from '../components/CreatorLinks';
-import { Avatar, Icon, Sticker } from '../components/kit';
+import { AccountButton, Avatar, Icon, Sticker } from '../components/kit';
 import { coverArt } from '../lib/art';
 import { getRuntime } from '../lib/runtime';
 import { openExternalLink } from '../lib/telegram';
@@ -109,15 +109,7 @@ export function HomePage() {
             Where <span className="px-[0.2em] text-volt">u</span> stand?
           </motion.span>
         </span>
-        {user ? (
-          <Link to="/me" aria-label="Ur account" className="rounded-full active:scale-95">
-            <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} avatar={user.avatar} size={40} />
-          </Link>
-        ) : (
-          <Link to="/auth" className="chip">
-            Join
-          </Link>
-        )}
+        <AccountButton />
       </div>
 
       {needsRecoveryCode && (

@@ -1,9 +1,10 @@
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { ArrowLeft01Icon, Image01Icon, StickerIcon } from '@hugeicons/core-free-icons';
 import { useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { renderAvatarDataUri } from '../lib/avatar';
 import { getInitials } from '../lib/format';
+import { useAppStore } from '../store/useAppStore';
 
 export function Icon({ icon, size = 22, stroke = 1.9 }: { icon: IconSvgElement; size?: number; stroke?: number }) {
   return <HugeiconsIcon icon={icon} size={size} strokeWidth={stroke} aria-hidden="true" />;
@@ -171,14 +172,50 @@ export function BackButton({ to, label = 'Back' }: { to?: string; label?: string
   );
 }
 
-export function PageHead({ title, back, right }: { title: string; back?: string | true; right?: ReactNode }) {
+export function AccountButton() {
+  const { user } = useAppStore();
+  if (user) {
+    return (
+      <Link to="/me" aria-label="Ur account" className="shrink-0 rounded-full active:scale-95">
+        <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} avatar={user.avatar} size={40} />
+      </Link>
+    );
+  }
   return (
-    <header className="flex items-end justify-between gap-3 pb-5 pt-2">
+    <Link to="/auth" className="chip shrink-0">
+      Join
+    </Link>
+  );
+}
+
+export function PageHead({
+  title,
+  back,
+  right,
+  sticky = true,
+  immersive = false,
+  account = false,
+}: {
+  title: string;
+  back?: string | true;
+  right?: ReactNode;
+  sticky?: boolean;
+  immersive?: boolean;
+  account?: boolean;
+}) {
+  const stickyClass = sticky ? (immersive ? 'stance-sticky-top-immersive' : 'stance-sticky-top') : 'pt-2';
+  return (
+    <header className={`${stickyClass} flex items-center justify-between gap-3 pb-3`}>
       <div className="flex min-w-0 items-center gap-3">
         {back && <BackButton to={back === true ? undefined : back} />}
-        <h1 className="poster min-w-0 text-[44px] [overflow-wrap:anywhere] sm:text-6xl">{title}</h1>
+        <h1 className="poster min-w-0 truncate text-[26px] sm:text-[32px]">{title}</h1>
       </div>
-      {right}
+      {(right || account) && (
+        <div className="flex shrink-0 items-center gap-2">
+          {right}
+          {account && <AccountButton />}
+        </div>
+      )}
     </header>
   );
 }

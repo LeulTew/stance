@@ -284,16 +284,7 @@ export function FriendsPage() {
 
   return (
     <div>
-      <PageHead
-        title="Friends"
-        right={
-          user && (
-            <Link to="/me" aria-label="Ur account" className="shrink-0 rounded-full active:scale-95">
-              <Avatar name={user.displayName} handle={user.handle} color={user.monogramColor} avatar={user.avatar} size={44} />
-            </Link>
-          )
-        }
-      />
+      <PageHead title="Friends" account />
 
       <GuessedAlert className="mb-4" />
 

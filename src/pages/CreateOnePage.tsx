@@ -99,7 +99,7 @@ export function CreateOnePage() {
         className="mx-auto w-full max-w-[640px] space-y-4 px-4 pb-6"
         style={{ paddingTop: 'max(12px, var(--safe-top))' }}
       >
-        <PageHead title="Ask ur own" back="/create" />
+        <PageHead title="Ask ur own" back="/create" immersive />
 
         <DuelPreview
           question={made}

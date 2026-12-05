@@ -167,8 +167,8 @@ export function CreatePage() {
   };
 
   return (
-    <div className="space-y-4 pb-4 [&>header]:pb-3">
-      <PageHead title="Create" />
+    <div className="space-y-4 pb-4">
+      <PageHead title="Create" account />
 
       <div className="grid grid-cols-2 gap-3">
         <Link

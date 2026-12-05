@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { CircleCardView } from '../components/CircleCardView';
 import { DiscoverFeedCard, DiscoverStackDeck } from '../components/DiscoverCards';
 import { SegmentedTabs, type SegmentedOption } from '../components/SegmentedTabs';
-import { Empty, Icon } from '../components/kit';
+import { AccountButton, Empty, Icon } from '../components/kit';
 import {
   loadFeedSignals,
   recordFeedImpressions,
@@ -252,18 +252,21 @@ export function DiscoverPage() {
   return (
     <div>
       <header className="stance-sticky-top flex items-center justify-between gap-2 pb-3">
-        <h1 className="poster whitespace-nowrap text-[38px] sm:text-[54px]">Did u know</h1>
-        {acceptedFriends.length > 0 && (
-          <div className="w-[126px] shrink-0 sm:w-[148px]">
-            <SegmentedTabs
-              options={VIEW_MODES}
-              value={viewMode}
-              onChange={setViewMode}
-              ariaLabel="Discover layout"
-              mode="group"
-            />
-          </div>
-        )}
+        <h1 className="poster whitespace-nowrap text-[26px] sm:text-[32px]">Did u know</h1>
+        <div className="flex shrink-0 items-center gap-2">
+          {acceptedFriends.length > 0 && (
+            <div className="w-[116px] shrink-0 sm:w-[136px]">
+              <SegmentedTabs
+                options={VIEW_MODES}
+                value={viewMode}
+                onChange={setViewMode}
+                ariaLabel="Discover layout"
+                mode="group"
+              />
+            </div>
+          )}
+          <AccountButton />
+        </div>
       </header>
 
       {acceptedFriends.length === 0 ? (
