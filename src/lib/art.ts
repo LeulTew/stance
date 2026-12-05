@@ -316,6 +316,86 @@ export function badgeArt(id: string): string {
   return obj(Object.hasOwn(CUSTOM_BADGE_ART, id) ? CUSTOM_BADGE_ART[id] : 'game-die');
 }
 
+const KEYWORD_OBJ_RULES: Array<[RegExp, string]> = [
+  [/50\/50|split|bill|receipt|tip|price|ticket|subscribe|subscription|\$|cash|money|salary|income|rent|lottery|lotto|bailout|bag/i, 'money-bag'],
+  [/pay|paid|card|check|receipt|audit|owe|request|refund/i, 'receipt'],
+  [/coffee|latte|buna|macchiato|jebena|tea|espresso/i, 'hot-beverage'],
+  [/drink|bottle|bar|club|rooftop|tej|cocktail|beer|wine/i, 'bottle-with-popping-cork'],
+  [/cake|chocolate|sugar|sweet|ice cream|honey|dessert/i, 'honey-pot'],
+  [/salad|healthy|green|vegan|veg|berry|banana|fruit/i, 'green-salad'],
+  [/steak|meat|wing|chicken|burger|food|eat|dinner|leftover|plate|gursha|injera/i, 'shallow-pan-of-food'],
+  [/phone|text|dm|dms|notif|chat|scroll|tiktok|app|screen|voice note/i, 'mobile-phone'],
+  [/ai|robot|bot|chatgpt|algorithm|code|script|tech|vr|hologram/i, 'robot'],
+  [/movie|cinema|oscar|film|tarantino|nolan|villeneuve|scorsese|avatar|shrek|interstellar/i, 'clapper-board'],
+  [/tv|show|series|soprano|wire|breaking|succession|severance|bear|squid|stranger|netflix|streaming|cable|episode/i, 'television'],
+  [/horror|ghost|slasher|skull|dead|die|scary|villain|evil|demon|monster/i, 'skull'],
+  [/sci-fi|space|galaxy|star|venus|moon|pluto|astronaut|planet|cosmic|rocket|orbit/i, 'rocket'],
+  [/airplane|flight|airport|boarding|seat|window seat|aisle/i, 'airplane'],
+  [/car|drive|driver|taxi|gas|f1|racing|ride/i, 'automobile'],
+  [/football|soccer|premier|ucl|world cup|haaland|salah|henry|fergie|pep|var|goal/i, 'soccer-ball'],
+  [/nba|jordan|lebron|curry|jokic|ufc|mma|jones|khabib|islam|boxing|champion|goat|ring|trophy|award|grammy|win/i, 'trophy'],
+  [/king|queen|crown|royal|throne|boss|peaked/i, 'crown'],
+  [/love|heart|romance|kiss|date|crush|ex|partner|spouse|marry|marriage|wedding|wife|husband/i, 'anatomical-heart'],
+  [/privacy|lock|secret|hidden|password|safe|boundary|prenup|shield|protect/i, 'locked-with-key'],
+  [/lie|truth|expose|leak|snitch|honest|betray|toxic|flag|ick|cheat|crime|felony|jail|red/i, 'police-car-light'],
+  [/mute|silent|quiet|ignore|skip|ghost|peace|sleep|bed/i, 'bell-with-slash'],
+  [/time|clock|hour|year|century|early|late|pyramid|cleopatra|oxford|age|old|ancient|history|rewind|pause/i, 'hourglass-done'],
+  [/earth|africa|map|desert|russia|egypt|sudan|australia|maine|florida|reno|everest|world|addis|diaspora/i, 'world-map'],
+  [/math|odds|%|percent|million|billion|chess|cards|probability|weight|scale|cloud|straw/i, 'brain'],
+  [/music|song|album|afrobeats|amapiano|concert|hip-hop|beyonce|rihanna|frank|lady gaga|taylor|rophnan|kassmasse|aux/i, 'microphone'],
+  [/camera|photo|selfie|tripod|film|record/i, 'camera'],
+  [/game|gamer|sbmm|puzzle|guide|dlc|matchmaking|pokemon/i, 'video-game'],
+  [/war|fight|battle|lions|clash|sword|duel|brawl/i, 'crossed-swords'],
+  [/shower|clean|hygiene|teeth|brush|soap|bath/i, 'shower'],
+  [/mirror|looks|outfit|fit|confidence|self/i, 'mirror'],
+  [/gift|present|regift/i, 'wrapped-gift'],
+  [/book|manga|read|study|resum/i, 'open-book'],
+  [/sun|hot|morning|summer/i, 'sun'],
+  [/magic|crystal|fortune|mind|read minds|superpower/i, 'crystal-ball'],
+  [/shark|fish|goldfish|octopus|bull|animal|tree|forest/i, 'seedling'],
+  [/fire|hot|spicy|burn|flame|lit/i, 'fire'],
+  [/agree|yes|smart|valid|good|fair|green flag|check/i, 'check-mark-button'],
+  [/no|bad|pass|wrong|myth|cap|crime|trap|disrespect/i, 'cross-mark'],
+];
+
+const CATEGORY_FALLBACK_POOL: Record<string, string[]> = {
+  'Mindset & Relationships': ['anatomical-heart', 'locked-with-key', 'fire', 'mirror', 'speech-balloon', 'crystal-ball'],
+  'Social & Moral Wars': ['police-car-light', 'money-bag', 'receipt', 'megaphone', 'locked-with-key', 'crossed-swords'],
+  'Trivia & Mindbenders': ['brain', 'world-map', 'hourglass-done', 'rocket', 'crystal-ball', 'sparkles'],
+  'Ethio & Habesha': ['hot-beverage', 'sunflower', 'crown', 'taxi', 'bottle-with-popping-cork', 'wrapped-gift'],
+  'Movies & Fandoms': ['clapper-board', 'television', 'ticket', 'skull', 'sparkles', 'rocket'],
+  Sports: ['trophy', 'soccer-ball', 'crown', 'stopwatch', 'high-voltage', 'collision'],
+  'Music & Culture': ['microphone', 'studio-microphone', 'sparkles', 'saxophone', 'crown', 'megaphone'],
+  'Food & Drinks': ['shallow-pan-of-food', 'hot-beverage', 'bottle-with-popping-cork', 'green-salad', 'honey-pot', 'hot-pepper'],
+  'Daily Habits': ['alarm-clock', 'shower', 'mobile-phone', 'couch-and-lamp', 'airplane', 'bell-with-slash'],
+  '2 AM Debates': ['crystal-ball', 'money-bag', 'brain', 'high-voltage', 'hourglass-done', 'ghost'],
+  Tech: ['robot', 'laptop', 'mobile-phone', 'high-voltage', 'locked-with-key', 'cloud'],
+  'Anime & Cartoons': ['crossed-swords', 'dagger', 'fire', 'crown', 'sparkles', 'crystal-ball'],
+  Gaming: ['video-game', 'joystick', 'trophy', 'shield', 'high-voltage', 'skull'],
+  Custom: ['game-die', 'sparkles', 'fire', 'crown'],
+};
+
+function inferOptionObjects(q: StanceQuestion): string[] {
+  const parts = q.visualAssetConcept.split(/\s*(?:\||vs)\s*/i);
+  const pool = CATEGORY_FALLBACK_POOL[q.category] ?? CATEGORY_FALLBACK_POOL.Custom;
+  const used = new Set<string>();
+  return q.options.map((opt, idx) => {
+    const haystack = `${parts[idx] ?? ''} ${opt} ${idx === 0 ? q.question : ''}`;
+    let picked: string | null = null;
+    for (const [re, slug] of KEYWORD_OBJ_RULES) {
+      if (re.test(haystack) && !used.has(slug)) {
+        picked = slug;
+        break;
+      }
+    }
+    if (!picked) {
+      picked = pool.find((slug) => !used.has(slug)) ?? pool[idx % pool.length];
+    }
+    used.add(picked);
+    return picked;
+  });
+}
+
 /** One image per option, in option order. Missing art is null. */
 export function optionArt(q: StanceQuestion): Array<string | null> {
   const out: Array<string | null> = q.options.map(() => null);
@@ -337,6 +417,12 @@ export function optionArt(q: StanceQuestion): Array<string | null> {
   if (items) items.forEach((k, i) => k && i < out.length && !out[i] && (out[i] = item(k)));
   const objs = OBJECT_ART[q.id];
   if (objs) objs.forEach((k, i) => k && i < out.length && !out[i] && (out[i] = obj(k)));
+  if (out.some((v) => v === null) && Number(q.id.slice(1)) > 210) {
+    const inferred = inferOptionObjects(q);
+    inferred.forEach((slug, i) => {
+      if (!out[i] && slug) out[i] = obj(slug);
+    });
+  }
   return out;
 }
 

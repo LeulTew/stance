@@ -48,7 +48,7 @@ const FILTERS: Array<{ id: FeedFilter; label: string }> = [
 ];
 
 export function DiscoverPage() {
-  const { user, friends, stances, setStance } = useAppStore();
+  const { user, friends, stances, setStance, safeMode } = useAppStore();
   const { people: circlePeople, circle, insights, questionsById } = useCircle();
   const ownerKey = user?.handle ?? 'guest';
 
@@ -95,11 +95,12 @@ export function DiscoverPage() {
       filter,
       seed,
       limit: 28,
+      safeMode,
       pinnedTiebreakers,
     });
     return ranked.map((e) => e.key);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [circlePeople.length, insights, questionsById, orderSignals, filter, seed, orderVersion]);
+  }, [circlePeople.length, insights, questionsById, orderSignals, filter, seed, safeMode, orderVersion]);
 
   const shown = useMemo(() => {
     const fresh = rankDiscoveryFeed({
@@ -110,6 +111,7 @@ export function DiscoverPage() {
       filter,
       seed,
       limit: 40,
+      safeMode,
       pinnedTiebreakers,
     });
     const byKey = new Map(fresh.map((e) => [e.key, e]));
@@ -131,6 +133,7 @@ export function DiscoverPage() {
     orderSignals,
     filter,
     seed,
+    safeMode,
     pinnedTiebreakers,
     orderKeys,
     signals.reactions,

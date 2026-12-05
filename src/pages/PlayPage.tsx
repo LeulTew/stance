@@ -122,6 +122,20 @@ function PlayDeckSession({
     };
   }, []);
 
+  const advanceAfterPick = useCallback(
+    (shouldShowMidBreak: boolean) => {
+      window.clearTimeout(timer.current);
+      setLocked(null);
+      const nextNav = advancePlayNavigation(navState, questions, stancesRef.current);
+      setNavState(nextNav);
+      if (shouldShowMidBreak && currentPlayIndex(nextNav) < questions.length) {
+        setMidBreakShown(true);
+        setMidBreakOpen(true);
+      }
+    },
+    [navState, questions]
+  );
+
   const pick = useCallback(
     (choice: string) => {
       if (!q || locked || midBreakOpen) return;
@@ -137,17 +151,10 @@ function PlayDeckSession({
       setLocked(choice);
       if (getRuntime().isTma) haptic('pick');
       else navigator.vibrate?.(12);
-      timer.current = window.setTimeout(() => {
-        setLocked(null);
-        const nextNav = advancePlayNavigation(navState, questions, stancesRef.current);
-        setNavState(nextNav);
-        if (shouldShowMidBreak && currentPlayIndex(nextNav) < questions.length) {
-          setMidBreakShown(true);
-          setMidBreakOpen(true);
-        }
-      }, 780);
+      if (q.triviaReveal) return;
+      timer.current = window.setTimeout(() => advanceAfterPick(shouldShowMidBreak), 780);
     },
-    [q, locked, midBreakOpen, setStance, questions, gamingPicks, midBreakShown, adDismissed, navState]
+    [q, locked, midBreakOpen, setStance, questions.length, gamingPicks, midBreakShown, adDismissed, advanceAfterPick]
   );
 
   const back = useCallback(() => {
@@ -404,6 +411,26 @@ function PlayDeckSession({
                   </button>
                 ))}
               </div>
+              {locked && q.triviaReveal && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.24 }}
+                  className="mb-3 rounded-[20px] bg-ink p-3.5 text-bone shadow-[0_6px_0_rgb(0_0_0_/_0.25)]"
+                >
+                  <p className="text-sm font-medium leading-snug">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-volt">The catch: </span>
+                    {q.triviaReveal}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => advanceAfterPick(false)}
+                    className="btn btn-volt mt-2.5 h-10 w-full rounded-[12px] text-sm font-bold"
+                  >
+                    Next question
+                  </button>
+                </motion.div>
+              )}
               {q.category === 'Gaming' && !adDismissed && (
                 <Play100InlineAd onWatch={() => setPromoModalOpen(true)} onDismiss={() => setAdDismissed(true)} />
               )}

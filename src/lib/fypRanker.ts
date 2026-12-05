@@ -67,6 +67,8 @@ export interface RankFeedInput {
   seed?: number;
   limit?: number;
   now?: number;
+  /** Exclude spicy-R (spice === 3) questions when true. */
+  safeMode?: boolean;
   /** Question IDs answered inline inside Discover so cards stay visible for reveal. */
   pinnedTiebreakers?: ReadonlySet<string>;
 }
@@ -471,6 +473,26 @@ function rerankWithDiversity(
       if (prev1?.category === cand.category) penalty += 45;
       else if (prev2?.category === cand.category) penalty += 18;
 
+      if (
+        cand.question.subcategory &&
+        prev1?.question.subcategory === cand.question.subcategory
+      ) {
+        penalty += 14;
+      } else if (
+        cand.question.subcategory &&
+        prev2?.question.subcategory === cand.question.subcategory
+      ) {
+        penalty += 6;
+      }
+
+      if (
+        cand.category === 'Trivia & Mindbenders' &&
+        prev1?.category === 'Trivia & Mindbenders' &&
+        prev2?.category === 'Trivia & Mindbenders'
+      ) {
+        penalty += 30;
+      }
+
       if (prev1?.kind === cand.kind) penalty += 16;
       if (prev1?.kind === cand.kind && prev2?.kind === cand.kind) penalty += 26;
 
@@ -523,6 +545,7 @@ export function rankDiscoveryFeed(input: RankFeedInput): FeedEntry[] {
   const { candidates } = buildFeedCandidates(input);
 
   const visible = candidates.filter((c) => {
+    if (input.safeMode && c.question.spice === 3) return false;
     if (filter !== 'for_you' && c.kind !== filter) return false;
     return true;
   });

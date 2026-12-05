@@ -20,6 +20,9 @@ export const questionArg = v.object({
   optionArtIds: v.optional(v.array(v.union(v.string(), v.null()))),
   optionImages: v.optional(v.array(v.union(v.string(), v.null()))),
   customImageUrl: v.optional(v.string()),
+  subcategory: v.optional(v.string()),
+  spice: v.optional(v.union(v.literal(1), v.literal(2), v.literal(3))),
+  triviaReveal: v.optional(v.union(v.string(), v.null())),
 });
 
 /** Saves a question the player made. Sending it again is harmless. */
@@ -70,6 +73,9 @@ export const push = mutation({
       ...(q.optionArtIds !== undefined ? { optionArtIds: q.optionArtIds } : {}),
       ...(q.optionImages !== undefined ? { optionImages: q.optionImages } : {}),
       customImageUrl: q.customImageUrl,
+      ...(q.subcategory ? { subcategory: q.subcategory.slice(0, 60) } : {}),
+      ...(q.spice !== undefined ? { spice: q.spice } : {}),
+      ...(q.triviaReveal !== undefined ? { triviaReveal: q.triviaReveal ? q.triviaReveal.slice(0, 280) : null } : {}),
       createdAt: Date.now(),
     });
     // Tell friends on Telegram, at most once an hour so a burst of new questions is one ping.

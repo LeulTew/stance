@@ -38,20 +38,7 @@ describe('friend pack and category filters', () => {
   it('builds pack scopes with "All packs" default and omits Custom when none exist', () => {
     const withoutCustom = buildPackScopes(packs, base, []);
     expect(withoutCustom[0]).toEqual({ id: 'all', label: 'All packs', questionIds: base.map((q) => q.id) });
-    expect(withoutCustom.map((s) => s.id)).toEqual([
-      'all',
-      'quick-15',
-      'closest-friends',
-      'fandom-anime',
-      '2am-chaos',
-      'ethio-vibes',
-      'ethio-buna-to-bole',
-      'spidey-verse',
-      'tech-wars',
-      'code-webs-shonen',
-      'gaming-arena',
-      'anime-vault',
-    ]);
+    expect(withoutCustom.map((s) => s.id)).toEqual(['all', ...packs.map((p) => p.id)]);
 
     const withCustom = buildPackScopes(packs, [...base, custom], [custom]);
     expect(withCustom.map((s) => s.id)).toContain('custom');
@@ -85,7 +72,7 @@ describe('friend pack and category filters', () => {
     const allCats = buildCategoryScopes(base);
     expect(allCats[0].id).toBe('all');
     expect(allCats[0].label).toBe('All categories');
-    expect(allCats).toHaveLength(12); // All categories + 11 base categories
+    expect(allCats).toHaveLength(14); // All categories + 13 base categories
   });
 
   it('normalizes invalid or mismatched pack and category filters safely back to all', () => {

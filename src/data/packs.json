@@ -229,5 +229,218 @@
       "Q191"
     ],
     "telegramTemplate": "I wanna know where u stand?\n\nnever skip OPs or instant skip\nnen chakra or haki devil fruit\nsukuna itachi or light kira\njjk demon slayer or chainsaw man\ngojo kakashi or uncle iroh\nattack on titan or death note"
+  },
+  {
+    "id": "gc-relationship-nukes",
+    "name": "GC Relationship Nukes",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Couples & messy GCs",
+    "questionIds": [
+      "Q211",
+      "Q212",
+      "Q214",
+      "Q215",
+      "Q218",
+      "Q219",
+      "Q220",
+      "Q221",
+      "Q222",
+      "Q231",
+      "Q232",
+      "Q235"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\n12 relationship nukes that ruin group chats fast:\n- 50/50 on date 1: normal or ick?\n- 24/7 location sharing: safety or toxic?\n- Work wife/husband: harmless or cheating?\n- Mandatory prenup: smart or kills romance?\n\nTap in and compare picks:"
+  },
+  {
+    "id": "after-dark-confessions",
+    "name": "After Dark Confessions",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Late night friend groups",
+    "questionIds": [
+      "Q216",
+      "Q217",
+      "Q223",
+      "Q224",
+      "Q225",
+      "Q226",
+      "Q227",
+      "Q228",
+      "Q229",
+      "Q230",
+      "Q254",
+      "Q255"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nAfter dark pack (no lying allowed):\n- Ask partner's body count or never know?\n- Bad kisser: coach them or dealbreaker?\n- Leak search history for $50k?\n- Kiss ur worst ex on camera for $10k?\n\nLock ur answers and expose the gc:"
+  },
+  {
+    "id": "addis-vs-diaspora",
+    "name": "Addis & Diaspora Wars",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Habesha GCs everywhere",
+    "questionIds": [
+      "Q236",
+      "Q237",
+      "Q238",
+      "Q239",
+      "Q240",
+      "Q241",
+      "Q242",
+      "Q243",
+      "Q244",
+      "Q246",
+      "Q247",
+      "Q250"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\n12 real Addis & diaspora debates:\n- 500-guest wedding or buy an apartment?\n- Diaspora saying no to distant cash asks?\n- Bole VIP bottle tables vs real dancefloors?\n- Rophnan vs Kassmasse for new-gen crown?\n\nLet's see who's really aligned:"
+  },
+  {
+    "id": "aita-friend-court",
+    "name": "Friend Group Court",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Testing real loyalty",
+    "questionIds": [
+      "Q263",
+      "Q264",
+      "Q265",
+      "Q266",
+      "Q268",
+      "Q272",
+      "Q273",
+      "Q275",
+      "Q276",
+      "Q289",
+      "Q291",
+      "Q293"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nFriend group loyalty court is in session:\n- Ur close friend cheats: tell their partner or stay quiet?\n- Salad vs steak group dinner: split evenly?\n- Friend's $5 lotto gift wins $10k: split or keep?\n- Find $500 loose cash in empty lot: keep or turn in?\n\nVote and see who u can actually trust:"
+  },
+  {
+    "id": "public-etiquette-crimes",
+    "name": "Public Etiquette Crimes",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Coworkers & travel buddies",
+    "questionIds": [
+      "Q274",
+      "Q281",
+      "Q282",
+      "Q283",
+      "Q284",
+      "Q285",
+      "Q286",
+      "Q288",
+      "Q399",
+      "Q400",
+      "Q401",
+      "Q404"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nEveryday public & home etiquette wars:\n- Reclining ur economy plane seat: fair or selfish?\n- Outside clothes on ur bed: jail or dramatic?\n- Brush teeth BEFORE or AFTER breakfast?\n- iPad flips for 20% tip on bottled water: u tipping?\n\nFind out which friend is a menace:"
+  },
+  {
+    "id": "brain-broken-trivia",
+    "name": "Brain Broken Trivia",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Confidently wrong friends",
+    "questionIds": [
+      "Q335",
+      "Q336",
+      "Q337",
+      "Q338",
+      "Q344",
+      "Q345",
+      "Q346",
+      "Q347",
+      "Q348",
+      "Q352",
+      "Q353",
+      "Q354",
+      "Q356",
+      "Q359",
+      "Q362"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\n15 trivia traps people get DEAD WRONG (with reveals after u vote):\n- Sharks vs trees: what came first?\n- Cleopatra closer to Pyramids or iPhone?\n- Bigger surface area: Russia or Pluto?\n- Heavier: pound of feathers or pound of gold?\n\nLock ur gut answer before the catch reveals:"
+  },
+  {
+    "id": "cinema-and-tv-snobs",
+    "name": "Cinema & TV Snobs",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Film bros & binge watchers",
+    "questionIds": [
+      "Q297",
+      "Q298",
+      "Q299",
+      "Q300",
+      "Q301",
+      "Q306",
+      "Q307",
+      "Q308",
+      "Q309",
+      "Q311",
+      "Q315",
+      "Q321"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\n12 elite film & prestige TV wars:\n- Nolan vs Tarantino all-time?\n- Sopranos vs The Wire?\n- Better Call Saul passed Breaking Bad?\n- Shrek 2 vs Spider-Verse greatest animated sequel?\n\nDrop ur takes and defend them:"
+  },
+  {
+    "id": "sports-bar-brawl",
+    "name": "Sports Bar Brawl",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Football, NBA & UFC fans",
+    "questionIds": [
+      "Q371",
+      "Q372",
+      "Q373",
+      "Q374",
+      "Q376",
+      "Q377",
+      "Q378",
+      "Q379",
+      "Q380",
+      "Q381",
+      "Q382",
+      "Q383"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\n12 sports takes guaranteed to start yelling:\n- Fergie vs Pep GOAT manager?\n- Henry vs Salah PL GOAT?\n- Islam Makhachev passed Khabib's 29-0?\n- Are F1 drivers elite athletes or mostly the car?\n\nSettle the score with the squad:"
+  },
+  {
+    "id": "aux-and-food-crimes",
+    "name": "Aux & Food Crimes",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Road trips & dinners",
+    "questionIds": [
+      "Q286",
+      "Q384",
+      "Q386",
+      "Q387",
+      "Q388",
+      "Q389",
+      "Q392",
+      "Q393",
+      "Q394",
+      "Q395",
+      "Q396",
+      "Q397"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nMusic, aux cord, and food crimes:\n- Afrobeats Big 3: Burna, Wizkid, or Davido?\n- Lock phones in pouches at concerts?\n- Boneless wings = fancy nuggets?\n- Well-done steak: personal taste or crime?\n\nSee who loses aux privileges tonight:"
+  },
+  {
+    "id": "chaos-2am-hypotheticals",
+    "name": "After 2 AM",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Sleepovers & 2 AM chats",
+    "questionIds": [
+      "Q253",
+      "Q254",
+      "Q256",
+      "Q257",
+      "Q258",
+      "Q259",
+      "Q260",
+      "Q261",
+      "Q262",
+      "Q360",
+      "Q370",
+      "Q405"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nAfter 2 AM brain-melters:\n- $1M cash now or $10k/month forever?\n- Cut off ur bestie for $5M tax-free?\n- Wipe camera roll or leak last 20 DMs to family?\n- 1 billion lions vs 1 of every Pokemon?\n\nPick a side, no sitting on the fence:"
   }
 ]

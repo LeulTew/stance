@@ -81,6 +81,9 @@ export const questionsOf = query({
       optionArtIds: c.optionArtIds,
       optionImages: c.optionImages,
       customImageUrl: c.customImageUrl,
+      subcategory: c.subcategory,
+      spice: c.spice,
+      triviaReveal: c.triviaReveal,
       creatorHandle: creator?.handle ?? 'friend',
       createdAt: c.createdAt,
     }));

@@ -47,8 +47,9 @@ function Fan({ srcs, size, spread = 10 }: { srcs: string[]; size: number; spread
 const HERO_HOLD_AFTER_MS = 450;
 
 export function HomePage() {
-  const { user, unseenRelease, dismissRelease, packs, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode, friends } =
+  const { user, unseenRelease, dismissRelease, packs, taxonomy, stances, getDeckQuestions, baseQuestions, customQuestions, needsRecoveryCode, friends } =
     useAppStore();
+  const [activeTopic, setActiveTopic] = useState<string | null>(null);
   const guessable = friends
     .filter((f) => f.status === 'accepted' && Object.keys(f.stances).length >= 3)
     .sort((a, b) => Object.keys(b.stances).length - Object.keys(a.stances).length);
@@ -309,6 +310,65 @@ export function HomePage() {
           );
         })}
       </ul>
+
+      <div className="mt-3">
+        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Drill down by subtopic">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTopic === null}
+            onClick={() => setActiveTopic(null)}
+            className="chip shrink-0 text-xs"
+          >
+            All topics
+          </button>
+          {CATEGORY_ORDER.map((c) => {
+            const selected = activeTopic === c;
+            return (
+              <button
+                key={c}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTopic(selected ? null : c)}
+                className="chip shrink-0 text-xs"
+              >
+                {TONES[c].short}
+              </button>
+            );
+          })}
+        </div>
+        {activeTopic && (() => {
+          const catTax = taxonomy.find((item) => item.category === activeTopic);
+          const catQs = baseQuestions.filter((q) => q.category === activeTopic);
+          if (!catTax) return null;
+          return (
+            <div className="no-scrollbar -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1" aria-label={`${activeTopic} subtopics`}>
+              <Link
+                to={`/play/${TONES[catTax.category].slug}`}
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-volt px-3.5 text-xs font-bold text-ink"
+              >
+                <span>All {TONES[catTax.category].short}</span>
+                <span className="tnum font-mono text-[11px] opacity-75">{catQs.length}</span>
+              </Link>
+              {catTax.subcategories.map((sub) => {
+                const subCount = catQs.filter((q) => q.subcategory === sub.id).length;
+                if (subCount === 0) return null;
+                return (
+                  <Link
+                    key={sub.id}
+                    to={`/play/sub-${sub.id}`}
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-ink-2 px-3.5 text-xs font-semibold text-bone"
+                  >
+                    <span>{sub.label}</span>
+                    <span className="tnum font-mono text-[11px] text-dust">{subCount}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          );
+        })()}
+      </div>
 
       {spotlightPacks.length > 0 && (
         <>

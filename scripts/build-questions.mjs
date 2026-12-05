@@ -3,13 +3,16 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { EXPANSION_PACKS, EXPANSION_QUESTIONS } from './question-expansions.mjs';
+import { LEGACY_BACKFILL } from './legacy-backfill.mjs';
 import { SMART_OPTION_AUDIT } from './smart-option-audit.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const XLSX_PATH = path.join(ROOT, 'data-source', 'where_u_stand_master_bank.xlsx');
+const V2_JSON_PATH = path.join(ROOT, 'data-source', 'stance-expansion-v2.json');
 const OUT_QUESTIONS = path.join(ROOT, 'src', 'data', 'questions.json');
 const OUT_PACKS = path.join(ROOT, 'src', 'data', 'packs.json');
+const OUT_TAXONOMY = path.join(ROOT, 'src', 'data', 'taxonomy.json');
 const MAX_OPTIONS = 8;
 const OPTION_SPLITS = {
   Q002: ['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'],
@@ -310,10 +313,17 @@ function main() {
     const rawCategory = cleanNoEmDash(category);
     const effectiveHeat = HEAT_OVERRIDES[id] ?? heatLevel;
     const effectiveAudience = AUDIENCE_OVERRIDES[id] ?? audience;
+    const backfill = LEGACY_BACKFILL[id];
+    if (!backfill) {
+      throw new Error(`Missing LEGACY_BACKFILL metadata for ${id}`);
+    }
     questions.push({
       id,
       question: TEXT_FIXES[id] ?? cleanNoEmDash(questionText),
       category: CATEGORY_OVERRIDES[id] ?? (rawCategory === 'Tech & Gaming' ? 'Tech' : rawCategory),
+      subcategory: backfill.sub,
+      spice: backfill.spice,
+      triviaReveal: null,
       audienceRaw: cleanNoEmDash(effectiveAudience).replace('GF / Close', 'Closest Friends'),
       audienceTags: parseAudienceTags(effectiveAudience),
       heatLevel: effectiveHeat,
@@ -346,12 +356,19 @@ function main() {
     if (!Array.isArray(exp.options) || exp.options.length < 2 || exp.options.length > MAX_OPTIONS) {
       throw new Error(`Expansion ${exp.id} must have 2 to ${MAX_OPTIONS} options`);
     }
+    const backfill = LEGACY_BACKFILL[exp.id];
+    if (!backfill) {
+      throw new Error(`Missing LEGACY_BACKFILL metadata for ${exp.id}`);
+    }
     baseIdSet.add(exp.id);
     auditReasons.set(exp.id, exp.reason ?? '');
     questions.push({
       id: exp.id,
       question: cleanNoEmDash(exp.question),
       category: cleanNoEmDash(exp.category),
+      subcategory: backfill.sub,
+      spice: backfill.spice,
+      triviaReveal: null,
       audienceRaw: cleanNoEmDash(exp.audienceRaw),
       audienceTags: exp.audienceTags,
       heatLevel: exp.heatLevel,
@@ -360,6 +377,59 @@ function main() {
       allowNeither: Boolean(exp.allowNeither),
       visualAssetConcept: cleanNoEmDash(exp.visualAssetConcept ?? ''),
     });
+  }
+
+  if (!fs.existsSync(V2_JSON_PATH)) {
+    throw new Error(`Missing v2 expansion JSON at ${V2_JSON_PATH}`);
+  }
+  const v2 = JSON.parse(fs.readFileSync(V2_JSON_PATH, 'utf8'));
+  const subLookup = new Map();
+  for (const cat of v2.taxonomy) {
+    const subs = new Set(cat.subcategories.map((s) => s.id));
+    subLookup.set(cat.category, subs);
+  }
+
+  for (const exp of v2.questions) {
+    if (!/^Q\d{3}$/.test(exp.id)) {
+      throw new Error(`v2 question ID ${exp.id} must match Q###`);
+    }
+    if (baseIdSet.has(exp.id)) {
+      throw new Error(`Duplicate question ID in v2 JSON: ${exp.id}`);
+    }
+    if (!['Chill', 'Debate', 'War Zone'].includes(exp.heatLevel)) {
+      throw new Error(`v2 ${exp.id} has invalid heatLevel: ${exp.heatLevel}`);
+    }
+    if (!Array.isArray(exp.options) || exp.options.length < 2 || exp.options.length > MAX_OPTIONS) {
+      throw new Error(`v2 ${exp.id} must have 2 to ${MAX_OPTIONS} options`);
+    }
+    const validSubs = subLookup.get(exp.category);
+    if (!validSubs || !validSubs.has(exp.subcategory)) {
+      throw new Error(`v2 ${exp.id} has invalid category/subcategory: ${exp.category} / ${exp.subcategory}`);
+    }
+    baseIdSet.add(exp.id);
+    auditReasons.set(exp.id, cleanNoEmDash(exp.reason ?? ''));
+    questions.push({
+      id: exp.id,
+      question: cleanNoEmDash(exp.question),
+      category: cleanNoEmDash(exp.category),
+      subcategory: exp.subcategory,
+      spice: exp.spice ?? 1,
+      triviaReveal: exp.triviaReveal ? cleanNoEmDash(exp.triviaReveal) : null,
+      audienceRaw: cleanNoEmDash(exp.audienceRaw),
+      audienceTags: exp.audienceTags,
+      heatLevel: exp.heatLevel,
+      options: exp.options.map((o) => cleanNoEmDash(o)),
+      allowBoth: Boolean(exp.allowBoth),
+      allowNeither: Boolean(exp.allowNeither),
+      visualAssetConcept: cleanNoEmDash(exp.visualAssetConcept ?? ''),
+    });
+  }
+
+  for (const q of questions) {
+    const validSubs = subLookup.get(q.category);
+    if (!validSubs || !validSubs.has(q.subcategory)) {
+      throw new Error(`Question ${q.id} mapped to unknown ${q.category}/${q.subcategory}`);
+    }
   }
 
   const totalCount = questions.length;
@@ -423,7 +493,7 @@ function main() {
     });
   }
 
-  for (const ep of EXPANSION_PACKS) {
+  for (const ep of [...EXPANSION_PACKS, ...v2.packs]) {
     if (packs.some((p) => p.id === ep.id)) {
       throw new Error(`Duplicate pack ID: ${ep.id}`);
     }
@@ -457,6 +527,7 @@ function main() {
     fs.mkdirSync(path.dirname(OUT_QUESTIONS), { recursive: true });
     fs.writeFileSync(OUT_QUESTIONS, JSON.stringify(questions, null, 2) + '\n');
     fs.writeFileSync(OUT_PACKS, JSON.stringify(packs, null, 2) + '\n');
+    fs.writeFileSync(OUT_TAXONOMY, JSON.stringify(v2.taxonomy, null, 2) + '\n');
     fs.writeFileSync(
       OUT_CONVEX_META,
       `/* Generated from src/data/questions.json */\n` +

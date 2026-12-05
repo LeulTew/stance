@@ -3,6 +3,9 @@
     "id": "Q001",
     "question": "team iron man vs team cap",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -20,6 +23,9 @@
     "id": "Q002",
     "question": "which hogwarts house are u",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -39,6 +45,9 @@
     "id": "Q003",
     "question": "batman or superman",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -56,6 +65,9 @@
     "id": "Q004",
     "question": "best spiderman tobey andrew or tom",
     "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -74,6 +86,9 @@
     "id": "Q005",
     "question": "jedi or sith",
     "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -91,6 +106,9 @@
     "id": "Q006",
     "question": "tom or jerry who was actually the villain",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -108,6 +126,9 @@
     "id": "Q007",
     "question": "did thanos kinda have a point or pure psycho",
     "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -125,6 +146,9 @@
     "id": "Q008",
     "question": "breaking bad or game of thrones",
     "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -142,6 +166,9 @@
     "id": "Q009",
     "question": "the office or friends",
     "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -159,6 +186,9 @@
     "id": "Q010",
     "question": "subbed or dubbed",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -176,6 +206,9 @@
     "id": "Q011",
     "question": "vampires or werewolves",
     "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -193,6 +226,9 @@
     "id": "Q012",
     "question": "horror movies or comedy movies",
     "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -210,6 +246,9 @@
     "id": "Q013",
     "question": "marvel or dc",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -227,6 +266,9 @@
     "id": "Q014",
     "question": "goku or vegeta",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -244,6 +286,9 @@
     "id": "Q015",
     "question": "naruto or sasuke",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -261,6 +306,9 @@
     "id": "Q016",
     "question": "luffy or zoro",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -278,6 +326,9 @@
     "id": "Q017",
     "question": "light (kira) or L",
     "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -295,6 +346,9 @@
     "id": "Q018",
     "question": "gojo or sukuna",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -312,6 +366,9 @@
     "id": "Q019",
     "question": "was eren right or completely wrong",
     "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 2,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -329,6 +386,9 @@
     "id": "Q020",
     "question": "itachi hero or villain",
     "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -346,6 +406,9 @@
     "id": "Q021",
     "question": "big 3 check one piece naruto or bleach",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -364,6 +427,9 @@
     "id": "Q022",
     "question": "shonen or seinen",
     "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -381,6 +447,9 @@
     "id": "Q023",
     "question": "avatar bending fire water earth or air",
     "category": "Anime & Cartoons",
+    "subcategory": "western-animation-and-cartoons",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -400,6 +469,9 @@
     "id": "Q024",
     "question": "regular show or adventure time",
     "category": "Anime & Cartoons",
+    "subcategory": "western-animation-and-cartoons",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Siblings",
     "audienceTags": [
       "Siblings"
@@ -417,6 +489,9 @@
     "id": "Q025",
     "question": "ben 10 or avatar the last airbender",
     "category": "Anime & Cartoons",
+    "subcategory": "western-animation-and-cartoons",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Siblings",
     "audienceTags": [
       "Siblings"
@@ -434,6 +509,9 @@
     "id": "Q026",
     "question": "kendrick or drake",
     "category": "Music & Culture",
+    "subcategory": "hiphop-and-rnb-wars",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -451,6 +529,9 @@
     "id": "Q027",
     "question": "tupac or biggie",
     "category": "Music & Culture",
+    "subcategory": "hiphop-and-rnb-wars",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -468,6 +549,9 @@
     "id": "Q028",
     "question": "rihanna or beyonce",
     "category": "Music & Culture",
+    "subcategory": "hiphop-and-rnb-wars",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -485,6 +569,9 @@
     "id": "Q029",
     "question": "the weeknd or frank ocean",
     "category": "Music & Culture",
+    "subcategory": "hiphop-and-rnb-wars",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -502,6 +589,9 @@
     "id": "Q030",
     "question": "2000s music or new gen music",
     "category": "Music & Culture",
+    "subcategory": "internet-and-viral-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -519,6 +609,9 @@
     "id": "Q031",
     "question": "beat n vibe or lyrics",
     "category": "Music & Culture",
+    "subcategory": "hiphop-and-rnb-wars",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -536,6 +629,9 @@
     "id": "Q032",
     "question": "same 10 songs on repeat or always hunting new music",
     "category": "Music & Culture",
+    "subcategory": "concerts-and-stan-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -553,6 +649,9 @@
     "id": "Q033",
     "question": "live concerts or headphones alone in ur room",
     "category": "Music & Culture",
+    "subcategory": "concerts-and-stan-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -570,6 +669,9 @@
     "id": "Q034",
     "question": "kanye old era or new era",
     "category": "Music & Culture",
+    "subcategory": "hiphop-and-rnb-wars",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -587,6 +689,9 @@
     "id": "Q035",
     "question": "hip hop, r&b, pop or afrobeats",
     "category": "Music & Culture",
+    "subcategory": "afrobeats-amapiano-ethio",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -606,6 +711,9 @@
     "id": "Q036",
     "question": "sad late night music or hype energy music",
     "category": "Music & Culture",
+    "subcategory": "internet-and-viral-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -623,6 +731,9 @@
     "id": "Q037",
     "question": "messi or ronaldo",
     "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -640,6 +751,9 @@
     "id": "Q038",
     "question": "jordan lebron or kobe",
     "category": "Sports",
+    "subcategory": "nba-and-hoops",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -658,6 +772,9 @@
     "id": "Q039",
     "question": "real madrid or barca",
     "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -675,6 +792,9 @@
     "id": "Q040",
     "question": "prem team check, who u support",
     "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -696,6 +816,9 @@
     "id": "Q041",
     "question": "ufc / mma or boxing",
     "category": "Sports",
+    "subcategory": "combat-and-other-sports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -713,6 +836,9 @@
     "id": "Q042",
     "question": "verstappen or hamilton",
     "category": "Sports",
+    "subcategory": "combat-and-other-sports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -730,6 +856,9 @@
     "id": "Q043",
     "question": "playing sports or watching sports",
     "category": "Sports",
+    "subcategory": "world-cup-and-international",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -747,6 +876,9 @@
     "id": "Q044",
     "question": "football (soccer) or basketball",
     "category": "Sports",
+    "subcategory": "nba-and-hoops",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -764,6 +896,9 @@
     "id": "Q045",
     "question": "prime neymar or prime hazard",
     "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -781,6 +916,9 @@
     "id": "Q046",
     "question": "gym lifting weights or running / cardio",
     "category": "Sports",
+    "subcategory": "combat-and-other-sports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -798,6 +936,9 @@
     "id": "Q047",
     "question": "iphone or android",
     "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -815,6 +956,9 @@
     "id": "Q048",
     "question": "pick one platform for life, the rest disappear",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -834,6 +978,9 @@
     "id": "Q049",
     "question": "football night with the boys, what are u booting up?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -851,6 +998,9 @@
     "id": "Q050",
     "question": "u can only keep one rockstar franchise forever",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -868,6 +1018,9 @@
     "id": "Q051",
     "question": "friday night after a long week, what are u launching?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -885,6 +1038,9 @@
     "id": "Q052",
     "question": "dark mode or light mode",
     "category": "Tech",
+    "subcategory": "social-media-and-privacy",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -902,6 +1058,9 @@
     "id": "Q053",
     "question": "spotify or apple music",
     "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -919,6 +1078,9 @@
     "id": "Q054",
     "question": "wired earphones or wireless earbuds",
     "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -936,6 +1098,9 @@
     "id": "Q055",
     "question": "mac or windows",
     "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -953,6 +1118,9 @@
     "id": "Q056",
     "question": "tiktok / reels or youtube long form",
     "category": "Tech",
+    "subcategory": "social-media-and-privacy",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -970,6 +1138,9 @@
     "id": "Q057",
     "question": "be honest: which one raised ur group chat?",
     "category": "Gaming",
+    "subcategory": "retro-and-party-chaos",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -987,6 +1158,9 @@
     "id": "Q058",
     "question": "notifications all on or permanent do not disturb",
     "category": "Tech",
+    "subcategory": "social-media-and-privacy",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1004,6 +1178,9 @@
     "id": "Q059",
     "question": "pineapple on pizza yes or crime",
     "category": "Food & Drinks",
+    "subcategory": "food-crimes-and-purists",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1021,6 +1198,9 @@
     "id": "Q060",
     "question": "coffee or tea",
     "category": "Food & Drinks",
+    "subcategory": "drinks-and-sweet-tooth",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1038,6 +1218,9 @@
     "id": "Q061",
     "question": "sweet breakfast or savory breakfast",
     "category": "Food & Drinks",
+    "subcategory": "habesha-and-global-eats",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1055,6 +1238,9 @@
     "id": "Q062",
     "question": "crispy fries or soft soggy fries",
     "category": "Food & Drinks",
+    "subcategory": "food-crimes-and-purists",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1072,6 +1258,9 @@
     "id": "Q063",
     "question": "wings flats or drumsticks",
     "category": "Food & Drinks",
+    "subcategory": "food-crimes-and-purists",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1089,6 +1278,9 @@
     "id": "Q064",
     "question": "ice cold water or room temp water",
     "category": "Food & Drinks",
+    "subcategory": "drinks-and-sweet-tooth",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1106,6 +1298,9 @@
     "id": "Q065",
     "question": "coke or pepsi",
     "category": "Food & Drinks",
+    "subcategory": "drinks-and-sweet-tooth",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1123,6 +1318,9 @@
     "id": "Q066",
     "question": "spicy food (hurt me) or mild",
     "category": "Food & Drinks",
+    "subcategory": "habesha-and-global-eats",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1140,6 +1338,9 @@
     "id": "Q067",
     "question": "street food or fancy restaurant",
     "category": "Food & Drinks",
+    "subcategory": "restaurant-and-dining",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1157,6 +1358,9 @@
     "id": "Q068",
     "question": "sharing food off ur plate or order ur own",
     "category": "Food & Drinks",
+    "subcategory": "restaurant-and-dining",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1174,6 +1378,9 @@
     "id": "Q069",
     "question": "chocolate or vanilla",
     "category": "Food & Drinks",
+    "subcategory": "drinks-and-sweet-tooth",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1191,6 +1398,9 @@
     "id": "Q070",
     "question": "burgers or pizza",
     "category": "Food & Drinks",
+    "subcategory": "habesha-and-global-eats",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1208,6 +1418,9 @@
     "id": "Q071",
     "question": "cooking at home or ordering delivery",
     "category": "Food & Drinks",
+    "subcategory": "restaurant-and-dining",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Siblings",
     "audienceTags": [
       "Siblings"
@@ -1225,6 +1438,9 @@
     "id": "Q072",
     "question": "morning person or night owl",
     "category": "Daily Habits",
+    "subcategory": "sleep-and-productivity",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1242,6 +1458,9 @@
     "id": "Q073",
     "question": "texting or calling",
     "category": "Daily Habits",
+    "subcategory": "texting-and-phone-habits",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1259,6 +1478,9 @@
     "id": "Q074",
     "question": "voice notes love em or instant skip",
     "category": "Daily Habits",
+    "subcategory": "texting-and-phone-habits",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1276,6 +1498,9 @@
     "id": "Q075",
     "question": "read receipts on or off",
     "category": "Daily Habits",
+    "subcategory": "texting-and-phone-habits",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1293,6 +1518,9 @@
     "id": "Q076",
     "question": "1 alarm and ur up or 12 alarms 5 mins apart",
     "category": "Daily Habits",
+    "subcategory": "sleep-and-productivity",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1310,6 +1538,9 @@
     "id": "Q077",
     "question": "window seat or aisle seat",
     "category": "Daily Habits",
+    "subcategory": "travel-and-commute",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1327,6 +1558,9 @@
     "id": "Q078",
     "question": "morning shower or night shower",
     "category": "Daily Habits",
+    "subcategory": "hygiene-and-home-rules",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1344,6 +1578,9 @@
     "id": "Q079",
     "question": "strict travel plan or completely winging it",
     "category": "Daily Habits",
+    "subcategory": "travel-and-commute",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1361,6 +1598,9 @@
     "id": "Q080",
     "question": "rainy cold weather or hot sunny weather",
     "category": "Daily Habits",
+    "subcategory": "travel-and-commute",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1378,6 +1618,9 @@
     "id": "Q081",
     "question": "dogs or cats",
     "category": "Daily Habits",
+    "subcategory": "hygiene-and-home-rules",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1395,6 +1638,9 @@
     "id": "Q082",
     "question": "showing up early or saying im 5 mins away from bed",
     "category": "Daily Habits",
+    "subcategory": "sleep-and-productivity",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1412,6 +1658,9 @@
     "id": "Q083",
     "question": "rewatching comfort shows or starting smtn new",
     "category": "Daily Habits",
+    "subcategory": "sleep-and-productivity",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1429,6 +1678,9 @@
     "id": "Q084",
     "question": "brutal honesty or comforting white lies",
     "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1446,6 +1698,9 @@
     "id": "Q085",
     "question": "forgive n forget or forgive n keep receipts forever",
     "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1463,6 +1718,9 @@
     "id": "Q086",
     "question": "when u vent do u want solutions or just someone to listen",
     "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1480,6 +1738,9 @@
     "id": "Q087",
     "question": "first to apologize or stubborn till the other folds",
     "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1497,6 +1758,9 @@
     "id": "Q088",
     "question": "small circle (2 to 3) or big friend group",
     "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1514,6 +1778,9 @@
     "id": "Q089",
     "question": "right person wrong time real or just an excuse",
     "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1531,6 +1798,9 @@
     "id": "Q090",
     "question": "staying in doing nothing or going out on big adventures",
     "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1548,6 +1818,9 @@
     "id": "Q091",
     "question": "head over heart or heart over head",
     "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1565,6 +1838,9 @@
     "id": "Q092",
     "question": "save money for the future or enjoy it rn",
     "category": "Mindset & Relationships",
+    "subcategory": "money-and-love",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1582,6 +1858,9 @@
     "id": "Q093",
     "question": "if u could only pick one loyalty or honesty",
     "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1599,6 +1878,9 @@
     "id": "Q094",
     "question": "ur main love language",
     "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1619,6 +1901,9 @@
     "id": "Q095",
     "question": "cut toxic people off silent or tell em everything first",
     "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -1636,6 +1921,9 @@
     "id": "Q096",
     "question": "more doors or more wheels in the world",
     "category": "2 AM Debates",
+    "subcategory": "unhinged-hypotheticals",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1653,6 +1941,9 @@
     "id": "Q097",
     "question": "100 regular guys vs 1 silverback gorilla who wins",
     "category": "2 AM Debates",
+    "subcategory": "unhinged-hypotheticals",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -1670,6 +1961,9 @@
     "id": "Q098",
     "question": "cereal first or milk first",
     "category": "2 AM Debates",
+    "subcategory": "unhinged-hypotheticals",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1687,6 +1981,9 @@
     "id": "Q099",
     "question": "is water wet",
     "category": "2 AM Debates",
+    "subcategory": "existential-and-ego",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -1704,6 +2001,9 @@
     "id": "Q100",
     "question": "is a hotdog a sandwich",
     "category": "2 AM Debates",
+    "subcategory": "unhinged-hypotheticals",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1721,6 +2021,9 @@
     "id": "Q101",
     "question": "time travel to the past or the future",
     "category": "2 AM Debates",
+    "subcategory": "petty-superpowers",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1738,6 +2041,9 @@
     "id": "Q102",
     "question": "invisibility or teleportation",
     "category": "2 AM Debates",
+    "subcategory": "petty-superpowers",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1755,6 +2061,9 @@
     "id": "Q103",
     "question": "aliens definitely real or are we alone",
     "category": "2 AM Debates",
+    "subcategory": "existential-and-ego",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1772,6 +2081,9 @@
     "id": "Q104",
     "question": "know when u die or know how u die",
     "category": "2 AM Debates",
+    "subcategory": "existential-and-ego",
+    "spice": 2,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends"
@@ -1789,6 +2101,9 @@
     "id": "Q105",
     "question": "live forever or normal lifespan",
     "category": "2 AM Debates",
+    "subcategory": "existential-and-ego",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1806,6 +2121,9 @@
     "id": "Q106",
     "question": "fight 1 horse sized duck or 100 duck sized horses",
     "category": "2 AM Debates",
+    "subcategory": "unhinged-hypotheticals",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -1823,6 +2141,9 @@
     "id": "Q107",
     "question": "tabs or spaces",
     "category": "Tech",
+    "subcategory": "dev-and-future-tech",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -1841,6 +2162,9 @@
     "id": "Q108",
     "question": "ai coding tools everyday or write every line urself",
     "category": "Tech",
+    "subcategory": "ai-ethics-and-relationships",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -1859,6 +2183,9 @@
     "id": "Q109",
     "question": "loud clicky mechanical keyboard or silent keys",
     "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1876,6 +2203,9 @@
     "id": "Q110",
     "question": "live in the terminal or stick to the gui",
     "category": "Tech",
+    "subcategory": "dev-and-future-tech",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -1894,6 +2224,9 @@
     "id": "Q111",
     "question": "120hz smoothness or 4k sharpness if u only get one",
     "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1911,6 +2244,9 @@
     "id": "Q112",
     "question": "dual monitors or one giant ultrawide",
     "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -1928,6 +2264,9 @@
     "id": "Q113",
     "question": "ship fast n fix later or polish till its spotless",
     "category": "Tech",
+    "subcategory": "dev-and-future-tech",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -1945,6 +2284,9 @@
     "id": "Q114",
     "question": "wired earphones or wireless earbuds",
     "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1962,6 +2304,9 @@
     "id": "Q115",
     "question": "cloud sync everything or own ur local drives",
     "category": "Tech",
+    "subcategory": "social-media-and-privacy",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -1979,6 +2324,9 @@
     "id": "Q116",
     "question": "dark mode editor or light mode editor",
     "category": "Tech",
+    "subcategory": "dev-and-future-tech",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -1997,6 +2345,9 @@
     "id": "Q117",
     "question": "peter parker or miles morales as the main spidey",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2014,6 +2365,9 @@
     "id": "Q118",
     "question": "animated spider-verse or live action mcu spidey",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2031,6 +2385,9 @@
     "id": "Q119",
     "question": "green goblin or doc ock as spidey greatest villain",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2048,6 +2405,9 @@
     "id": "Q120",
     "question": "organic built-in webs or homemade web shooters",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2065,6 +2425,9 @@
     "id": "Q121",
     "question": "venom symbiote black suit or classic red n blue",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2082,6 +2445,9 @@
     "id": "Q122",
     "question": "mj or gwen stacy as peter parker best match",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2099,6 +2465,9 @@
     "id": "Q123",
     "question": "no way home or into the spider-verse which hit harder",
     "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2116,6 +2485,9 @@
     "id": "Q124",
     "question": "web swinging over new york or flying in an iron man suit",
     "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2133,6 +2505,9 @@
     "id": "Q125",
     "question": "ቡና እንዴት ይጠጣል?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2150,6 +2525,9 @@
     "id": "Q126",
     "question": "ለምሳ ሽሮ ወይስ በያይነቱ?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2167,6 +2545,9 @@
     "id": "Q127",
     "question": "የዶሮ ወጥ እንቁላል: ምርጡ ነው ወይስ ይለፍ?",
     "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2184,6 +2565,9 @@
     "id": "Q128",
     "question": "ሸክላ ጥብስ ወይስ ክትፎ?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2201,6 +2585,9 @@
     "id": "Q129",
     "question": "ሚጥሚጣ ወይስ በርበሬ?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2218,6 +2605,9 @@
     "id": "Q130",
     "question": "ቴዲ አፍሮ ወይስ ጥላሁን ገሠሠ?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2235,6 +2625,9 @@
     "id": "Q131",
     "question": "ለምሽት ጉዞ: አስቴር አወቀ ወይስ ጎሳዬ ተስፋዬ?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2252,6 +2645,9 @@
     "id": "Q132",
     "question": "ጠጅ ወይስ ጠላ?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends",
@@ -2270,6 +2666,9 @@
     "id": "Q133",
     "question": "ጨጨብሳ ወይስ ፍርፍር?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2287,6 +2686,9 @@
     "id": "Q134",
     "question": "ሰርግ ላይ እስክስታ ወይስ ቁጭ ብሎ ማየት?",
     "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2304,6 +2706,9 @@
     "id": "Q135",
     "question": "አዲስ አበባ ወይስ ሐዋሳ?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2321,6 +2726,9 @@
     "id": "Q136",
     "question": "የጠዋት ቡና ወይስ የምሽት ሻይ?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2338,6 +2746,9 @@
     "id": "Q137",
     "question": "የቱ ይበልጥ ያምራል: እንቁጣጣሽ ወይስ መስቀል?",
     "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2355,6 +2766,9 @@
     "id": "Q138",
     "question": "አዲስ አበባ ላይ: ራይድ ወይስ ታክሲ?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2372,6 +2786,9 @@
     "id": "Q139",
     "question": "ገና ወይስ ጥምቀት?",
     "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2389,6 +2806,9 @@
     "id": "Q140",
     "question": "ሻይና ቡና ስፕሪስ ምርጥ ነው?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2406,6 +2826,9 @@
     "id": "Q141",
     "question": "ጀበና ቡና: አቦል ወይስ በረካ?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2423,6 +2846,9 @@
     "id": "Q142",
     "question": "ቀጠሮ ሲያዝ በየቱ ሰዓት?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2440,6 +2866,9 @@
     "id": "Q143",
     "question": "የጠዋት የመጀመሪያ: የጀበና አቦል ወይስ ማኪያቶ?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2457,6 +2886,9 @@
     "id": "Q144",
     "question": "የበዓል ጠረጴዛ: ዶሮ ወጥ ወይስ ጥሬ ቁርጥ?",
     "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2474,6 +2906,9 @@
     "id": "Q145",
     "question": "ክትፎ እንዴት ይበላ?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2492,6 +2927,9 @@
     "id": "Q146",
     "question": "ጨጨብሳ በማር ወይስ ያለ ማር?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2509,6 +2947,9 @@
     "id": "Q147",
     "question": "ከቤተሰብ ጋር የቱ የሙዚቃ ዘመን?",
     "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2527,6 +2968,9 @@
     "id": "Q148",
     "question": "ከከባድ ስጋ ግብዣ በኋላ የቱ?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends",
@@ -2546,6 +2990,9 @@
     "id": "Q149",
     "question": "የአዲስ መንገድ ትዝታ?",
     "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2563,6 +3010,9 @@
     "id": "Q150",
     "question": "ሽሮ የሚጣፍጠው በምንድነው?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2580,6 +3030,9 @@
     "id": "Q151",
     "question": "ምርጡ እንጀራ የቱ ነው: ነጭ ጤፍ ወይስ ቀይ ጤፍ?",
     "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2597,6 +3050,9 @@
     "id": "Q152",
     "question": "ቤት ሲናፍቅ የምትመርጠው?",
     "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Closest Friends",
     "audienceTags": [
       "Closest Friends",
@@ -2616,6 +3072,9 @@
     "id": "Q153",
     "question": "hit a weird bug: read the stack trace or paste into ai?",
     "category": "Tech",
+    "subcategory": "ai-ethics-and-relationships",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -2634,6 +3093,9 @@
     "id": "Q154",
     "question": "ur go-to editor when u have to fix a prod bug fast?",
     "category": "Tech",
+    "subcategory": "dev-and-future-tech",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Friends",
     "audienceTags": [
       "Nerds / Fans",
@@ -2653,6 +3115,9 @@
     "id": "Q155",
     "question": "risky refactor at 4:45pm friday?",
     "category": "Tech",
+    "subcategory": "dev-and-future-tech",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2670,6 +3135,9 @@
     "id": "Q156",
     "question": "how do u actually play with audio?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2688,6 +3156,9 @@
     "id": "Q157",
     "question": "unwinding solo: dying 40 times to a boss or farming crops?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2705,6 +3176,9 @@
     "id": "Q158",
     "question": "browser tabs open right now?",
     "category": "Tech",
+    "subcategory": "social-media-and-privacy",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2722,6 +3196,9 @@
     "id": "Q159",
     "question": "shooters: real aim on mouse or controller aim assist?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2739,6 +3216,9 @@
     "id": "Q160",
     "question": "real talk: which live-action spider-man suit is the goat?",
     "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2757,6 +3237,9 @@
     "id": "Q161",
     "question": "greatest spider-man movie save ever?",
     "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2774,6 +3257,9 @@
     "id": "Q162",
     "question": "peak marvel villain who was lowkey kinda right?",
     "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2792,6 +3278,9 @@
     "id": "Q163",
     "question": "coldest anime transformation of all time?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2810,6 +3299,9 @@
     "id": "Q164",
     "question": "better written rival redemption arc from start to finish?",
     "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2828,6 +3320,9 @@
     "id": "Q165",
     "question": "which dark anime world would u survive 5 minutes longer in?",
     "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 2,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2846,6 +3341,9 @@
     "id": "Q166",
     "question": "how do u watch a brand new seasonal anime drop?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2863,6 +3361,9 @@
     "id": "Q167",
     "question": "greatest gta of all time, no nostalgia bias",
     "category": "Gaming",
+    "subcategory": "retro-and-party-chaos",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2882,6 +3383,9 @@
     "id": "Q168",
     "question": "best way to queue up with zero drama?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2900,6 +3404,9 @@
     "id": "Q169",
     "question": "should soulslikes have an easy mode slider?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2917,6 +3424,9 @@
     "id": "Q170",
     "question": "open world game drops: u rushing main story or clearing every ? icon?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -2934,6 +3444,9 @@
     "id": "Q171",
     "question": "u just lost a ranked match at 1 am: run it back or log off?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2951,6 +3464,9 @@
     "id": "Q172",
     "question": "voice chat etiquette: open mic or push to talk?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -2968,6 +3484,9 @@
     "id": "Q173",
     "question": "new $80 game drops: u preordering or waiting a year for 75% off?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -2985,6 +3504,9 @@
     "id": "Q174",
     "question": "be honest: u watching every cutscene or mashing skip to play?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3002,6 +3524,9 @@
     "id": "Q175",
     "question": "real talk: paying $25 for a gun skin, drip or pure scam?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3019,6 +3544,9 @@
     "id": "Q176",
     "question": "200 fps at a desk or 60 fps on the couch with zero setup?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -3036,6 +3564,9 @@
     "id": "Q177",
     "question": "new rpg drops: u going in blind or pulling up day 1 build guides?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3053,6 +3584,9 @@
     "id": "Q178",
     "question": "ea fc truth: u grinding ultimate team or rebuilding in career mode?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3070,6 +3604,9 @@
     "id": "Q179",
     "question": "best night with the squad: same couch split screen or online party?",
     "category": "Gaming",
+    "subcategory": "retro-and-party-chaos",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3087,6 +3624,9 @@
     "id": "Q180",
     "question": "physical discs u actually own or all-digital convenience?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -3104,6 +3644,9 @@
     "id": "Q181",
     "question": "opening theme skip button: never skip a banger or instant skip?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -3121,6 +3664,9 @@
     "id": "Q182",
     "question": "anime filler arcs: watch every episode or skip straight to canon?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3138,6 +3684,9 @@
     "id": "Q183",
     "question": "read the manga ahead or stay anime-only till it airs?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3155,6 +3704,9 @@
     "id": "Q184",
     "question": "cleaner shonen power system overall?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3173,6 +3725,9 @@
     "id": "Q185",
     "question": "most terrifying anime villain aura?",
     "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3191,6 +3746,9 @@
     "id": "Q186",
     "question": "who carries heavier crew loyalty in one piece?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3208,6 +3766,9 @@
     "id": "Q187",
     "question": "how should a top-tier anime drop?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -3225,6 +3786,9 @@
     "id": "Q188",
     "question": "new-gen shonen crown goes to?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3243,6 +3807,9 @@
     "id": "Q189",
     "question": "which anime mentor would u actually want training u?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3261,6 +3828,9 @@
     "id": "Q190",
     "question": "best anime hype arc formula?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3278,6 +3848,9 @@
     "id": "Q191",
     "question": "attack on titan or death note on a first-time watch?",
     "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -3295,6 +3868,9 @@
     "id": "Q192",
     "question": "best anime animation style era?",
     "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3312,6 +3888,9 @@
     "id": "Q193",
     "question": "real talk: if u beat an elden ring boss with mimic tear, does it count?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3329,6 +3908,9 @@
     "id": "Q194",
     "question": "gta 6 at $80: fair price for a masterpiece or pure greed?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -3346,6 +3928,9 @@
     "id": "Q195",
     "question": "u claim the weekly free epic game just to never open it?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3363,6 +3948,9 @@
     "id": "Q196",
     "question": "handheld king right now: switch 2 or steam deck oled?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3380,6 +3968,9 @@
     "id": "Q197",
     "question": "tactical shooter goat: valorant or cs2?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3397,6 +3988,9 @@
     "id": "Q198",
     "question": "whats carrying gaming right now: $80 aaa blockbusters or $20 indies?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3414,6 +4008,9 @@
     "id": "Q199",
     "question": "when u sell a clutch round, whats ur go-to excuse?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3433,6 +4030,9 @@
     "id": "Q200",
     "question": "modding a game for 4 hours then quitting after 20 mins: u ever done this?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3450,6 +4050,9 @@
     "id": "Q201",
     "question": "ur streaming a story game in discord and ur friend starts telling u every move",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3467,6 +4070,9 @@
     "id": "Q202",
     "question": "spend 45 mins making ur character then get a helmet: u hiding the helmet?",
     "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3484,6 +4090,9 @@
     "id": "Q203",
     "question": "publisher drops a lazy $70 remaster of a classic, u buying or emulating?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Nerds / Fans",
     "audienceTags": [
       "Nerds / Fans"
@@ -3501,6 +4110,9 @@
     "id": "Q204",
     "question": "its 2 am and ur duo says one more game, u staying on?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3518,6 +4130,9 @@
     "id": "Q205",
     "question": "ur role in every team game: insta-lock dps or forced to play healer?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3535,6 +4150,9 @@
     "id": "Q206",
     "question": "the 2-week minecraft server with the boys: u grinding daily or quitting day 4?",
     "category": "Gaming",
+    "subcategory": "retro-and-party-chaos",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3552,6 +4170,9 @@
     "id": "Q207",
     "question": "ur friend begs everyone to buy a $40 co-op game then quits after 2 hours, valid crashout?",
     "category": "Gaming",
+    "subcategory": "retro-and-party-chaos",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3569,6 +4190,9 @@
     "id": "Q208",
     "question": "$10 chaotic co-op games like lethal company and repo: peak gaming or pure slop?",
     "category": "Gaming",
+    "subcategory": "retro-and-party-chaos",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3586,6 +4210,9 @@
     "id": "Q209",
     "question": "game pass at $30 a month: still worth it or cancel immediately?",
     "category": "Gaming",
+    "subcategory": "industry-and-monetization",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Everyone",
     "audienceTags": [
       "Everyone"
@@ -3603,6 +4230,9 @@
     "id": "Q210",
     "question": "conceding a 90th minute goal in ea fc: scripting or skill issue?",
     "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
     "audienceRaw": "Friends / GC",
     "audienceTags": [
       "Friends / GC"
@@ -3615,5 +4245,4216 @@
     "allowBoth": false,
     "allowNeither": false,
     "visualAssetConcept": "100% scripted: glowing 90:00 scoreboard with puppet strings over a soccer ball | Skill issue: referee holding up a bright red card with a smirk"
+  },
+  {
+    "id": "Q211",
+    "question": "50/50 on date 1: totally normal or instant ick?",
+    "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Split 50/50",
+      "Whoever asked pays"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Restaurant bill cut cleanly in half vs single credit card on fire"
+  },
+  {
+    "id": "Q212",
+    "question": "coffee date for date 1: smart vibe check or low effort?",
+    "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Smart vibe check",
+      "Low effort ick"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Iced latte cup with checkmark vs candlelit steakhouse table"
+  },
+  {
+    "id": "Q213",
+    "question": "replying in 10 seconds: green flag or desperate?",
+    "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Huge green flag",
+      "Play it cooler"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Phone with instant green reply bubble vs stopwatch ticking down"
+  },
+  {
+    "id": "Q214",
+    "question": "strict height filter on dating apps: valid preference or shallow?",
+    "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Valid preference",
+      "Super shallow"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Measuring tape at 6ft mark vs shattered dating app heart icon"
+  },
+  {
+    "id": "Q215",
+    "question": "dating someone broke right now who has crazy ambition: yes or pass?",
+    "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Bet on potential",
+      "Hard pass"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Empty wallet next to rocket blueprint vs stack of cash with lock"
+  },
+  {
+    "id": "Q216",
+    "question": "waiting 3 dates before getting physical: smart rule or fake math?",
+    "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Smart filter",
+      "Total nonsense"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Calendar with 3 circled dates vs dice rolling sparks"
+  },
+  {
+    "id": "Q217",
+    "question": "is 'date them till u hate them' toxic or honestly how people move on?",
+    "category": "Mindset & Relationships",
+    "subcategory": "dating-double-standards",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Purely toxic",
+      "Lowkey works"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Wilting rose in jar vs trash can full of love letters"
+  },
+  {
+    "id": "Q218",
+    "question": "staying close friends with an ex: mature or huge red flag?",
+    "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Grown & mature",
+      "Huge red flag"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two coffee cups clinking peacefully vs giant red warning flag"
+  },
+  {
+    "id": "Q219",
+    "question": "sharing live 24/7 location with ur partner: safety or surveillance?",
+    "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Smart & safe",
+      "Toxic tracking"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "GPS pin inside heart shield vs surveillance camera lens"
+  },
+  {
+    "id": "Q220",
+    "question": "unlocked phones in a serious relationship: bare minimum or toxic?",
+    "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Open phone policy",
+      "Privacy matters"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Unlocked smartphone glowing green vs padlock on phone screen"
+  },
+  {
+    "id": "Q221",
+    "question": "having a 'work wife' or 'work husband' while taken: harmless or cheating?",
+    "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Harmless joke",
+      "Emotional cheating"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two office mugs smiling vs broken wedding ring on desk"
+  },
+  {
+    "id": "Q222",
+    "question": "posting thirst traps while in a committed relationship: fine or disrespectful?",
+    "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Feeling urself",
+      "Disrespectful"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Mirror selfie with sparkles vs fiery DM inbox explosion"
+  },
+  {
+    "id": "Q223",
+    "question": "keeping old spicy photos of ur ex in a hidden folder: forgetful or foul?",
+    "category": "Mindset & Relationships",
+    "subcategory": "exes-and-boundaries",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Might just forget",
+      "Instant breakup"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Dusty cloud storage folder vs phone thrown in flames"
+  },
+  {
+    "id": "Q224",
+    "question": "ur partner's body count: u wanna know the exact number or never ask?",
+    "category": "Mindset & Relationships",
+    "subcategory": "raunchy-confessions",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Need the number",
+      "Never ask"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Digital counter ticking up vs sealed envelope with zip-lips"
+  },
+  {
+    "id": "Q225",
+    "question": "kissing on the first date: sparks the chemistry or kills the mystery?",
+    "category": "Mindset & Relationships",
+    "subcategory": "raunchy-confessions",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Go for it",
+      "Build the tension"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Neon lips with lightning bolt vs hourglass glowing purple"
+  },
+  {
+    "id": "Q226",
+    "question": "would u stay with someone who's a 10/10 partner but a terrible kisser?",
+    "category": "Mindset & Relationships",
+    "subcategory": "raunchy-confessions",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Coach them up",
+      "Total dealbreaker"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Coach whistle with heart vs red X over lips icon"
+  },
+  {
+    "id": "Q227",
+    "question": "celebrity hall pass list: cute couple joke or actually weird?",
+    "category": "Mindset & Relationships",
+    "subcategory": "raunchy-confessions",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Harmless joke",
+      "Weird & shady"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "VIP laminated pass with star vs torn ticket in trash"
+  },
+  {
+    "id": "Q228",
+    "question": "ur new crush hooked up with someone u barely know 2 years ago: care or nah?",
+    "category": "Mindset & Relationships",
+    "subcategory": "raunchy-confessions",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Don't care",
+      "Instant ick"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Shrugging sunglasses vs tangled red string web"
+  },
+  {
+    "id": "Q229",
+    "question": "situationships: fun low-pressure era or self-inflicted heartbreak?",
+    "category": "Mindset & Relationships",
+    "subcategory": "raunchy-confessions",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Fun if honest",
+      "Always ends messy"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cool sunglasses chill wave vs cracked heart with band-aid"
+  },
+  {
+    "id": "Q230",
+    "question": "if ur partner has zero bedroom rhythm, tell them gently or stay quiet?",
+    "category": "Mindset & Relationships",
+    "subcategory": "raunchy-confessions",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Tell them gently",
+      "Stay silent"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Megaphone with rose petals vs silent zipped mouth"
+  },
+  {
+    "id": "Q231",
+    "question": "asking for a prenup before marriage: smart protection or planning to divorce?",
+    "category": "Mindset & Relationships",
+    "subcategory": "money-and-love",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Smart for both",
+      "Kills the romance"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Gold fountain pen signing shield vs wedding ring cracking"
+  },
+  {
+    "id": "Q232",
+    "question": "if one partner makes 3x more, how should u split rent?",
+    "category": "Mindset & Relationships",
+    "subcategory": "money-and-love",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Split by income",
+      "Still 50/50"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Balanced scale with unequal coins vs two identical money stacks"
+  },
+  {
+    "id": "Q233",
+    "question": "married couples keeping completely separate bank accounts: healthy or shady?",
+    "category": "Mindset & Relationships",
+    "subcategory": "money-and-love",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Keep separate",
+      "Merge it all"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two separate piggy banks vs one giant shared vault"
+  },
+  {
+    "id": "Q234",
+    "question": "is it okay to ask someone's exact salary by date 3?",
+    "category": "Mindset & Relationships",
+    "subcategory": "money-and-love",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Saves time",
+      "Way too nosy"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Paystub with magnifying glass vs shocked face covering wallet"
+  },
+  {
+    "id": "Q235",
+    "question": "would u date someone who makes 5x less than u forever?",
+    "category": "Mindset & Relationships",
+    "subcategory": "money-and-love",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Love over money",
+      "Match my bracket"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Big heart outweighing coins vs twin gold briefcases"
+  },
+  {
+    "id": "Q236",
+    "question": "habesha diaspora flying to addis to find a spouse: romantic or risky gamble?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-and-diaspora-dating",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Great move",
+      "Way too risky"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Passport with Ethiopian heart stamp vs dice rolling over suitcase"
+  },
+  {
+    "id": "Q237",
+    "question": "living together in addis before marriage: smart test run or asking for drama?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-and-diaspora-dating",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Smart test run",
+      "Wait for marriage"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two house keys on one ring vs traditional wedding kaba"
+  },
+  {
+    "id": "Q238",
+    "question": "habesha parents pressuring u to only marry habesha: preserving roots or unfair?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-and-diaspora-dating",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Keep the culture",
+      "Date anyone"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Traditional netela fabric woven tight vs globe wrapped in hearts"
+  },
+  {
+    "id": "Q239",
+    "question": "bringing up marriage on date 2 in addis: honest intention or instant scare?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-and-diaspora-dating",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Love the honesty",
+      "Way too fast"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Diamond ring beside macchiato cup vs running sneakers sprinting away"
+  },
+  {
+    "id": "Q240",
+    "question": "expecting a traditional habesha wife while splitting bills 50/50: fair or delusion?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-and-diaspora-dating",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Total delusion",
+      "Teamwork is fair"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Jebena coffee pot balancing on 50/50 bill vs modern split calendar"
+  },
+  {
+    "id": "Q241",
+    "question": "500-guest addis wedding or tiny dinner + buy an apartment instead?",
+    "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Big wedding",
+      "Buy apartment"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Massive floral wedding tent vs sleek apartment keys"
+  },
+  {
+    "id": "Q242",
+    "question": "inviting celebs and tycoons to ur shimiglina instead of real elders: cool or cringe?",
+    "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Big flex",
+      "Ruined ritual"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Red carpet camera flashes vs wise elders sipping tej"
+  },
+  {
+    "id": "Q243",
+    "question": "moving out of ur parents' house in addis while single: smart growth or wasting rent?",
+    "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Peace is priceless",
+      "Save that rent"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Solo studio key with chill vibes vs full piggy bank at family gate"
+  },
+  {
+    "id": "Q244",
+    "question": "diaspora saying no to distant cousins asking for cash: selfish or valid boundary?",
+    "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Valid boundary",
+      "Help family"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "ATM machine with crossed-out dollar sign vs outstretched helping hands"
+  },
+  {
+    "id": "Q245",
+    "question": "should ur parents live with u after u get married?",
+    "category": "Ethio & Habesha",
+    "subcategory": "weddings-and-family-pressure",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Always welcome",
+      "Own roof only"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Multi-generational big villa vs cozy two-person house with fence"
+  },
+  {
+    "id": "Q246",
+    "question": "addis nightlife: bole bottle-service tables or open dancefloor spots?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "VIP bottle table",
+      "Real dancefloor"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sparkler bottle in velvet booth vs packed neon disco dancefloor"
+  },
+  {
+    "id": "Q247",
+    "question": "addis corridor project glow-up: modern upgrade or lost the old city soul?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Needed glow-up",
+      "Lost Addis soul"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Lit wide modern walkway with fountains vs nostalgic Piazza cobblestone cafe"
+  },
+  {
+    "id": "Q248",
+    "question": "showing up 1 hour late on 'habesha time': charming vibe or straight disrespect?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Our chill vibe",
+      "Fix ur clock"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Melting clock smiling vs furious friend tapping wristwatch"
+  },
+  {
+    "id": "Q249",
+    "question": "classic smoky azmari bet with tej or sleek modern addis rooftop lounge?",
+    "category": "Ethio & Habesha",
+    "subcategory": "addis-nightlife-and-city",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Classic azmari bet",
+      "Rooftop lounge"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Masinko fiddle beside berele tej flask vs glass cocktail overlooking city lights"
+  },
+  {
+    "id": "Q250",
+    "question": "new-gen ethiopian music crown: rophnan or kassmasse?",
+    "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Music"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Rophnan",
+      "Kassmasse"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Electronic DJ deck with krar strings vs vintage boombox with crown"
+  },
+  {
+    "id": "Q251",
+    "question": "ethio-tiktok fame culture: fun creative wave or ruining real respect?",
+    "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Fun creative wave",
+      "Ruining culture"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Ring light with golden roses vs cracked smartphone in trash"
+  },
+  {
+    "id": "Q252",
+    "question": "ethiopian 6am-start clock & 13-month calendar: genius flex or daily confusion?",
+    "category": "Ethio & Habesha",
+    "subcategory": "ethio-pop-and-culture",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Heritage flex",
+      "Too confusing"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden 13-month calendar sun vs spinning confused dual-time watch"
+  },
+  {
+    "id": "Q253",
+    "question": "take $1 million cash right now or $10,000 a month for life?",
+    "category": "2 AM Debates",
+    "subcategory": "money-for-chaos",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "$1M right now",
+      "$10k every month"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Briefcase overflowing with cash vs infinite calendar spitting bills"
+  },
+  {
+    "id": "Q254",
+    "question": "leak ur full search history to ur main gc for $50,000 cash: deal or no?",
+    "category": "2 AM Debates",
+    "subcategory": "money-for-chaos",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Send the $50k",
+      "Taking to grave"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Incognito hat next to $50k stack vs shredded laptop"
+  },
+  {
+    "id": "Q255",
+    "question": "kiss ur worst ex on camera for $10,000 cash: u doing it?",
+    "category": "2 AM Debates",
+    "subcategory": "money-for-chaos",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Easy $10k",
+      "Not for $100k"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Camera lens flashing with $10k fan vs biohazard warning sign"
+  },
+  {
+    "id": "Q256",
+    "question": "never speak to ur best friend again for $5 million tax-free: taking it?",
+    "category": "2 AM Debates",
+    "subcategory": "money-for-chaos",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Sorry bro, $5M",
+      "Not for sale"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Luxury yacht sailing away vs two locked friendship bracelets"
+  },
+  {
+    "id": "Q257",
+    "question": "see everyone's bank balance floating over their head or their body count?",
+    "category": "2 AM Debates",
+    "subcategory": "petty-superpowers",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Bank balance",
+      "Body count"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Floating green dollar counter above head vs glowing pink heart tally"
+  },
+  {
+    "id": "Q258",
+    "question": "read minds of people who secretly hate u or people who secretly crush on u?",
+    "category": "2 AM Debates",
+    "subcategory": "petty-superpowers",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Secret haters",
+      "Secret crushes"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Snake inside thought bubble vs blushing heart inside thought bubble"
+  },
+  {
+    "id": "Q259",
+    "question": "rewind time 5 minutes once a day or pause time for 10 minutes once a day?",
+    "category": "2 AM Debates",
+    "subcategory": "petty-superpowers",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Rewind 5 mins",
+      "Pause 10 mins"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing rewind button on stopwatch vs frozen glass pause button"
+  },
+  {
+    "id": "Q260",
+    "question": "wipe ur entire camera roll forever or leak ur last 20 DMs to ur family?",
+    "category": "2 AM Debates",
+    "subcategory": "unhinged-hypotheticals",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Wipe camera roll",
+      "Leak 20 DMs"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Trash bin swallowing photo gallery vs family group chat exploding"
+  },
+  {
+    "id": "Q261",
+    "question": "be insanely rich & totally unknown or globally famous & permanently broke?",
+    "category": "2 AM Debates",
+    "subcategory": "existential-and-ego",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Rich & anonymous",
+      "Famous & broke"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Hoodie figure on private island vs paparazzi flashing empty pockets"
+  },
+  {
+    "id": "Q262",
+    "question": "instantly know every lie ever told to u or stay blissfully clueless?",
+    "category": "2 AM Debates",
+    "subcategory": "existential-and-ego",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Expose every lie",
+      "Protect my peace"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing truth-detector glasses vs peaceful sleep mask"
+  },
+  {
+    "id": "Q263",
+    "question": "ur close friend cheats on their sweet partner: tell the partner or stay quiet?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Tell the partner",
+      "Stay quiet"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Text bubble spilling tea vs zipped lips with friend badge"
+  },
+  {
+    "id": "Q264",
+    "question": "dating ur friend's ex 2 years after a chill breakup: fair game or never?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Ask first, ok",
+      "Off-limits forever"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Green traffic light with handshake vs iron lock gate"
+  },
+  {
+    "id": "Q265",
+    "question": "secretly dating ur best friend's sibling: cute plot twist or total betrayal?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Fair if honest",
+      "Total betrayal"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Secret roses behind back vs shattered best-friend trophy"
+  },
+  {
+    "id": "Q266",
+    "question": "uninviting ur friend's toxic partner from ur birthday dinner: valid or rude?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "My party, valid",
+      "Rude, package deal"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Birthday cake with velvet rope vs ripped plus-one invitation"
+  },
+  {
+    "id": "Q267",
+    "question": "ur friend keeps canceling plans 20 mins before: cut them off or accept it?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Stop inviting them",
+      "Forgive flaky buds"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Scissors cutting calendar link vs cozy couch raincheck note"
+  },
+  {
+    "id": "Q268",
+    "question": "ur partner and ur best friend have a huge fight (both slightly wrong): who u back?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Back my partner",
+      "Back my bestie"
+    ],
+    "allowBoth": false,
+    "allowNeither": true,
+    "visualAssetConcept": "Couple ring glowing left vs day-one bestie crest glowing right"
+  },
+  {
+    "id": "Q269",
+    "question": "if ur friend's new crush is clearly bad news, tell them now or let them learn?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Warn them once",
+      "Let them learn"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Warning siren megaphone vs popcorn bucket watching drama"
+  },
+  {
+    "id": "Q270",
+    "question": "telling a friend their outfit looks awful right before walking out: kind or cruel?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Tell the truth",
+      "Hype them up"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Mirror with honest thumbs-down vs megaphone shooting confetti"
+  },
+  {
+    "id": "Q271",
+    "question": "best friend asks to borrow ur car for a weekend trip (they're a bad driver): yes?",
+    "category": "Social & Moral Wars",
+    "subcategory": "friendship-code",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Hard no, sorry",
+      "Hand over keys"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Car keys locked in hand vs dented bumper with hazard lights"
+  },
+  {
+    "id": "Q272",
+    "question": "group dinner: u ate a salad while everyone ordered steak & cocktails. split evenly?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Itemize my salad",
+      "Just split evenly"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Tiny salad bowl with calculator vs giant steak platter & wine"
+  },
+  {
+    "id": "Q273",
+    "question": "sending a $4 money request to a close friend for a snack u grabbed: fair or petty?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Fair is fair",
+      "Way too petty"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Phone showing $4 request notification vs friend waving coffee off"
+  },
+  {
+    "id": "Q274",
+    "question": "iPad flips around for a 20% tip when u only grabbed a bottled water: u tipping?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Hit 'No Tip'",
+      "Guilt tip"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Finger tapping 0% on swivel tablet vs sweating face tapping 20%"
+  },
+  {
+    "id": "Q275",
+    "question": "friend gifts u a $5 lottery ticket and it wins $10,000: split it or keep it all?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Split the win",
+      "Keep it all"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden scratch-off cut in two vs wrapped gift box with padlock"
+  },
+  {
+    "id": "Q276",
+    "question": "lending money to family: expect it back on time or treat it as a gift?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Pay me back",
+      "Treat as gift"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Signed IOU contract with clock vs cash inside ribboned envelope"
+  },
+  {
+    "id": "Q277",
+    "question": "asking ur passenger for gas money on a 45-minute drive u were already taking: fair?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Totally fair",
+      "Weird & cheap"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Gas pump nozzle with coins vs open passenger door smiling"
+  },
+  {
+    "id": "Q278",
+    "question": "regifting a nice unopened present to a different friend group: smart or shady?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Eco-friendly smart",
+      "Tacky & shady"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Gift box with recycle arrows vs peeled-off name tag"
+  },
+  {
+    "id": "Q279",
+    "question": "when someone says 'my treat' at dinner, is ordering the priciest item a crime?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Straight crime",
+      "They offered!"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden lobster tail with siren vs modest mid-price pasta menu"
+  },
+  {
+    "id": "Q280",
+    "question": "skipping a close friend's destination wedding because flights cost $2,000: valid?",
+    "category": "Social & Moral Wars",
+    "subcategory": "bill-and-money-drama",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "100% valid skip",
+      "Make it work"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Expensive plane ticket with red X vs beach wedding arch"
+  },
+  {
+    "id": "Q281",
+    "question": "reclining ur economy airplane seat all the way back: ur right or selfish?",
+    "category": "Social & Moral Wars",
+    "subcategory": "public-etiquette",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Recline away",
+      "Keep upright"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Airplane seat leaning onto knees vs upright seat with halo"
+  },
+  {
+    "id": "Q282",
+    "question": "refusing to swap ur paid window seat so a parent can sit with their kid: valid?",
+    "category": "Social & Moral Wars",
+    "subcategory": "public-etiquette",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Keep my seat",
+      "Swap nicely"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Window boarding pass clutched tight vs family luggage rolling down aisle"
+  },
+  {
+    "id": "Q283",
+    "question": "taking ur shoes off (socks on) during a 10-hour flight: fine or felony?",
+    "category": "Social & Moral Wars",
+    "subcategory": "public-etiquette",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Socks are fine",
+      "Straight felony"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cozy flight socks on footrest vs laced sneakers with handcuffs"
+  },
+  {
+    "id": "Q284",
+    "question": "setting up a tripod to film urself at a packed gym: valid grind or menace?",
+    "category": "Social & Moral Wars",
+    "subcategory": "public-etiquette",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Let them film",
+      "Ban gym tripods"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Phone on tripod next to barbell vs crossed-out camera sign"
+  },
+  {
+    "id": "Q285",
+    "question": "watching TikToks with sound ON in a quiet waiting room: confront them or glare?",
+    "category": "Social & Moral Wars",
+    "subcategory": "public-etiquette",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Speak up directly",
+      "Silent angry glare"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Phone blasting sound waves vs laser-eye silent stare"
+  },
+  {
+    "id": "Q286",
+    "question": "driver's playlist is straight trash on a road trip: driver rules or group votes?",
+    "category": "Social & Moral Wars",
+    "subcategory": "public-etiquette",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Music"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Driver owns aux",
+      "Pass the aux"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Steering wheel with crown vs tug-of-war over aux cable"
+  },
+  {
+    "id": "Q287",
+    "question": "clapping when the airplane lands safely: wholesome joy or peak cringe?",
+    "category": "Social & Moral Wars",
+    "subcategory": "public-etiquette",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Wholesome, clap!",
+      "Pure cringe"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Clapping hands by airplane window vs facepalm in aisle seat"
+  },
+  {
+    "id": "Q288",
+    "question": "middle seat on a flight automatically gets both armrests: law or myth?",
+    "category": "Social & Moral Wars",
+    "subcategory": "public-etiquette",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Unwritten law",
+      "Free for all"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Middle seat passenger with two golden armrests vs elbow wrestling match"
+  },
+  {
+    "id": "Q289",
+    "question": "u find $500 loose cash in an empty parking lot (no wallet, no ID): keep or turn in?",
+    "category": "Social & Moral Wars",
+    "subcategory": "moral-gray-zones",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "My lucky day",
+      "Turn it in"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Loose stack of $100 bills on asphalt vs lost-and-found desk"
+  },
+  {
+    "id": "Q290",
+    "question": "stretching the truth on ur resume for a job u know u can learn fast: smart or wrong?",
+    "category": "Social & Moral Wars",
+    "subcategory": "moral-gray-zones",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Play the game",
+      "100% honest"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Resume with golden sparkle stamp vs polygraph needle"
+  },
+  {
+    "id": "Q291",
+    "question": "using rich family connections to skip the line for a dream job: take it or pass?",
+    "category": "Social & Moral Wars",
+    "subcategory": "moral-gray-zones",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Use the connect",
+      "Earn it solo"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "VIP elevator skipping stairs vs climber scaling steep ladder"
+  },
+  {
+    "id": "Q292",
+    "question": "quitting a toxic job with zero notice before a huge deadline: fair or foul?",
+    "category": "Social & Moral Wars",
+    "subcategory": "moral-gray-zones",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Quit on spot",
+      "Give 2 weeks"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Laptop snapping shut with peace sign vs formal two-week calendar"
+  },
+  {
+    "id": "Q293",
+    "question": "coworker slacks off every day while u carry the team: snitch to boss or stay quiet?",
+    "category": "Social & Moral Wars",
+    "subcategory": "moral-gray-zones",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Expose them",
+      "Never snitch"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Email draft to manager vs person carrying giant boulder silently"
+  },
+  {
+    "id": "Q294",
+    "question": "ur friend is clearly too tipsy to drive and gets mad when u hide their keys: worth it?",
+    "category": "Social & Moral Wars",
+    "subcategory": "moral-gray-zones",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Hide keys always",
+      "Let adults choose"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Car keys locked in pocket vs rideshare car arriving at curb"
+  },
+  {
+    "id": "Q295",
+    "question": "secretly eating one bite of ur roommate's amazing labeled leftovers at 1am: crime?",
+    "category": "Social & Moral Wars",
+    "subcategory": "moral-gray-zones",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Total crime",
+      "One bite's fine"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Tupperware wrapped in crime-scene tape vs sneaky fork in fridge light"
+  },
+  {
+    "id": "Q296",
+    "question": "recording a stranger doing something embarrassing in public for TikTok: funny or evil?",
+    "category": "Social & Moral Wars",
+    "subcategory": "moral-gray-zones",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Fair game",
+      "Straight evil"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Smartphone camera zooming in vs hand blocking lens"
+  },
+  {
+    "id": "Q297",
+    "question": "greater filmography all-time: christopher nolan or quentin tarantino?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Christopher Nolan",
+      "Quentin Tarantino"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Spinning IMAX film reel & totem vs glowing pulp briefcase"
+  },
+  {
+    "id": "Q298",
+    "question": "was martin scorsese actually right that superhero movies aren't real cinema?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Scorsese was right",
+      "Pure film snobbery"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic director chair with glasses vs glowing theme-park rollercoaster"
+  },
+  {
+    "id": "Q299",
+    "question": "hot take: denis villeneuve (Dune, Arrival) has passed nolan as the best modern director?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Villeneuve cleared",
+      "Nolan still king"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Giant desert sandworm vs ticking Inception brass clock"
+  },
+  {
+    "id": "Q300",
+    "question": "interstellar: emotional sci-fi masterpiece or carried hard by hans zimmer's music?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Pure masterpiece",
+      "Carried by score"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing black hole bookshelf vs giant church pipe organ"
+  },
+  {
+    "id": "Q301",
+    "question": "2026 oscars showdown: 'one battle after another' deserved it or 'sinners' was robbed?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "OBAA deserved it",
+      "Sinners was robbed"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden Oscar statuette vs vintage blues guitar with vampire fangs"
+  },
+  {
+    "id": "Q302",
+    "question": "greater all-time actor: denzel washington or leonardo dicaprio?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Denzel Washington",
+      "Leonardo DiCaprio"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Detective badge in neon light vs champagne glass toast"
+  },
+  {
+    "id": "Q303",
+    "question": "watching a 3-hour movie: worth the theater ticket or wait for ur couch & pause button?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Film / TV"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Big screen always",
+      "Couch + pause"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Massive cinema screen with red velvet seats vs cozy couch & remote"
+  },
+  {
+    "id": "Q304",
+    "question": "did cinema genuinely peak in the 90s and 2000s, or is that pure nostalgia?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "90s/00s peaked",
+      "Pure nostalgia"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "VHS tape stack glowing gold vs sleek modern streaming projector"
+  },
+  {
+    "id": "Q305",
+    "question": "how long after a huge movie drops are spoilers totally fair game online?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Film / TV"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "After 2 weeks",
+      "Wait 6+ months"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two-week calendar with megaphone vs sealed spoiler warning box"
+  },
+  {
+    "id": "Q306",
+    "question": "true GOAT prestige drama: the sopranos or the wire?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "The Sopranos",
+      "The Wire"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Diner jukebox with cigar vs payphone with chess pieces"
+  },
+  {
+    "id": "Q307",
+    "question": "unpopular opinion: better call saul actually surpassed breaking bad?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "BCS is better",
+      "BB is untouchable"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Inflatable Statue of Liberty mug vs blue crystal flask"
+  },
+  {
+    "id": "Q308",
+    "question": "'the bear' competing in Emmy comedy categories: valid dramedy or straight fraud?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Straight fraud",
+      "Dark comedy counts"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Stressful kitchen ticket printer vs golden laughing comedy mask"
+  },
+  {
+    "id": "Q309",
+    "question": "best prestige drama of the 2020s so far: succession or severance?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Succession",
+      "Severance"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Private helicopter over Manhattan vs retro green office terminal & goat"
+  },
+  {
+    "id": "Q310",
+    "question": "the sopranos cut-to-black finale: absolute genius or biggest cop-out ever?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Pure genius",
+      "Total cop-out"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Plate of onion rings next to solid black TV screen vs broken remote"
+  },
+  {
+    "id": "Q311",
+    "question": "stranger things season 5 finale: satisfying send-off or anticlimactic flop?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Stuck the landing",
+      "Total letdown"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing 20-sided D&D die vs cracked grandfather clock"
+  },
+  {
+    "id": "Q312",
+    "question": "squid game should've stayed a 1-season masterpiece instead of doing S2 & S3?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "1 season only",
+      "Keep S2-S3"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Single golden dalgona cookie vs glowing piggy bank bursting open"
+  },
+  {
+    "id": "Q313",
+    "question": "how should hit TV shows drop: all episodes at once or weekly watercooler drops?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Film / TV"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Drop all eps",
+      "Weekly drops"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Auto-play binge timer vs Sunday night calendar buzzing with chat bubbles"
+  },
+  {
+    "id": "Q314",
+    "question": "22-episode network TV seasons with filler eps or tight 8-episode streaming seasons?",
+    "category": "Movies & Fandoms",
+    "subcategory": "prestige-tv-and-endings",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "22-ep seasons",
+      "Tight 8 eps"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Thick classic DVD box set vs sleek minimalist 8-bar timeline"
+  },
+  {
+    "id": "Q315",
+    "question": "modern horror crown: hereditary or get out?",
+    "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Hereditary",
+      "Get Out"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Eerie miniature dollhouse vs clinking teacup & silver spoon"
+  },
+  {
+    "id": "Q316",
+    "question": "denis villeneuve's dune saga vs the original star wars trilogy: better sci-fi?",
+    "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Nerds"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Dune saga",
+      "Original Star Wars"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing blue-eyed crysknife vs classic buzzing lightsaber"
+  },
+  {
+    "id": "Q317",
+    "question": "greatest classic horror movie ever: the shining or alien?",
+    "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "The Shining",
+      "Alien"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Hotel carpet hallway & typewriter vs xenomorph egg in dark ship"
+  },
+  {
+    "id": "Q318",
+    "question": "are jump scares cheap lazy filmmaking or essential horror fun?",
+    "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Cheap & lazy",
+      "Love jump scares"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Jack-in-the-box popping popcorn vs slow shadowy fog hallway"
+  },
+  {
+    "id": "Q319",
+    "question": "be honest: in a classic slasher horror movie, do u survive or die first?",
+    "category": "Movies & Fandoms",
+    "subcategory": "horror-and-sci-fi",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Final survivor",
+      "Dead first"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Flashlight with escape car keys vs clumsy trip over tree root"
+  },
+  {
+    "id": "Q320",
+    "question": "the ending of 'whiplash': triumphant masterpiece moment or tragic villain win?",
+    "category": "Movies & Fandoms",
+    "subcategory": "cinema-auteurs-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Pure triumph",
+      "Tragic breakdown"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Blood-splattered gold drum cymbal vs broken metronome"
+  },
+  {
+    "id": "Q321",
+    "question": "greatest animated sequel ever made: shrek 2 or across the spider-verse?",
+    "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Film / TV"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Shrek 2",
+      "Spider-Verse"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Giant gingerbread man & tiara vs neon comic-book portal"
+  },
+  {
+    "id": "Q322",
+    "question": "2000s comedy crown: superbad or mean girls?",
+    "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Film / TV"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Superbad",
+      "Mean Girls"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Fake Hawaii McLovin ID card vs pink Burn Book"
+  },
+  {
+    "id": "Q323",
+    "question": "james cameron's avatar movies: real cinema magic or zero cultural impact?",
+    "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Film / TV",
+    "audienceTags": [
+      "Film / TV",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Cinema magic",
+      "Zero impact"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing bioluminescent Pandora tree vs blank shrug speech bubble"
+  },
+  {
+    "id": "Q324",
+    "question": "hot take: hollywood should ban live-action remakes of animated classics forever?",
+    "category": "Movies & Fandoms",
+    "subcategory": "animation-and-cult-classics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Film / TV"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Ban them all",
+      "Some actually hit"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Hand-drawn animation brush vs CGI cash-register machine"
+  },
+  {
+    "id": "Q325",
+    "question": "greater psychological anime masterpiece: monster or steins;gate?",
+    "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Monster",
+      "Steins;Gate"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Surgeon scalpel beside rainy German map vs glowing Nixie time tube"
+  },
+  {
+    "id": "Q326",
+    "question": "vinland saga season 2 ('i have no enemies'): peak writing or way too slow?",
+    "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Peak character arc",
+      "Missed the fights"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Wheat field glowing gold vs crossed Viking daggers"
+  },
+  {
+    "id": "Q327",
+    "question": "fullmetal alchemist brotherhood: still the untouchable #1 anime or nostalgia tax?",
+    "category": "Anime & Cartoons",
+    "subcategory": "seinen-and-psychological",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Still #1 GOAT",
+      "Nostalgia tax"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Red alchemy pocket watch on throne vs modern anime crown"
+  },
+  {
+    "id": "Q328",
+    "question": "ultimate studio ghibli masterpiece: spirited away or howl's moving castle?",
+    "category": "Anime & Cartoons",
+    "subcategory": "studio-ghibli-and-movies",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Film / TV"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Spirited Away",
+      "Howl's Castle"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing spirit bathhouse lantern vs walking steampunk fire castle"
+  },
+  {
+    "id": "Q329",
+    "question": "which anime movie hits harder emotionally: your name or a silent voice?",
+    "category": "Anime & Cartoons",
+    "subcategory": "studio-ghibli-and-movies",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Film / TV"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Your Name",
+      "A Silent Voice"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Split twilight comet sky vs fireworks over quiet wooden bridge"
+  },
+  {
+    "id": "Q330",
+    "question": "hot take: netflix's 'arcane' clears 95% of modern anime?",
+    "category": "Anime & Cartoons",
+    "subcategory": "western-animation-and-cartoons",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Film / TV"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Arcane clears",
+      "Relax, anime wins"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Blue hextech crystal gauntlets vs classic katana aura"
+  },
+  {
+    "id": "Q331",
+    "question": "does 'avatar: the last airbender' count as an anime or strictly western cartoon?",
+    "category": "Anime & Cartoons",
+    "subcategory": "western-animation-and-cartoons",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Honorary anime",
+      "Western cartoon"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing four-element scroll vs American Saturday-morning TV set"
+  },
+  {
+    "id": "Q332",
+    "question": "peak cartoon comedy era: spongebob seasons 1-3 or classic 90s simpsons?",
+    "category": "Anime & Cartoons",
+    "subcategory": "western-animation-and-cartoons",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Anime"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "SpongeBob S1-S3",
+      "Classic Simpsons"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden Krabby Patty spatula vs pink frosted donut on couch"
+  },
+  {
+    "id": "Q333",
+    "question": "bigger long-anime sin: one piece episode pacing or naruto swing-set flashbacks?",
+    "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "One Piece pacing",
+      "Naruto flashbacks"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Snail-speed pirate ship vs endless playground swing loop"
+  },
+  {
+    "id": "Q334",
+    "question": "when an anime catches up to the manga: pause for 2 years or run original filler?",
+    "category": "Anime & Cartoons",
+    "subcategory": "anime-culture-and-hot-takes",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Anime",
+    "audienceTags": [
+      "Anime",
+      "Nerds"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Wait 2 years",
+      "Give us filler"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Long hibernation hourglass vs beach-episode cartoon reel"
+  },
+  {
+    "id": "Q335",
+    "question": "which existed on earth first: sharks or trees?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "Sharks evolved around 450 million years ago, roughly 65 million years before the first trees appeared.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Sharks",
+      "Trees"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Great white shark fin in ocean vs ancient giant redwood tree"
+  },
+  {
+    "id": "Q336",
+    "question": "cleopatra lived closer in time to: the great pyramid or the first iphone?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "The iPhone wins: Cleopatra died in 30 BCE, about 2,530 years after the Great Pyramid but only 2,036 years before the 2007 iPhone.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Great Pyramid",
+      "First iPhone"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sandstone pyramid of Giza vs glowing modern smartphone"
+  },
+  {
+    "id": "Q337",
+    "question": "which was founded earlier: oxford university or the aztec capital tenochtitlan?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "Teaching at Oxford began around 1096 CE, more than two centuries before Tenochtitlan was founded in 1325.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Oxford University",
+      "Aztec capital"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Gothic stone university spire vs stepped Aztec stone temple"
+  },
+  {
+    "id": "Q338",
+    "question": "a t-rex lived closer in time to: stegosaurus or modern humans?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "Modern humans: T-Rex went extinct about 66 million years ago, while Stegosaurus lived roughly 85 million years earlier than T-Rex.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Stegosaurus",
+      "Modern humans"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Spiked Stegosaurus silhouette vs smartphone-holding human next to T-Rex"
+  },
+  {
+    "id": "Q339",
+    "question": "were woolly mammoths still alive when egyptians built the great pyramid?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "Yes: an isolated population of woolly mammoths survived on Siberia's Wrangel Island until roughly 2000 to 1700 BCE, centuries after Giza.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Yes, still alive",
+      "Extinct earlier"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Woolly mammoth tusks against desert pyramid sunset vs fossil museum skull"
+  },
+  {
+    "id": "Q340",
+    "question": "nintendo was founded the same year the eiffel tower opened (1889): real or cap?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "100% real: Nintendo launched in 1889 as a playing-card maker, the same year the Eiffel Tower opened for the World's Fair.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia",
+      "Gaming"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "100% real",
+      "Total cap"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic Mario controller beside 1889 Eiffel Tower blueprint vs fake stamp"
+  },
+  {
+    "id": "Q341",
+    "question": "the shortest war in history (uk vs zanzibar, 1896) lasted: under 1 hr or 3 days?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "Under 1 hour: the Anglo-Zanzibar War of 1896 lasted roughly 38 minutes before surrender.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Under 1 hour",
+      "About 3 days"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "38-minute kitchen timer vs three-day calendar flip"
+  },
+  {
+    "id": "Q342",
+    "question": "did real viking warriors actually wear horned helmets in battle?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "Pure myth: no Viking Age horned helmet has ever been found; the look came from 1876 costumes for Wagner's Ring operas.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Yes, iconic gear",
+      "Pure opera myth"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Dramatic horned Viking helmet vs plain round iron cap"
+  },
+  {
+    "id": "Q343",
+    "question": "was napoleon actually super short compared to other french men of his time?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "timeline-mindfucks",
+    "spice": 1,
+    "triviaReveal": "No: Napoleon stood around 5 ft 6 in to 5 ft 7 in in modern units (above the ~5 ft 4 in French average); British cartoons exploited longer French inches.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Yes, tiny emperor",
+      "No, above average"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Tiny general in giant hat vs normal-height ruler beside French measuring stick"
+  },
+  {
+    "id": "Q344",
+    "question": "which country has more ancient pyramids: egypt or sudan?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Sudan holds over 200 to 255 steep Kushite pyramids, roughly double Egypt's ~118 known pyramids.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Egypt",
+      "Sudan"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Three giant Giza pyramids vs dense cluster of steep Nubian pyramids"
+  },
+  {
+    "id": "Q345",
+    "question": "which is earth's largest desert by total area: the sahara or antarctica?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Antarctica: deserts are defined by ultra-low precipitation, making the 14.2M sq km Antarctic polar desert far larger than the 9.2M sq km Sahara.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Sahara Desert",
+      "Antarctica"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden sand dunes under blazing sun vs vast frozen Antarctic ice plain"
+  },
+  {
+    "id": "Q346",
+    "question": "measured straight across, which is wider: australia or the moon?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Australia is wider east-to-west at roughly 4,000 km compared to the Moon's 3,474 km diameter (though the Moon has far more total surface area).",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Australia",
+      "The Moon"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Australia outline spanning caliper ruler vs glowing full Moon sphere"
+  },
+  {
+    "id": "Q347",
+    "question": "which has a larger total surface area: russia or the dwarf planet pluto?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Plot twist, Pluto wins: NASA's 2015 New Horizons flyby measured Pluto's surface at ~17.7M sq km, edging out Russia's 17.1M sq km.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Russia",
+      "Pluto"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Map of Russia stretched across globe vs icy heart-shaped Pluto"
+  },
+  {
+    "id": "Q348",
+    "question": "which us state is geographically closest to mainland africa: florida or maine?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Maine is closer: on a curved globe, Maine extends further east toward Africa than Florida does.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Florida",
+      "Maine"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Florida palm tree pointing east vs Maine lighthouse curving across globe"
+  },
+  {
+    "id": "Q349",
+    "question": "which city sits further west on the map: los angeles or reno, nevada?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Reno, Nevada sits further west than Los Angeles because California's coastline angles sharply southeast.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Los Angeles",
+      "Reno, Nevada"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Hollywood sign on coast vs neon Reno arch shifted left on compass"
+  },
+  {
+    "id": "Q350",
+    "question": "can africa fit the entire usa, china, AND india inside its borders all at once?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Yes: Africa's 30.37M sq km easily holds the US, China, and India combined, which fueled the UN's Sept 2026 Correct The Map push for Equal Earth maps.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia",
+      "Habesha / Addis"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Yes, easily fits",
+      "No chance"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Africa silhouette holding jigsaw pieces of USA, China, and India"
+  },
+  {
+    "id": "Q351",
+    "question": "tallest mountain from base to peak: mount everest or hawaii's mauna kea?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Mauna Kea rises ~10,210m from its Pacific seafloor base, making it taller than Everest's 8,849m summit above sea level.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Mount Everest",
+      "Mauna Kea"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Snowy Everest peak in clouds vs giant volcano rising from ocean floor"
+  },
+  {
+    "id": "Q352",
+    "question": "which number is bigger: trees on earth or stars in the milky way galaxy?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "scale-and-geography",
+    "spice": 1,
+    "triviaReveal": "Trees win by a mile: a 2015 Nature study estimated ~3 trillion trees on Earth versus NASA's estimate of 100 to 400 billion stars in the Milky Way.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Trees on Earth",
+      "Milky Way stars"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Dense emerald forest canopy vs glowing spiral galaxy"
+  },
+  {
+    "id": "Q353",
+    "question": "3 doors (1 car, 2 goats): u pick door 1, host opens a goat door. switch or stay?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "Always switch: the Monty Hall paradox proves switching doubles your winning odds from 1/3 to 2/3.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Always switch",
+      "Same 50/50 odds"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Three game-show doors with shiny sports car peeking behind goat door"
+  },
+  {
+    "id": "Q354",
+    "question": "in a room of just 23 random people, odds two share a birthday: over 50% or under 20%?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "Over 50%: 23 people form 253 unique pairs, pushing the exact match probability to 50.73%.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Over 50% chance",
+      "Under 20% chance"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two birthday cakes lighting up in a small crowd of 23 silhouettes"
+  },
+  {
+    "id": "Q355",
+    "question": "1 million seconds is ~11.5 days. how long is 1 billion seconds?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "Over 31 years (31.7 years): human brains struggle to grasp how gigantic a billion is compared to a million.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "About 3 years",
+      "Over 31 years"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Small desk stopwatch vs aging calendar spanning three decades"
+  },
+  {
+    "id": "Q356",
+    "question": "in theory, fold a standard sheet of paper in half 42 times. how tall is the stack?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "It reaches the Moon: doubling 0.1 mm 42 times hits ~439,805 km, easily passing the Moon's 384,400 km average distance.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Tall as Everest",
+      "Reaches the Moon"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Folded white paper tower piercing through clouds to touch the Moon"
+  },
+  {
+    "id": "Q357",
+    "question": "which number is larger: possible games of chess or atoms in the observable universe?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "Possible chess games win massively: Claude Shannon estimated ~10^120 game paths versus ~10^78 to 10^82 atoms in the observable universe.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Chess games",
+      "Atoms in universe"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing glass chessboard with infinite branches vs cosmic atom cluster"
+  },
+  {
+    "id": "Q358",
+    "question": "shuffle a 52-card deck thoroughly: has that exact order probably ever existed before?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "Almost never: 52 factorial (~8x10^67) is so vast that shuffling a billion decks per second since the Big Bang barely scratches the surface.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Happened before",
+      "Almost never"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Playing cards cascading in neon arcs vs cosmic hourglass"
+  },
+  {
+    "id": "Q359",
+    "question": "by official weighing rules, which is heavier: a pound of feathers or a pound of gold?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "The feathers win: everyday items use 16-oz avoirdupois pounds (453.6g), while precious metals like gold use 12-oz troy pounds (373.2g).",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Pound of feathers",
+      "Same weight"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Fluffy sack of feathers tipping brass scale down over shiny gold bar"
+  },
+  {
+    "id": "Q360",
+    "question": "settle it once and for all: how many holes does a drinking straw have?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "Topologists say one: a straw is just a stretched donut, which has a single continuous through-hole.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "One hole",
+      "Two holes"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Striped drinking straw morphing into a glazed donut vs tube with two arrows"
+  },
+  {
+    "id": "Q361",
+    "question": "if u could drive straight up at highway speed (100 km/h), how fast do u hit space?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "math-probability-traps",
+    "spice": 1,
+    "triviaReveal": "Just 1 hour: the Karman line widely marking the start of space sits only 100 km (62 miles) above sea level.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "About 1 hour",
+      "Over 10 hours"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sports car driving vertically up highway into starry sky"
+  },
+  {
+    "id": "Q362",
+    "question": "an average white fluffy cumulus cloud weighs closer to: 1 car or 100 elephants?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": "About 100 elephants: researchers estimate an average cumulus cloud holds roughly 500 metric tons (500,000 kg) of suspended water droplets.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "About 1 car",
+      "100 elephants"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Fluffy white cloud resting over tiny car vs herd of 100 floating elephants"
+  },
+  {
+    "id": "Q363",
+    "question": "on venus, which is longer: one full spin (a day) or one trip around the sun?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": "One full spin is longer: Venus takes 243 Earth days to rotate once on its axis, but only 225 Earth days to orbit the Sun.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Day is longer",
+      "Year is longer"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Slowly spinning golden Venus next to fast circular orbit ring"
+  },
+  {
+    "id": "Q364",
+    "question": "by strict botany rules, which one is actually a true berry: banana or strawberry?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": "Bananas are true berries grown from a single ovary with seeds inside; strawberries are aggregate accessory fruits with seeds on the outside.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia",
+      "Food"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Banana",
+      "Strawberry"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Banana wearing botanical gold medal vs shocked strawberry"
+  },
+  {
+    "id": "Q365",
+    "question": "is glass in old cathedral windows actually a super-slow liquid flowing downward?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": "Pure myth: glass is an amorphous solid that keeps its rigid shape rather than slowly flowing like a liquid over centuries.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Yes, slow liquid",
+      "No, pure myth"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Melting stained-glass pane vs rigid crystal-grid solid block"
+  },
+  {
+    "id": "Q366",
+    "question": "can astronauts see the great wall of china with the naked eye from space?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": "Total myth: the wall is only 5 to 9 meters wide and matches surrounding rock; even China's first astronaut Yang Liwei confirmed he couldn't spot it.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Yes, iconic view",
+      "No, total myth"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Astronaut squinting out ISS cupola vs thin stone line vanishing in hills"
+  },
+  {
+    "id": "Q367",
+    "question": "how long does a goldfish actually remember things: 3 seconds or months?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": "At least 3 months: lab studies at Oxford and Plymouth showed goldfish learn levers, recognize routes, and retain memories for months.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "3 seconds",
+      "3+ months"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Goldfish with tiny 3-second hourglass vs smart fish wearing tiny graduation cap"
+  },
+  {
+    "id": "Q368",
+    "question": "do bulls actually charge harder specifically because they hate the color red?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": "No: bulls are colorblind to red and charge purely at the aggressive waving motion of the cape.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Yes, red triggers",
+      "No, colorblind"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Waving red matador cape vs grayscale vision bull lens"
+  },
+  {
+    "id": "Q369",
+    "question": "how many hearts does an octopus actually have?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": "3 hearts (plus 9 brains and blue copper-rich blood): two hearts pump blood to its gills, one to its body, and each arm has its own mini-brain.",
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Trivia"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "1 heart",
+      "3 hearts"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Octopus silhouette glowing with three blue hearts and nine brain sparks"
+  },
+  {
+    "id": "Q370",
+    "question": "1 billion real lions vs 1 of every pokemon: who actually wins the war?",
+    "category": "Trivia & Mindbenders",
+    "subcategory": "science-myths-and-showdowns",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Nerds",
+      "Gaming"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "1 billion lions",
+      "Every Pokemon"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Endless golden tsunami of lions vs cosmic glowing Pokeball army"
+  },
+  {
+    "id": "Q371",
+    "question": "greater premier league manager all-time: sir alex ferguson or pep guardiola?",
+    "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Sir Alex Ferguson",
+      "Pep Guardiola"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic stopwatch & red tie vs tactical chalkboard & sky-blue scarf"
+  },
+  {
+    "id": "Q372",
+    "question": "greatest premier league player ever: thierry henry or mo salah?",
+    "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Thierry Henry",
+      "Mo Salah"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Number 14 golden cannon boot vs Number 11 pharaoh crown boot"
+  },
+  {
+    "id": "Q373",
+    "question": "has VAR made football fairer or killed the raw joy of celebrating goals?",
+    "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Keep VAR",
+      "Scrap VAR"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Ref making TV rectangle sign vs roaring stadium goal net"
+  },
+  {
+    "id": "Q374",
+    "question": "erling haaland: generational striker monster or system tap-in merchant?",
+    "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Pure goal monster",
+      "System merchant"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cyborg striker blasting net vs easy 2-yard tap-in arrow"
+  },
+  {
+    "id": "Q375",
+    "question": "new 36-team champions league league-phase format: exciting upgrade or bloated mess?",
+    "category": "Sports",
+    "subcategory": "football-club-and-tactics",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Big upgrade",
+      "Bring back groups"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Giant 36-club Swiss table vs classic 4-team star-ball group card"
+  },
+  {
+    "id": "Q376",
+    "question": "expanding the 2026 world cup to 48 teams: more global magic or diluted quality?",
+    "category": "Sports",
+    "subcategory": "world-cup-and-international",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "More global magic",
+      "Diluted the games"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "48 waving national flags around globe vs sleek 32-team golden cup"
+  },
+  {
+    "id": "Q377",
+    "question": "for a footballer's career legacy, what's bigger: 1 world cup or 3 champions leagues?",
+    "category": "Sports",
+    "subcategory": "world-cup-and-international",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "1 World Cup",
+      "3 UCL trophies"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Single golden World Cup trophy vs trio of silver Big-Ears cups"
+  },
+  {
+    "id": "Q378",
+    "question": "did steph curry's 3-point revolution evolve the NBA or ruin how basketball looks?",
+    "category": "Sports",
+    "subcategory": "nba-and-hoops",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Evolved hoops",
+      "Too many 3s"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Flaming basketball swishing from logo vs old-school rim-rattling dunk"
+  },
+  {
+    "id": "Q379",
+    "question": "nba goat debate: michael jordan's 6-0 peak or lebron's 20+ year longevity?",
+    "category": "Sports",
+    "subcategory": "nba-and-hoops",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "MJ's 6-0 peak",
+      "LeBron's longevity"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Six championship rings on red jersey vs golden crown & 40k-point scoreboard"
+  },
+  {
+    "id": "Q380",
+    "question": "nikola jokic: already a top-10 NBA player of all time or needs more rings?",
+    "category": "Sports",
+    "subcategory": "nba-and-hoops",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Already top 10",
+      "Needs more rings"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Triple-double stat sheet with crown vs stacked ring box"
+  },
+  {
+    "id": "Q381",
+    "question": "jon jones: undisputed MMA GOAT or disqualified by PED failures?",
+    "category": "Sports",
+    "subcategory": "combat-and-other-sports",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Still MMA GOAT",
+      "PED asterisk ruins"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Gold UFC championship belt vs giant red asterisk stamp"
+  },
+  {
+    "id": "Q382",
+    "question": "islam makhachev (two-weight champ) has officially passed khabib's 29-0 legacy?",
+    "category": "Sports",
+    "subcategory": "combat-and-other-sports",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Islam passed him",
+      "Khabib 29-0 clears"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two UFC belts draped on shoulders vs spotless 29-0 eagle emblem"
+  },
+  {
+    "id": "Q383",
+    "question": "be honest: are F1 drivers true top-tier athletes or mostly rich elite pilots?",
+    "category": "Sports",
+    "subcategory": "combat-and-other-sports",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Sports",
+    "audienceTags": [
+      "Sports",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Insane athletes",
+      "Mostly the car"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Racing helmet pulling 5G neck weights vs luxury steering wheel"
+  },
+  {
+    "id": "Q384",
+    "question": "when an iconic artist has awful real-life behavior: separate the art or boycott?",
+    "category": "Music & Culture",
+    "subcategory": "internet-and-viral-culture",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Music",
+    "audienceTags": [
+      "Music",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Separate the art",
+      "Drop their music"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic gold vinyl record vs broken headphones"
+  },
+  {
+    "id": "Q385",
+    "question": "frank ocean not dropping an album for a decade: genius mystique or disrespect to fans?",
+    "category": "Music & Culture",
+    "subcategory": "hiphop-and-rnb-wars",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Music",
+    "audienceTags": [
+      "Music",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Owes us nothing",
+      "Disrespectful"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Classic Blonde racing helmet in mist vs cobweb-covered calendar"
+  },
+  {
+    "id": "Q386",
+    "question": "greater 2010s stadium pop powerhouse: lady gaga or taylor swift?",
+    "category": "Music & Culture",
+    "subcategory": "hiphop-and-rnb-wars",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Music",
+    "audienceTags": [
+      "Music",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Lady Gaga",
+      "Taylor Swift"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Electric stadium piano with lightning bolt vs glittering acoustic guitar"
+  },
+  {
+    "id": "Q387",
+    "question": "afrobeats big 3: who actually holds the #1 crown right now?",
+    "category": "Music & Culture",
+    "subcategory": "afrobeats-amapiano-ethio",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Music",
+    "audienceTags": [
+      "Music",
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Burna Boy",
+      "Wizkid",
+      "Davido"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Three golden talking-drum thrones fighting over one Afrobeats crown"
+  },
+  {
+    "id": "Q388",
+    "question": "club dancefloor king right now: amapiano log drums or classic afrobeats?",
+    "category": "Music & Culture",
+    "subcategory": "afrobeats-amapiano-ethio",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Music",
+    "audienceTags": [
+      "Music",
+      "Habesha / Addis",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Amapiano runs it",
+      "Afrobeats forever"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Subwoofer pulsing South African log drums vs Lagos neon DJ deck"
+  },
+  {
+    "id": "Q389",
+    "question": "locking everyone's phones in pouches at live concerts: genius rule or controlling?",
+    "category": "Music & Culture",
+    "subcategory": "concerts-and-stan-culture",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Music"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Lock phones up",
+      "Let me film"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sealed black phone pouch at glowing stage vs sea of bright phone screens"
+  },
+  {
+    "id": "Q390",
+    "question": "african artists chasing grammy validation: smart global push or we don't need them?",
+    "category": "Music & Culture",
+    "subcategory": "concerts-and-stan-culture",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Music",
+    "audienceTags": [
+      "Music",
+      "Habesha / Addis"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Smart global bag",
+      "Stop chasing them"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Golden gramophone award vs roaring sold-out African stadium"
+  },
+  {
+    "id": "Q391",
+    "question": "viral tiktok dating theories ('taxi cab theory', '3rd love'): real insight or brainrot?",
+    "category": "Music & Culture",
+    "subcategory": "internet-and-viral-culture",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Lowkey accurate",
+      "Pure brainrot"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Yellow taxi cab with heart meter vs melting brain scrolling phone"
+  },
+  {
+    "id": "Q392",
+    "question": "honest truth: are boneless wings just adult chicken nuggets in disguise?",
+    "category": "Food & Drinks",
+    "subcategory": "food-crimes-and-purists",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Food"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Fancy nuggets",
+      "Beats bone-in"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Saucy chicken nugget wearing fake mustache vs classic bone-in buffalo wing"
+  },
+  {
+    "id": "Q393",
+    "question": "ordering a pricey steak 'well done': valid personal taste or culinary crime?",
+    "category": "Food & Drinks",
+    "subcategory": "food-crimes-and-purists",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Food"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Let people eat",
+      "Food crime"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Charred leather shoe on dinner plate vs juicy pink medium-rare steak"
+  },
+  {
+    "id": "Q394",
+    "question": "biting straight into an ice cream cone with ur front teeth: normal or psycho?",
+    "category": "Food & Drinks",
+    "subcategory": "food-crimes-and-purists",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Food"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Totally normal",
+      "Unhinged behavior"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Ice cream scoop with giant teeth bite marks vs shivering lightning tooth"
+  },
+  {
+    "id": "Q395",
+    "question": "movie theater popcorn: mandatory cinema ritual or loud overpriced mess?",
+    "category": "Food & Drinks",
+    "subcategory": "restaurant-and-dining",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Food",
+      "Film / TV"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Mandatory ritual",
+      "Loud & overrated"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Buttered red-stripe popcorn tub vs sneaky backpack snacks"
+  },
+  {
+    "id": "Q396",
+    "question": "eating completely solo at a nice sit-down restaurant: peak confidence or awkward?",
+    "category": "Food & Drinks",
+    "subcategory": "restaurant-and-dining",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Food"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Elite confidence",
+      "Feels too awkward"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Single candlelit pasta table with sunglasses vs busy crowded table"
+  },
+  {
+    "id": "Q397",
+    "question": "politely refusing a gursha from someone u barely know: fair boundary or disrespect?",
+    "category": "Food & Drinks",
+    "subcategory": "habesha-and-global-eats",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Habesha / Addis",
+    "audienceTags": [
+      "Habesha / Addis",
+      "Food"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Fair boundary",
+      "Always accept"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Hand offering rolled injera bite vs polite raised stop palm"
+  },
+  {
+    "id": "Q398",
+    "question": "drinking iced coffee in freezing rain: elite move or pretending to be aesthetic?",
+    "category": "Food & Drinks",
+    "subcategory": "drinks-and-sweet-tooth",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Food"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Iced all year",
+      "Hot in cold"
+    ],
+    "allowBoth": true,
+    "allowNeither": false,
+    "visualAssetConcept": "Iced latte in winter snowstorm vs steaming cozy ceramic mug"
+  },
+  {
+    "id": "Q399",
+    "question": "sitting on ur bed in outside street clothes: criminal offense or germaphobe drama?",
+    "category": "Daily Habits",
+    "subcategory": "hygiene-and-home-rules",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Jail immediately",
+      "Ur overreacting"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Denim jeans with hazard tape on white duvet vs relaxed person flopping on bed"
+  },
+  {
+    "id": "Q400",
+    "question": "when do u brush ur teeth: BEFORE breakfast or AFTER breakfast?",
+    "category": "Daily Habits",
+    "subcategory": "hygiene-and-home-rules",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Before breakfast",
+      "After breakfast"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Toothbrush next to orange juice vs toothpaste after pancakes"
+  },
+  {
+    "id": "Q401",
+    "question": "if u only shower once a day, which is cleaner: morning shower or night shower?",
+    "category": "Daily Habits",
+    "subcategory": "hygiene-and-home-rules",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Morning shower",
+      "Night shower"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sunny steaming morning shower vs spotless moonlit bedsheets"
+  },
+  {
+    "id": "Q402",
+    "question": "80 unread texts in the group chat: read every msg or skip straight to the end?",
+    "category": "Daily Habits",
+    "subcategory": "texting-and-phone-habits",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Read every text",
+      "Skip to end"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Massive scroll of unread bubbles vs fast-forward rocket arrow"
+  },
+  {
+    "id": "Q403",
+    "question": "muting chaotic group chats forever: healthy peace or bad friend energy?",
+    "category": "Daily Habits",
+    "subcategory": "texting-and-phone-habits",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Mute for peace",
+      "Never mute"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Crossed-out notification bell vs ringing group-chat siren"
+  },
+  {
+    "id": "Q404",
+    "question": "airport arrival energy: 3 hours early with snacks or sprinting at final boarding?",
+    "category": "Daily Habits",
+    "subcategory": "travel-and-commute",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "3 hrs early",
+      "Sprint to gate"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Calm coffee at empty gate vs suitcase flying past boarding clock"
+  },
+  {
+    "id": "Q405",
+    "question": "using AI to write a breakup text or serious apology: smart help or soulless?",
+    "category": "Tech",
+    "subcategory": "ai-ethics-and-relationships",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Tech",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Smart help",
+      "Totally soulless"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Robot hand typing heartfelt text vs handwritten crumpled apology note"
+  },
+  {
+    "id": "Q406",
+    "question": "having an AI romantic partner or companion app: harmless comfort or dystopian?",
+    "category": "Tech",
+    "subcategory": "ai-ethics-and-relationships",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Tech"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Harmless comfort",
+      "Scary dystopia"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing hologram heart on phone screen vs red dystopian alarm light"
+  },
+  {
+    "id": "Q407",
+    "question": "parents posting their kids' faces & daily lives to public TikTok ('sharenting'): okay?",
+    "category": "Tech",
+    "subcategory": "social-media-and-privacy",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Tech"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Cute memories",
+      "Kids can't consent"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Family photo album glowing online vs baby face blurred behind privacy shield"
+  },
+  {
+    "id": "Q408",
+    "question": "streaming raising prices AND adding ads: is cable TV looking good again?",
+    "category": "Tech",
+    "subcategory": "consumer-tech-and-streaming",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Tech",
+      "Film / TV"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Streaming cooked",
+      "Still beats cable"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Seven stacked subscription bills vs retro cable TV box"
+  },
+  {
+    "id": "Q409",
+    "question": "stuck on a puzzle for 10 mins in a story game: pull up a guide or suffer blind?",
+    "category": "Gaming",
+    "subcategory": "single-player-and-story",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Gamers",
+    "audienceTags": [
+      "Gamers",
+      "Friends / GC"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Look up guide",
+      "Suffer blind"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Open phone walkthrough beside TV vs stubborn gamer staring at wall"
+  },
+  {
+    "id": "Q410",
+    "question": "did strict skill-based matchmaking (SBMM) ruin casual multiplayer gaming forever?",
+    "category": "Gaming",
+    "subcategory": "multiplayer-and-esports",
+    "spice": 1,
+    "triviaReveal": null,
+    "audienceRaw": "Gamers",
+    "audienceTags": [
+      "Gamers",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Ruined fun",
+      "Protects casuals"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sweaty esports headset overheating vs balanced green matchmaking scale"
   }
 ]

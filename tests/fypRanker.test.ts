@@ -314,4 +314,36 @@ describe('fypRanker & groupthink', () => {
       topCategory: null,
     });
   });
+
+  it('excludes spice=3 cards when safeMode is enabled', () => {
+    const friends: FriendRecord[] = [
+      mkFriend('sara', 'Sara', { Q224: 'Never ask', Q211: 'Split 50/50' }),
+    ];
+    const people = buildPeople(me, {}, friends);
+    const insights = computeDiscoveryInsights({
+      user: me,
+      myStances: {},
+      friends,
+      questions: qs,
+    });
+
+    const unfiltered = rankDiscoveryFeed({
+      people,
+      questionsById,
+      insights,
+      filter: 'for_you',
+      safeMode: false,
+    });
+    const safeOnly = rankDiscoveryFeed({
+      people,
+      questionsById,
+      insights,
+      filter: 'for_you',
+      safeMode: true,
+    });
+
+    expect(unfiltered.some((e) => e.question.spice === 3)).toBe(true);
+    expect(safeOnly.some((e) => e.question.spice === 3)).toBe(false);
+    expect(safeOnly.some((e) => e.questionId === 'Q211')).toBe(true);
+  });
 });

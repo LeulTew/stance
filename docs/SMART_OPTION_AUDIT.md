@@ -1,4 +1,4 @@
-# Smart Option Audit (All 210 Questions)
+# Smart Option Audit (All 410 Questions)
 
 | ID | Category | Heat | Options | allowBoth | allowNeither | Rationale |
 |---|---|---|---|---|---|---|
@@ -212,3 +212,203 @@
 | Q208 | Gaming | Debate | Peak gaming / Pure slop | false | false | The 2025-2026 friendslop boom splits squads between players laughing till 3 AM for $10 and critics tired of low-budget viral clones. |
 | Q209 | Gaming | War Zone | Still worth / Cancel it | false | true | After 2026 price hikes pushed Ultimate to $30 a month with cloud caps, even longtime Xbox loyalists are split on keeping it. |
 | Q210 | Gaming | War Zone | 100% scripted / Skill issue | false | false | Every football group chat splits instantly between DDA conspiracy theorists and friends yelling that u just choked the lead. |
+| Q211 | Mindset & Relationships | War Zone | Split 50/50 / Whoever asked pays | false | false | One of the fastest ways to divide any group chat within 30 seconds |
+| Q212 | Mindset & Relationships | War Zone | Smart vibe check / Low effort ick | false | false | Exposes huge generational and gender divides over first-date investment |
+| Q213 | Mindset & Relationships | Debate | Huge green flag / Play it cooler | false | false | Forces people to admit whether they still play nonchalant texting games |
+| Q214 | Mindset & Relationships | War Zone | Valid preference / Super shallow | false | false | Triggers instant double-standard arguments about physical preferences |
+| Q215 | Mindset & Relationships | War Zone | Bet on potential / Hard pass | false | false | Tests realism versus romantic idealism about building from scratch |
+| Q216 | Mindset & Relationships | Debate | Smart filter / Total nonsense | false | false | Directly confronts viral TikTok dating rules people secretly ignore |
+| Q217 | Mindset & Relationships | War Zone | Purely toxic / Lowkey works | false | false | Viral breakup discourse that separates clean cutters from avoidant stayers |
+| Q218 | Mindset & Relationships | War Zone | Grown & mature / Huge red flag | false | false | Perennial relationship flashpoint with zero middle ground in most group chats |
+| Q219 | Mindset & Relationships | War Zone | Smart & safe / Toxic tracking | false | false | Splits Gen Z and millennials cleanly between logistics and autonomy |
+| Q220 | Mindset & Relationships | War Zone | Open phone policy / Privacy matters | false | false | Reveals whether people equate secrecy with privacy or guilt |
+| Q221 | Mindset & Relationships | War Zone | Harmless joke / Emotional cheating | false | false | Office banter meets relationship jealousy with explosive disagreement |
+| Q222 | Mindset & Relationships | War Zone | Feeling urself / Disrespectful | false | false | Instant battleground between self-expression and partner respect |
+| Q223 | Mindset & Relationships | War Zone | Might just forget / Instant breakup | false | false | Tests how strict people are about digital cleanup after breakups |
+| Q224 | Mindset & Relationships | War Zone | Need the number / Never ask | false | false | One of the spiciest curiosity-versus-peace dilemmas in modern dating |
+| Q225 | Mindset & Relationships | Debate | Go for it / Build the tension | false | false | Fun, flirty split between fast chemistry testers and slow burners |
+| Q226 | Mindset & Relationships | Debate | Coach them up / Total dealbreaker | false | false | Hilarious physical-chemistry confession starter for any friend group |
+| Q227 | Mindset & Relationships | Debate | Harmless joke / Weird & shady | false | false | Classic couples banter that unexpectedly reveals real insecurities |
+| Q228 | Mindset & Relationships | Debate | Don't care / Instant ick | false | false | Tests how small-city dating circles handle past overlap |
+| Q229 | Mindset & Relationships | War Zone | Fun if honest / Always ends messy | false | false | Everyone has a situationship story and strong opinions about them |
+| Q230 | Mindset & Relationships | War Zone | Tell them gently / Stay silent | false | false | Spicy late-night honesty check that sparks hilarious group-chat debates |
+| Q231 | Mindset & Relationships | War Zone | Smart for both / Kills the romance | false | false | Consistently produces near 50/50 emotional splits across age groups |
+| Q232 | Mindset & Relationships | War Zone | Split by income / Still 50/50 | false | false | Forces couples to pick between strict equality and proportional equity |
+| Q233 | Mindset & Relationships | Debate | Keep separate / Merge it all | false | false | Exposes deeply personal attitudes toward financial control in marriage |
+| Q234 | Mindset & Relationships | Debate | Saves time / Way too nosy | false | false | Divides pragmatic daters from people who hate transactional vibes |
+| Q235 | Mindset & Relationships | War Zone | Love over money / Match my bracket | false | false | Brutal reality check on class and lifestyle compatibility |
+| Q236 | Ethio & Habesha | War Zone | Great move / Way too risky | false | false | One of the loudest, funniest debates across Ethiopian Reddit and TikTok |
+| Q237 | Ethio & Habesha | War Zone | Smart test run / Wait for marriage | false | false | Clashes modern Addis Gen Z independence against traditional family norms |
+| Q238 | Ethio & Habesha | War Zone | Keep the culture / Date anyone | false | false | Deeply resonant diaspora and homeland identity debate with strong feelings on both sides |
+| Q239 | Ethio & Habesha | Debate | Love the honesty / Way too fast | false | false | Classic Addis dating culture clash between serious timelines and casual getting-to-know-you |
+| Q240 | Ethio & Habesha | War Zone | Total delusion / Teamwork is fair | false | false | Directly hits the hottest gender-role contradiction in modern Habesha dating |
+| Q241 | Ethio & Habesha | War Zone | Big wedding / Buy apartment | false | false | Hits straight at skyrocketing Addis wedding costs and viral wealth-spectacle pressure |
+| Q242 | Ethio & Habesha | Debate | Big flex / Ruined ritual | false | false | Captures the 2026 Addis cultural debate over status-driven engagement ceremonies |
+| Q243 | Ethio & Habesha | War Zone | Peace is priceless / Save that rent | false | false | Relatable financial versus privacy dilemma for every young Habesha adult |
+| Q244 | Ethio & Habesha | War Zone | Valid boundary / Help family | false | false | Taps directly into the viral diaspora 'walking ATM' remittance tension |
+| Q245 | Ethio & Habesha | War Zone | Always welcome / Own roof only | false | false | Exposes a huge hidden expectation gap between Habesha men and women |
+| Q246 | Ethio & Habesha | Debate | VIP bottle table / Real dancefloor | false | false | Mirrors real Bole nightlife complaints about overpriced mandatory bottle tables |
+| Q247 | Ethio & Habesha | War Zone | Needed glow-up / Lost Addis soul | false | false | One of the biggest everyday Addis conversations in 2026 |
+| Q248 | Ethio & Habesha | Debate | Our chill vibe / Fix ur clock | false | false | Guaranteed to call out the chronically late friend in every Habesha group chat |
+| Q249 | Ethio & Habesha | Chill | Classic azmari bet / Rooftop lounge | true | false | Captures the classic vs upscale night shift in Addis social culture |
+| Q250 | Ethio & Habesha | War Zone | Rophnan / Kassmasse | true | false | Fresh modern Ethiopian music duel beyond the classic Teddy vs Tilahun debate |
+| Q251 | Ethio & Habesha | Debate | Fun creative wave / Ruining culture | false | false | Hot social-media topic across Addis and the diaspora |
+| Q252 | Ethio & Habesha | Debate | Heritage flex / Too confusing | false | false | Playful cultural pride versus the everyday chaos of 'habesha time or ferenji time?' |
+| Q253 | 2 AM Debates | War Zone | $1M right now / $10k every month | false | false | Classic finance-versus-YOLO split that breaks even at 8.3 years |
+| Q254 | 2 AM Debates | War Zone | Send the $50k / Taking to grave | false | false | Immediately tells u which friends have the darkest browser tabs |
+| Q255 | 2 AM Debates | War Zone | Easy $10k / Not for $100k | false | false | Measures exact price tags on dignity and ex-trauma |
+| Q256 | 2 AM Debates | War Zone | Sorry bro, $5M / Not for sale | false | false | Guaranteed to start a 20-minute betrayal argument in any friend group |
+| Q257 | 2 AM Debates | War Zone | Bank balance / Body count | false | false | Unhinged late-night superpower pick that exposes what people secretly judge most |
+| Q258 | 2 AM Debates | Debate | Secret haters / Secret crushes | false | false | Pits self-preservation paranoia directly against ego and romance |
+| Q259 | 2 AM Debates | Debate | Rewind 5 mins / Pause 10 mins | false | false | Tighter, smarter superpower dilemma than classic invisibility or teleport |
+| Q260 | 2 AM Debates | War Zone | Wipe camera roll / Leak 20 DMs | false | false | Pure panic fuel that reveals whose DMs are radioactive |
+| Q261 | 2 AM Debates | Chill | Rich & anonymous / Famous & broke | false | false | Separates stealth-wealth pragmatists from pure clout chasers |
+| Q262 | 2 AM Debates | Debate | Expose every lie / Protect my peace | false | false | Emotional truth-versus-sanity question that hits hard at 2 AM |
+| Q263 | Social & Moral Wars | War Zone | Tell the partner / Stay quiet | false | false | Ultimate loyalty-versus-morality war zone in every friend group |
+| Q264 | Social & Moral Wars | War Zone | Ask first, ok / Off-limits forever | false | false | Tests whether friend-code statutes of limitations actually exist |
+| Q265 | Social & Moral Wars | War Zone | Fair if honest / Total betrayal | false | false | Guaranteed to trigger wild hypotheticals about friends' siblings |
+| Q266 | Social & Moral Wars | War Zone | My party, valid / Rude, package deal | false | false | Classic AITA scenario dividing boundary-enforcers from social diplomats |
+| Q267 | Social & Moral Wars | Debate | Stop inviting them / Forgive flaky buds | false | false | Every group chat has one serial flaker who gets exposed by this card |
+| Q268 | Social & Moral Wars | War Zone | Back my partner / Back my bestie | false | true | Brutal hierarchy check between romantic loyalty and day-one friendship |
+| Q269 | Social & Moral Wars | Debate | Warn them once / Let them learn | false | false | Tests how interventional people are when friends ignore red flags |
+| Q270 | Social & Moral Wars | Debate | Tell the truth / Hype them up | false | false | Everyday friendship dilemma between honesty and confidence protection |
+| Q271 | Social & Moral Wars | Debate | Hard no, sorry / Hand over keys | false | false | Practical trust-versus-asset dilemma anyone with a car feels deeply |
+| Q272 | Social & Moral Wars | War Zone | Itemize my salad / Just split evenly | false | false | The undisputed heavyweight champion of restaurant friend-group fights |
+| Q273 | Social & Moral Wars | War Zone | Fair is fair / Way too petty | false | false | Divides exact accountants from 'u get the next one' friends |
+| Q274 | Social & Moral Wars | War Zone | Hit 'No Tip' / Guilt tip | false | false | Peak modern tipping-fatigue outrage everyone relates to instantly |
+| Q275 | Social & Moral Wars | War Zone | Split the win / Keep it all | false | false | Classic AITA windfall dilemma exposing secret generosity versus ownership |
+| Q276 | Social & Moral Wars | Debate | Pay me back / Treat as gift | false | false | Universal family finance tension across both global and Habesha households |
+| Q277 | Social & Moral Wars | Debate | Totally fair / Weird & cheap | false | false | Tests commuter hospitality versus strict cost-sharing culture |
+| Q278 | Social & Moral Wars | Debate | Eco-friendly smart / Tacky & shady | false | false | Relatable guilty secret people defend fiercely or condemn outright |
+| Q279 | Social & Moral Wars | Debate | Straight crime / They offered! | false | false | Unwritten restaurant etiquette code that reveals how people read social cues |
+| Q280 | Social & Moral Wars | Debate | 100% valid skip / Make it work | false | false | Major millennial and Gen Z friendship budget dilemma |
+| Q281 | Social & Moral Wars | War Zone | Recline away / Keep upright | false | false | Perennial Reddit mega-war that splits tall flyers and comfort seekers instantly |
+| Q282 | Social & Moral Wars | War Zone | Keep my seat / Swap nicely | false | false | Peak viral travel etiquette battle pitting planning against kindness |
+| Q283 | Social & Moral Wars | War Zone | Socks are fine / Straight felony | false | false | Instant visceral reaction on long-haul travel etiquette |
+| Q284 | Social & Moral Wars | War Zone | Let them film / Ban gym tripods | false | false | Hottest modern gym-culture conflict between creators and private lifters |
+| Q285 | Social & Moral Wars | Debate | Speak up directly / Silent angry glare | false | false | Tests conflict courage against passive-aggressive public irritation |
+| Q286 | Social & Moral Wars | Debate | Driver owns aux / Pass the aux | false | false | Classic road-trip dictatorship versus democratic playlist justice |
+| Q287 | Social & Moral Wars | Chill | Wholesome, clap! / Pure cringe | false | false | Fun light-hearted travel divide across cultures and generations |
+| Q288 | Social & Moral Wars | Debate | Unwritten law / Free for all | false | false | Tests whether people actually respect the unspoken aviation peace treaty |
+| Q289 | Social & Moral Wars | War Zone | My lucky day / Turn it in | false | false | Classic ethics gut-check where almost nobody believes the other side is honest |
+| Q290 | Social & Moral Wars | War Zone | Play the game / 100% honest | false | false | Divides corporate pragmatists from strict rule-followers |
+| Q291 | Social & Moral Wars | War Zone | Use the connect / Earn it solo | false | false | Exposes hypocrisy around nepotism when the opportunity lands in ur own lap |
+| Q292 | Social & Moral Wars | War Zone | Quit on spot / Give 2 weeks | false | false | Sharply splits anti-work realism and career-reputation caution |
+| Q293 | Social & Moral Wars | Debate | Expose them / Never snitch | false | false | Tests anti-snitch code when ur own workload is on the line |
+| Q294 | Social & Moral Wars | Debate | Hide keys always / Let adults choose | false | false | Tests whether real friends risk a fight to stop reckless decisions |
+| Q295 | Social & Moral Wars | Debate | Total crime / One bite's fine | false | false | Hilarious roommate trust check that turns surprisingly heated |
+| Q296 | Social & Moral Wars | Debate | Fair game / Straight evil | false | false | Directly confronts viral-content ethics and modern privacy erosion |
+| Q297 | Movies & Fandoms | War Zone | Christopher Nolan / Quentin Tarantino | false | false | The definitive modern cinephile showdown outside superhero fandoms |
+| Q298 | Movies & Fandoms | War Zone | Scorsese was right / Pure film snobbery | false | false | Still ignites instant war between cinephiles and blockbuster fans |
+| Q299 | Movies & Fandoms | War Zone | Villeneuve cleared / Nolan still king | false | false | Massive modern film debate fueled by Dune and sci-fi epics |
+| Q300 | Movies & Fandoms | War Zone | Pure masterpiece / Carried by score | false | false | Divides devoted Nolan fans from critics who roast the script |
+| Q301 | Movies & Fandoms | War Zone | OBAA deserved it / Sinners was robbed | false | false | Fresh 98th Academy Awards battle after Sinners scored a record 16 nominations |
+| Q302 | Movies & Fandoms | War Zone | Denzel Washington / Leonardo DiCaprio | false | false | Timeless acting titan duel with fierce loyalty on both sides |
+| Q303 | Movies & Fandoms | Debate | Big screen always / Couch + pause | false | false | Tests theater purism against bladder reality and streaming convenience |
+| Q304 | Movies & Fandoms | Debate | 90s/00s peaked / Pure nostalgia | false | false | Captures widespread frustration with franchises versus genuine modern masterpieces |
+| Q305 | Movies & Fandoms | Debate | After 2 weeks / Wait 6+ months | false | false | Guaranteed to expose the friend who ruins plot twists in the group chat |
+| Q306 | Movies & Fandoms | War Zone | The Sopranos / The Wire | false | false | The original HBO Mount Rushmore civil war beyond Breaking Bad vs GoT |
+| Q307 | Movies & Fandoms | War Zone | BCS is better / BB is untouchable | false | false | One of the sharpest prestige-TV debates on the entire internet |
+| Q308 | Movies & Fandoms | War Zone | Straight fraud / Dark comedy counts | false | false | Huge Emmy controversy after The Bear swept comedy awards then went winless |
+| Q309 | Movies & Fandoms | War Zone | Succession / Severance | false | false | Pits HBO's sharpest family satire against Apple TV+'s biggest sci-fi obsession |
+| Q310 | Movies & Fandoms | War Zone | Pure genius / Total cop-out | false | false | Two decades later, still the most polarizing final 10 seconds in TV history |
+| Q311 | Movies & Fandoms | War Zone | Stuck the landing / Total letdown | false | false | Massive 2026 finale discourse over plot armor and the final showdown |
+| Q312 | Movies & Fandoms | War Zone | 1 season only / Keep S2-S3 | false | false | Directly taps into fierce post-S3 fandom splits over whether sequels diluted the message |
+| Q313 | Movies & Fandoms | Debate | Drop all eps / Weekly drops | false | false | Pits binge gratification against shared weekly theory culture |
+| Q314 | Movies & Fandoms | Debate | 22-ep seasons / Tight 8 eps | false | false | Trending 2026 TV critique about waiting 3 years for 8 episodes |
+| Q315 | Movies & Fandoms | War Zone | Hereditary / Get Out | false | false | Clashes pure dread trauma-horror against razor-sharp social thriller perfection |
+| Q316 | Movies & Fandoms | War Zone | Dune saga / Original Star Wars | false | false | Generational space-opera collision with huge fandom firepower |
+| Q317 | Movies & Fandoms | Debate | The Shining / Alien | false | false | Two 1979-1980 horror masterpieces from completely different subgenres |
+| Q318 | Movies & Fandoms | Debate | Cheap & lazy / Love jump scares | false | false | Separates A24 slow-burn snobs from chaotic theater-scream fans |
+| Q319 | Movies & Fandoms | Chill | Final survivor / Dead first | false | false | Hilarious self-awareness check friends love calling cap on |
+| Q320 | Movies & Fandoms | Debate | Pure triumph / Tragic breakdown | true | false | One of modern cinema's greatest Rorschach tests about ambition vs abuse |
+| Q321 | Movies & Fandoms | War Zone | Shrek 2 / Spider-Verse | false | false | Beloved millennial comedy perfection versus Gen Z animation apex |
+| Q322 | Movies & Fandoms | War Zone | Superbad / Mean Girls | false | false | Two endlessly quotable high-school icons fighting for one throne |
+| Q323 | Movies & Fandoms | War Zone | Cinema magic / Zero impact | false | false | Billion-dollar box office giant nobody can quote a single line from |
+| Q324 | Movies & Fandoms | Debate | Ban them all / Some actually hit | false | false | Targets modern studio fatigue with zero superhero overlap |
+| Q325 | Anime & Cartoons | War Zone | Monster / Steins;Gate | true | false | Classic psychological seinen showdown without repeating Death Note vs AOT |
+| Q326 | Anime & Cartoons | War Zone | Peak character arc / Missed the fights | false | false | Massive seinen divide between philosophical growth fans and action lovers |
+| Q327 | Anime & Cartoons | War Zone | Still #1 GOAT / Nostalgia tax | false | false | Tests whether historic ratings king still holds up against modern titans |
+| Q328 | Anime & Cartoons | Debate | Spirited Away / Howl's Castle | false | false | Expands Anime beyond shonen into beloved Miyazaki cinema |
+| Q329 | Anime & Cartoons | Debate | Your Name / A Silent Voice | false | false | Two 2016 anime film tearjerkers that divide fans deeply |
+| Q330 | Anime & Cartoons | War Zone | Arcane clears / Relax, anime wins | false | false | Instant east-vs-west animation war with massive cross-fandom engagement |
+| Q331 | Anime & Cartoons | War Zone | Honorary anime / Western cartoon | false | false | Timeless classification war every animation fan has strong feelings about |
+| Q332 | Anime & Cartoons | Debate | SpongeBob S1-S3 / Classic Simpsons | false | false | Generational animation humor clash that brings everyone into the category |
+| Q333 | Anime & Cartoons | War Zone | One Piece pacing / Naruto flashbacks | false | false | Roasts the two biggest Big 3 pacing sins without repeating filler skipping |
+| Q334 | Anime & Cartoons | Debate | Wait 2 years / Give us filler | false | false | Real studio dilemma behind seasonal hiatuses vs weekly filler eras |
+| Q335 | Trivia & Mindbenders | War Zone | Sharks / Trees | false | false | Mind-breaking evolutionary timeline trap most people guess dead wrong |
+| Q336 | Trivia & Mindbenders | War Zone | Great Pyramid / First iPhone | false | false | Iconic chronology shock that collapses how ancient Egypt really was |
+| Q337 | Trivia & Mindbenders | Debate | Oxford University / Aztec capital | false | false | Shatters the mental habit of lumping all empires into 'ancient history' |
+| Q338 | Trivia & Mindbenders | War Zone | Stegosaurus / Modern humans | false | false | Destroys everyone's childhood dinosaur-book illusion |
+| Q339 | Trivia & Mindbenders | Debate | Yes, still alive / Extinct earlier | false | false | Feels completely fake until u check the Wrangel Island archaeological dates |
+| Q340 | Trivia & Mindbenders | Debate | 100% real / Total cap | false | false | Fun pop-culture timeline twist that catches even hardcore gamers off guard |
+| Q341 | Trivia & Mindbenders | Debate | Under 1 hour / About 3 days | false | false | Specific historical shock that sparks instant 'wait, how?!' reactions |
+| Q342 | Trivia & Mindbenders | Debate | Yes, iconic gear / Pure opera myth | false | false | Debunks one of pop culture's most stubborn historical costumes |
+| Q343 | Trivia & Mindbenders | Debate | Yes, tiny emperor / No, above average | false | false | Classic 'Napoleon complex' mythbuster people love arguing over |
+| Q344 | Trivia & Mindbenders | War Zone | Egypt / Sudan | false | false | Huge Africa-centric geography stunner that surprises almost everyone |
+| Q345 | Trivia & Mindbenders | War Zone | Sahara Desert / Antarctica | false | false | Classic technical-definition trap that triggers playful arguments |
+| Q346 | Trivia & Mindbenders | War Zone | Australia / The Moon | false | false | Breaks everyone's intuition about celestial size versus Earth continents |
+| Q347 | Trivia & Mindbenders | War Zone | Russia / Pluto | false | false | Double-bluff trivia that even catches know-it-alls repeating pre-2015 facts |
+| Q348 | Trivia & Mindbenders | War Zone | Florida / Maine | false | false | Flat-map brain versus spherical-Earth reality in one clean duel |
+| Q349 | Trivia & Mindbenders | Debate | Los Angeles / Reno, Nevada | false | false | One of r/geography's all-time favorite mental-map failures |
+| Q350 | Trivia & Mindbenders | Debate | Yes, easily fits / No chance | false | false | Timely 2026 Mercator-map controversy with huge appeal for African and global players |
+| Q351 | Trivia & Mindbenders | Debate | Mount Everest / Mauna Kea | false | false | Smart wording distinction between 'highest elevation' and 'tallest base-to-peak' |
+| Q352 | Trivia & Mindbenders | War Zone | Trees on Earth / Milky Way stars | false | false | Humbles cosmic intuition in a single jaw-dropping comparison |
+| Q353 | Trivia & Mindbenders | War Zone | Always switch / Same 50/50 odds | false | false | Even PhD mathematicians famously fought over this probability trap |
+| Q354 | Trivia & Mindbenders | War Zone | Over 50% chance / Under 20% chance | false | false | The ultimate party-math trick nobody believes until they test it |
+| Q355 | Trivia & Mindbenders | War Zone | About 3 years / Over 31 years | false | false | Reframes billionaire wealth and scale in one unforgettable stat |
+| Q356 | Trivia & Mindbenders | War Zone | Tall as Everest / Reaches the Moon | false | false | Exponential growth mind-bender that sounds mathematically impossible |
+| Q357 | Trivia & Mindbenders | War Zone | Chess games / Atoms in universe | false | false | Blows people's minds when they realize 64 squares outscale the cosmos |
+| Q358 | Trivia & Mindbenders | Debate | Happened before / Almost never | false | false | Turns an everyday deck of cards into a cosmic-scale paradox |
+| Q359 | Trivia & Mindbenders | War Zone | Pound of feathers / Same weight | false | false | Diabolical twist on the oldest trick question in history |
+| Q360 | Trivia & Mindbenders | War Zone | One hole / Two holes | false | false | Iconic internet argument that still causes loud yelling even after seeing the math |
+| Q361 | Trivia & Mindbenders | Debate | About 1 hour / Over 10 hours | false | false | Makes space feel shockingly close compared to an ordinary road trip |
+| Q362 | Trivia & Mindbenders | War Zone | About 1 car / 100 elephants | false | false | Visual physics shock people refuse to believe on first read |
+| Q363 | Trivia & Mindbenders | Debate | Day is longer / Year is longer | false | false | Space-clock brain teaser that breaks Earth-calibrated calendars |
+| Q364 | Trivia & Mindbenders | War Zone | Banana / Strawberry | false | false | Everyday language versus strict plant science outrage |
+| Q365 | Trivia & Mindbenders | Debate | Yes, slow liquid / No, pure myth | false | false | Destroys a classic school-teacher urban legend everyone memorized |
+| Q366 | Trivia & Mindbenders | Debate | Yes, iconic view / No, total myth | false | false | Classic textbook myth that surprises millions when debunked |
+| Q367 | Trivia & Mindbenders | Debate | 3 seconds / 3+ months | false | false | Buries the goldfish-memory quote with real animal cognition science |
+| Q368 | Trivia & Mindbenders | Chill | Yes, red triggers / No, colorblind | false | false | Clean, punchy mythbuster with high share value |
+| Q369 | Trivia & Mindbenders | Debate | 1 heart / 3 hearts | false | false | Alien-level biology fact that makes everyone double-take |
+| Q370 | Trivia & Mindbenders | War Zone | 1 billion lions / Every Pokemon | false | false | The internet's most unhinged power-scaling war, guaranteed to trigger 40-message threads |
+| Q371 | Sports | War Zone | Sir Alex Ferguson / Pep Guardiola | false | false | Football's fiercest generational manager clash: dynasty builder vs tactical revolutionary |
+| Q372 | Sports | War Zone | Thierry Henry / Mo Salah | false | false | Electric Premier League GOAT debate pitting effortless aura against relentless numbers |
+| Q373 | Sports | War Zone | Keep VAR / Scrap VAR | false | false | Every football fan screams at their screen over 1-millimeter offside lines |
+| Q374 | Sports | War Zone | Pure goal monster / System merchant | false | false | Pure football-Twitter bait that instantly divides eye-test and stats fans |
+| Q375 | Sports | Debate | Big upgrade / Bring back groups | false | false | Fresh European football format debate after two seasons of the new UCL table |
+| Q376 | Sports | War Zone | More global magic / Diluted the games | false | false | Direct 2026 World Cup post-tournament argument dividing purists and underdog fans |
+| Q377 | Sports | War Zone | 1 World Cup / 3 UCL trophies | false | false | Forces fans to weigh peak immortal moment against sustained club dominance |
+| Q378 | Sports | War Zone | Evolved hoops / Too many 3s | false | false | Biggest aesthetic debate in modern basketball |
+| Q379 | Sports | War Zone | MJ's 6-0 peak / LeBron's longevity | false | false | Essential missing pillar in Stance's thin Sports catalog |
+| Q380 | Sports | War Zone | Already top 10 / Needs more rings | false | false | Heated modern hoops argument between advanced-analytics believers and ring counters |
+| Q381 | Sports | War Zone | Still MMA GOAT / PED asterisk ruins | false | false | The single most toxic, high-engagement combat sports argument online |
+| Q382 | Sports | War Zone | Islam passed him / Khabib 29-0 clears | false | false | Red-hot UFC debate after Makhachev captured the welterweight title |
+| Q383 | Sports | War Zone | Insane athletes / Mostly the car | false | false | Instant sports-bar brawl between motorsport diehards and traditional sport fans |
+| Q384 | Music & Culture | War Zone | Separate the art / Drop their music | false | false | The defining modern art-versus-artist dilemma in hip-hop and pop culture |
+| Q385 | Music & Culture | Debate | Owes us nothing / Disrespectful | false | false | Relatable running meme turned genuine debate over artist obligations |
+| Q386 | Music & Culture | War Zone | Lady Gaga / Taylor Swift | false | false | Massive pop-royalty clash pitting theatrical vocals against touring dominance |
+| Q387 | Music & Culture | War Zone | Burna Boy / Wizkid / Davido | false | false | Biggest African music debate across the continent and global diaspora |
+| Q388 | Music & Culture | War Zone | Amapiano runs it / Afrobeats forever | true | false | Captures the real-time sound battle in Addis, London, Lagos, and Joburg clubs |
+| Q389 | Music & Culture | War Zone | Lock phones up / Let me film | false | false | Splits live-in-the-moment concert purists from memory-filming ticket buyers |
+| Q390 | Music & Culture | War Zone | Smart global bag / Stop chasing them | false | false | Sparked massive debate across African music Twitter in 2026 |
+| Q391 | Music & Culture | Debate | Lowkey accurate / Pure brainrot | false | false | Calls out internet pop-psychology rules dominating modern dating chats |
+| Q392 | Food & Drinks | War Zone | Fancy nuggets / Beats bone-in | false | false | Instant food fight between clean-finger pragmatists and bone-in purists |
+| Q393 | Food & Drinks | War Zone | Let people eat / Food crime | false | false | Polarizes foodies and no-pink-meat traditionalists immediately |
+| Q394 | Food & Drinks | Debate | Totally normal / Unhinged behavior | false | false | Visceral, funny food-habit shock everyone reacts to immediately |
+| Q395 | Food & Drinks | Debate | Mandatory ritual / Loud & overrated | false | false | Playful theater debate sparked by loud crunching and $15 buckets |
+| Q396 | Food & Drinks | Debate | Elite confidence / Feels too awkward | false | false | Separates solo-date lovers from people who refuse to dine alone |
+| Q397 | Food & Drinks | War Zone | Fair boundary / Always accept | false | false | Uniquely Habesha dining-etiquette clash between hygiene boundaries and hospitality |
+| Q398 | Food & Drinks | Chill | Iced all year / Hot in cold | true | false | Fresh coffee temperature take that doesn't duplicate Coffee vs Tea |
+| Q399 | Daily Habits | War Zone | Jail immediately / Ur overreacting | false | false | One of the internet's fiercest everyday hygiene wars |
+| Q400 | Daily Habits | War Zone | Before breakfast / After breakfast | false | false | Shockingly even 50/50 habit split where both sides think the other is gross |
+| Q401 | Daily Habits | War Zone | Morning shower / Night shower | false | false | Classic hygiene battle between waking up fresh and keeping sheets clean |
+| Q402 | Daily Habits | Debate | Read every text / Skip to end | false | false | Relatable group-chat personality split without duplicating voice notes |
+| Q403 | Daily Habits | Debate | Mute for peace / Never mute | false | false | Exposes who protects calm vs who lives for instant FOMO |
+| Q404 | Daily Habits | War Zone | 3 hrs early / Sprint to gate | false | false | Travel chaos check without repeating window vs aisle seat |
+| Q405 | Tech | War Zone | Smart help / Totally soulless | false | false | Hyper-relevant 2026 consumer AI ethics clash everyone has an opinion on |
+| Q406 | Tech | War Zone | Harmless comfort / Scary dystopia | false | false | One of the biggest consumer-tech social debates of 2025-2026 |
+| Q407 | Tech | War Zone | Cute memories / Kids can't consent | false | false | Heated digital-privacy debate over kids' permanent online footprints |
+| Q408 | Tech | Debate | Streaming cooked / Still beats cable | false | false | Captures universal 2026 subscription-fatigue anger |
+| Q409 | Gaming | Debate | Look up guide / Suffer blind | false | false | Broad gaming pride-versus-time check without repeating Easy Mode |
+| Q410 | Gaming | War Zone | Ruined fun / Protects casuals | false | false | Guaranteed to divide every FPS and multiplayer lobby in seconds |

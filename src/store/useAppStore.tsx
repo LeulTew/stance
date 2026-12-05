@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { toast } from 'sonner';
 import questionsData from '../data/questions.json';
 import packsData from '../data/packs.json';
+import taxonomyData from '../data/taxonomy.json';
 import type { AccountBridge, AuthResult, TgBootState, TgHint } from './account';
 import type { NotifyKind } from '../../convex/link';
 import { formatPlural, sanitizeHandle } from '../lib/format';
@@ -11,12 +12,15 @@ import { getRuntime } from '../lib/runtime';
 import { CURRENT_RELEASE, isReleaseUnseen, readDismissedRelease, writeDismissedRelease, type AppRelease } from '../lib/releases';
 import { SyncEngine, type SyncStatus } from '../lib/sync';
 import { newStackId } from '../lib/validate';
-import type { CuratedPack, CustomStack, FriendRecord, FriendSearchResult, FriendSuggestion, StanceQuestion, UserProfile } from '../types/stance';
+import { resolveCategory } from '../theme/palette';
+import type { CuratedPack, CustomStack, FriendRecord, FriendSearchResult, FriendSuggestion, StanceQuestion, TaxonomyCategory, UserProfile } from '../types/stance';
 
 /** Old pack ids that still appear in shared links. */
 const DECK_ALIASES: Record<string, string> = { 'gf-close': 'closest-friends' };
 /** Name and color picked at sign-up, kept until the server has them (survives a reload mid sign-up). */
 const PENDING_PROFILE = 'stance_pending_profile';
+const SAFE_MODE_KEY = 'stance_safe_mode';
+const ALL_TAXONOMY = taxonomyData as TaxonomyCategory[];
 
 interface AppContextValue {
   ready: boolean;
@@ -47,6 +51,9 @@ interface AppContextValue {
   myStacks: CustomStack[];
   allQuestions: StanceQuestion[];
   packs: CuratedPack[];
+  taxonomy: TaxonomyCategory[];
+  safeMode: boolean;
+  setSafeMode: (enabled: boolean) => void;
   stances: Record<string, string>;
   friends: FriendRecord[];
   friendSuggestions: FriendSuggestion[];
@@ -146,6 +153,21 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     () => engine.getState()
   );
   const [booted, setBooted] = useState(false);
+  const [safeMode, setSafeModeState] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SAFE_MODE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const setSafeMode = useCallback((enabled: boolean) => {
+    setSafeModeState(enabled);
+    try {
+      localStorage.setItem(SAFE_MODE_KEY, enabled ? '1' : '0');
+    } catch {
+      // ignore storage quota errors
+    }
+  }, []);
   const [liveUser, setLiveUser] = useState<string | null>(null);
   const [friendSuggestions, setFriendSuggestions] = useState<FriendSuggestion[]>([]);
   const suggestionsReqRef = useRef(0);
@@ -760,7 +782,22 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       if (pack) return { title: pack.name, subtitle: pack.bestFor, questions: fromIds(pack.questionIds) };
 
       if (deckId === 'all-106' || deckId === 'all') return { title: `All ${baseQuestions.length}`, subtitle: 'Complete bank', questions: baseQuestions };
+      if (deckId === 'after-dark') {
+        const spicy = baseQuestions.filter((q) => (q.spice ?? 1) >= 2);
+        return { title: 'After Dark', subtitle: 'Spicy group-chat picks', questions: spicy };
+      }
       if (deckId === 'friends-custom') return { title: 'Friend Questions', subtitle: 'From ur circle', questions: customQuestions };
+
+      if (deckId.startsWith('sub-')) {
+        const subId = deckId.slice(4);
+        for (const cat of ALL_TAXONOMY) {
+          const sub = cat.subcategories.find((s) => s.id === subId);
+          if (sub) {
+            const subQs = allQuestions.filter((q) => q.subcategory === sub.id);
+            if (subQs.length) return { title: sub.label, subtitle: sub.description, questions: subQs };
+          }
+        }
+      }
 
       const slugToCategory: Record<string, string> = {
         'cat-movies': 'Movies & Fandoms',
@@ -772,11 +809,15 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
         'cat-food': 'Food & Drinks',
         'cat-habits': 'Daily Habits',
         'cat-mindset': 'Mindset & Relationships',
+        'cat-moral': 'Social & Moral Wars',
+        'cat-trivia': 'Trivia & Mindbenders',
         'cat-2am': '2 AM Debates',
         'cat-ethio': 'Ethio & Habesha',
       };
       const decoded = decodeURIComponent(deckId);
-      const catName = slugToCategory[decoded] ?? decoded;
+      const rawCat = slugToCategory[decoded] ?? decoded;
+      const resolvedCat = resolveCategory(rawCat);
+      const catName = resolvedCat !== 'Custom' ? resolvedCat : rawCat;
       const catQuestions = allQuestions.filter((q) => q.category === catName);
       if (catQuestions.length) return { title: catName, subtitle: formatPlural(catQuestions.length, 'question'), questions: catQuestions };
 
@@ -849,6 +890,9 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     myStacks,
     allQuestions,
     packs,
+    taxonomy: ALL_TAXONOMY,
+    safeMode,
+    setSafeMode,
     stances: engineState.stances,
     friends,
     friendSuggestions,

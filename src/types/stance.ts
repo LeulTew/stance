@@ -1,4 +1,5 @@
 export type HeatLevel = 'Chill' | 'Debate' | 'War Zone';
+export type SpiceLevel = 1 | 2 | 3;
 
 export type QuestionCategory =
   | 'Movies & Fandoms'
@@ -10,14 +11,32 @@ export type QuestionCategory =
   | 'Food & Drinks'
   | 'Daily Habits'
   | 'Mindset & Relationships'
+  | 'Social & Moral Wars'
+  | 'Trivia & Mindbenders'
   | '2 AM Debates'
   | 'Ethio & Habesha'
   | 'Custom';
+
+export interface TaxonomySubcategory {
+  id: string;
+  label: string;
+  description: string;
+}
+
+export interface TaxonomyCategory {
+  category: QuestionCategory;
+  legacyAliases?: string[];
+  colorHint: string;
+  subcategories: TaxonomySubcategory[];
+}
 
 export interface StanceQuestion {
   id: string;
   question: string;
   category: QuestionCategory;
+  subcategory?: string;
+  spice?: SpiceLevel;
+  triviaReveal?: string | null;
   audienceRaw: string;
   audienceTags: string[];
   heatLevel: HeatLevel;

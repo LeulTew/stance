@@ -138,6 +138,9 @@ export default defineSchema({
     optionArtIds: v.optional(v.array(v.union(v.string(), v.null()))),
     optionImages: v.optional(v.array(v.union(v.string(), v.null()))),
     customImageUrl: v.optional(v.string()),
+    subcategory: v.optional(v.string()),
+    spice: v.optional(v.union(v.literal(1), v.literal(2), v.literal(3))),
+    triviaReveal: v.optional(v.union(v.string(), v.null())),
     createdAt: v.number(),
   })
     .index('by_qid', ['qid'])

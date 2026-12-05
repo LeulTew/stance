@@ -1,0 +1,409 @@
+[
+  {
+    "category": "Mindset & Relationships",
+    "legacyAliases": [
+      "Dating",
+      "Relationships",
+      "Love"
+    ],
+    "colorHint": "#FFB494",
+    "subcategories": [
+      {
+        "id": "dating-double-standards",
+        "label": "Dating Rules",
+        "description": "First dates, bills, icks, texting games, and modern dating double standards"
+      },
+      {
+        "id": "exes-and-boundaries",
+        "label": "Exes & Lines",
+        "description": "Staying friends with exes, phone privacy, location sharing, and loyalty boundaries"
+      },
+      {
+        "id": "raunchy-confessions",
+        "label": "After Dark",
+        "description": "Bold late-night relationship banter, attraction dealbreakers, and spicy-R dilemmas"
+      },
+      {
+        "id": "money-and-love",
+        "label": "Love & Money",
+        "description": "Prenups, income gaps, rent splits, and financial expectations in relationships"
+      }
+    ]
+  },
+  {
+    "category": "Social & Moral Wars",
+    "legacyAliases": [
+      "AITA",
+      "Etiquette",
+      "Moral Dilemmas",
+      "Group Chat Wars"
+    ],
+    "colorHint": "#FF8F66",
+    "subcategories": [
+      {
+        "id": "friendship-code",
+        "label": "Friend Code",
+        "description": "Loyalty tests, snitching, dating friend's exes, and group-chat betrayal"
+      },
+      {
+        "id": "bill-and-money-drama",
+        "label": "Money Drama",
+        "description": "Splitting group checks, lending cash, tipping pressure, and petty requests"
+      },
+      {
+        "id": "public-etiquette",
+        "label": "Public Chaos",
+        "description": "Airplane seat wars, gym filming, speakerphone crimes, and aux cord rules"
+      },
+      {
+        "id": "moral-gray-zones",
+        "label": "Moral Traps",
+        "description": "Found cash, resume stretching, workplace snitching, and nepotism debates"
+      }
+    ]
+  },
+  {
+    "category": "Trivia & Mindbenders",
+    "legacyAliases": [
+      "Trivia",
+      "Paradoxes",
+      "Mindbenders",
+      "Facts"
+    ],
+    "colorHint": "#73E8FF",
+    "subcategories": [
+      {
+        "id": "timeline-mindfucks",
+        "label": "Time Traps",
+        "description": "Historical overlaps and chronology facts that break your mental timeline"
+      },
+      {
+        "id": "scale-and-geography",
+        "label": "Map Lies",
+        "description": "True map sizes, counterintuitive borders, deserts, and planetary scale"
+      },
+      {
+        "id": "math-probability-traps",
+        "label": "Math Traps",
+        "description": "Probability paradoxes, exponential math, weighing tricks, and topology"
+      },
+      {
+        "id": "science-myths-and-showdowns",
+        "label": "Myth Busters",
+        "description": "Debunked science myths, weird biology, and viral internet battles"
+      }
+    ]
+  },
+  {
+    "category": "Ethio & Habesha",
+    "legacyAliases": [
+      "Ethiopia",
+      "Habesha",
+      "Addis"
+    ],
+    "colorHint": "#C6A7FF",
+    "subcategories": [
+      {
+        "id": "addis-and-diaspora-dating",
+        "label": "Habesha Dating",
+        "description": "Modern Addis vs diaspora dating, provider talk, and marrying outside the culture"
+      },
+      {
+        "id": "weddings-and-family-pressure",
+        "label": "Family & Weddings",
+        "description": "Addis wedding inflation, shimiglina clout, living at home, and diaspora remittance"
+      },
+      {
+        "id": "addis-nightlife-and-city",
+        "label": "Addis After Dark",
+        "description": "Bole bottle culture, azmari nostalgia, Addis corridors, and Habesha time"
+      },
+      {
+        "id": "ethio-pop-and-culture",
+        "label": "Ethio Pop",
+        "description": "Ethiopian icons, TikTok discourse, holidays, and 13-month pride"
+      }
+    ]
+  },
+  {
+    "category": "Movies & Fandoms",
+    "legacyAliases": [
+      "Movies",
+      "Cinema",
+      "TV",
+      "Fandoms"
+    ],
+    "colorHint": "#FF5A47",
+    "subcategories": [
+      {
+        "id": "cinema-auteurs-and-hot-takes",
+        "label": "Cinema Wars",
+        "description": "Director rivalries, Oscar snubs, movie theater debates, and bold film takes"
+      },
+      {
+        "id": "prestige-tv-and-endings",
+        "label": "Prestige TV",
+        "description": "GOAT drama battles, divisive series finales, Emmy drama, and binge culture"
+      },
+      {
+        "id": "horror-and-sci-fi",
+        "label": "Horror & Sci-Fi",
+        "description": "Modern horror classics, sci-fi epics, jump scares, and survival logic"
+      },
+      {
+        "id": "animation-and-cult-classics",
+        "label": "Animated & Cult",
+        "description": "Animated sequels, comedy classics, franchise fatigue, and superhero lore"
+      }
+    ]
+  },
+  {
+    "category": "Sports",
+    "legacyAliases": [
+      "Football",
+      "Basketball",
+      "UFC",
+      "MMA"
+    ],
+    "colorHint": "#2FD982",
+    "subcategories": [
+      {
+        "id": "football-club-and-tactics",
+        "label": "Club Football",
+        "description": "Premier League legends, manager GOATs, VAR reform, and UCL rivalries"
+      },
+      {
+        "id": "world-cup-and-international",
+        "label": "World Stage",
+        "description": "48-team World Cup debates, international glory, and tournament drama"
+      },
+      {
+        "id": "nba-and-hoops",
+        "label": "NBA Wars",
+        "description": "Three-point era, legacy rings, modern superstars, and all-time rankings"
+      },
+      {
+        "id": "combat-and-other-sports",
+        "label": "UFC & Combat",
+        "description": "MMA GOAT asterisks, boxing legends, weight-class jumps, and F1 debates"
+      }
+    ]
+  },
+  {
+    "category": "Music & Culture",
+    "legacyAliases": [
+      "Music",
+      "Pop Culture",
+      "Hip-Hop"
+    ],
+    "colorHint": "#FF6FB0",
+    "subcategories": [
+      {
+        "id": "hiphop-and-rnb-wars",
+        "label": "Hip-Hop & R&B",
+        "description": "Iconic discographies, elusive stars, pop-R&B royalty, and goat claims"
+      },
+      {
+        "id": "afrobeats-amapiano-ethio",
+        "label": "African Sound",
+        "description": "Afrobeats Big 3, Amapiano dominance, genre labels, and global crossovers"
+      },
+      {
+        "id": "concerts-and-stan-culture",
+        "label": "Live & Stans",
+        "description": "Concert phone bans, award validation, stan toxicity, and live vocals"
+      },
+      {
+        "id": "internet-and-viral-culture",
+        "label": "Internet Lore",
+        "description": "Viral dating theories, art vs artist debates, and online clout economies"
+      }
+    ]
+  },
+  {
+    "category": "Food & Drinks",
+    "legacyAliases": [
+      "Food",
+      "Drinks",
+      "Dining"
+    ],
+    "colorHint": "#FFCB33",
+    "subcategories": [
+      {
+        "id": "food-crimes-and-purists",
+        "label": "Food Crimes",
+        "description": "Steak doneness, boneless wings, condiment sins, and chaotic eating habits"
+      },
+      {
+        "id": "restaurant-and-dining",
+        "label": "Dining Out",
+        "description": "Solo dining, cinema snacks, street food, and restaurant etiquette"
+      },
+      {
+        "id": "habesha-and-global-eats",
+        "label": "Spice & Plates",
+        "description": "Gursha politics, breakfast duels, regional plates, and spice tolerance"
+      },
+      {
+        "id": "drinks-and-sweet-tooth",
+        "label": "Drinks & Sweets",
+        "description": "Iced coffee in winter, classic sodas, hot tea, and dessert duels"
+      }
+    ]
+  },
+  {
+    "category": "Daily Habits",
+    "legacyAliases": [
+      "Habits",
+      "Lifestyle",
+      "Routines"
+    ],
+    "colorHint": "#44E3D2",
+    "subcategories": [
+      {
+        "id": "hygiene-and-home-rules",
+        "label": "Home Rules",
+        "description": "Outside clothes on bed, shower timing, teeth brushing order, and shoe rules"
+      },
+      {
+        "id": "texting-and-phone-habits",
+        "label": "Phone Habits",
+        "description": "Group chat muting, read receipts, texting vs calling, and ping anxiety"
+      },
+      {
+        "id": "sleep-and-productivity",
+        "label": "Daily Grind",
+        "description": "Snooze buttons, early vs late clocks, comfort rewatches, and routines"
+      },
+      {
+        "id": "travel-and-commute",
+        "label": "On The Move",
+        "description": "Airplane seat wars, airport timing, strict plans vs winging it, and pets"
+      }
+    ]
+  },
+  {
+    "category": "2 AM Debates",
+    "legacyAliases": [
+      "Hypotheticals",
+      "Late Night",
+      "Shower Thoughts"
+    ],
+    "colorHint": "#D6F84A",
+    "subcategories": [
+      {
+        "id": "money-for-chaos",
+        "label": "Price Tag",
+        "description": "High-stakes cash trade-offs for privacy, pride, and loyalty"
+      },
+      {
+        "id": "petty-superpowers",
+        "label": "Petty Chaos",
+        "description": "Chaotic mind-reading, time tweaks, and social cheat codes"
+      },
+      {
+        "id": "unhinged-hypotheticals",
+        "label": "Unhinged",
+        "description": "Wild late-night trade-offs and internet food/animal absurdities"
+      },
+      {
+        "id": "existential-and-ego",
+        "label": "Deep Cuts",
+        "description": "Fame vs wealth, truth vs peace, immortality, and cosmic life thoughts"
+      }
+    ]
+  },
+  {
+    "category": "Tech",
+    "legacyAliases": [
+      "Technology",
+      "AI",
+      "Dev",
+      "Tech & Gaming"
+    ],
+    "colorHint": "#5CA8FF",
+    "subcategories": [
+      {
+        "id": "ai-ethics-and-relationships",
+        "label": "AI Chaos",
+        "description": "AI breakup texts, AI companions, stack-trace AI debugging, and therapy"
+      },
+      {
+        "id": "social-media-and-privacy",
+        "label": "Digital Life",
+        "description": "Posting kids online, notifications, dark/light UI, and platform habits"
+      },
+      {
+        "id": "consumer-tech-and-streaming",
+        "label": "Streaming & Gear",
+        "description": "Ad-tier streaming vs cable, phones, laptops, and audio gear"
+      },
+      {
+        "id": "dev-and-future-tech",
+        "label": "Future Tech",
+        "description": "Tabs vs spaces, terminals, Friday deploys, and shipping speed"
+      }
+    ]
+  },
+  {
+    "category": "Anime & Cartoons",
+    "legacyAliases": [
+      "Anime",
+      "Cartoons",
+      "Manga"
+    ],
+    "colorHint": "#FF9A2E",
+    "subcategories": [
+      {
+        "id": "seinen-and-psychological",
+        "label": "Dark & Seinen",
+        "description": "Moral antiheroes, psychological thrillers, and prestige anime writing"
+      },
+      {
+        "id": "studio-ghibli-and-movies",
+        "label": "Anime Film",
+        "description": "Ghibli masterpieces and tearjerker anime feature showdowns"
+      },
+      {
+        "id": "western-animation-and-cartoons",
+        "label": "Western Gems",
+        "description": "Arcane, Avatar, classic sitcom cartoons, and animation prestige"
+      },
+      {
+        "id": "anime-culture-and-hot-takes",
+        "label": "Weeb Wars",
+        "description": "Shonen power systems, pacing vs filler, and Big 3 rivalries"
+      }
+    ]
+  },
+  {
+    "category": "Gaming",
+    "legacyAliases": [
+      "Video Games",
+      "Esports"
+    ],
+    "colorHint": "#F58CFF",
+    "subcategories": [
+      {
+        "id": "multiplayer-and-esports",
+        "label": "Sweat & Comp",
+        "description": "SBMM, aim assist, smurfing, voice comms, and competitive toxicity"
+      },
+      {
+        "id": "single-player-and-story",
+        "label": "Story Mode",
+        "description": "Difficulty gatekeeping, RPG exploration, narrative GOATs, and cutscenes"
+      },
+      {
+        "id": "industry-and-monetization",
+        "label": "Industry Drama",
+        "description": "Remake culture, $80 games, subscriptions, and physical ownership"
+      },
+      {
+        "id": "retro-and-party-chaos",
+        "label": "Couch Chaos",
+        "description": "Party game betrayals, split-screen ethics, and co-op chaos"
+      }
+    ]
+  }
+]

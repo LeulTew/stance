@@ -119,7 +119,7 @@ describe('playDeck navigation auto-skip', () => {
     });
 
     expect(matches.map((m) => m.f.profile.handle)).toEqual(['lee']);
-    expect(matches[0].c.matchPercent).toBe(75);
+    expect(matches[0].c.matchPercent).toBe(Math.round((agreeCount / animeQs.length) * 100));
 
     expect(deckComparePath('cat-anime', 'Anime & Cartoons', 'lee', packs)).toBe('/friends/lee?cat=Anime%20%26%20Cartoons');
     expect(deckComparePath('closest-friends', 'Closest Friends', 'lee', packs)).toBe('/friends/lee?pack=closest-friends');

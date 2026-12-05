@@ -289,6 +289,16 @@ function CardActionBar({
   );
 }
 
+function TriviaCatchBanner({ reveal }: { reveal?: string | null }) {
+  if (!reveal) return null;
+  return (
+    <div className="rounded-[14px] bg-ink px-3.5 py-2.5 text-xs font-medium leading-snug text-bone">
+      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-volt">The catch: </span>
+      <span>{reveal}</span>
+    </div>
+  );
+}
+
 /** Editorial poster card for the scrollable For You feed. */
 export function DiscoverFeedCard({
   entry,
@@ -374,6 +384,7 @@ export function DiscoverFeedCard({
                 compact
               />
             )}
+            {entry.myChoice && <TriviaCatchBanner reveal={q.triviaReveal} />}
             {entry.participants.length > 0 && entry.sides.length === 0 && (
               <div className="flex items-center gap-2 pt-0.5">
                 <AvatarStack people={entry.participants} size={28} max={4} />
@@ -530,6 +541,7 @@ export function DiscoverStackDeck({
                         sides={entry.sides}
                         myChoice={entry.myChoice}
                       />
+                      {entry.myChoice && <TriviaCatchBanner reveal={q.triviaReveal} />}
                     </div>
                   )}
                 </div>

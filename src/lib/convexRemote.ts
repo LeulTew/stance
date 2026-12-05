@@ -80,6 +80,9 @@ export function createConvexRemote(client: ConvexReactClient, userId: string): R
             ...(q.optionArtIds ? { optionArtIds: q.optionArtIds } : {}),
             ...(q.optionImages !== undefined ? { optionImages: q.optionImages } : {}),
             customImageUrl: q.customImageUrl,
+            ...(q.subcategory ? { subcategory: q.subcategory } : {}),
+            ...(q.spice !== undefined ? { spice: q.spice } : {}),
+            ...(q.triviaReveal !== undefined ? { triviaReveal: q.triviaReveal } : {}),
           },
         })
       );
@@ -118,6 +121,9 @@ export function createConvexRemote(client: ConvexReactClient, userId: string): R
         id: c.id,
         question: c.question,
         category: c.category as QuestionCategory,
+        ...(c.subcategory ? { subcategory: c.subcategory } : {}),
+        ...(c.spice !== undefined ? { spice: c.spice } : {}),
+        ...(c.triviaReveal !== undefined ? { triviaReveal: c.triviaReveal } : {}),
         audienceRaw: 'Custom',
         audienceTags: c.audienceTags,
         heatLevel: c.heatLevel as HeatLevel,
