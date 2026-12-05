@@ -1,4 +1,5 @@
 import { NOTIFY_KINDS, wantsNotify, type NotifyKind } from './link';
+import { QUESTION_META } from './questionMeta';
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
@@ -11,6 +12,7 @@ const DIGEST_COOLDOWN_MS = 6 * 24 * 60 * 60 * 1000;
 const DAILY_DIGEST_COOLDOWN_MS = 20 * 60 * 60 * 1000;
 const FRIEND_ACTIVITY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MENU_REFRESH_CAMPAIGN = 'bot_menu_v3_2026_12';
+const LIVE_QUESTION_COUNT = Object.keys(QUESTION_META).length;
 const STACKS_CAMPAIGN = 'stacks_v2_2026_11';
 const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
 const STACKS_BODY =
@@ -310,6 +312,29 @@ async function tgSendPhotoUrl(
   });
   if (ok) return true;
   return tgSendMessage(botToken, chatId, caption, options);
+}
+
+async function tgSendVideoUrl(
+  botToken: string,
+  chatId: string,
+  videoUrl: string,
+  caption: string,
+  options?: TgSendOptions
+): Promise<boolean> {
+  const replyMarkup = buildInlineKeyboard(options?.buttons);
+  const ok = await tgCall(botToken, 'sendVideo', {
+    chat_id: chatId,
+    video: videoUrl,
+    cover: `${APP_URL}/promo.jpg`,
+    width: 1080,
+    height: 1080,
+    supports_streaming: true,
+    caption,
+    ...(options?.parseMode ? { parse_mode: options.parseMode } : {}),
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+  if (ok) return true;
+  return tgSendPhotoUrl(botToken, chatId, `${APP_URL}/promo.jpg`, caption, options);
 }
 
 async function tgSendPhoto(
@@ -1035,7 +1060,7 @@ async function buildSharePayload(botToken: string, handle?: string | null): Prom
   const appUrl = await resolveAppShareLink(botToken);
   const buttons: TgButton[][] = [
     [{ text: '↗️ Drop in a group', switchInlineChat: '', style: 'success' }],
-    [{ text: '🔗 Share Stance link', link: tgShareUrl(appUrl, 'Pick a side on 106 questions and see where ur friends stand.'), style: 'primary' }],
+    [{ text: '🔗 Share Stance link', link: tgShareUrl(appUrl, `Pick a side on ${LIVE_QUESTION_COUNT}+ questions and see where ur friends stand.`), style: 'primary' }],
   ];
   if (handle) {
     const inviteUrl = `${APP_URL}/i/${handle}`;
@@ -1219,7 +1244,7 @@ async function handleCallback(
     await answer('');
     if (chatId) {
       const payload = await buildSharePayload(botToken, user?.handle);
-      await tgSendPhotoUrl(botToken, chatId, `${APP_URL}/og-card.png`, payload.text, { parseMode: 'HTML', buttons: payload.buttons });
+      await tgSendVideoUrl(botToken, chatId, `${APP_URL}/promo.mp4`, payload.text, { parseMode: 'HTML', buttons: payload.buttons });
     }
     return;
   }
@@ -1366,13 +1391,30 @@ export const handleTelegramUpdate = internalAction({
       const appUrl = await resolveAppShareLink(botToken);
       const results: Array<Record<string, unknown>> = [
         {
+          type: 'video',
+          id: 'share_promo_video',
+          video_url: `${APP_URL}/promo.mp4`,
+          mime_type: 'video/mp4',
+          thumbnail_url: `${APP_URL}/promo.jpg`,
+          video_width: 1080,
+          video_height: 1080,
+          video_duration: 18,
+          title: 'Share Stance Promo Video',
+          description: 'Send the Stance promo video + Play button to this chat.',
+          caption: `<b>I wanna know where u stand?</b>\nPick a side on ${LIVE_QUESTION_COUNT}+ duels and compare with friends.`,
+          parse_mode: 'HTML',
+          reply_markup: {
+            inline_keyboard: [[{ text: 'Play Stance', url: appUrl }]],
+          },
+        },
+        {
           type: 'article',
           id: 'share_stance',
           title: 'Share Stance',
-          description: 'Pick a side on 106 questions and see where ur friends stand.',
+          description: `Pick a side on ${LIVE_QUESTION_COUNT}+ questions and see where ur friends stand.`,
           thumbnail_url: `${APP_URL}/icon-192.png`,
           input_message_content: {
-            message_text: '<b>Stance</b>\nPick a side on 106 questions and see where ur friends land.',
+            message_text: `<b>Stance</b>\nPick a side on ${LIVE_QUESTION_COUNT}+ questions and see where ur friends land.`,
             parse_mode: 'HTML',
           },
           reply_markup: {
@@ -1481,7 +1523,7 @@ export const handleTelegramUpdate = internalAction({
     if (cmd === '/share') {
       const u = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
       const payload = await buildSharePayload(botToken, u?.handle);
-      await tgSendPhotoUrl(botToken, chatId, `${APP_URL}/og-card.png`, payload.text, {
+      await tgSendVideoUrl(botToken, chatId, `${APP_URL}/promo.mp4`, payload.text, {
         parseMode: 'HTML',
         buttons: payload.buttons,
       });
@@ -1550,7 +1592,7 @@ ${APP_URL}/l/${res.token}`,
         botToken,
         chatId,
         `${APP_URL}/og-card.png`,
-        '<b>Stance</b>\nPick a side on 106 questions, see where ur friends land, and drop cards straight into any group.',
+        `<b>Stance</b>\nPick a side on ${LIVE_QUESTION_COUNT}+ questions, see where ur friends land, and drop cards straight into any group.`,
         {
           parseMode: 'HTML',
           buttons: [

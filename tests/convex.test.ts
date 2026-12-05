@@ -1274,17 +1274,18 @@ describe('one account on web and Telegram, and the bot', () => {
     });
     expect(sent.some((s) => s.method === 'setChatMenuButton')).toBe(true);
 
-    // 2. /share works for both unlinked and linked users with hero image + group drop button
+    // 2. /share works for both unlinked and linked users with promo video + group drop button
     sent.length = 0;
     await botUpdate(t, message('9999', '/share'));
-    const unlinkedShare = sent.find((s) => s.method === 'sendPhoto');
+    const unlinkedShare = sent.find((s) => s.method === 'sendVideo');
+    expect(unlinkedShare?.body.video).toBe('https://where-u-stand.vercel.app/promo.mp4');
     expect(String(unlinkedShare?.body.caption)).toContain('https://t.me/stance_test_bot?startapp');
     expect(JSON.stringify(unlinkedShare?.body.reply_markup)).toContain('switch_inline_query_chosen_chat');
     expect(JSON.stringify(unlinkedShare?.body.reply_markup)).not.toContain('/i/');
 
     sent.length = 0;
     await botUpdate(t, message('9201', '/share'));
-    const linkedShare = sent.find((s) => s.method === 'sendPhoto');
+    const linkedShare = sent.find((s) => s.method === 'sendVideo');
     expect(String(linkedShare?.body.caption)).toContain('https://where-u-stand.vercel.app/i/abel');
     expect(JSON.stringify(linkedShare?.body.reply_markup)).toContain('Share ur invite link');
 
@@ -1310,14 +1311,14 @@ describe('one account on web and Telegram, and the bot', () => {
     expect(overviewAfter.totalFriends).toBe(0);
     expect(overviewAfter.outgoing).toHaveLength(1);
 
-    // 4. inline_query returns Share Stance and personal invite card
+    // 4. inline_query returns promo video, Share Stance, and personal invite card
     sent.length = 0;
     await botUpdate(t, { inline_query: { id: 'iq_1', from: { id: '9201' }, query: '' } });
     const iqCall = sent.find((s) => s.method === 'answerInlineQuery');
     expect(iqCall).toBeTruthy();
     const results = iqCall?.body.results as Array<{ id: string; title: string }>;
-    expect(results.map((r) => r.id)).toEqual(['share_stance', 'share_invite']);
-    expect(results[1].title).toBe('Invite as @abel');
+    expect(results.map((r) => r.id)).toEqual(['share_promo_video', 'share_stance', 'share_invite']);
+    expect(results[2].title).toBe('Invite as @abel');
 
     delete process.env.TELEGRAM_BOT_USERNAME;
   });
@@ -1339,7 +1340,7 @@ describe('one account on web and Telegram, and the bot', () => {
     }) as typeof fetch;
 
     await botUpdate(t, message('9998', '/share'));
-    const shareMsg = sent.find((s) => s.url.endsWith('/sendPhoto'));
+    const shareMsg = sent.find((s) => s.url.endsWith('/sendVideo'));
     expect(String(shareMsg?.body.caption)).toContain('https://t.me/auto_stance_bot?startapp');
   });
 
