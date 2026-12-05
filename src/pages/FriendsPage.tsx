@@ -21,7 +21,7 @@ import { resolveFriendScope, type CategoryFilterId, type PackFilterId } from '..
 import { extractHandleOrQuery, resolveInviteShareUrl } from '../lib/friendSearch';
 import { computeComparison } from '../lib/insights';
 import { copyTextSafe, shareLink } from '../lib/share';
-import { getRuntime } from '../lib/runtime';
+import { buildTelegramMiniAppUrl, getRuntime, hasTelegramBotConfig } from '../lib/runtime';
 import { haptic } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
 import type { FriendRecord, FriendSearchResult } from '../types/stance';
@@ -264,8 +264,16 @@ export function FriendsPage() {
     }
   };
 
-  const inviteUrl = user ? `${location.origin}/i/${user.handle}` : location.origin;
-  const inviteText = user ? `Add me on Stance, I'm @${user.handle}. I wanna know where u stand?` : 'I wanna know where u stand?';
+  const webInviteUrl = user ? `${location.origin}/i/${user.handle}` : location.origin;
+  const tgInviteUrl = user && hasTelegramBotConfig() ? buildTelegramMiniAppUrl(`i_${user.handle}`) : null;
+  const inviteUrl = getRuntime().isTma && tgInviteUrl ? tgInviteUrl : webInviteUrl;
+  const inviteText = user
+    ? tgInviteUrl && inviteUrl !== webInviteUrl
+      ? `Add me on Stance, I'm @${user.handle}. I wanna know where u stand?\n\nWeb: ${webInviteUrl}`
+      : tgInviteUrl
+        ? `Add me on Stance, I'm @${user.handle}. I wanna know where u stand?\n\nTelegram: ${tgInviteUrl}`
+        : `Add me on Stance, I'm @${user.handle}. I wanna know where u stand?`
+    : 'I wanna know where u stand?';
   const shareInvite = () => shareLink({ url: inviteUrl, text: inviteText });
   const copyHandle = async () => {
     if (!user) return;

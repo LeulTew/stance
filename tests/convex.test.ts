@@ -1286,8 +1286,10 @@ describe('one account on web and Telegram, and the bot', () => {
     sent.length = 0;
     await botUpdate(t, message('9201', '/share'));
     const linkedShare = sent.find((s) => s.method === 'sendVideo');
+    expect(String(linkedShare?.body.caption)).toContain('https://t.me/stance_test_bot?startapp=i_abel');
     expect(String(linkedShare?.body.caption)).toContain('https://where-u-stand.vercel.app/i/abel');
     expect(JSON.stringify(linkedShare?.body.reply_markup)).toContain('Share ur invite link');
+    expect(JSON.stringify(linkedShare?.body.reply_markup)).toContain(encodeURIComponent('https://t.me/stance_test_bot?startapp=i_abel'));
 
     // 3. /friends lists accepted friends + pending sent, and fm:list -> fm:rm removes a friend
     sent.length = 0;
@@ -1476,6 +1478,7 @@ describe('one account on web and Telegram, and the bot', () => {
     expect(first).toMatchObject({ totalRemaining: 1, sent: 1, failed: 0 });
     expect(sentVideos).toHaveLength(1);
     expect(sentVideos[0].video).toBe('https://where-u-stand.vercel.app/promo-v3.mp4');
+    expect(String(sentVideos[0].caption)).toContain('https://t.me/where_u_stand_bot?startapp=i_abel');
     expect(String(sentVideos[0].caption)).toContain('https://where-u-stand.vercel.app/i/abel');
 
     const second = await t.action(internal.bot.sendPromoVideoShareBroadcast, {});

@@ -993,12 +993,13 @@ export const sendPromoVideoShareBroadcast = internalAction({
     for (const r of recipients) {
       try {
         const payload = await buildSharePayload(botToken, r.handle);
+        const invite = await resolveInviteLinks(botToken, r.handle);
         const caption = [
           '<b>Drop this in ur group chat</b>',
           '',
           `Forward this video or tap a button below to share Stance (${LIVE_QUESTION_COUNT}+ duels) with ur friends.`,
           '',
-          `Ur invite link: ${APP_URL}/i/${r.handle}`,
+          ...formatInviteLines(invite),
         ].join('\n');
         const sentRes = await tgSendVideoUrlResult(botToken, r.telegramId, PROMO_VIDEO_URL, caption, {
           parseMode: 'HTML',
@@ -1200,14 +1201,37 @@ async function resolveBotUsername(botToken: string): Promise<string | null> {
   return null;
 }
 
-async function resolveAppShareLink(botToken: string): Promise<string> {
+async function resolveAppShareLink(botToken: string, startParam?: string): Promise<string> {
   const bot = await resolveBotUsername(botToken);
   if (!bot) return APP_URL;
   const shortName = readEnv('TELEGRAM_APP_SHORT_NAME');
+  const qs = startParam ? `startapp=${encodeURIComponent(startParam)}` : '';
   if (/^[A-Za-z0-9_-]{1,64}$/.test(shortName)) {
-    return `https://t.me/${bot}/${shortName}`;
+    return qs ? `https://t.me/${bot}/${shortName}?${qs}` : `https://t.me/${bot}/${shortName}`;
   }
-  return `https://t.me/${bot}?startapp`;
+  return qs ? `https://t.me/${bot}?${qs}` : `https://t.me/${bot}?startapp`;
+}
+
+type InviteLinks = { web: string; tg: string | null };
+
+async function resolveInviteLinks(botToken: string, handle: string): Promise<InviteLinks> {
+  const web = `${APP_URL}/i/${handle}`;
+  const bot = await resolveBotUsername(botToken);
+  if (!bot) return { web, tg: null };
+  return { web, tg: await resolveAppShareLink(botToken, `i_${handle}`) };
+}
+
+function formatInviteLines(links: InviteLinks): string[] {
+  if (links.tg) {
+    return [`Invite (Telegram): ${links.tg}`, `Invite (Web): ${links.web}`];
+  }
+  return [`Ur invite link: ${links.web}`];
+}
+
+function shareInviteHref(links: InviteLinks): string {
+  const base = 'Add me on Stance. I wanna know where u stand?';
+  const text = links.tg ? `${base}\n\nWeb: ${links.web}` : base;
+  return tgShareUrl(links.tg ?? links.web, text);
 }
 
 const START_OPTIONS_ROWS: TgButton[][] = [
@@ -1227,20 +1251,20 @@ const START_OPTIONS_ROWS: TgButton[][] = [
 
 async function buildSharePayload(botToken: string, handle?: string | null): Promise<{ text: string; buttons: TgButton[][] }> {
   const appUrl = await resolveAppShareLink(botToken);
+  const invite = handle ? await resolveInviteLinks(botToken, handle) : null;
   const buttons: TgButton[][] = [
     [{ text: '↗️ Drop in a group', switchInlineChat: '', style: 'success' }],
     [{ text: '🔗 Share Stance link', link: tgShareUrl(appUrl, `Pick a side on ${LIVE_QUESTION_COUNT}+ questions and see where ur friends stand.`), style: 'primary' }],
   ];
-  if (handle) {
-    const inviteUrl = `${APP_URL}/i/${handle}`;
-    buttons.push([{ text: '👋 Share ur invite link', link: tgShareUrl(inviteUrl, 'Add me on Stance. I wanna know where u stand?'), style: 'primary' }]);
+  if (invite) {
+    buttons.push([{ text: '👋 Share ur invite link', link: shareInviteHref(invite), style: 'primary' }]);
   }
   buttons.push([{ text: 'Play Stance', url: APP_URL }]);
   const lines = [
     '<b>Share Stance</b>',
     '',
     `App link: ${appUrl}`,
-    ...(handle ? [`Ur invite link: ${APP_URL}/i/${handle}`] : []),
+    ...(invite ? formatInviteLines(invite) : []),
     '',
     'Drop a card straight into any group chat or forward ur link.',
   ];
@@ -1254,7 +1278,7 @@ type FriendOverview = {
   incomingCount: number;
 };
 
-function buildFriendsHome(overview: FriendOverview, handle: string): { text: string; buttons: TgButton[][] } {
+function buildFriendsHome(overview: FriendOverview, handle: string, shareHref?: string): { text: string; buttons: TgButton[][] } {
   const lines: string[] = [`<b>Ur friends (${overview.totalFriends})</b>`, ''];
   if (overview.friends.length === 0) {
     lines.push('No friends yet. Send /add handle or share ur invite link.');
@@ -1285,7 +1309,7 @@ function buildFriendsHome(overview: FriendOverview, handle: string): { text: str
   if (topRow.length > 0) buttons.push(topRow);
 
   buttons.push([
-    { text: 'Share invite', link: tgShareUrl(`${APP_URL}/i/${handle}`, 'Add me on Stance. I wanna know where u stand?') },
+    { text: 'Share invite', link: shareHref ?? tgShareUrl(`${APP_URL}/i/${handle}`, 'Add me on Stance. I wanna know where u stand?') },
     { text: 'Match card', data: 'fm:stats' },
   ]);
   buttons.push([{ text: 'Open Friends', url: `${APP_URL}/friends` }]);
@@ -1437,8 +1461,11 @@ async function handleCallback(
 
   if (data === 'fm:home') {
     await answer('');
-    const overview = await ctx.runQuery(internal.friends.overviewForUser, { userId: user._id });
-    const home = buildFriendsHome(overview, user.handle);
+    const [overview, invite] = await Promise.all([
+      ctx.runQuery(internal.friends.overviewForUser, { userId: user._id }),
+      resolveInviteLinks(botToken, user.handle),
+    ]);
+    const home = buildFriendsHome(overview, user.handle, shareInviteHref(invite));
     await editOrSend(home.text, home.buttons);
     return;
   }
@@ -1592,19 +1619,24 @@ export const handleTelegramUpdate = internalAction({
         },
       ];
       if (user?.handle) {
-        const inviteUrl = `${APP_URL}/i/${user.handle}`;
+        const invite = await resolveInviteLinks(botToken, user.handle);
         results.push({
           type: 'article',
           id: 'share_invite',
           title: `Invite as @${user.handle}`,
-          description: 'Send ur friend invite link to this chat.',
+          description: 'Send ur Telegram + web invite link to this chat.',
           thumbnail_url: `${APP_URL}/icon-192.png`,
           input_message_content: {
-            message_text: `Add <b>@${escHtml(user.handle)}</b> on Stance. I wanna know where u stand?`,
+            message_text: invite.tg
+              ? `Add <b>@${escHtml(user.handle)}</b> on Stance. I wanna know where u stand?\n\nTelegram: ${invite.tg}\nWeb: ${invite.web}`
+              : `Add <b>@${escHtml(user.handle)}</b> on Stance. I wanna know where u stand?\n\n${invite.web}`,
             parse_mode: 'HTML',
           },
           reply_markup: {
-            inline_keyboard: [[{ text: `Add @${user.handle}`, url: inviteUrl }]],
+            inline_keyboard: [
+              ...(invite.tg ? [[{ text: `Add @${user.handle} on Telegram`, url: invite.tg }]] : []),
+              [{ text: 'Open in Browser', url: invite.web }],
+            ],
           },
         });
       }
@@ -1702,12 +1734,14 @@ export const handleTelegramUpdate = internalAction({
     if (cmd === '/invite') {
       const u = await linked();
       if (!u) return;
-      const link = `${APP_URL}/i/${u.handle}`;
-      await tgSendMessage(botToken, chatId, `Ur invite link:
-${link}
-
-Anyone who opens it lands on ur handle, ready to add u.`, {
-        buttons: [[{ text: 'Share it', link: tgShareUrl(link, 'Add me on Stance. I wanna know where u stand?') }]],
+      const invite = await resolveInviteLinks(botToken, u.handle);
+      const bodyLines = [
+        ...formatInviteLines(invite),
+        '',
+        'Anyone who opens it lands on ur handle, ready to add u.',
+      ];
+      await tgSendMessage(botToken, chatId, bodyLines.join('\n'), {
+        buttons: [[{ text: 'Share it', link: shareInviteHref(invite) }]],
       });
       return;
     }
@@ -1802,8 +1836,11 @@ ${APP_URL}/l/${res.token}`,
     if (cmd === '/friends') {
       const u = await linked();
       if (!u) return;
-      const overview = await ctx.runQuery(internal.friends.overviewForUser, { userId: u._id });
-      const home = buildFriendsHome(overview, u.handle);
+      const [overview, invite] = await Promise.all([
+        ctx.runQuery(internal.friends.overviewForUser, { userId: u._id }),
+        resolveInviteLinks(botToken, u.handle),
+      ]);
+      const home = buildFriendsHome(overview, u.handle, shareInviteHref(invite));
       await tgSendMessage(botToken, chatId, home.text, {
         parseMode: 'HTML',
         buttons: home.buttons,
