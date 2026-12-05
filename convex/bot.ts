@@ -12,7 +12,9 @@ const DIGEST_COOLDOWN_MS = 6 * 24 * 60 * 60 * 1000;
 const DAILY_DIGEST_COOLDOWN_MS = 20 * 60 * 60 * 1000;
 const FRIEND_ACTIVITY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MENU_REFRESH_CAMPAIGN = 'bot_menu_v3_2026_12';
-const PROMO_SHARE_CAMPAIGN = 'promo_video_share_v1_2026_12';
+const PROMO_SHARE_CAMPAIGN = 'promo_video_share_v2_2026_12';
+const PROMO_VIDEO_URL = `${APP_URL}/promo-v2.mp4`;
+const PROMO_COVER_URL = `${APP_URL}/promo-v2.jpg`;
 const LIVE_QUESTION_COUNT = Object.keys(QUESTION_META).length;
 const STACKS_CAMPAIGN = 'stacks_v2_2026_11';
 const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
@@ -215,6 +217,7 @@ export const recordDelivery = internalMutation({
     telegramId: v.string(),
     ok: v.boolean(),
     sentAt: v.number(),
+    messageId: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
@@ -226,6 +229,7 @@ export const recordDelivery = internalMutation({
         telegramId: args.telegramId,
         ok: args.ok,
         sentAt: args.sentAt,
+        ...(args.messageId !== undefined ? { messageId: args.messageId } : {}),
       });
       return;
     }
@@ -315,6 +319,47 @@ async function tgSendPhotoUrl(
   return tgSendMessage(botToken, chatId, caption, options);
 }
 
+async function tgSendVideoUrlResult(
+  botToken: string,
+  chatId: string,
+  videoUrl: string,
+  caption: string,
+  options?: TgSendOptions
+): Promise<{ ok: boolean; messageId?: number }> {
+  const replyMarkup = buildInlineKeyboard(options?.buttons);
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendVideo`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        video: videoUrl,
+        cover: PROMO_COVER_URL,
+        width: 1080,
+        height: 1080,
+        supports_streaming: true,
+        caption,
+        ...(options?.parseMode ? { parse_mode: options.parseMode } : {}),
+        ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+      }),
+    });
+    if (res.ok) {
+      let messageId: number | undefined;
+      try {
+        const json = (await res.json()) as { result?: { message_id?: number } };
+        if (typeof json?.result?.message_id === 'number') messageId = json.result.message_id;
+      } catch {
+        // Ignore parse errors; delivery succeeded.
+      }
+      return { ok: true, messageId };
+    }
+  } catch {
+    // Fall through to photo fallback.
+  }
+  const photoOk = await tgSendPhotoUrl(botToken, chatId, PROMO_COVER_URL, caption, options);
+  return { ok: photoOk };
+}
+
 async function tgSendVideoUrl(
   botToken: string,
   chatId: string,
@@ -322,20 +367,7 @@ async function tgSendVideoUrl(
   caption: string,
   options?: TgSendOptions
 ): Promise<boolean> {
-  const replyMarkup = buildInlineKeyboard(options?.buttons);
-  const ok = await tgCall(botToken, 'sendVideo', {
-    chat_id: chatId,
-    video: videoUrl,
-    cover: `${APP_URL}/promo.jpg`,
-    width: 1080,
-    height: 1080,
-    supports_streaming: true,
-    caption,
-    ...(options?.parseMode ? { parse_mode: options.parseMode } : {}),
-    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-  });
-  if (ok) return true;
-  return tgSendPhotoUrl(botToken, chatId, `${APP_URL}/promo.jpg`, caption, options);
+  return (await tgSendVideoUrlResult(botToken, chatId, videoUrl, caption, options)).ok;
 }
 
 async function tgSendPhoto(
@@ -948,7 +980,7 @@ export const sendPromoVideoShareBroadcast = internalAction({
           '',
           `Ur invite link: ${APP_URL}/i/${r.handle}`,
         ].join('\n');
-        const ok = await tgSendVideoUrl(botToken, r.telegramId, `${APP_URL}/promo.mp4`, caption, {
+        const sentRes = await tgSendVideoUrlResult(botToken, r.telegramId, PROMO_VIDEO_URL, caption, {
           parseMode: 'HTML',
           buttons: payload.buttons,
         });
@@ -956,10 +988,11 @@ export const sendPromoVideoShareBroadcast = internalAction({
           campaign: PROMO_SHARE_CAMPAIGN,
           userId: r.userId,
           telegramId: r.telegramId,
-          ok,
+          ok: sentRes.ok,
           sentAt: Date.now(),
+          ...(sentRes.messageId !== undefined ? { messageId: sentRes.messageId } : {}),
         });
-        if (ok) sent += 1;
+        if (sentRes.ok) sent += 1;
         else failed += 1;
       } catch {
         failed += 1;
@@ -1317,7 +1350,7 @@ async function handleCallback(
     await answer('');
     if (chatId) {
       const payload = await buildSharePayload(botToken, user?.handle);
-      await tgSendVideoUrl(botToken, chatId, `${APP_URL}/promo.mp4`, payload.text, { parseMode: 'HTML', buttons: payload.buttons });
+      await tgSendVideoUrl(botToken, chatId, PROMO_VIDEO_URL, payload.text, { parseMode: 'HTML', buttons: payload.buttons });
     }
     return;
   }
@@ -1466,9 +1499,9 @@ export const handleTelegramUpdate = internalAction({
         {
           type: 'video',
           id: 'share_promo_video',
-          video_url: `${APP_URL}/promo.mp4`,
+          video_url: PROMO_VIDEO_URL,
           mime_type: 'video/mp4',
-          thumbnail_url: `${APP_URL}/promo.jpg`,
+          thumbnail_url: PROMO_COVER_URL,
           video_width: 1080,
           video_height: 1080,
           video_duration: 21,
@@ -1596,7 +1629,7 @@ export const handleTelegramUpdate = internalAction({
     if (cmd === '/share') {
       const u = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
       const payload = await buildSharePayload(botToken, u?.handle);
-      await tgSendVideoUrl(botToken, chatId, `${APP_URL}/promo.mp4`, payload.text, {
+      await tgSendVideoUrl(botToken, chatId, PROMO_VIDEO_URL, payload.text, {
         parseMode: 'HTML',
         buttons: payload.buttons,
       });

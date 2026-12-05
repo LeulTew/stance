@@ -1278,7 +1278,7 @@ describe('one account on web and Telegram, and the bot', () => {
     sent.length = 0;
     await botUpdate(t, message('9999', '/share'));
     const unlinkedShare = sent.find((s) => s.method === 'sendVideo');
-    expect(unlinkedShare?.body.video).toBe('https://where-u-stand.vercel.app/promo.mp4');
+    expect(unlinkedShare?.body.video).toBe('https://where-u-stand.vercel.app/promo-v2.mp4');
     expect(String(unlinkedShare?.body.caption)).toContain('https://t.me/stance_test_bot?startapp');
     expect(JSON.stringify(unlinkedShare?.body.reply_markup)).toContain('switch_inline_query_chosen_chat');
     expect(JSON.stringify(unlinkedShare?.body.reply_markup)).not.toContain('/i/');
@@ -1471,7 +1471,7 @@ describe('one account on web and Telegram, and the bot', () => {
     const first = await t.action(internal.bot.sendPromoVideoShareBroadcast, {});
     expect(first).toMatchObject({ totalRemaining: 1, sent: 1, failed: 0 });
     expect(sentVideos).toHaveLength(1);
-    expect(sentVideos[0].video).toBe('https://where-u-stand.vercel.app/promo.mp4');
+    expect(sentVideos[0].video).toBe('https://where-u-stand.vercel.app/promo-v2.mp4');
     expect(String(sentVideos[0].caption)).toContain('https://where-u-stand.vercel.app/i/abel');
 
     const second = await t.action(internal.bot.sendPromoVideoShareBroadcast, {});

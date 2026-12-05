@@ -184,6 +184,7 @@ export default defineSchema({
     telegramId: v.string(),
     ok: v.boolean(),
     sentAt: v.number(),
+    messageId: v.optional(v.number()),
   })
     .index('by_campaign_user', ['campaign', 'userId'])
     .index('by_campaign', ['campaign'])
