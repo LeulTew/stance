@@ -1378,4 +1378,69 @@ describe('one account on web and Telegram, and the bot', () => {
     expect(remaining.friendships).toHaveLength(0);
     expect(remaining.challenges).toHaveLength(0);
   });
+
+  it('selects daily digest when friends were active in 24h and weekly fallback when inactive', async () => {
+    const t = backend();
+    const activeUser = await account(t, 'active_u', 'Active');
+    const activeFriend = await account(t, 'active_f', 'ActiveFriend');
+    const quietUser = await account(t, 'quiet_u', 'Quiet');
+    const quietFriend = await account(t, 'quiet_f', 'QuietFriend');
+
+    await activeUser.as.mutation(api.friends.request, { handle: 'active_f' });
+    await activeFriend.as.mutation(api.friends.respond, { peerId: activeUser.id, accept: true });
+    await quietUser.as.mutation(api.friends.request, { handle: 'quiet_f' });
+    await quietFriend.as.mutation(api.friends.respond, { peerId: quietUser.id, accept: true });
+
+    const now = Date.now();
+    await t.run(async (ctx) => {
+      // activeUser got a digest 2 days ago, but their friend was active 1 hour ago -> daily
+      await ctx.db.patch(activeUser.id as Id<'users'>, { telegramId: '7101', lastDigestSentAt: now - 2 * 24 * 60 * 60 * 1000 });
+      await ctx.db.patch(activeFriend.id as Id<'users'>, { telegramId: '7102', lastActiveAt: now - 60 * 60 * 1000 });
+
+      // quietUser got a digest 2 days ago, and their friend was inactive (10 days ago) -> skipped until 6d
+      await ctx.db.patch(quietUser.id as Id<'users'>, { telegramId: '7103', lastDigestSentAt: now - 2 * 24 * 60 * 60 * 1000 });
+      await ctx.db.patch(quietFriend.id as Id<'users'>, { telegramId: '7104', lastActiveAt: now - 10 * 24 * 60 * 60 * 1000 });
+    });
+
+    const first = await t.query(internal.bot.listDailyDigestCandidates, {});
+    expect(first.find((c) => c.handle === 'active_u')?.reason).toBe('daily');
+    expect(first.find((c) => c.handle === 'quiet_u')).toBeUndefined();
+
+    // Once quietUser's lastDigestSentAt is >6 days old, they get the weekly fallback
+    await t.run(async (ctx) => {
+      await ctx.db.patch(quietUser.id as Id<'users'>, { lastDigestSentAt: now - 7 * 24 * 60 * 60 * 1000 });
+    });
+    const second = await t.query(internal.bot.listDailyDigestCandidates, {});
+    expect(second.find((c) => c.handle === 'quiet_u')?.reason).toBe('weekly');
+  });
+
+  it('broadcasts new bot menu + stats once per Telegram user idempotently', async () => {
+    process.env.TELEGRAM_BOT_TOKEN = 'test-broadcast-token';
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(a.id as Id<'users'>, { telegramId: '8801' });
+    });
+
+    const calls: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      calls.push(url.split('/').pop() ?? '');
+      if (url.endsWith('/getWebhookInfo')) {
+        return new Response(JSON.stringify({ ok: true, result: { url: 'https://example.com/hook', allowed_updates: ['message'] } }), { status: 200 });
+      }
+      if (url.endsWith('/api/render-stats')) {
+        return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+      }
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 99 } }), { status: 200 });
+    }) as typeof fetch;
+
+    const first = await t.action(internal.bot.sendBotMenuAndStatsBroadcast, {});
+    expect(first).toMatchObject({ totalRemaining: 1, sent: 1, failed: 0 });
+    expect(calls).toContain('setWebhook');
+    expect(calls).toContain('sendPhoto');
+
+    const second = await t.action(internal.bot.sendBotMenuAndStatsBroadcast, {});
+    expect(second).toMatchObject({ totalRemaining: 0, sent: 0, failed: 0 });
+  });
 });

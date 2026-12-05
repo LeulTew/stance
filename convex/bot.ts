@@ -8,6 +8,9 @@ import { friendshipOf } from './rules';
 const APP_URL = 'https://where-u-stand.vercel.app';
 const DEFAULT_RENDER_URL = `${APP_URL}/api/render-stats`;
 const DIGEST_COOLDOWN_MS = 6 * 24 * 60 * 60 * 1000;
+const DAILY_DIGEST_COOLDOWN_MS = 20 * 60 * 60 * 1000;
+const FRIEND_ACTIVITY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const MENU_REFRESH_CAMPAIGN = 'bot_menu_v3_2026_12';
 const STACKS_CAMPAIGN = 'stacks_v2_2026_11';
 const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
 const STACKS_BODY =
@@ -94,6 +97,54 @@ export const listDigestCandidates = internalQuery({
           (!u.lastDigestSentAt || u.lastDigestSentAt < cutoff)
       )
       .map((u) => ({ userId: u._id, telegramId: u.telegramId as string, handle: u.handle }));
+  },
+});
+
+/**
+ * Daily digest candidates: sends daily when at least one accepted friend was active in the last 24h;
+ * otherwise falls back to once a week (6+ days since last digest) for inactive circles.
+ */
+export const listDailyDigestCandidates = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    const dailyCutoff = now - DAILY_DIGEST_COOLDOWN_MS;
+    const weeklyCutoff = now - DIGEST_COOLDOWN_MS;
+    const activityCutoff = now - FRIEND_ACTIVITY_WINDOW_MS;
+
+    const [users, friendships] = await Promise.all([ctx.db.query('users').collect(), ctx.db.query('friendships').collect()]);
+    const userById = new Map(users.map((u) => [String(u._id), u]));
+    const friendsOf = new Map<string, string[]>();
+    for (const f of friendships) {
+      if (f.status !== 'accepted') continue;
+      const a = String(f.a);
+      const b = String(f.b);
+      friendsOf.set(a, [...(friendsOf.get(a) ?? []), b]);
+      friendsOf.set(b, [...(friendsOf.get(b) ?? []), a]);
+    }
+
+    const out: Array<{ userId: Id<'users'>; telegramId: string; handle: string; reason: 'daily' | 'weekly' }> = [];
+    for (const u of users) {
+      if (!u.handle || !u.telegramId || u.botDigestOptOut || !wantsNotify(u, 'digest')) continue;
+      if (u.lastDigestSentAt && u.lastDigestSentAt >= dailyCutoff) continue;
+
+      const friendIds = friendsOf.get(String(u._id)) ?? [];
+      let friendActiveToday = friendIds.some((fid) => (userById.get(fid)?.lastActiveAt ?? 0) >= activityCutoff);
+      if (!friendActiveToday && friendIds.length > 0) {
+        const recentGuess = await ctx.db
+          .query('guessResults')
+          .withIndex('by_target', (q) => q.eq('targetId', u._id).gte('createdAt', activityCutoff))
+          .first();
+        if (recentGuess) friendActiveToday = true;
+      }
+
+      if (friendActiveToday) {
+        out.push({ userId: u._id, telegramId: u.telegramId, handle: u.handle, reason: 'daily' });
+      } else if (!u.lastDigestSentAt || u.lastDigestSentAt < weeklyCutoff) {
+        out.push({ userId: u._id, telegramId: u.telegramId, handle: u.handle, reason: 'weekly' });
+      }
+    }
+    return out;
   },
 });
 
@@ -724,6 +775,110 @@ export const runWeeklyDigests = internalAction({
   },
 });
 
+export const runDailyPlayerDigests = internalAction({
+  args: {},
+  handler: async (ctx): Promise<void> => {
+    const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+    if (botToken) {
+      await ensureWebhookUpdates(botToken);
+    }
+    const candidates = await ctx.runQuery(internal.bot.listDailyDigestCandidates, {});
+    for (const c of candidates) {
+      try {
+        await ctx.runAction(internal.bot.sendPlayerStatsToChat, {
+          userId: c.userId,
+          chatId: c.telegramId,
+          markDigest: true,
+        });
+      } catch {
+        // isolate per-recipient failures so remaining players still receive digests
+      }
+    }
+  },
+});
+
+/** One-time idempotent broadcast: pushes the updated bot menu + live stats card to all Telegram-linked users. */
+export const sendBotMenuAndStatsBroadcast = internalAction({
+  args: { dryRun: v.optional(v.boolean()) },
+  handler: async (ctx, { dryRun }): Promise<AnnounceSummary> => {
+    const recipients = await ctx.runQuery(internal.bot.listAnnouncementRecipients, { campaign: MENU_REFRESH_CAMPAIGN });
+    if (dryRun) {
+      return {
+        campaign: MENU_REFRESH_CAMPAIGN,
+        totalRemaining: recipients.length,
+        sent: 0,
+        failed: 0,
+        dryRun: true,
+        handles: recipients.map((r) => r.handle),
+      };
+    }
+    const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+    if (!botToken) {
+      return {
+        campaign: MENU_REFRESH_CAMPAIGN,
+        totalRemaining: recipients.length,
+        sent: 0,
+        failed: 0,
+        dryRun: false,
+        handles: [],
+      };
+    }
+
+    await ensureWebhookUpdates(botToken);
+    await tgCall(botToken, 'setMyCommands', { commands: COMMANDS });
+    await tgCall(botToken, 'setChatMenuButton', { menu_button: { type: 'commands' } });
+
+    let sent = 0;
+    let failed = 0;
+    for (const r of recipients) {
+      try {
+        const menuOk = await tgSendPhotoUrl(
+          botToken,
+          r.telegramId,
+          `${APP_URL}/og-card.png`,
+          '<b>Stance got a fresh bot menu</b>\nTap any button below or open the app.',
+          {
+            parseMode: 'HTML',
+            buttons: [
+              [
+                { text: 'Play Stance', url: APP_URL, style: 'primary' },
+                { text: '☰ Options', data: 'menu:home', style: 'success' },
+              ],
+              ...START_OPTIONS_ROWS,
+            ],
+          }
+        );
+        const statsOk = await ctx.runAction(internal.bot.sendPlayerStatsToChat, {
+          userId: r.userId,
+          chatId: r.telegramId,
+          markDigest: true,
+        });
+        const ok = menuOk || statsOk;
+        await ctx.runMutation(internal.bot.recordDelivery, {
+          campaign: MENU_REFRESH_CAMPAIGN,
+          userId: r.userId,
+          telegramId: r.telegramId,
+          ok,
+          sentAt: Date.now(),
+        });
+        if (ok) sent += 1;
+        else failed += 1;
+      } catch {
+        failed += 1;
+      }
+    }
+
+    return {
+      campaign: MENU_REFRESH_CAMPAIGN,
+      totalRemaining: recipients.length,
+      sent,
+      failed,
+      dryRun: false,
+      handles: recipients.map((r) => r.handle),
+    };
+  },
+});
+
 export const runDailyOwnerReport = internalAction({
   args: {},
   handler: async (ctx): Promise<void> => {
@@ -774,12 +929,12 @@ export const notifyNewQuestion = internalAction({
   },
 });
 
-let webhookVerified = false;
+let webhookVerifiedToken: string | null = null;
 
 /** Ensures Telegram's webhook actually forwards callback_query and inline_query updates, not just messages. */
 async function ensureWebhookUpdates(botToken: string): Promise<void> {
-  if (webhookVerified) return;
-  webhookVerified = true;
+  if (webhookVerifiedToken === botToken) return;
+  webhookVerifiedToken = botToken;
   try {
     const res = await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`);
     if (!res.ok) return;
