@@ -12,6 +12,7 @@ const DIGEST_COOLDOWN_MS = 6 * 24 * 60 * 60 * 1000;
 const DAILY_DIGEST_COOLDOWN_MS = 20 * 60 * 60 * 1000;
 const FRIEND_ACTIVITY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MENU_REFRESH_CAMPAIGN = 'bot_menu_v3_2026_12';
+const PROMO_SHARE_CAMPAIGN = 'promo_video_share_v1_2026_12';
 const LIVE_QUESTION_COUNT = Object.keys(QUESTION_META).length;
 const STACKS_CAMPAIGN = 'stacks_v2_2026_11';
 const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
@@ -895,6 +896,78 @@ export const sendBotMenuAndStatsBroadcast = internalAction({
 
     return {
       campaign: MENU_REFRESH_CAMPAIGN,
+      totalRemaining: recipients.length,
+      sent,
+      failed,
+      dryRun: false,
+      handles: recipients.map((r) => r.handle),
+    };
+  },
+});
+
+/** One-time idempotent broadcast: sends the share-the-app promo video + group share buttons to every Telegram user. */
+export const sendPromoVideoShareBroadcast = internalAction({
+  args: { dryRun: v.optional(v.boolean()) },
+  handler: async (ctx, { dryRun }): Promise<AnnounceSummary> => {
+    const recipients = await ctx.runQuery(internal.bot.listAnnouncementRecipients, { campaign: PROMO_SHARE_CAMPAIGN });
+    if (dryRun) {
+      return {
+        campaign: PROMO_SHARE_CAMPAIGN,
+        totalRemaining: recipients.length,
+        sent: 0,
+        failed: 0,
+        dryRun: true,
+        handles: recipients.map((r) => r.handle),
+      };
+    }
+    const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+    if (!botToken) {
+      return {
+        campaign: PROMO_SHARE_CAMPAIGN,
+        totalRemaining: recipients.length,
+        sent: 0,
+        failed: 0,
+        dryRun: false,
+        handles: [],
+      };
+    }
+
+    await ensureWebhookUpdates(botToken);
+    await tgCall(botToken, 'setMyCommands', { commands: COMMANDS });
+    await tgCall(botToken, 'setChatMenuButton', { menu_button: { type: 'commands' } });
+
+    let sent = 0;
+    let failed = 0;
+    for (const r of recipients) {
+      try {
+        const payload = await buildSharePayload(botToken, r.handle);
+        const caption = [
+          '<b>Drop this in ur group chat</b>',
+          '',
+          `Forward this video or tap a button below to share Stance (${LIVE_QUESTION_COUNT}+ duels) with ur friends.`,
+          '',
+          `Ur invite link: ${APP_URL}/i/${r.handle}`,
+        ].join('\n');
+        const ok = await tgSendVideoUrl(botToken, r.telegramId, `${APP_URL}/promo.mp4`, caption, {
+          parseMode: 'HTML',
+          buttons: payload.buttons,
+        });
+        await ctx.runMutation(internal.bot.recordDelivery, {
+          campaign: PROMO_SHARE_CAMPAIGN,
+          userId: r.userId,
+          telegramId: r.telegramId,
+          ok,
+          sentAt: Date.now(),
+        });
+        if (ok) sent += 1;
+        else failed += 1;
+      } catch {
+        failed += 1;
+      }
+    }
+
+    return {
+      campaign: PROMO_SHARE_CAMPAIGN,
       totalRemaining: recipients.length,
       sent,
       failed,

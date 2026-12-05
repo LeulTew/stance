@@ -1444,4 +1444,37 @@ describe('one account on web and Telegram, and the bot', () => {
     const second = await t.action(internal.bot.sendBotMenuAndStatsBroadcast, {});
     expect(second).toMatchObject({ totalRemaining: 0, sent: 0, failed: 0 });
   });
+
+  it('broadcasts share promo video once per Telegram user idempotently', async () => {
+    process.env.TELEGRAM_BOT_TOKEN = 'test-promo-broadcast-token';
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(a.id as Id<'users'>, { telegramId: '8802' });
+    });
+
+    const sentVideos: Array<Record<string, unknown>> = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/getMe')) {
+        return new Response(JSON.stringify({ ok: true, result: { username: 'where_u_stand_bot' } }), { status: 200 });
+      }
+      if (url.endsWith('/getWebhookInfo')) {
+        return new Response(JSON.stringify({ ok: true, result: { url: 'https://example.com/hook', allowed_updates: ['message', 'callback_query', 'inline_query'] } }), { status: 200 });
+      }
+      if (url.endsWith('/sendVideo')) {
+        sentVideos.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
+      }
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 101 } }), { status: 200 });
+    }) as typeof fetch;
+
+    const first = await t.action(internal.bot.sendPromoVideoShareBroadcast, {});
+    expect(first).toMatchObject({ totalRemaining: 1, sent: 1, failed: 0 });
+    expect(sentVideos).toHaveLength(1);
+    expect(sentVideos[0].video).toBe('https://where-u-stand.vercel.app/promo.mp4');
+    expect(String(sentVideos[0].caption)).toContain('https://where-u-stand.vercel.app/i/abel');
+
+    const second = await t.action(internal.bot.sendPromoVideoShareBroadcast, {});
+    expect(second).toMatchObject({ totalRemaining: 0, sent: 0, failed: 0 });
+  });
 });
