@@ -12,9 +12,9 @@ const DIGEST_COOLDOWN_MS = 6 * 24 * 60 * 60 * 1000;
 const DAILY_DIGEST_COOLDOWN_MS = 20 * 60 * 60 * 1000;
 const FRIEND_ACTIVITY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MENU_REFRESH_CAMPAIGN = 'bot_menu_v3_2026_12';
-const PROMO_SHARE_CAMPAIGN = 'promo_video_share_v2_2026_12';
-const PROMO_VIDEO_URL = `${APP_URL}/promo-v2.mp4`;
-const PROMO_COVER_URL = `${APP_URL}/promo-v2.jpg`;
+const PROMO_SHARE_CAMPAIGN = 'promo_video_share_v3_2026_12';
+const PROMO_VIDEO_URL = `${APP_URL}/promo-v3.mp4`;
+const PROMO_COVER_URL = `${APP_URL}/promo-v3.jpg`;
 const LIVE_QUESTION_COUNT = Object.keys(QUESTION_META).length;
 const STACKS_CAMPAIGN = 'stacks_v2_2026_11';
 const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
@@ -234,6 +234,26 @@ export const recordDelivery = internalMutation({
       return;
     }
     await ctx.db.insert('botDeliveries', args);
+  },
+});
+
+export const listDeliveriesWithMessages = internalQuery({
+  args: { campaign: v.string() },
+  handler: async (ctx, { campaign }) => {
+    const rows = await ctx.db
+      .query('botDeliveries')
+      .withIndex('by_campaign', (q) => q.eq('campaign', campaign))
+      .collect();
+    return rows
+      .filter((r) => r.ok && typeof r.messageId === 'number')
+      .map((r) => ({ id: r._id, telegramId: r.telegramId, messageId: r.messageId as number }));
+  },
+});
+
+export const clearDeliveryMessage = internalMutation({
+  args: { id: v.id('botDeliveries') },
+  handler: async (ctx, { id }) => {
+    await ctx.db.patch(id, { messageId: undefined });
   },
 });
 
@@ -1010,6 +1030,49 @@ export const sendPromoVideoShareBroadcast = internalAction({
   },
 });
 
+type RecallSummary = {
+  campaign: string;
+  matched: number;
+  deleted: number;
+  failed: number;
+  dryRun: boolean;
+};
+
+/** Delete previously sent campaign messages whose messageId was saved in botDeliveries. */
+export const recallCampaignMessages = internalAction({
+  args: { campaign: v.string(), dryRun: v.optional(v.boolean()) },
+  handler: async (ctx, { campaign, dryRun }): Promise<RecallSummary> => {
+    const rows = await ctx.runQuery(internal.bot.listDeliveriesWithMessages, { campaign });
+    if (dryRun) {
+      return { campaign, matched: rows.length, deleted: 0, failed: 0, dryRun: true };
+    }
+    const botToken = readEnv('TELEGRAM_BOT_TOKEN');
+    if (!botToken) {
+      return { campaign, matched: rows.length, deleted: 0, failed: rows.length, dryRun: false };
+    }
+
+    let deleted = 0;
+    let failed = 0;
+    for (const r of rows) {
+      try {
+        const ok = await tgCall(botToken, 'deleteMessage', {
+          chat_id: r.telegramId,
+          message_id: r.messageId,
+        });
+        if (ok) {
+          await ctx.runMutation(internal.bot.clearDeliveryMessage, { id: r.id });
+          deleted += 1;
+        } else {
+          failed += 1;
+        }
+      } catch {
+        failed += 1;
+      }
+    }
+    return { campaign, matched: rows.length, deleted, failed, dryRun: false };
+  },
+});
+
 export const runDailyOwnerReport = internalAction({
   args: {},
   handler: async (ctx): Promise<void> => {
@@ -1504,7 +1567,7 @@ export const handleTelegramUpdate = internalAction({
           thumbnail_url: PROMO_COVER_URL,
           video_width: 1080,
           video_height: 1080,
-          video_duration: 21,
+          video_duration: 23,
           title: 'Share Stance Promo Video',
           description: 'Send the Stance promo video + Play button to this chat.',
           caption: `<b>I wanna know where u stand?</b>\nPick a side on ${LIVE_QUESTION_COUNT}+ duels and compare with friends.`,

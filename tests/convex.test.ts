@@ -1278,7 +1278,7 @@ describe('one account on web and Telegram, and the bot', () => {
     sent.length = 0;
     await botUpdate(t, message('9999', '/share'));
     const unlinkedShare = sent.find((s) => s.method === 'sendVideo');
-    expect(unlinkedShare?.body.video).toBe('https://where-u-stand.vercel.app/promo-v2.mp4');
+    expect(unlinkedShare?.body.video).toBe('https://where-u-stand.vercel.app/promo-v3.mp4');
     expect(String(unlinkedShare?.body.caption)).toContain('https://t.me/stance_test_bot?startapp');
     expect(JSON.stringify(unlinkedShare?.body.reply_markup)).toContain('switch_inline_query_chosen_chat');
     expect(JSON.stringify(unlinkedShare?.body.reply_markup)).not.toContain('/i/');
@@ -1454,6 +1454,7 @@ describe('one account on web and Telegram, and the bot', () => {
     });
 
     const sentVideos: Array<Record<string, unknown>> = [];
+    const deletedMessages: Array<Record<string, unknown>> = [];
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.endsWith('/getMe')) {
@@ -1465,16 +1466,30 @@ describe('one account on web and Telegram, and the bot', () => {
       if (url.endsWith('/sendVideo')) {
         sentVideos.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
       }
+      if (url.endsWith('/deleteMessage')) {
+        deletedMessages.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
+      }
       return new Response(JSON.stringify({ ok: true, result: { message_id: 101 } }), { status: 200 });
     }) as typeof fetch;
 
     const first = await t.action(internal.bot.sendPromoVideoShareBroadcast, {});
     expect(first).toMatchObject({ totalRemaining: 1, sent: 1, failed: 0 });
     expect(sentVideos).toHaveLength(1);
-    expect(sentVideos[0].video).toBe('https://where-u-stand.vercel.app/promo-v2.mp4');
+    expect(sentVideos[0].video).toBe('https://where-u-stand.vercel.app/promo-v3.mp4');
     expect(String(sentVideos[0].caption)).toContain('https://where-u-stand.vercel.app/i/abel');
 
     const second = await t.action(internal.bot.sendPromoVideoShareBroadcast, {});
     expect(second).toMatchObject({ totalRemaining: 0, sent: 0, failed: 0 });
+
+    const recalled = await t.action(internal.bot.recallCampaignMessages, {
+      campaign: 'promo_video_share_v3_2026_12',
+    });
+    expect(recalled).toMatchObject({ matched: 1, deleted: 1, failed: 0, dryRun: false });
+    expect(deletedMessages).toEqual([{ chat_id: '8802', message_id: 101 }]);
+
+    const recalledAgain = await t.action(internal.bot.recallCampaignMessages, {
+      campaign: 'promo_video_share_v3_2026_12',
+    });
+    expect(recalledAgain).toMatchObject({ matched: 0, deleted: 0, failed: 0, dryRun: false });
   });
 });
