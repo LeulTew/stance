@@ -13,8 +13,12 @@ const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
 const STACKS_BODY =
   'Bundle 2 to 15 cards into named stacks, tap Starter Sparks or upload side photos, and roll ur DiceBear sticker look on ur account page.';
 
-/** `url` opens the Mini App at that page; `data` is a button the bot answers in the chat. */
-type TgButton = { text: string; url: string } | { text: string; data: string } | { text: string; link: string };
+/** `url` opens the Mini App at that page; `data` is a button the bot answers in the chat; `switchInlineChat` opens Telegram's group/chat picker. */
+type TgButton =
+  | { text: string; url: string }
+  | { text: string; data: string }
+  | { text: string; link: string }
+  | { text: string; switchInlineChat: string };
 type TgSendOptions = {
   buttons?: TgButton[][];
   parseMode?: 'HTML';
@@ -41,7 +45,25 @@ function buildInlineKeyboard(buttons?: TgButton[][]) {
   const rows = buttons === undefined ? [[{ text: 'Open Stance', url: APP_URL }]] : buttons;
   if (rows.length === 0) return undefined;
   return {
-    inline_keyboard: rows.map((row) => row.map((b) => ('data' in b ? { text: b.text, callback_data: b.data } : 'link' in b ? { text: b.text, url: b.link } : { text: b.text, web_app: { url: b.url } }))),
+    inline_keyboard: rows.map((row) =>
+      row.map((b) =>
+        'data' in b
+          ? { text: b.text, callback_data: b.data }
+          : 'link' in b
+            ? { text: b.text, url: b.link }
+            : 'switchInlineChat' in b
+              ? {
+                  text: b.text,
+                  switch_inline_query_chosen_chat: {
+                    query: b.switchInlineChat,
+                    allow_user_chats: true,
+                    allow_group_chats: true,
+                    allow_channel_chats: true,
+                  },
+                }
+              : { text: b.text, web_app: { url: b.url } }
+      )
+    ),
   };
 }
 
@@ -215,6 +237,25 @@ async function tgSendMessageResult(
 
 async function tgSendMessage(botToken: string, chatId: string, text: string, options?: TgSendOptions): Promise<boolean> {
   return (await tgSendMessageResult(botToken, chatId, text, options)).ok;
+}
+
+async function tgSendPhotoUrl(
+  botToken: string,
+  chatId: string,
+  photoUrl: string,
+  caption: string,
+  options?: TgSendOptions
+): Promise<boolean> {
+  const replyMarkup = buildInlineKeyboard(options?.buttons);
+  const ok = await tgCall(botToken, 'sendPhoto', {
+    chat_id: chatId,
+    photo: photoUrl,
+    caption,
+    ...(options?.parseMode ? { parse_mode: options.parseMode } : {}),
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+  if (ok) return true;
+  return tgSendMessage(botToken, chatId, caption, options);
 }
 
 async function tgSendPhoto(
@@ -796,7 +837,8 @@ async function resolveAppShareLink(botToken: string): Promise<string> {
 async function buildSharePayload(botToken: string, handle?: string | null): Promise<{ text: string; buttons: TgButton[][] }> {
   const appUrl = await resolveAppShareLink(botToken);
   const buttons: TgButton[][] = [
-    [{ text: 'Share Stance', link: tgShareUrl(appUrl, 'Pick a side on 106 questions and see where ur friends stand.') }],
+    [{ text: 'Drop in a group', switchInlineChat: '' }],
+    [{ text: 'Share Stance link', link: tgShareUrl(appUrl, 'Pick a side on 106 questions and see where ur friends stand.') }],
   ];
   if (handle) {
     const inviteUrl = `${APP_URL}/i/${handle}`;
@@ -809,7 +851,7 @@ async function buildSharePayload(botToken: string, handle?: string | null): Prom
     `App link: ${appUrl}`,
     ...(handle ? [`Ur invite link: ${APP_URL}/i/${handle}`] : []),
     '',
-    'Tap a button below to forward it to a friend or group.',
+    'Drop a card straight into any group chat or forward ur link.',
   ];
   return { text: lines.join('\n'), buttons };
 }
@@ -902,6 +944,27 @@ async function sendIncomingRequests(
   }
 }
 
+async function sendRecentGuesses(ctx: ActionCtx, botToken: string, chatId: string, telegramId: string): Promise<void> {
+  const res = await ctx.runQuery(internal.bot.listRecentGuessesForTelegram, { telegramId });
+  if (!res) {
+    await tgSendMessage(botToken, chatId, 'Open Stance first to create or link ur handle, then run /guesses.');
+    return;
+  }
+  if (res.items.length === 0) {
+    await tgSendMessage(botToken, chatId, 'No one has guessed ur picks yet. Send a friend link or tap Open Stance.', {
+      buttons: [[{ text: 'Open Stance', url: APP_URL }]],
+    });
+    return;
+  }
+  const lines = res.items.map(
+    (it) => `- <b>${escHtml(it.name)}</b> (@${escHtml(it.handle)}): <b>${it.score}/${it.total}</b>${it.unseen ? ' (new)' : ''}`
+  );
+  await tgSendMessage(botToken, chatId, `<b>Recent guesses on ur picks</b>\n\n${lines.join('\n')}`, {
+    parseMode: 'HTML',
+    buttons: [[{ text: 'See who guessed u', url: `${APP_URL}/guessed` }]],
+  });
+}
+
 const NOTIFY_LABELS: Record<NotifyKind, string> = {
   requests: 'Friend requests',
   accepts: 'Accepted requests',
@@ -948,7 +1011,7 @@ async function handleCallback(
     await answer('');
     if (chatId) {
       const payload = await buildSharePayload(botToken, user?.handle);
-      await tgSendMessage(botToken, chatId, payload.text, { parseMode: 'HTML', buttons: payload.buttons });
+      await tgSendPhotoUrl(botToken, chatId, `${APP_URL}/og-card.png`, payload.text, { parseMode: 'HTML', buttons: payload.buttons });
     }
     return;
   }
@@ -1017,6 +1080,26 @@ async function handleCallback(
     return;
   }
 
+  if (data === 'gm:list') {
+    await answer('');
+    if (chatId) {
+      await sendRecentGuesses(ctx, botToken, chatId, fromId);
+    }
+    return;
+  }
+
+  if (data === 'ns:menu') {
+    await answer('');
+    const info = await ctx.runQuery(internal.link.notifyStateForTelegram, { telegramId: fromId });
+    if (info && chatId) {
+      await tgSendMessage(botToken, chatId, `Pings for @${escHtml(info.handle)}. Tap to switch.`, {
+        parseMode: 'HTML',
+        buttons: settingsKeyboard(info.state),
+      });
+    }
+    return;
+  }
+
   const fr = /^fr:([ad]):(.+)$/.exec(data);
   if (fr) {
     const accept = fr[1] === 'a';
@@ -1079,6 +1162,7 @@ export const handleTelegramUpdate = internalAction({
           id: 'share_stance',
           title: 'Share Stance',
           description: 'Pick a side on 106 questions and see where ur friends stand.',
+          thumbnail_url: `${APP_URL}/icon-192.png`,
           input_message_content: {
             message_text: '<b>Stance</b>\nPick a side on 106 questions and see where ur friends land.',
             parse_mode: 'HTML',
@@ -1095,6 +1179,7 @@ export const handleTelegramUpdate = internalAction({
           id: 'share_invite',
           title: `Invite as @${user.handle}`,
           description: 'Send ur friend invite link to this chat.',
+          thumbnail_url: `${APP_URL}/icon-192.png`,
           input_message_content: {
             message_text: `Add <b>@${escHtml(user.handle)}</b> on Stance. I wanna know where u stand?`,
             parse_mode: 'HTML',
@@ -1188,7 +1273,7 @@ export const handleTelegramUpdate = internalAction({
     if (cmd === '/share') {
       const u = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
       const payload = await buildSharePayload(botToken, u?.handle);
-      await tgSendMessage(botToken, chatId, payload.text, {
+      await tgSendPhotoUrl(botToken, chatId, `${APP_URL}/og-card.png`, payload.text, {
         parseMode: 'HTML',
         buttons: payload.buttons,
       });
@@ -1240,32 +1325,30 @@ ${APP_URL}/l/${res.token}`,
 
     if (cmd === '/start') {
       await tgCall(botToken, 'setMyCommands', { commands: COMMANDS });
-      await tgSendMessage(
+      await tgCall(botToken, 'setChatMenuButton', {
+        chat_id: chatId,
+        menu_button: { type: 'web_app', text: 'Play Stance', web_app: { url: APP_URL } },
+      });
+      await tgSendPhotoUrl(
         botToken,
         chatId,
-        [
-          '<b>Welcome to Stance.</b>',
-          '',
-          '- Tap Open Stance to play decks and add friends.',
-          '- /friends to manage friends, requests, and invites',
-          '- /share to share Stance or ur invite link in a group',
-          '- /guesses to see who guessed ur picks',
-          '- /add handle to add someone',
-          '- /stats to see ur live friend match card',
-          '- /settings to pick which pings u get',
-          '- /help for everything else',
-        ].join('\n'),
+        `${APP_URL}/og-card.png`,
+        '<b>Stance</b>\nPick a side on 106 questions, see where ur friends land, and drop cards straight into any group.',
         {
           parseMode: 'HTML',
           buttons: [
             [{ text: 'Open Stance', url: APP_URL }],
             [
-              { text: 'Manage friends', data: 'fm:home' },
-              { text: 'Share Stance', data: 'sh:menu' },
+              { text: 'Friends', data: 'fm:home' },
+              { text: 'Requests', data: 'fm:req' },
             ],
             [
-              { text: 'Build a stack', url: `${APP_URL}/create/stack` },
-              { text: 'Pick ur sticker', url: `${APP_URL}/me#sticker` },
+              { text: 'Share App', data: 'sh:menu' },
+              { text: 'Match Card', data: 'fm:stats' },
+            ],
+            [
+              { text: 'Who Guessed', data: 'gm:list' },
+              { text: 'Pings', data: 'ns:menu' },
             ],
           ],
         }
@@ -1292,24 +1375,7 @@ ${APP_URL}/l/${res.token}`,
     }
 
     if (cmd === '/guesses') {
-      const res = await ctx.runQuery(internal.bot.listRecentGuessesForTelegram, { telegramId: fromId });
-      if (!res) {
-        await tgSendMessage(botToken, chatId, 'Open Stance first to create or link ur handle, then run /guesses.');
-        return;
-      }
-      if (res.items.length === 0) {
-        await tgSendMessage(botToken, chatId, 'No one has guessed ur picks yet. Send a friend link or tap Open Stance.', {
-          buttons: [[{ text: 'Open Stance', url: APP_URL }]],
-        });
-        return;
-      }
-      const lines = res.items.map(
-        (it) => `- <b>${escHtml(it.name)}</b> (@${escHtml(it.handle)}): <b>${it.score}/${it.total}</b>${it.unseen ? ' (new)' : ''}`
-      );
-      await tgSendMessage(botToken, chatId, `<b>Recent guesses on ur picks</b>\n\n${lines.join('\n')}`, {
-        parseMode: 'HTML',
-        buttons: [[{ text: 'See who guessed u', url: `${APP_URL}/guessed` }]],
-      });
+      await sendRecentGuesses(ctx, botToken, chatId, fromId);
       return;
     }
 

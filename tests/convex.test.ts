@@ -1248,34 +1248,41 @@ describe('one account on web and Telegram, and the bot', () => {
       return new Response(JSON.stringify({ ok: true, result: { message_id: 77 } }), { status: 200 });
     }) as typeof fetch;
 
-    // 1. /start includes Manage friends and Share Stance buttons
+    // 1. /start sends hero image with top-6 action grid and sets chat menu button
     await botUpdate(t, message('9201', '/start'));
-    const startMsg = sent.find((s) => s.method === 'sendMessage');
+    const startMsg = sent.find((s) => s.method === 'sendPhoto');
+    expect(startMsg?.body.photo).toBe('https://where-u-stand.vercel.app/og-card.png');
     expect(startMsg?.body.reply_markup).toEqual({
       inline_keyboard: [
         [{ text: 'Open Stance', web_app: { url: 'https://where-u-stand.vercel.app' } }],
         [
-          { text: 'Manage friends', callback_data: 'fm:home' },
-          { text: 'Share Stance', callback_data: 'sh:menu' },
+          { text: 'Friends', callback_data: 'fm:home' },
+          { text: 'Requests', callback_data: 'fm:req' },
         ],
         [
-          { text: 'Build a stack', web_app: { url: 'https://where-u-stand.vercel.app/create/stack' } },
-          { text: 'Pick ur sticker', web_app: { url: 'https://where-u-stand.vercel.app/me#sticker' } },
+          { text: 'Share App', callback_data: 'sh:menu' },
+          { text: 'Match Card', callback_data: 'fm:stats' },
+        ],
+        [
+          { text: 'Who Guessed', callback_data: 'gm:list' },
+          { text: 'Pings', callback_data: 'ns:menu' },
         ],
       ],
     });
+    expect(sent.some((s) => s.method === 'setChatMenuButton')).toBe(true);
 
-    // 2. /share works for both unlinked and linked users
+    // 2. /share works for both unlinked and linked users with hero image + group drop button
     sent.length = 0;
     await botUpdate(t, message('9999', '/share'));
-    const unlinkedShare = sent.find((s) => s.method === 'sendMessage');
-    expect(String(unlinkedShare?.body.text)).toContain('https://t.me/stance_test_bot?startapp');
+    const unlinkedShare = sent.find((s) => s.method === 'sendPhoto');
+    expect(String(unlinkedShare?.body.caption)).toContain('https://t.me/stance_test_bot?startapp');
+    expect(JSON.stringify(unlinkedShare?.body.reply_markup)).toContain('switch_inline_query_chosen_chat');
     expect(JSON.stringify(unlinkedShare?.body.reply_markup)).not.toContain('/i/');
 
     sent.length = 0;
     await botUpdate(t, message('9201', '/share'));
-    const linkedShare = sent.find((s) => s.method === 'sendMessage');
-    expect(String(linkedShare?.body.text)).toContain('https://where-u-stand.vercel.app/i/abel');
+    const linkedShare = sent.find((s) => s.method === 'sendPhoto');
+    expect(String(linkedShare?.body.caption)).toContain('https://where-u-stand.vercel.app/i/abel');
     expect(JSON.stringify(linkedShare?.body.reply_markup)).toContain('Share ur invite link');
 
     // 3. /friends lists accepted friends + pending sent, and fm:list -> fm:rm removes a friend
@@ -1329,8 +1336,8 @@ describe('one account on web and Telegram, and the bot', () => {
     }) as typeof fetch;
 
     await botUpdate(t, message('9998', '/share'));
-    const shareMsg = sent.find((s) => s.url.endsWith('/sendMessage'));
-    expect(String(shareMsg?.body.text)).toContain('https://t.me/auto_stance_bot?startapp');
+    const shareMsg = sent.find((s) => s.url.endsWith('/sendPhoto'));
+    expect(String(shareMsg?.body.caption)).toContain('https://t.me/auto_stance_bot?startapp');
   });
 
   it('deletes an account, wipes user-owned data, and frees the handle', async () => {
