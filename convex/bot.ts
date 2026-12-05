@@ -774,6 +774,32 @@ export const notifyNewQuestion = internalAction({
   },
 });
 
+let webhookVerified = false;
+
+/** Ensures Telegram's webhook actually forwards callback_query and inline_query updates, not just messages. */
+async function ensureWebhookUpdates(botToken: string): Promise<void> {
+  if (webhookVerified) return;
+  webhookVerified = true;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`);
+    if (!res.ok) return;
+    const json = (await res.json()) as { ok?: boolean; result?: { url?: string; allowed_updates?: string[] } };
+    const info = json?.result;
+    if (!json?.ok || !info?.url) return;
+    const allowed = info.allowed_updates;
+    if (Array.isArray(allowed) && allowed.length > 0 && (!allowed.includes('callback_query') || !allowed.includes('inline_query'))) {
+      const secret = readEnv('TELEGRAM_WEBHOOK_SECRET');
+      await tgCall(botToken, 'setWebhook', {
+        url: info.url,
+        ...(secret ? { secret_token: secret } : {}),
+        allowed_updates: ['message', 'callback_query', 'inline_query'],
+      });
+    }
+  } catch {
+    // Best-effort check; never block /start.
+  }
+}
+
 async function tgCall(botToken: string, method: string, body: Record<string, unknown>): Promise<boolean> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${botToken}/${method}`, {
@@ -789,17 +815,15 @@ async function tgCall(botToken: string, method: string, body: Record<string, unk
 
 /** The command list Telegram shows in its menu. Cheap and idempotent, so it is refreshed on /start and /help. */
 const COMMANDS: Array<{ command: string; description: string }> = [
+  { command: 'options', description: 'Open the visual options menu' },
   { command: 'friends', description: 'Manage friends, requests & invites' },
   { command: 'requests', description: 'Friend requests waiting on u' },
-  { command: 'add', description: 'Add a friend: /add handle' },
   { command: 'share', description: 'Share Stance or ur invite link' },
-  { command: 'invite', description: 'Ur invite link' },
   { command: 'stats', description: 'Ur friend match card' },
+  { command: 'guesses', description: 'Who guessed ur picks' },
+  { command: 'add', description: 'Add a friend: /add handle' },
   { command: 'settings', description: 'Choose which pings u get' },
-  { command: 'web', description: 'Sign in on the web or app' },
-  { command: 'mute', description: 'Turn off all pings' },
-  { command: 'unmute', description: 'Turn pings back on' },
-  { command: 'help', description: 'What I can do' },
+  { command: 'help', description: 'All commands' },
 ];
 
 function tgShareUrl(url: string, text: string): string {
@@ -1023,8 +1047,6 @@ async function handleCallback(
   const answer = (text: string) => tgCall(botToken, 'answerCallbackQuery', { callback_query_id: cb.id, text });
   if (!fromId || !data) return void (await answer(''));
 
-  const user = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
-
   if (data === 'menu:home') {
     await answer('');
     if (chatId) {
@@ -1035,6 +1057,8 @@ async function handleCallback(
     }
     return;
   }
+
+  const user = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
 
   if (data === 'sh:menu') {
     await answer('');
@@ -1352,7 +1376,16 @@ ${APP_URL}/l/${res.token}`,
       return;
     }
 
+    if (cmd === '/options') {
+      await tgSendMessage(botToken, chatId, '<b>Stance options</b>\n\nPick what u want to do:', {
+        parseMode: 'HTML',
+        buttons: [[{ text: 'Play Stance', url: APP_URL, style: 'primary' }], ...START_OPTIONS_ROWS],
+      });
+      return;
+    }
+
     if (cmd === '/start') {
+      await ensureWebhookUpdates(botToken);
       await tgCall(botToken, 'setMyCommands', { commands: COMMANDS });
       await tgCall(botToken, 'setChatMenuButton', {
         chat_id: chatId,
