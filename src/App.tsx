@@ -34,6 +34,7 @@ const page = <T extends string>(load: () => Promise<Record<T, React.ComponentTyp
 
 const AuthPage = page(() => import('./pages/AuthPage'), 'AuthPage');
 const LoginLinkPage = page(() => import('./pages/LoginLinkPage'), 'LoginLinkPage');
+const ConnectTelegramPage = page(() => import('./pages/LoginLinkPage'), 'ConnectTelegramPage');
 const PlayPage = page(() => import('./pages/PlayPage'), 'PlayPage');
 const CreatePage = page(() => import('./pages/CreatePage'), 'CreatePage');
 const CreateOnePage = page(() => import('./pages/CreateOnePage'), 'CreateOnePage');
@@ -116,6 +117,7 @@ export function App() {
               <Routes>
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/l/:token" element={<LoginLinkPage />} />
+                <Route path="/connect/:code" element={<ConnectTelegramPage />} />
                 <Route element={<RequireAccount />}>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/play/:deckId" element={<PlayPage />} />

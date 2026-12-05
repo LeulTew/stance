@@ -1248,24 +1248,27 @@ describe('one account on web and Telegram, and the bot', () => {
       return new Response(JSON.stringify({ ok: true, result: { message_id: 77 } }), { status: 200 });
     }) as typeof fetch;
 
-    // 1. /start sends hero image with top-6 action grid and sets chat menu button
+    // 1. /start sends hero image with Play Stance + Options side-by-side and colored top-6 grid
     await botUpdate(t, message('9201', '/start'));
     const startMsg = sent.find((s) => s.method === 'sendPhoto');
     expect(startMsg?.body.photo).toBe('https://where-u-stand.vercel.app/og-card.png');
     expect(startMsg?.body.reply_markup).toEqual({
       inline_keyboard: [
-        [{ text: 'Open Stance', web_app: { url: 'https://where-u-stand.vercel.app' } }],
         [
-          { text: 'Friends', callback_data: 'fm:home' },
-          { text: 'Requests', callback_data: 'fm:req' },
+          { text: 'Play Stance', web_app: { url: 'https://where-u-stand.vercel.app' }, style: 'primary' },
+          { text: '☰ Options', callback_data: 'menu:home', style: 'success' },
         ],
         [
-          { text: 'Share App', callback_data: 'sh:menu' },
-          { text: 'Match Card', callback_data: 'fm:stats' },
+          { text: '👥 Friends', callback_data: 'fm:home', style: 'primary' },
+          { text: '📩 Requests', callback_data: 'fm:req', style: 'primary' },
         ],
         [
-          { text: 'Who Guessed', callback_data: 'gm:list' },
-          { text: 'Pings', callback_data: 'ns:menu' },
+          { text: '↗️ Share App', callback_data: 'sh:menu', style: 'success' },
+          { text: '🃏 Match Card', callback_data: 'fm:stats' },
+        ],
+        [
+          { text: '🎯 Who Guessed', callback_data: 'gm:list' },
+          { text: '🔔 Pings', callback_data: 'ns:menu' },
         ],
       ],
     });

@@ -1,8 +1,8 @@
 import { v } from 'convex/values';
-import { internalMutation, internalQuery, mutation } from './_generated/server';
+import { internalMutation, internalQuery, mutation, type MutationCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { requireUser } from './rules';
-import { bytesToHex, issueTelegramSession, sha256Hex } from './telegram';
+import { bytesToHex, issueTelegramSession, sha256Hex, verifyTelegramInitData } from './telegram';
 
 /**
  * One account across the web/PWA and Telegram, without a second sign-up:
@@ -43,25 +43,55 @@ export const createConnectCode = mutation({
   },
 });
 
+async function redeemConnectCode(ctx: MutationCtx, code: string, telegramId: string) {
+  if (!TOKEN.test(code)) return { status: 'expired' as const };
+  const hash = await sha256Hex(code);
+  const row = await ctx.db.query('telegramConnectCodes').withIndex('by_tokenHash', (q) => q.eq('tokenHash', hash)).first();
+  if (!row || row.expiresAt < Date.now()) {
+    if (row) await ctx.db.delete(row._id);
+    return { status: 'expired' as const };
+  }
+  const user = await ctx.db.get(row.userId);
+  if (!user || !user.handle) {
+    await ctx.db.delete(row._id);
+    return { status: 'expired' as const };
+  }
+  if (user.telegramId === telegramId) {
+    await ctx.db.delete(row._id);
+    return { status: 'linked' as const, handle: user.handle, userId: user._id };
+  }
+  const other = await ctx.db.query('users').withIndex('by_telegramId', (q) => q.eq('telegramId', telegramId)).unique();
+  if (other) return { status: 'telegram_taken' as const, handle: other.handle };
+  if (user.telegramId) {
+    await ctx.db.delete(row._id);
+    return { status: 'account_taken' as const, handle: user.handle };
+  }
+  await ctx.db.delete(row._id);
+  await ctx.db.patch(user._id, { telegramId, telegramLinkedAt: Date.now() });
+  return { status: 'linked' as const, handle: user.handle, userId: user._id };
+}
+
 export const linkByConnectCode = internalMutation({
   args: { code: v.string(), telegramId: v.string() },
   handler: async (ctx, { code, telegramId }) => {
-    if (!TOKEN.test(code)) return { status: 'expired' as const };
-    const hash = await sha256Hex(code);
-    const row = await ctx.db.query('telegramConnectCodes').withIndex('by_tokenHash', (q) => q.eq('tokenHash', hash)).first();
-    if (!row || row.expiresAt < Date.now()) {
-      if (row) await ctx.db.delete(row._id);
-      return { status: 'expired' as const };
-    }
-    const user = await ctx.db.get(row.userId);
-    await ctx.db.delete(row._id);
-    if (!user || !user.handle) return { status: 'expired' as const };
-    if (user.telegramId === telegramId) return { status: 'linked' as const, handle: user.handle };
-    const other = await ctx.db.query('users').withIndex('by_telegramId', (q) => q.eq('telegramId', telegramId)).unique();
-    if (other) return { status: 'telegram_taken' as const, handle: other.handle };
-    if (user.telegramId) return { status: 'account_taken' as const, handle: user.handle };
-    await ctx.db.patch(user._id, { telegramId, telegramLinkedAt: Date.now() });
-    return { status: 'linked' as const, handle: user.handle };
+    const res = await redeemConnectCode(ctx, code, telegramId);
+    if (res.status === 'linked') return { status: 'linked' as const, handle: res.handle };
+    return res;
+  },
+});
+
+/** Direct Mini App linking via `startapp=link_<code>`: verifies Telegram initData, links the account, and signs in. */
+export const linkByConnectCodeFromTma = mutation({
+  args: { code: v.string(), initData: v.string() },
+  handler: async (ctx, { code, initData }) => {
+    const botToken = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.TELEGRAM_BOT_TOKEN?.trim();
+    if (!botToken) return { status: 'invalid_init' as const };
+    const verified = await verifyTelegramInitData(initData, botToken, Date.now());
+    if (verified.status !== 'OK') return { status: 'invalid_init' as const };
+    const res = await redeemConnectCode(ctx, code, verified.telegramId);
+    if (res.status !== 'linked') return res;
+    const tokens = await issueTelegramSession(ctx, res.userId, verified.telegramId);
+    return { status: 'linked' as const, handle: res.handle, tokens };
   },
 });
 

@@ -84,6 +84,7 @@ interface AppContextValue {
   setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
   setNotify: (kind: NotifyKind, on: boolean) => Promise<{ error: string | null }>;
   connectTelegram: () => Promise<{ link: string | null; error: string | null }>;
+  redeemConnectCode: (code: string) => Promise<{ status: 'linked' | 'telegram_taken' | 'account_taken' | 'expired' | 'error'; handle?: string; error: string | null }>;
   createWebLogin: () => Promise<{ url: string | null; error: string | null }>;
   redeemWebLogin: (token: string) => Promise<{ error: string | null; handle?: string }>;
   /** `friends`: they had already asked u, so u are friends now; `requested`: waiting on them. */
@@ -556,6 +557,11 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     if (!acc) return { link: null, error: 'Accounts are not switched on yet.' };
     return acc.connectTelegram();
   }, []);
+  const redeemConnectCode = useCallback<AppContextValue['redeemConnectCode']>(async (code) => {
+    const acc = accountRef.current;
+    if (!acc) return { status: 'error', error: 'Accounts are not switched on yet.' };
+    return acc.redeemConnectCode(code);
+  }, []);
   const createWebLogin = useCallback<AppContextValue['createWebLogin']>(async () => {
     const acc = accountRef.current;
     if (!acc) return { url: null, error: 'Accounts are not switched on yet.' };
@@ -873,6 +879,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     setDigestPreference,
     setNotify,
     connectTelegram,
+    redeemConnectCode,
     createWebLogin,
     redeemWebLogin,
     addFriendByHandle,

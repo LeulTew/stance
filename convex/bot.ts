@@ -13,12 +13,14 @@ const STACKS_TITLE = 'New in Stance: Stacks + Sticker Faces';
 const STACKS_BODY =
   'Bundle 2 to 15 cards into named stacks, tap Starter Sparks or upload side photos, and roll ur DiceBear sticker look on ur account page.';
 
+type TgButtonStyle = 'primary' | 'success' | 'danger';
 /** `url` opens the Mini App at that page; `data` is a button the bot answers in the chat; `switchInlineChat` opens Telegram's group/chat picker. */
-type TgButton =
+type TgButton = (
   | { text: string; url: string }
   | { text: string; data: string }
   | { text: string; link: string }
-  | { text: string; switchInlineChat: string };
+  | { text: string; switchInlineChat: string }
+) & { style?: TgButtonStyle };
 type TgSendOptions = {
   buttons?: TgButton[][];
   parseMode?: 'HTML';
@@ -46,23 +48,24 @@ function buildInlineKeyboard(buttons?: TgButton[][]) {
   if (rows.length === 0) return undefined;
   return {
     inline_keyboard: rows.map((row) =>
-      row.map((b) =>
-        'data' in b
-          ? { text: b.text, callback_data: b.data }
-          : 'link' in b
-            ? { text: b.text, url: b.link }
-            : 'switchInlineChat' in b
-              ? {
-                  text: b.text,
-                  switch_inline_query_chosen_chat: {
-                    query: b.switchInlineChat,
-                    allow_user_chats: true,
-                    allow_group_chats: true,
-                    allow_channel_chats: true,
-                  },
-                }
-              : { text: b.text, web_app: { url: b.url } }
-      )
+      row.map((b) => {
+        const style = b.style ? { style: b.style } : {};
+        if ('data' in b) return { text: b.text, callback_data: b.data, ...style };
+        if ('link' in b) return { text: b.text, url: b.link, ...style };
+        if ('switchInlineChat' in b) {
+          return {
+            text: b.text,
+            switch_inline_query_chosen_chat: {
+              query: b.switchInlineChat,
+              allow_user_chats: true,
+              allow_group_chats: true,
+              allow_channel_chats: true,
+            },
+            ...style,
+          };
+        }
+        return { text: b.text, web_app: { url: b.url }, ...style };
+      })
     ),
   };
 }
@@ -834,17 +837,32 @@ async function resolveAppShareLink(botToken: string): Promise<string> {
   return `https://t.me/${bot}?startapp`;
 }
 
+const START_OPTIONS_ROWS: TgButton[][] = [
+  [
+    { text: '👥 Friends', data: 'fm:home', style: 'primary' },
+    { text: '📩 Requests', data: 'fm:req', style: 'primary' },
+  ],
+  [
+    { text: '↗️ Share App', data: 'sh:menu', style: 'success' },
+    { text: '🃏 Match Card', data: 'fm:stats' },
+  ],
+  [
+    { text: '🎯 Who Guessed', data: 'gm:list' },
+    { text: '🔔 Pings', data: 'ns:menu' },
+  ],
+];
+
 async function buildSharePayload(botToken: string, handle?: string | null): Promise<{ text: string; buttons: TgButton[][] }> {
   const appUrl = await resolveAppShareLink(botToken);
   const buttons: TgButton[][] = [
-    [{ text: 'Drop in a group', switchInlineChat: '' }],
-    [{ text: 'Share Stance link', link: tgShareUrl(appUrl, 'Pick a side on 106 questions and see where ur friends stand.') }],
+    [{ text: '↗️ Drop in a group', switchInlineChat: '', style: 'success' }],
+    [{ text: '🔗 Share Stance link', link: tgShareUrl(appUrl, 'Pick a side on 106 questions and see where ur friends stand.'), style: 'primary' }],
   ];
   if (handle) {
     const inviteUrl = `${APP_URL}/i/${handle}`;
-    buttons.push([{ text: 'Share ur invite link', link: tgShareUrl(inviteUrl, 'Add me on Stance. I wanna know where u stand?') }]);
+    buttons.push([{ text: '👋 Share ur invite link', link: tgShareUrl(inviteUrl, 'Add me on Stance. I wanna know where u stand?'), style: 'primary' }]);
   }
-  buttons.push([{ text: 'Open Stance', url: APP_URL }]);
+  buttons.push([{ text: 'Play Stance', url: APP_URL }]);
   const lines = [
     '<b>Share Stance</b>',
     '',
@@ -904,12 +922,12 @@ function buildFriendsHome(overview: FriendOverview, handle: string): { text: str
 function buildFriendsManageList(overview: FriendOverview): { text: string; buttons: TgButton[][] } {
   const buttons: TgButton[][] = [];
   for (const f of overview.friends.slice(0, 8)) {
-    buttons.push([{ text: `Unfriend @${f.handle}`, data: `fm:rm:${f.id}` }]);
+    buttons.push([{ text: `Unfriend @${f.handle}`, data: `fm:rm:${f.id}`, style: 'danger' }]);
   }
   for (const o of overview.outgoing.slice(0, Math.max(0, 10 - buttons.length))) {
-    buttons.push([{ text: `Cancel @${o.handle}`, data: `fm:rm:${o.id}` }]);
+    buttons.push([{ text: `Cancel @${o.handle}`, data: `fm:rm:${o.id}`, style: 'danger' }]);
   }
-  buttons.push([{ text: 'Back', data: 'fm:home' }]);
+  buttons.push([{ text: '← Back', data: 'fm:home' }]);
   const text =
     buttons.length > 1
       ? '<b>Manage friends</b>\n\nTap someone to unfriend or cancel a sent request.'
@@ -1006,6 +1024,17 @@ async function handleCallback(
   if (!fromId || !data) return void (await answer(''));
 
   const user = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
+
+  if (data === 'menu:home') {
+    await answer('');
+    if (chatId) {
+      await tgSendMessage(botToken, chatId, '<b>Stance options</b>\n\nPick what u want to do:', {
+        parseMode: 'HTML',
+        buttons: [[{ text: 'Play Stance', url: APP_URL, style: 'primary' }], ...START_OPTIONS_ROWS],
+      });
+    }
+    return;
+  }
 
   if (data === 'sh:menu') {
     await answer('');
@@ -1327,7 +1356,7 @@ ${APP_URL}/l/${res.token}`,
       await tgCall(botToken, 'setMyCommands', { commands: COMMANDS });
       await tgCall(botToken, 'setChatMenuButton', {
         chat_id: chatId,
-        menu_button: { type: 'web_app', text: 'Play Stance', web_app: { url: APP_URL } },
+        menu_button: { type: 'commands' },
       });
       await tgSendPhotoUrl(
         botToken,
@@ -1337,19 +1366,11 @@ ${APP_URL}/l/${res.token}`,
         {
           parseMode: 'HTML',
           buttons: [
-            [{ text: 'Open Stance', url: APP_URL }],
             [
-              { text: 'Friends', data: 'fm:home' },
-              { text: 'Requests', data: 'fm:req' },
+              { text: 'Play Stance', url: APP_URL, style: 'primary' },
+              { text: '☰ Options', data: 'menu:home', style: 'success' },
             ],
-            [
-              { text: 'Share App', data: 'sh:menu' },
-              { text: 'Match Card', data: 'fm:stats' },
-            ],
-            [
-              { text: 'Who Guessed', data: 'gm:list' },
-              { text: 'Pings', data: 'ns:menu' },
-            ],
+            ...START_OPTIONS_ROWS,
           ],
         }
       );

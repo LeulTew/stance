@@ -37,6 +37,7 @@ const TMA_SESSION_KEY = 'stance_tma_ctx';
 const START_PARAM_SHORT_RE = /^v_([A-Za-z0-9]{9})$/;
 const START_PARAM_INVITE_RE = /^i_([a-z0-9_]{3,24})$/;
 const START_PARAM_DECK_RE = /^d_([a-z0-9-]{1,40}|Q\d{3}|C[0-9A-Z]{4,32})$/;
+const START_PARAM_LINK_RE = /^link_([0-9a-f]{64})$/;
 const STARTAPP_VALUE_RE = /^[A-Za-z0-9_-]{1,512}$/;
 
 const PATH_SHORT_RE = /^\/v\/([A-Za-z0-9]{9})$/;
@@ -318,6 +319,9 @@ export function startParamToPath(raw: string | null | undefined): string | null 
 
   const deckMatch = START_PARAM_DECK_RE.exec(raw);
   if (deckMatch) return `/play/${deckMatch[1]}`;
+
+  const linkMatch = START_PARAM_LINK_RE.exec(raw);
+  if (linkMatch) return `/connect/${linkMatch[1]}`;
 
   return null;
 }

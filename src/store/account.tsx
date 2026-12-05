@@ -5,9 +5,8 @@ import { ConvexAuthProvider, useAuthActions } from '@convex-dev/auth/react';
 import { useSignInWithUsernamePassword, useSignUpWithUsernamePassword } from '@convex-dev/auth/methods/username-password/react';
 import { api } from '../../convex/_generated/api';
 import type { NotifyKind } from '../../convex/link';
-import { telegramBotUsername } from '../lib/runtime';
+import { buildTelegramMiniAppUrl, getRuntime, getSignedOutSuppressionKey, telegramBotUsername } from '../lib/runtime';
 import { createConvexRemote, toProfile, watchCircle, withTimeout } from '../lib/convexRemote';
-import { getRuntime, getSignedOutSuppressionKey } from '../lib/runtime';
 import type { Remote } from '../lib/sync';
 import type { FriendSearchResult, FriendSuggestion } from '../types/stance';
 import { AppProvider } from './useAppStore';
@@ -71,6 +70,7 @@ export interface AccountBridge {
   setNotify: (kind: NotifyKind, on: boolean) => Promise<{ error: string | null }>;
   /** Web → Telegram: a bot deep link that links this account when opened. */
   connectTelegram: () => Promise<{ link: string | null; error: string | null }>;
+  redeemConnectCode: (code: string) => Promise<{ status: 'linked' | 'telegram_taken' | 'account_taken' | 'expired' | 'error'; handle?: string; error: string | null }>;
   /** Telegram → web: a one-time link that signs the browser or installed app into this account. */
   createWebLogin: () => Promise<{ url: string | null; error: string | null }>;
   redeemWebLogin: (token: string) => Promise<{ error: string | null; handle?: string }>;
@@ -476,9 +476,43 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
         try {
           const r = await withTimeout(client.mutation(api.link.createConnectCode, {}));
           if (r.status === 'linked') return { link: null, error: 'Already connected.' };
-          return { link: `https://t.me/${bot}?start=c_${r.code}`, error: null };
+          const link = buildTelegramMiniAppUrl(`link_${r.code}`) ?? `https://t.me/${bot}?start=c_${r.code}`;
+          return { link, error: null };
         } catch {
           return { link: null, error: SLOW };
+        }
+      },
+      async redeemConnectCode(code) {
+        const initData = getRuntime().telegram?.initData;
+        if (!initData) {
+          return { status: 'error', error: 'Open this link inside Telegram.' };
+        }
+        try {
+          const r = await withTimeout(client.mutation(api.link.linkByConnectCodeFromTma, { code, initData }));
+          if (r.status === 'linked') {
+            await setSession(r.tokens);
+            return { status: 'linked', handle: r.handle, error: null };
+          }
+          if (r.status === 'telegram_taken') {
+            return {
+              status: 'telegram_taken',
+              handle: r.handle,
+              error: `This Telegram is already linked to @${r.handle}. Delete or unlink @${r.handle} on Ur account first, then tap Connect Telegram again.`,
+            };
+          }
+          if (r.status === 'account_taken') {
+            return {
+              status: 'account_taken',
+              handle: r.handle,
+              error: `@${r.handle} is already linked to another Telegram.`,
+            };
+          }
+          return {
+            status: 'expired',
+            error: 'That link expired. Go back to the app and tap Connect Telegram again.',
+          };
+        } catch {
+          return { status: 'error', error: SLOW };
         }
       },
       async createWebLogin() {
