@@ -1,7 +1,8 @@
 import { v } from 'convex/values';
 import { notifyState } from './link';
-import { internalMutation, mutation, query } from './_generated/server';
-import { components } from './_generated/api';
+import { internalMutation, mutation, query, type MutationCtx } from './_generated/server';
+import { components, internal } from './_generated/api';
+import type { Id } from './_generated/dataModel';
 import { getAuthUserId } from '@convex-dev/auth/server';
 import { AVATAR_SPEC, cleanText, COLOR, CURRENT_RELEASE_ID, HANDLE, refuse, RELEASE_ID, requireUser } from './rules';
 
@@ -165,5 +166,102 @@ export const handleAvailable = query({
       .withIndex('by_handle', (q) => q.eq('handle', handle))
       .first();
     return existing === null;
+  },
+});
+
+async function deleteRows(ctx: MutationCtx, ids: Array<Id<any>>) {
+  for (const id of ids) {
+    await ctx.db.delete(id);
+  }
+}
+
+/** Permanently deletes the signed-in player's account, data, username reservation, and sessions. */
+export const deleteAccount = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+
+    const [
+      stances,
+      friendshipsA,
+      friendshipsB,
+      connectCodes,
+      webLogins,
+      challenges,
+      customQuestions,
+      customStacks,
+      guessesTarget,
+      guessesGuesser,
+      deliveries,
+    ] = await Promise.all([
+      ctx.db.query('stances').withIndex('by_user', (q) => q.eq('userId', user._id)).collect(),
+      ctx.db.query('friendships').withIndex('by_a', (q) => q.eq('a', user._id)).collect(),
+      ctx.db.query('friendships').withIndex('by_b', (q) => q.eq('b', user._id)).collect(),
+      ctx.db.query('telegramConnectCodes').withIndex('by_user', (q) => q.eq('userId', user._id)).collect(),
+      ctx.db.query('webLoginTokens').withIndex('by_user', (q) => q.eq('userId', user._id)).collect(),
+      ctx.db.query('challenges').withIndex('by_creator', (q) => q.eq('creatorId', user._id)).collect(),
+      ctx.db.query('customQuestions').withIndex('by_creator', (q) => q.eq('creatorId', user._id)).collect(),
+      ctx.db.query('customStacks').withIndex('by_creator', (q) => q.eq('creatorId', user._id)).collect(),
+      ctx.db.query('guessResults').withIndex('by_target', (q) => q.eq('targetId', user._id)).collect(),
+      ctx.db.query('guessResults').withIndex('by_guesser_target', (q) => q.eq('guesserId', user._id)).collect(),
+      ctx.db.query('botDeliveries').withIndex('by_user', (q) => q.eq('userId', user._id)).collect(),
+    ]);
+
+    const seenFriendships = new Set<string>();
+    for (const f of [...friendshipsA, ...friendshipsB]) {
+      if (seenFriendships.has(String(f._id))) continue;
+      seenFriendships.add(String(f._id));
+      if (f.status === 'pending' && f.botPrompts?.length && user.handle) {
+        await ctx.scheduler.runAfter(0, internal.bot.syncFriendPromptMessages, {
+          outcome: 'cancelled',
+          prompts: f.botPrompts,
+          requesterHandle: user.handle,
+          requesterDisplayName: user.displayName || user.handle,
+        });
+      }
+      await ctx.db.delete(f._id);
+    }
+
+    const seenGuesses = new Set<string>();
+    const guessIds: Array<Id<'guessResults'>> = [];
+    for (const g of [...guessesTarget, ...guessesGuesser]) {
+      if (seenGuesses.has(String(g._id))) continue;
+      seenGuesses.add(String(g._id));
+      guessIds.push(g._id);
+    }
+
+    await Promise.all([
+      deleteRows(ctx, stances.map((r) => r._id)),
+      deleteRows(ctx, connectCodes.map((r) => r._id)),
+      deleteRows(ctx, webLogins.map((r) => r._id)),
+      deleteRows(ctx, challenges.map((r) => r._id)),
+      deleteRows(ctx, customQuestions.map((r) => r._id)),
+      deleteRows(ctx, customStacks.map((r) => r._id)),
+      deleteRows(ctx, guessIds),
+      deleteRows(ctx, deliveries.map((r) => r._id)),
+    ]);
+
+    if (user.telegramId) {
+      const tgId = user.telegramId;
+      const [tgTokens, tgAttempts] = await Promise.all([
+        ctx.db.query('telegramLinkTokens').withIndex('by_telegramId', (q) => q.eq('telegramId', tgId)).collect(),
+        ctx.db.query('telegramAuthAttempts').withIndex('by_telegramId_at', (q) => q.eq('telegramId', tgId)).collect(),
+      ]);
+      await Promise.all([
+        deleteRows(ctx, tgTokens.map((r) => r._id)),
+        deleteRows(ctx, tgAttempts.map((r) => r._id)),
+      ]);
+    }
+
+    await ctx.runMutation(components.authUsername.public.deleteUsername, { userId: user._id });
+    const sessions = await ctx.runQuery(components.auth.public.listSessions, { userId: user._id });
+    if (sessions.length > 0) {
+      await ctx.runMutation(components.auth.public.revokeSessions, {
+        sessionIds: sessions.map((s) => s.sessionId),
+      });
+    }
+
+    await ctx.db.delete(user._id);
+    return { ok: true as const };
   },
 });

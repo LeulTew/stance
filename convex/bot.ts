@@ -1,6 +1,7 @@
 import { NOTIFY_KINDS, wantsNotify, type NotifyKind } from './link';
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
+import type { Id } from './_generated/dataModel';
 import { internalAction, internalMutation, internalQuery, type ActionCtx } from './_generated/server';
 import { friendshipOf } from './rules';
 
@@ -744,8 +745,10 @@ async function tgCall(botToken: string, method: string, body: Record<string, unk
 
 /** The command list Telegram shows in its menu. Cheap and idempotent, so it is refreshed on /start and /help. */
 const COMMANDS: Array<{ command: string; description: string }> = [
+  { command: 'friends', description: 'Manage friends, requests & invites' },
   { command: 'requests', description: 'Friend requests waiting on u' },
   { command: 'add', description: 'Add a friend: /add handle' },
+  { command: 'share', description: 'Share Stance or ur invite link' },
   { command: 'invite', description: 'Ur invite link' },
   { command: 'stats', description: 'Ur friend match card' },
   { command: 'settings', description: 'Choose which pings u get' },
@@ -754,6 +757,150 @@ const COMMANDS: Array<{ command: string; description: string }> = [
   { command: 'unmute', description: 'Turn pings back on' },
   { command: 'help', description: 'What I can do' },
 ];
+
+function tgShareUrl(url: string, text: string): string {
+  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+}
+
+let cachedBotUser: { token: string; username: string } | null = null;
+
+async function resolveBotUsername(botToken: string): Promise<string | null> {
+  const fromEnv = readEnv('TELEGRAM_BOT_USERNAME').replace(/^@+/, '');
+  if (/^[A-Za-z0-9_]{3,64}$/.test(fromEnv)) return fromEnv;
+  if (cachedBotUser && cachedBotUser.token === botToken) return cachedBotUser.username;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+    if (!res.ok) return null;
+    const json = (await res.json()) as { ok?: boolean; result?: { username?: string } };
+    const username = (json?.result?.username ?? '').trim().replace(/^@+/, '');
+    if (json?.ok && /^[A-Za-z0-9_]{3,64}$/.test(username)) {
+      cachedBotUser = { token: botToken, username };
+      return username;
+    }
+  } catch {
+    // Fall back to APP_URL when getMe is unavailable.
+  }
+  return null;
+}
+
+async function resolveAppShareLink(botToken: string): Promise<string> {
+  const bot = await resolveBotUsername(botToken);
+  if (!bot) return APP_URL;
+  const shortName = readEnv('TELEGRAM_APP_SHORT_NAME');
+  if (/^[A-Za-z0-9_-]{1,64}$/.test(shortName)) {
+    return `https://t.me/${bot}/${shortName}`;
+  }
+  return `https://t.me/${bot}?startapp`;
+}
+
+async function buildSharePayload(botToken: string, handle?: string | null): Promise<{ text: string; buttons: TgButton[][] }> {
+  const appUrl = await resolveAppShareLink(botToken);
+  const buttons: TgButton[][] = [
+    [{ text: 'Share Stance', link: tgShareUrl(appUrl, 'Pick a side on 106 questions and see where ur friends stand.') }],
+  ];
+  if (handle) {
+    const inviteUrl = `${APP_URL}/i/${handle}`;
+    buttons.push([{ text: 'Share ur invite link', link: tgShareUrl(inviteUrl, 'Add me on Stance. I wanna know where u stand?') }]);
+  }
+  buttons.push([{ text: 'Open Stance', url: APP_URL }]);
+  const lines = [
+    '<b>Share Stance</b>',
+    '',
+    `App link: ${appUrl}`,
+    ...(handle ? [`Ur invite link: ${APP_URL}/i/${handle}`] : []),
+    '',
+    'Tap a button below to forward it to a friend or group.',
+  ];
+  return { text: lines.join('\n'), buttons };
+}
+
+type FriendOverview = {
+  friends: Array<{ id: string; handle: string; displayName: string }>;
+  totalFriends: number;
+  outgoing: Array<{ id: string; handle: string; displayName: string }>;
+  incomingCount: number;
+};
+
+function buildFriendsHome(overview: FriendOverview, handle: string): { text: string; buttons: TgButton[][] } {
+  const lines: string[] = [`<b>Ur friends (${overview.totalFriends})</b>`, ''];
+  if (overview.friends.length === 0) {
+    lines.push('No friends yet. Send /add handle or share ur invite link.');
+  } else {
+    for (const f of overview.friends.slice(0, 12)) {
+      lines.push(`- <b>${escHtml(f.displayName)}</b> (@${escHtml(f.handle)})`);
+    }
+    if (overview.totalFriends > 12) {
+      lines.push(`...and ${overview.totalFriends - 12} more in the app.`);
+    }
+  }
+  if (overview.outgoing.length > 0) {
+    lines.push('', `Pending sent (${overview.outgoing.length}): ${overview.outgoing.map((o) => `@${escHtml(o.handle)}`).join(', ')}`);
+  }
+  if (overview.incomingCount > 0) {
+    lines.push('', `${overview.incomingCount} incoming request${overview.incomingCount === 1 ? '' : 's'} waiting.`);
+  }
+  lines.push('', 'Add someone anytime: /add their_handle');
+
+  const buttons: TgButton[][] = [];
+  const topRow: TgButton[] = [];
+  if (overview.incomingCount > 0) {
+    topRow.push({ text: `Requests (${overview.incomingCount})`, data: 'fm:req' });
+  }
+  if (overview.friends.length > 0 || overview.outgoing.length > 0) {
+    topRow.push({ text: 'Remove / Cancel', data: 'fm:list' });
+  }
+  if (topRow.length > 0) buttons.push(topRow);
+
+  buttons.push([
+    { text: 'Share invite', link: tgShareUrl(`${APP_URL}/i/${handle}`, 'Add me on Stance. I wanna know where u stand?') },
+    { text: 'Match card', data: 'fm:stats' },
+  ]);
+  buttons.push([{ text: 'Open Friends', url: `${APP_URL}/friends` }]);
+  return { text: lines.join('\n'), buttons };
+}
+
+function buildFriendsManageList(overview: FriendOverview): { text: string; buttons: TgButton[][] } {
+  const buttons: TgButton[][] = [];
+  for (const f of overview.friends.slice(0, 8)) {
+    buttons.push([{ text: `Unfriend @${f.handle}`, data: `fm:rm:${f.id}` }]);
+  }
+  for (const o of overview.outgoing.slice(0, Math.max(0, 10 - buttons.length))) {
+    buttons.push([{ text: `Cancel @${o.handle}`, data: `fm:rm:${o.id}` }]);
+  }
+  buttons.push([{ text: 'Back', data: 'fm:home' }]);
+  const text =
+    buttons.length > 1
+      ? '<b>Manage friends</b>\n\nTap someone to unfriend or cancel a sent request.'
+      : '<b>Manage friends</b>\n\nNo friends or sent requests right now.';
+  return { text, buttons };
+}
+
+async function sendIncomingRequests(
+  ctx: ActionCtx,
+  botToken: string,
+  chatId: string,
+  userId: Id<'users'>
+): Promise<void> {
+  const list = await ctx.runQuery(internal.friends.incomingForUser, { userId });
+  if (list.length === 0) {
+    await tgSendMessage(botToken, chatId, 'No requests right now. Send /invite to get ur link.', { buttons: [] });
+    return;
+  }
+  for (const r of list) {
+    const sent = await tgSendMessageResult(botToken, chatId, `<b>${escHtml(r.displayName)}</b> (@${escHtml(r.handle)}) wants to be friends.`, {
+      parseMode: 'HTML',
+      buttons: [[{ text: 'Accept', data: `fr:a:${r.id}` }, { text: 'Decline', data: `fr:d:${r.id}` }]],
+    });
+    if (sent.ok && sent.messageId !== undefined) {
+      await ctx.runMutation(internal.bot.recordFriendPromptMessage, {
+        requesterId: r.id,
+        addresseeId: userId,
+        chatId,
+        messageId: sent.messageId,
+      });
+    }
+  }
+}
 
 const NOTIFY_LABELS: Record<NotifyKind, string> = {
   requests: 'Friend requests',
@@ -770,9 +917,11 @@ function settingsKeyboard(state: Record<NotifyKind, boolean>): TgButton[][] {
 const HELP_TEXT = [
   '<b>Stance on Telegram</b>',
   '',
+  '/friends  manage friends, requests, and invites',
   '/requests  friend requests, with Accept and Decline',
   '/guesses  who guessed ur picks and their scores',
   '/add handle  send a friend request',
+  '/share  share Stance or ur invite link',
   '/invite  ur invite link to share',
   '/stats  ur friend match card',
   '/settings  pick which pings u get',
@@ -780,7 +929,7 @@ const HELP_TEXT = [
   '/mute  /unmute  all pings off or on',
 ].join('\n');
 
-/** Handles taps on buttons the bot sent (Accept / Decline, notification switches). */
+/** Handles taps on buttons the bot sent (Accept / Decline, friend management, sharing, notification switches). */
 async function handleCallback(
   ctx: ActionCtx,
   botToken: string,
@@ -794,7 +943,79 @@ async function handleCallback(
   if (!fromId || !data) return void (await answer(''));
 
   const user = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
+
+  if (data === 'sh:menu') {
+    await answer('');
+    if (chatId) {
+      const payload = await buildSharePayload(botToken, user?.handle);
+      await tgSendMessage(botToken, chatId, payload.text, { parseMode: 'HTML', buttons: payload.buttons });
+    }
+    return;
+  }
+
   if (!user || !user.handle) return void (await answer('Open Stance first to link ur account.'));
+
+  const editOrSend = async (text: string, buttons: TgButton[][]) => {
+    if (!chatId) return;
+    if (messageId !== undefined) {
+      const edited = await tgCall(botToken, 'editMessageText', {
+        chat_id: chatId,
+        message_id: messageId,
+        text,
+        parse_mode: 'HTML',
+        reply_markup: buildInlineKeyboard(buttons),
+      });
+      if (edited) return;
+    }
+    await tgSendMessage(botToken, chatId, text, { parseMode: 'HTML', buttons });
+  };
+
+  if (data === 'fm:home') {
+    await answer('');
+    const overview = await ctx.runQuery(internal.friends.overviewForUser, { userId: user._id });
+    const home = buildFriendsHome(overview, user.handle);
+    await editOrSend(home.text, home.buttons);
+    return;
+  }
+
+  if (data === 'fm:list') {
+    await answer('');
+    const overview = await ctx.runQuery(internal.friends.overviewForUser, { userId: user._id });
+    const list = buildFriendsManageList(overview);
+    await editOrSend(list.text, list.buttons);
+    return;
+  }
+
+  if (data.startsWith('fm:rm:')) {
+    const peerId = data.slice(6);
+    if (!peerId) return void (await answer(''));
+    await ctx.runMutation(internal.friends.removeForUser, { userId: user._id, peerId });
+    await answer('Removed');
+    const overview = await ctx.runQuery(internal.friends.overviewForUser, { userId: user._id });
+    const list = buildFriendsManageList(overview);
+    await editOrSend(list.text, list.buttons);
+    return;
+  }
+
+  if (data === 'fm:req') {
+    await answer('');
+    if (chatId) {
+      await sendIncomingRequests(ctx, botToken, chatId, user._id);
+    }
+    return;
+  }
+
+  if (data === 'fm:stats') {
+    await answer('');
+    if (chatId) {
+      await ctx.runAction(internal.bot.sendPlayerStatsToChat, {
+        userId: user._id,
+        chatId,
+        markDigest: false,
+      });
+    }
+    return;
+  }
 
   const fr = /^fr:([ad]):(.+)$/.exec(data);
   if (fr) {
@@ -847,6 +1068,51 @@ export const handleTelegramUpdate = internalAction({
     const botToken = readEnv('TELEGRAM_BOT_TOKEN');
     if (!botToken) return;
 
+    const iq = (update as { inline_query?: { id?: string; from?: { id?: number | string }; query?: string } })?.inline_query;
+    if (iq?.id) {
+      const fromId = iq.from?.id !== undefined ? String(iq.from.id) : '';
+      const user = fromId ? await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId }) : null;
+      const appUrl = await resolveAppShareLink(botToken);
+      const results: Array<Record<string, unknown>> = [
+        {
+          type: 'article',
+          id: 'share_stance',
+          title: 'Share Stance',
+          description: 'Pick a side on 106 questions and see where ur friends stand.',
+          input_message_content: {
+            message_text: '<b>Stance</b>\nPick a side on 106 questions and see where ur friends land.',
+            parse_mode: 'HTML',
+          },
+          reply_markup: {
+            inline_keyboard: [[{ text: 'Open Stance', url: appUrl }]],
+          },
+        },
+      ];
+      if (user?.handle) {
+        const inviteUrl = `${APP_URL}/i/${user.handle}`;
+        results.push({
+          type: 'article',
+          id: 'share_invite',
+          title: `Invite as @${user.handle}`,
+          description: 'Send ur friend invite link to this chat.',
+          input_message_content: {
+            message_text: `Add <b>@${escHtml(user.handle)}</b> on Stance. I wanna know where u stand?`,
+            parse_mode: 'HTML',
+          },
+          reply_markup: {
+            inline_keyboard: [[{ text: `Add @${user.handle}`, url: inviteUrl }]],
+          },
+        });
+      }
+      await tgCall(botToken, 'answerInlineQuery', {
+        inline_query_id: iq.id,
+        results,
+        cache_time: 30,
+        is_personal: true,
+      });
+      return;
+    }
+
     const cb = (update as { callback_query?: Parameters<typeof handleCallback>[2] })?.callback_query;
     if (cb) {
       await handleCallback(ctx, botToken, cb);
@@ -895,25 +1161,7 @@ export const handleTelegramUpdate = internalAction({
     if (cmd === '/requests') {
       const u = await linked();
       if (!u) return;
-      const list = await ctx.runQuery(internal.friends.incomingForUser, { userId: u._id });
-      if (list.length === 0) {
-        await tgSendMessage(botToken, chatId, 'No requests right now. Send /invite to get ur link.', { buttons: [] });
-        return;
-      }
-      for (const r of list) {
-        const sent = await tgSendMessageResult(botToken, chatId, `<b>${escHtml(r.displayName)}</b> (@${escHtml(r.handle)}) wants to be friends.`, {
-          parseMode: 'HTML',
-          buttons: [[{ text: 'Accept', data: `fr:a:${r.id}` }, { text: 'Decline', data: `fr:d:${r.id}` }]],
-        });
-        if (sent.ok && sent.messageId !== undefined) {
-          await ctx.runMutation(internal.bot.recordFriendPromptMessage, {
-            requesterId: r.id,
-            addresseeId: u._id,
-            chatId,
-            messageId: sent.messageId,
-          });
-        }
-      }
+      await sendIncomingRequests(ctx, botToken, chatId, u._id);
       return;
     }
 
@@ -937,6 +1185,16 @@ export const handleTelegramUpdate = internalAction({
       return;
     }
 
+    if (cmd === '/share') {
+      const u = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
+      const payload = await buildSharePayload(botToken, u?.handle);
+      await tgSendMessage(botToken, chatId, payload.text, {
+        parseMode: 'HTML',
+        buttons: payload.buttons,
+      });
+      return;
+    }
+
     if (cmd === '/invite') {
       const u = await linked();
       if (!u) return;
@@ -945,7 +1203,7 @@ export const handleTelegramUpdate = internalAction({
 ${link}
 
 Anyone who opens it lands on ur handle, ready to add u.`, {
-        buttons: [[{ text: 'Share it', link: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Add me on Stance. I wanna know where u stand?')}` }]],
+        buttons: [[{ text: 'Share it', link: tgShareUrl(link, 'Add me on Stance. I wanna know where u stand?') }]],
       });
       return;
     }
@@ -989,11 +1247,11 @@ ${APP_URL}/l/${res.token}`,
           '<b>Welcome to Stance.</b>',
           '',
           '- Tap Open Stance to play decks and add friends.',
-          '- /requests to accept friends right here',
+          '- /friends to manage friends, requests, and invites',
+          '- /share to share Stance or ur invite link in a group',
           '- /guesses to see who guessed ur picks',
           '- /add handle to add someone',
           '- /stats to see ur live friend match card',
-          '- /whatsnew to see the latest drops',
           '- /settings to pick which pings u get',
           '- /help for everything else',
         ].join('\n'),
@@ -1001,6 +1259,10 @@ ${APP_URL}/l/${res.token}`,
           parseMode: 'HTML',
           buttons: [
             [{ text: 'Open Stance', url: APP_URL }],
+            [
+              { text: 'Manage friends', data: 'fm:home' },
+              { text: 'Share Stance', data: 'sh:menu' },
+            ],
             [
               { text: 'Build a stack', url: `${APP_URL}/create/stack` },
               { text: 'Pick ur sticker', url: `${APP_URL}/me#sticker` },
@@ -1051,7 +1313,19 @@ ${APP_URL}/l/${res.token}`,
       return;
     }
 
-    if (cmd === '/stats' || cmd === '/friends') {
+    if (cmd === '/friends') {
+      const u = await linked();
+      if (!u) return;
+      const overview = await ctx.runQuery(internal.friends.overviewForUser, { userId: u._id });
+      const home = buildFriendsHome(overview, u.handle);
+      await tgSendMessage(botToken, chatId, home.text, {
+        parseMode: 'HTML',
+        buttons: home.buttons,
+      });
+      return;
+    }
+
+    if (cmd === '/stats') {
       const user = await ctx.runQuery(internal.bot.getUserByTelegramId, { telegramId: fromId });
       if (!user || !user.handle) {
         await tgSendMessage(botToken, chatId, 'Open Stance first to create or link ur handle, then run /stats.');

@@ -147,6 +147,37 @@ export const incomingForUser = internalQuery({
   },
 });
 
+/** Friends, outgoing requests, and incoming request count for the bot's /friends menu. */
+export const overviewForUser = internalQuery({
+  args: { userId: v.id('users') },
+  handler: async (ctx, { userId }) => {
+    const rows = await myFriendships(ctx, userId);
+    const acceptedRows = rows.filter((x) => x.status === 'accepted').sort((a, b) => b.updatedAt - a.updatedAt);
+    const outgoingRows = rows.filter((x) => x.status === 'pending' && x.requesterId === userId).sort((a, b) => b.updatedAt - a.updatedAt);
+    const incomingCount = rows.filter((x) => x.status === 'pending' && x.addresseeId === userId).length;
+
+    const friends: Array<{ id: Id<'users'>; handle: string; displayName: string }> = [];
+    for (const r of acceptedRows.slice(0, 20)) {
+      const peerId = r.a === userId ? r.b : r.a;
+      const u = await ctx.db.get(peerId);
+      if (u && u.handle) friends.push({ id: u._id, handle: u.handle, displayName: u.displayName || u.handle });
+    }
+
+    const outgoing: Array<{ id: Id<'users'>; handle: string; displayName: string }> = [];
+    for (const r of outgoingRows.slice(0, 10)) {
+      const u = await ctx.db.get(r.addresseeId);
+      if (u && u.handle) outgoing.push({ id: u._id, handle: u.handle, displayName: u.displayName || u.handle });
+    }
+
+    return {
+      friends,
+      totalFriends: acceptedRows.length,
+      outgoing,
+      incomingCount,
+    };
+  },
+});
+
 async function respondAs(
   ctx: MutationCtx,
   me: Doc<'users'>,
@@ -189,25 +220,36 @@ async function respondAs(
   };
 }
 
+async function removeAs(ctx: MutationCtx, me: Doc<'users'>, peerId: string) {
+  const peer = ctx.db.normalizeId('users', peerId) as Id<'users'> | null;
+  if (!peer) return 'removed' as const;
+  const row = await friendshipOf(ctx, me._id, peer);
+  if (row && (row.status === 'pending' || row.status === 'accepted')) {
+    const wasPending = row.status === 'pending';
+    await ctx.db.patch(row._id, { status: 'removed', updatedAt: Date.now(), botPrompts: undefined });
+    if (wasPending && row.botPrompts?.length) {
+      const requester = row.requesterId === me._id ? me : await ctx.db.get(row.requesterId);
+      if (requester) {
+        await schedulePromptSync(ctx, row.botPrompts, 'cancelled', requester);
+      }
+    }
+  }
+  return 'removed' as const;
+}
+
 /** Unfriend, or cancel a request either of you sent. */
 export const remove = mutation({
   args: { peerId: v.string() },
-  handler: async (ctx, { peerId }) => {
-    const me = await requireUser(ctx);
-    const peer = ctx.db.normalizeId('users', peerId) as Id<'users'> | null;
-    if (!peer) return 'removed' as const;
-    const row = await friendshipOf(ctx, me._id, peer);
-    if (row && (row.status === 'pending' || row.status === 'accepted')) {
-      const wasPending = row.status === 'pending';
-      await ctx.db.patch(row._id, { status: 'removed', updatedAt: Date.now(), botPrompts: undefined });
-      if (wasPending && row.botPrompts?.length) {
-        const requester = row.requesterId === me._id ? me : await ctx.db.get(row.requesterId);
-        if (requester) {
-          await schedulePromptSync(ctx, row.botPrompts, 'cancelled', requester);
-        }
-      }
-    }
-    return 'removed' as const;
+  handler: async (ctx, { peerId }) => removeAs(ctx, await requireUser(ctx), peerId),
+});
+
+/** The bot unfriending or cancelling an outgoing request for a linked player. */
+export const removeForUser = internalMutation({
+  args: { userId: v.id('users'), peerId: v.string() },
+  handler: async (ctx, { userId, peerId }) => {
+    const me = await ctx.db.get(userId);
+    if (!me) return 'removed' as const;
+    return removeAs(ctx, me, peerId);
   },
 });
 

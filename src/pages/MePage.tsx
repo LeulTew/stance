@@ -1,4 +1,4 @@
-import { Logout03Icon, TelegramIcon } from '@hugeicons/core-free-icons';
+import { Delete02Icon, Logout03Icon, TelegramIcon } from '@hugeicons/core-free-icons';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -42,6 +42,7 @@ export function MePage() {
     updateProfile,
     setWebPassword,
     unlinkTelegram,
+    deleteAccount,
   } = useAppStore();
   const runtime = getRuntime();
   const location = useLocation();
@@ -185,6 +186,26 @@ export function MePage() {
       }
       toast.success('Telegram unlinked');
       if (runtime.isTma) nav('/auth', { replace: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const ok = await confirmDialog(
+        `Delete @${user.handle} forever? Ur picks, friends, custom cards, and stacks will be wiped. This cannot be undone.`
+      );
+      if (!ok) return;
+      const res = await deleteAccount();
+      if (res.error) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success('Account deleted');
+      nav(runtime.isTma ? '/auth' : '/', { replace: true });
     } finally {
       setBusy(false);
     }
@@ -460,6 +481,16 @@ export function MePage() {
         <button type="button" disabled={busy} onClick={() => void leave()} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-dust disabled:opacity-45">
           <Icon icon={Logout03Icon} size={18} /> Sign out
         </button>
+        {authState === 'signedIn' && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleDeleteAccount()}
+            className="flex min-h-11 items-center gap-2 text-sm font-semibold text-hot disabled:opacity-45"
+          >
+            <Icon icon={Delete02Icon} size={18} /> Delete account
+          </button>
+        )}
       </div>
     </div>
   );

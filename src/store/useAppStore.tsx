@@ -80,6 +80,7 @@ interface AppContextValue {
   updateProfile: (params: { displayName?: string; color?: string; avatar?: string | null }) => Promise<{ error: string | null }>;
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
+  deleteAccount: () => Promise<{ error: string | null }>;
   setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
   setNotify: (kind: NotifyKind, on: boolean) => Promise<{ error: string | null }>;
   connectTelegram: () => Promise<{ link: string | null; error: string | null }>;
@@ -535,6 +536,16 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     return res;
   }, [runtime.isTma, signOut]);
 
+  const deleteAccount = useCallback<AppContextValue['deleteAccount']>(async () => {
+    const acc = accountRef.current;
+    if (!acc) return { error: 'Accounts are not switched on yet.' };
+    const res = await acc.deleteAccount();
+    if (!res.error) {
+      await signOut({ force: true, skipSuppressBoot: true });
+    }
+    return res;
+  }, [signOut]);
+
   const setNotify = useCallback<AppContextValue['setNotify']>(async (kind, on) => {
     const acc = accountRef.current;
     if (!acc) return { error: 'Accounts are not switched on yet.' };
@@ -858,6 +869,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     updateProfile,
     setWebPassword,
     unlinkTelegram,
+    deleteAccount,
     setDigestPreference,
     setNotify,
     connectTelegram,

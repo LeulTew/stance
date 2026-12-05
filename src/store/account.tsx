@@ -66,6 +66,7 @@ export interface AccountBridge {
   signInAndLinkTelegram: (p: { handle: string; password: string }) => Promise<AuthResult>;
   setWebPassword: (password: string) => Promise<{ error: string | null; recoveryCode?: string }>;
   unlinkTelegram: () => Promise<{ error: string | null }>;
+  deleteAccount: () => Promise<{ error: string | null }>;
   setDigestPreference: (optOut: boolean) => Promise<{ error: string | null }>;
   setNotify: (kind: NotifyKind, on: boolean) => Promise<{ error: string | null }>;
   /** Web → Telegram: a bot deep link that links this account when opened. */
@@ -448,6 +449,15 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
           const r = await withTimeout(client.mutation(api.telegram.unlinkTelegram, {}));
           if (r.ok) return { error: null };
           return { error: describeAuthError({ error: r.code }) };
+        } catch {
+          return { error: SLOW };
+        }
+      },
+      async deleteAccount() {
+        if (!navigator.onLine) return { error: OFFLINE };
+        try {
+          await withTimeout(client.mutation(api.users.deleteAccount, {}));
+          return { error: null };
         } catch {
           return { error: SLOW };
         }

@@ -186,5 +186,6 @@ export default defineSchema({
     sentAt: v.number(),
   })
     .index('by_campaign_user', ['campaign', 'userId'])
-    .index('by_campaign', ['campaign']),
+    .index('by_campaign', ['campaign'])
+    .index('by_user', ['userId']),
 });

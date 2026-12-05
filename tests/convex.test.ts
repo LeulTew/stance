@@ -1221,4 +1221,151 @@ describe('one account on web and Telegram, and the bot', () => {
 
     vi.useRealTimers();
   });
+
+  it('supports /friends management, /share, /start menu buttons, and inline queries in the bot', async () => {
+    process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
+    process.env.TELEGRAM_BOT_USERNAME = 'stance_test_bot';
+
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    const b = await account(t, 'bethel', 'Bethel');
+    const c = await account(t, 'caleb', 'Caleb');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(a.id as Id<'users'>, { telegramId: '9201' });
+      await ctx.db.patch(b.id as Id<'users'>, { telegramId: '9202' });
+      await ctx.db.patch(c.id as Id<'users'>, { telegramId: '9203' });
+    });
+
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    await a.as.mutation(api.friends.request, { handle: 'caleb' });
+
+    const sent: Array<{ method: string; body: Record<string, unknown> }> = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const method = String(input).split('/').pop() ?? '';
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      sent.push({ method, body });
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 77 } }), { status: 200 });
+    }) as typeof fetch;
+
+    // 1. /start includes Manage friends and Share Stance buttons
+    await botUpdate(t, message('9201', '/start'));
+    const startMsg = sent.find((s) => s.method === 'sendMessage');
+    expect(startMsg?.body.reply_markup).toEqual({
+      inline_keyboard: [
+        [{ text: 'Open Stance', web_app: { url: 'https://where-u-stand.vercel.app' } }],
+        [
+          { text: 'Manage friends', callback_data: 'fm:home' },
+          { text: 'Share Stance', callback_data: 'sh:menu' },
+        ],
+        [
+          { text: 'Build a stack', web_app: { url: 'https://where-u-stand.vercel.app/create/stack' } },
+          { text: 'Pick ur sticker', web_app: { url: 'https://where-u-stand.vercel.app/me#sticker' } },
+        ],
+      ],
+    });
+
+    // 2. /share works for both unlinked and linked users
+    sent.length = 0;
+    await botUpdate(t, message('9999', '/share'));
+    const unlinkedShare = sent.find((s) => s.method === 'sendMessage');
+    expect(String(unlinkedShare?.body.text)).toContain('https://t.me/stance_test_bot?startapp');
+    expect(JSON.stringify(unlinkedShare?.body.reply_markup)).not.toContain('/i/');
+
+    sent.length = 0;
+    await botUpdate(t, message('9201', '/share'));
+    const linkedShare = sent.find((s) => s.method === 'sendMessage');
+    expect(String(linkedShare?.body.text)).toContain('https://where-u-stand.vercel.app/i/abel');
+    expect(JSON.stringify(linkedShare?.body.reply_markup)).toContain('Share ur invite link');
+
+    // 3. /friends lists accepted friends + pending sent, and fm:list -> fm:rm removes a friend
+    sent.length = 0;
+    await botUpdate(t, message('9201', '/friends'));
+    const friendsMsg = sent.find((s) => s.method === 'sendMessage');
+    expect(String(friendsMsg?.body.text)).toContain('<b>Ur friends (1)</b>');
+    expect(String(friendsMsg?.body.text)).toContain('@bethel');
+    expect(String(friendsMsg?.body.text)).toContain('Pending sent (1): @caleb');
+
+    sent.length = 0;
+    await botUpdate(t, { callback_query: { id: 'cb_list', data: 'fm:list', from: { id: '9201' }, message: { chat: { id: '9201' }, message_id: 77 } } });
+    const listEdit = sent.find((s) => s.method === 'editMessageText');
+    expect(JSON.stringify(listEdit?.body.reply_markup)).toContain(`fm:rm:${b.id}`);
+    expect(JSON.stringify(listEdit?.body.reply_markup)).toContain(`fm:rm:${c.id}`);
+
+    sent.length = 0;
+    await botUpdate(t, { callback_query: { id: 'cb_rm', data: `fm:rm:${b.id}`, from: { id: '9201' }, message: { chat: { id: '9201' }, message_id: 77 } } });
+    expect(sent.some((s) => s.method === 'answerCallbackQuery' && s.body.text === 'Removed')).toBe(true);
+
+    const overviewAfter = await t.query(internal.friends.overviewForUser, { userId: a.id as Id<'users'> });
+    expect(overviewAfter.totalFriends).toBe(0);
+    expect(overviewAfter.outgoing).toHaveLength(1);
+
+    // 4. inline_query returns Share Stance and personal invite card
+    sent.length = 0;
+    await botUpdate(t, { inline_query: { id: 'iq_1', from: { id: '9201' }, query: '' } });
+    const iqCall = sent.find((s) => s.method === 'answerInlineQuery');
+    expect(iqCall).toBeTruthy();
+    const results = iqCall?.body.results as Array<{ id: string; title: string }>;
+    expect(results.map((r) => r.id)).toEqual(['share_stance', 'share_invite']);
+    expect(results[1].title).toBe('Invite as @abel');
+
+    delete process.env.TELEGRAM_BOT_USERNAME;
+  });
+
+  it('auto-discovers bot username via getMe when TELEGRAM_BOT_USERNAME is unset', async () => {
+    delete process.env.TELEGRAM_BOT_USERNAME;
+    process.env.TELEGRAM_BOT_TOKEN = 'test-getme-token';
+
+    const t = backend();
+    const sent: Array<{ url: string; body: Record<string, unknown> }> = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/getMe')) {
+        return new Response(JSON.stringify({ ok: true, result: { username: 'auto_stance_bot' } }), { status: 200 });
+      }
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      sent.push({ url, body });
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 88 } }), { status: 200 });
+    }) as typeof fetch;
+
+    await botUpdate(t, message('9998', '/share'));
+    const shareMsg = sent.find((s) => s.url.endsWith('/sendMessage'));
+    expect(String(shareMsg?.body.text)).toContain('https://t.me/auto_stance_bot?startapp');
+  });
+
+  it('deletes an account, wipes user-owned data, and frees the handle', async () => {
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    const b = await account(t, 'bethel', 'Bethel');
+
+    await a.as.mutation(api.stances.push, {
+      expectedUser: a.id,
+      rows: [{ questionId: 'q1', choice: 'A', deleted: false, at: Date.now() }],
+    });
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await b.as.mutation(api.friends.respond, { peerId: a.id, accept: true });
+    await a.as.mutation(api.challenges.create, { payload: 'p1' });
+
+    await t.run(async (ctx) => {
+      await ctx.db.patch(a.id as Id<'users'>, { telegramId: '9501' });
+    });
+
+    expect(await t.query(api.users.handleAvailable, { handle: 'abel' })).toBe(false);
+
+    const res = await a.as.mutation(api.users.deleteAccount, {});
+    expect(res).toEqual({ ok: true });
+
+    expect(await t.query(api.users.handleAvailable, { handle: 'abel' })).toBe(true);
+    const remaining = await t.run(async (ctx) => {
+      const user = await ctx.db.get(a.id as Id<'users'>);
+      const stances = await ctx.db.query('stances').withIndex('by_user', (q) => q.eq('userId', a.id as Id<'users'>)).collect();
+      const friendships = await ctx.db.query('friendships').withIndex('by_a', (q) => q.eq('a', a.id as Id<'users'>)).collect();
+      const challenges = await ctx.db.query('challenges').withIndex('by_creator', (q) => q.eq('creatorId', a.id as Id<'users'>)).collect();
+      return { user, stances, friendships, challenges };
+    });
+    expect(remaining.user).toBeNull();
+    expect(remaining.stances).toHaveLength(0);
+    expect(remaining.friendships).toHaveLength(0);
+    expect(remaining.challenges).toHaveLength(0);
+  });
 });
