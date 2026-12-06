@@ -8456,5 +8456,1055 @@
     "allowBoth": false,
     "allowNeither": false,
     "visualAssetConcept": "Sweaty esports headset overheating vs balanced green matchmaking scale"
+  },
+  {
+    "id": "Q411",
+    "question": "leak ur dms in the gc or sleep with ur ex?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Leak DMs",
+      "One night w/ ex"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing phone DM inbox wide open vs burning red heart flame"
+  },
+  {
+    "id": "Q412",
+    "question": "it's 2:14 am and ur toxic ex texts 'u awake?': reply or block on sight?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Reply right back",
+      "Block on sight"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing midnight notification bubble vs padlock slam on phone"
+  },
+  {
+    "id": "Q413",
+    "question": "one night back with an ex (with total amnesia tomorrow) or pass forever?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "One last night",
+      "Leave in past"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Neon sparkler candle vs slammed closed iron diary"
+  },
+  {
+    "id": "Q414",
+    "question": "sneaky link rule: stay silent forever or tell one locked-in best friend?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Take to grave",
+      "Tell one bestie"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sealed vault padlock vs whispering speech bubble"
+  },
+  {
+    "id": "Q415",
+    "question": "bump into ur ex looking 10/10 with their new partner: act unbothered or flex harder?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Act unbothered",
+      "Flex harder"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cool sunglasses coffee walk vs spotlight mirror drip flex"
+  },
+  {
+    "id": "Q416",
+    "question": "risky drunk-texting someone u want at 2 am: funny boldness or noon regret?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Send it anyway",
+      "Regret at noon"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cork popping bottle next to send button vs grimacing morning alarm"
+  },
+  {
+    "id": "Q417",
+    "question": "an ex asks for 'closure' 1 year later: meet for coffee or leave on read?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Meet once",
+      "Leave on read"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two coffee cups across table vs ghost checkmark"
+  },
+  {
+    "id": "Q418",
+    "question": "late-night chemistry with someone u know has zero relationship future: worth it?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Enjoy the vibe",
+      "Skip the mess"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Electric purple spark vs warning road sign"
+  },
+  {
+    "id": "Q419",
+    "question": "keeping a light roster while completely single: smart options or zero focus?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Smart until taken",
+      "Stick to one"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Three stacked playing cards vs single diamond card"
+  },
+  {
+    "id": "Q420",
+    "question": "ur ex gets engaged 4 months after u split: genuine congrats or straight lurk mode?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Clap politely",
+      "Petty stalk mode"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "White dove celebration vs magnifying glass over ring photo"
+  },
+  {
+    "id": "Q421",
+    "question": "morning-after energy: hang around for breakfast & laughs or vanish before 8 am?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Stay for breakfast",
+      "Bounce at dawn"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sunny coffee mug beside bed vs ninja slipping out doorway"
+  },
+  {
+    "id": "Q422",
+    "question": "sliding into a cute friend-of-a-friend's DMs 2 weeks post-breakup: fair or too fast?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Single is single",
+      "Wait a few months"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Paper plane DM dart vs calendar timer"
+  },
+  {
+    "id": "Q423",
+    "question": "scrubbing every ex photo from socials before dating again or keeping old trips up?",
+    "category": "After Dark",
+    "subcategory": "exes-and-temptation",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Archive everything",
+      "Keep old memories"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Trash bin emptying gallery vs framed vacation Polaroid"
+  },
+  {
+    "id": "Q424",
+    "question": "let ur main gc control ur Instagram DMs for 24 hours for $25,000 cash: deal?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Hand over DMs",
+      "Reject $25k"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Money fan beside unlocked DM screen vs smashed smartphone"
+  },
+  {
+    "id": "Q425",
+    "question": "let ur partner scroll ur Deleted Photos album right now for $15,000: yes or panic?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Open album ($15k)",
+      "Panic & decline"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Vault door swinging open vs siren alarm flashing red"
+  },
+  {
+    "id": "Q426",
+    "question": "locked in one house for a week with ur last 2 exes for $100,000: surviving?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Easy $100k",
+      "Not surviving"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "House roof shaking with lightning vs cool calm bag of cash"
+  },
+  {
+    "id": "Q427",
+    "question": "everyone in ur gc sees ur real screen time + top 3 texted people for $5,000: deal?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Show top 3",
+      "Keep it hidden"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing chat leaderboard vs zipped secret briefcase"
+  },
+  {
+    "id": "Q428",
+    "question": "swap bodies with ur partner for 24 hours with zero secrets: do it or pass?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Swap for 24h",
+      "No chance"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two glowing mirror silhouettes trading places vs stop shield"
+  },
+  {
+    "id": "Q429",
+    "question": "gorgeous 10/10 partner with dry zero-spark energy OR average looks with crazy tension?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Crazy chemistry",
+      "10/10 looks"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Electric lightning heart vs diamond crown portrait"
+  },
+  {
+    "id": "Q430",
+    "question": "give up coffee & energy drinks for a whole year OR give up romance/intimacy for a year?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Everyone",
+    "audienceTags": [
+      "Everyone",
+      "Friends / GC"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Drop caffeine",
+      "Drop romance"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Steaming coffee cup crossed out vs fiery candlelit heart"
+  },
+  {
+    "id": "Q431",
+    "question": "let ur group chat listen live audio-only to ur whole first date for $2,000: deal?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Run the hot mic",
+      "Not for $2k"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Live studio mic on dinner table vs red muted bell"
+  },
+  {
+    "id": "Q432",
+    "question": "sit at one long dinner table with EVERY ex u ever had for $20,000 cash: pulling up?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Pull up smiling",
+      "Pass on $20k"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Banquet table surrounded by sparks vs $20k money briefcase"
+  },
+  {
+    "id": "Q433",
+    "question": "delete every awkward flirting message u ever sent OR erase one huge heartbreak forever?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Wipe cringe texts",
+      "Erase heartbreak"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Shredded DM screenshots vs healed golden heart"
+  },
+  {
+    "id": "Q434",
+    "question": "worse intimate partner trait: nonstop narration talker or total frozen silent statue?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Talker is worse",
+      "Statue is worse"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Loud megaphone vs stone statue face"
+  },
+  {
+    "id": "Q435",
+    "question": "accidentally send a spicy text meant for ur crush straight to ur family gc: ur move?",
+    "category": "After Dark",
+    "subcategory": "spicy-tradeoffs",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Claim hacked",
+      "Throw phone away"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Panic button alarm vs flight-mode rocket escape"
+  },
+  {
+    "id": "Q436",
+    "question": "be honest: ever stalked a crush so deep u almost liked a 2019 photo by mistake?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Guilty FBI agent",
+      "Clean scroll game"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Magnifying glass over old grid photo vs ninja stealth cloak"
+  },
+  {
+    "id": "Q437",
+    "question": "keeping a secret burner account just to watch stories & lurk silently: smart or creepy?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Essential tool",
+      "Super creepy"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Secret detective glasses vs glaring spotlight eye"
+  },
+  {
+    "id": "Q438",
+    "question": "catch real feelings for ur close friend: confess and risk it all or bury it forever?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Confess everything",
+      "Bury the crush"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Dice rolling sparks vs locked wooden treasure chest"
+  },
+  {
+    "id": "Q439",
+    "question": "flirting lightly at a party just for free drinks or ego boost while taken: cheating?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Straight cheating",
+      "Harmless finesse"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cocktail wink at bar vs shattered trust lock"
+  },
+  {
+    "id": "Q440",
+    "question": "faking excitement in bed to spare someone's ego: kind gesture or making things worse?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Total trap, don't",
+      "Kind white lie"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Mask smiling politely vs honest communication megaphone"
+  },
+  {
+    "id": "Q441",
+    "question": "sending every spicy/sketchy text screenshot straight to the best-friends gc: valid?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "GC forensics always",
+      "Keep DMs private"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Phone screenshot flying to group vs sealed private envelope"
+  },
+  {
+    "id": "Q442",
+    "question": "walking into their place on night 1 and it's super messy: forgive or instant walkout?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Ignore for tonight",
+      "Kill mood instant"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Piles of laundry by bed vs neat spotless candlelit room"
+  },
+  {
+    "id": "Q443",
+    "question": "honestly: ever accepted a date mostly out of boredom or great food with low interest?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Guilty once",
+      "Never did that"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Fancy steakhouse fork & smirk vs halo over calendar"
+  },
+  {
+    "id": "Q444",
+    "question": "realizing halfway through talking stage that u actually like their friend more: ur move?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Back off cleanly",
+      "Shoot later cleanly"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Exit door sign vs waiting hourglass"
+  },
+  {
+    "id": "Q445",
+    "question": "1 am 'u up?' text or fire-emoji story reply: shameless efficiency or zero game?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Direct & bold",
+      "Zero game ick"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "1:00 AM glowing text spark vs trash can rejection"
+  },
+  {
+    "id": "Q446",
+    "question": "getting caught sneaking back inside at 6 am by neighbors or family: own it or hide?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Wave & walk in",
+      "Melt into floor"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Sunrise coffee sunglasses stride vs hiding behind bush"
+  },
+  {
+    "id": "Q447",
+    "question": "mentally comparing ur current partner's chemistry to an unforgettable past fling: normal?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Everyone compares",
+      "Weird & unfair"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Mind scale weighing two sparks vs clean slate chalkboard"
+  },
+  {
+    "id": "Q448",
+    "question": "u find out a close friend hooked up with ur current partner years before u met: staying?",
+    "category": "After Dark",
+    "subcategory": "confessions-and-secrets",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Move past history",
+      "Too awkward, out"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "History book closing vs awkward dinner table eyes"
+  },
+  {
+    "id": "Q449",
+    "question": "first invite is 'come chill & watch movies at 11:30 pm': slide through or demand dinner?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Slide through",
+      "Real date first"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cozy late-night couch TV glow vs candlelit restaurant menu"
+  },
+  {
+    "id": "Q450",
+    "question": "bedroom lighting setting: moody warm lamp glow or completely pitch-black dark?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Warm mood lamp",
+      "Lights completely off"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Warm amber bedside lamp vs solid dark moon night"
+  },
+  {
+    "id": "Q451",
+    "question": "curated R&B playlist playing during intimate moments or pure raw silence?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Debate",
+    "options": [
+      "Always music on",
+      "No playlist needed"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Velvet R&B speaker waves vs silent bedroom door"
+  },
+  {
+    "id": "Q452",
+    "question": "partner asks u to cut solo hangouts with a friend who clearly wants u: fair request?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Total fair line",
+      "Controlling ick"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Two boundaries fence vs tangled jealousy storm cloud"
+  },
+  {
+    "id": "Q453",
+    "question": "afterwards vibe: tangled up cuddling till sleep or rolling over to ur cold pillow?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Cuddle till sleep",
+      "Need my space"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Tangled warm blankets vs cool separate pillow fortress"
+  },
+  {
+    "id": "Q454",
+    "question": "worse partner energy: super jealous FBI vibes or suspiciously chill about everything?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Jealous is worse",
+      "Too chill scares me"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Lock & radar detector vs ice cube smiling calmly"
+  },
+  {
+    "id": "Q455",
+    "question": "week-1 love bombing ('soulmate', surprises, nonstop calls): dream come true or warning?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Instant red flag",
+      "Love fast intensity"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Explosion of fireworks fading fast vs warning red siren"
+  },
+  {
+    "id": "Q456",
+    "question": "partner leaves phone buzzing face-up at 1 am while showering: peek or don't touch?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Never peek",
+      "Quick sideways look"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Phone glowing with mystery buzz vs blindfolded trust"
+  },
+  {
+    "id": "Q457",
+    "question": "partner admits they kissed someone once blacked out & immediately confessed: forgive?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Still unforgivable",
+      "Honesty earns grace"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Cracked wedding band vs tearful olive branch"
+  },
+  {
+    "id": "Q458",
+    "question": "flirty spicy texts while ur stuck at work/class: Elite distraction or keep till night?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "Chill",
+    "options": [
+      "Send at work!",
+      "Save till night"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Glowing phone hiding behind laptop screen vs moonlit text chat"
+  },
+  {
+    "id": "Q459",
+    "question": "partner keeps old cozy hoodies & jewelry from exes: free comfy gear or burn it all?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 2,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Dating"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Toss every piece",
+      "Free cozy drip"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Burning fleece hoodie in fire vs closet full of comfy gear"
+  },
+  {
+    "id": "Q460",
+    "question": "worse nightmare walk of shame: bumping into neighbors at 5 am or roommates hear u?",
+    "category": "After Dark",
+    "subcategory": "red-flags-after-2am",
+    "spice": 3,
+    "triviaReveal": null,
+    "audienceRaw": "Friends / GC",
+    "audienceTags": [
+      "Friends / GC",
+      "Everyone"
+    ],
+    "heatLevel": "War Zone",
+    "options": [
+      "Neighbors staring",
+      "Roommates hearing"
+    ],
+    "allowBoth": false,
+    "allowNeither": false,
+    "visualAssetConcept": "Hallway elevator eye contact vs thin apartment wall speakers"
   }
 ]

@@ -15,6 +15,7 @@ export type QuestionCategory =
   | 'Trivia & Mindbenders'
   | '2 AM Debates'
   | 'Ethio & Habesha'
+  | 'After Dark'
   | 'Custom';
 
 export interface TaxonomySubcategory {

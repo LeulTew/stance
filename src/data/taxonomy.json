@@ -405,5 +405,37 @@
         "description": "Party game betrayals, split-screen ethics, and co-op chaos"
       }
     ]
+  },
+  {
+    "category": "After Dark",
+    "legacyAliases": [
+      "NSFW",
+      "Spicy",
+      "Confessions",
+      "Unhinged After Dark"
+    ],
+    "colorHint": "#FF7597",
+    "subcategories": [
+      {
+        "id": "exes-and-temptation",
+        "label": "Exes & Temptation",
+        "description": "Sneaky links, ex run-ins, 2 AM texts, and leaked DMs"
+      },
+      {
+        "id": "spicy-tradeoffs",
+        "label": "Spicy Trade-offs",
+        "description": "Would-u-rather bombshells, petty price tags, and risky bets"
+      },
+      {
+        "id": "confessions-and-secrets",
+        "label": "Secrets & Receipts",
+        "description": "Burner lurking, hall passes, crushes, and group-chat exposes"
+      },
+      {
+        "id": "red-flags-after-2am",
+        "label": "After 2 AM Rules",
+        "description": "Unfiltered intimacy deals, bedroom honesty, and late-night chemistry"
+      }
+    ]
   }
 ]

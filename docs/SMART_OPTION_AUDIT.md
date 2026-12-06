@@ -1,4 +1,4 @@
-# Smart Option Audit (All 410 Questions)
+# Smart Option Audit (All 460 Questions)
 
 | ID | Category | Heat | Options | allowBoth | allowNeither | Rationale |
 |---|---|---|---|---|---|---|
@@ -412,3 +412,53 @@
 | Q408 | Tech | Debate | Streaming cooked / Still beats cable | false | false | Captures universal 2026 subscription-fatigue anger |
 | Q409 | Gaming | Debate | Look up guide / Suffer blind | false | false | Broad gaming pride-versus-time check without repeating Easy Mode |
 | Q410 | Gaming | War Zone | Ruined fun / Protects casuals | false | false | Guaranteed to divide every FPS and multiplayer lobby in seconds |
+| Q411 | After Dark | War Zone | Leak DMs / One night w/ ex | false | false | The signature 2 AM war-zone ultimatum that exposes everyone immediately |
+| Q412 | After Dark | War Zone | Reply right back / Block on sight | false | false | Exposes who stands on business past 2 AM versus who folds quietly |
+| Q413 | After Dark | War Zone | One last night / Leave in past | false | false | Removes regret consequences to expose raw nostalgic temptation |
+| Q414 | After Dark | Debate | Take to grave / Tell one bestie | false | false | Separates true secret-keepers from the friend who always spills tea |
+| Q415 | After Dark | Debate | Act unbothered / Flex harder | false | false | Tests petty pride against genuine unbothered peace |
+| Q416 | After Dark | Debate | Send it anyway / Regret at noon | false | false | Universal chaos trigger anyone who owns a phone at night recognizes |
+| Q417 | After Dark | War Zone | Meet once / Leave on read | false | false | Tests whether closure is real or just an excuse to crack the door open |
+| Q418 | After Dark | War Zone | Enjoy the vibe / Skip the mess | false | false | Splits casual-chemistry pragmatists from strictly intentional daters |
+| Q419 | After Dark | War Zone | Smart until taken / Stick to one | false | false | Heated modern dating debate about multi-dating before exclusivity |
+| Q420 | After Dark | Debate | Clap politely / Petty stalk mode | false | false | Nobody stays neutral when a recent ex moves faster than expected |
+| Q421 | After Dark | Debate | Stay for breakfast / Bounce at dawn | false | false | Instant litmus test for golden-retriever vibe versus avoidant runner |
+| Q422 | After Dark | War Zone | Single is single / Wait a few months | false | false | Divides mutual friend circles over rebound optics |
+| Q423 | After Dark | Debate | Archive everything / Keep old memories | false | false | Clean social-hygiene check before stepping back outside |
+| Q424 | After Dark | War Zone | Hand over DMs / Reject $25k | false | false | Puts ur entire public reputation directly in ur funniest friends' hands |
+| Q425 | After Dark | War Zone | Open album ($15k) / Panic & decline | false | false | Deleted folders always hold the truth people forgot they hid |
+| Q426 | After Dark | War Zone | Easy $100k / Not surviving | false | false | Reality-TV level scenario that exposes how messy past endings were |
+| Q427 | After Dark | War Zone | Show top 3 / Keep it hidden | false | false | Top 3 pinned/texted people tells way more than u think |
+| Q428 | After Dark | Debate | Swap for 24h / No chance | false | false | Curious chaos prompt that couples love debating late at night |
+| Q429 | After Dark | War Zone | Crazy chemistry / 10/10 looks | false | false | Pits surface trophy appeal straight against raw magnetic energy |
+| Q430 | After Dark | War Zone | Drop caffeine / Drop romance | false | false | Tests what keeps people running past midnight |
+| Q431 | After Dark | War Zone | Run the hot mic / Not for $2k | false | false | Forces u to admit how cringe or smooth ur real date game actually is |
+| Q432 | After Dark | War Zone | Pull up smiling / Pass on $20k | false | false | Maximum social anxiety versus an easy payday |
+| Q433 | After Dark | Debate | Wipe cringe texts / Erase heartbreak | false | false | Pits 3 AM cringe memories against deep emotional scar tissue |
+| Q434 | After Dark | Debate | Talker is worse / Statue is worse | false | false | Hilarious late-night lesser-of-two-evils debate for friend groups |
+| Q435 | After Dark | War Zone | Claim hacked / Throw phone away | false | false | Peak nightmare scenario that tests pure crisis management under fire |
+| Q436 | After Dark | Debate | Guilty FBI agent / Clean scroll game | false | false | Confession trap nobody can resist answering truthfully |
+| Q437 | After Dark | War Zone | Essential tool / Super creepy | false | false | Everyone suspects half the group chat has a burner account |
+| Q438 | After Dark | War Zone | Confess everything / Bury the crush | false | false | Hits straight at every secret friends-to-more tension in the chat |
+| Q439 | After Dark | War Zone | Straight cheating / Harmless finesse | false | false | Tests micro-cheating lines on nights out |
+| Q440 | After Dark | War Zone | Total trap, don't / Kind white lie | false | false | Unfiltered after-dark honesty check that splits the whole table |
+| Q441 | After Dark | Debate | GC forensics always / Keep DMs private | false | false | Exposes whether anyone in the chat has zero private boundaries |
+| Q442 | After Dark | Debate | Ignore for tonight / Kill mood instant | false | false | Hilarious real-life dealbreaker people judge harshly at 1 AM |
+| Q443 | After Dark | War Zone | Guilty once / Never did that | false | false | Classic confession prompt everyone swears their friends are guilty of |
+| Q444 | After Dark | War Zone | Back off cleanly / Shoot later cleanly | false | false | Wild social triangle dilemma nobody handles gracefully |
+| Q445 | After Dark | Debate | Direct & bold / Zero game ick | false | false | Evaluates whether bare-minimum late-night DMs actually work |
+| Q446 | After Dark | Chill | Wave & walk in / Melt into floor | false | false | Playful morning-after walk-of-pride vs sheer embarrassment check |
+| Q447 | After Dark | War Zone | Everyone compares / Weird & unfair | false | false | Spicy psychological truth test people rarely admit aloud |
+| Q448 | After Dark | War Zone | Move past history / Too awkward, out | false | false | Tests small social-circle tolerance when past worlds collide |
+| Q449 | After Dark | War Zone | Slide through / Real date first | false | false | Immediate clarity on first-night standards vs spontaneous vibes |
+| Q450 | After Dark | Debate | Warm mood lamp / Lights completely off | false | false | Classic couples ambiance preference fight |
+| Q451 | After Dark | Debate | Always music on / No playlist needed | false | false | Funny debate that quickly exposes people's iconic or cursed playlists |
+| Q452 | After Dark | War Zone | Total fair line / Controlling ick | false | false | Clashes protective boundaries against blind trust |
+| Q453 | After Dark | Chill | Cuddle till sleep / Need my space | false | false | Reveals affectionate clingers versus personal-space sleepers |
+| Q454 | After Dark | War Zone | Jealous is worse / Too chill scares me | false | false | Proves everyone secretly wants a sliver of healthy jealousy |
+| Q455 | After Dark | War Zone | Instant red flag / Love fast intensity | false | false | Separates hopeless romantics from scarred overthinkers |
+| Q456 | After Dark | War Zone | Never peek / Quick sideways look | false | false | Everyone claims they never peek until this scenario hits close to home |
+| Q457 | After Dark | War Zone | Still unforgivable / Honesty earns grace | false | false | Tests zero-tolerance rules when radical honesty actually happens |
+| Q458 | After Dark | Chill | Send at work! / Save till night | false | false | Fun flirty split between tension builders and focused workers |
+| Q459 | After Dark | War Zone | Toss every piece / Free cozy drip | false | false | Petty territorial comedy everyone has dealt with at least once |
+| Q460 | After Dark | War Zone | Neighbors staring / Roommates hearing | false | false | Instant group-chat laugh riot comparing embarrassment levels |

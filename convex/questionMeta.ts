@@ -1639,6 +1639,206 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   "Q410": {
     "category": "Gaming",
     "question": "did strict skill-based matchmaking (SBMM) ruin casual multiplayer gaming forever?"
+  },
+  "Q411": {
+    "category": "After Dark",
+    "question": "leak ur dms in the gc or sleep with ur ex?"
+  },
+  "Q412": {
+    "category": "After Dark",
+    "question": "it's 2:14 am and ur toxic ex texts 'u awake?': reply or block on sight?"
+  },
+  "Q413": {
+    "category": "After Dark",
+    "question": "one night back with an ex (with total amnesia tomorrow) or pass forever?"
+  },
+  "Q414": {
+    "category": "After Dark",
+    "question": "sneaky link rule: stay silent forever or tell one locked-in best friend?"
+  },
+  "Q415": {
+    "category": "After Dark",
+    "question": "bump into ur ex looking 10/10 with their new partner: act unbothered or flex harder?"
+  },
+  "Q416": {
+    "category": "After Dark",
+    "question": "risky drunk-texting someone u want at 2 am: funny boldness or noon regret?"
+  },
+  "Q417": {
+    "category": "After Dark",
+    "question": "an ex asks for 'closure' 1 year later: meet for coffee or leave on read?"
+  },
+  "Q418": {
+    "category": "After Dark",
+    "question": "late-night chemistry with someone u know has zero relationship future: worth it?"
+  },
+  "Q419": {
+    "category": "After Dark",
+    "question": "keeping a light roster while completely single: smart options or zero focus?"
+  },
+  "Q420": {
+    "category": "After Dark",
+    "question": "ur ex gets engaged 4 months after u split: genuine congrats or straight lurk mode?"
+  },
+  "Q421": {
+    "category": "After Dark",
+    "question": "morning-after energy: hang around for breakfast & laughs or vanish before 8 am?"
+  },
+  "Q422": {
+    "category": "After Dark",
+    "question": "sliding into a cute friend-of-a-friend's DMs 2 weeks post-breakup: fair or too fast?"
+  },
+  "Q423": {
+    "category": "After Dark",
+    "question": "scrubbing every ex photo from socials before dating again or keeping old trips up?"
+  },
+  "Q424": {
+    "category": "After Dark",
+    "question": "let ur main gc control ur Instagram DMs for 24 hours for $25,000 cash: deal?"
+  },
+  "Q425": {
+    "category": "After Dark",
+    "question": "let ur partner scroll ur Deleted Photos album right now for $15,000: yes or panic?"
+  },
+  "Q426": {
+    "category": "After Dark",
+    "question": "locked in one house for a week with ur last 2 exes for $100,000: surviving?"
+  },
+  "Q427": {
+    "category": "After Dark",
+    "question": "everyone in ur gc sees ur real screen time + top 3 texted people for $5,000: deal?"
+  },
+  "Q428": {
+    "category": "After Dark",
+    "question": "swap bodies with ur partner for 24 hours with zero secrets: do it or pass?"
+  },
+  "Q429": {
+    "category": "After Dark",
+    "question": "gorgeous 10/10 partner with dry zero-spark energy OR average looks with crazy tension?"
+  },
+  "Q430": {
+    "category": "After Dark",
+    "question": "give up coffee & energy drinks for a whole year OR give up romance/intimacy for a year?"
+  },
+  "Q431": {
+    "category": "After Dark",
+    "question": "let ur group chat listen live audio-only to ur whole first date for $2,000: deal?"
+  },
+  "Q432": {
+    "category": "After Dark",
+    "question": "sit at one long dinner table with EVERY ex u ever had for $20,000 cash: pulling up?"
+  },
+  "Q433": {
+    "category": "After Dark",
+    "question": "delete every awkward flirting message u ever sent OR erase one huge heartbreak forever?"
+  },
+  "Q434": {
+    "category": "After Dark",
+    "question": "worse intimate partner trait: nonstop narration talker or total frozen silent statue?"
+  },
+  "Q435": {
+    "category": "After Dark",
+    "question": "accidentally send a spicy text meant for ur crush straight to ur family gc: ur move?"
+  },
+  "Q436": {
+    "category": "After Dark",
+    "question": "be honest: ever stalked a crush so deep u almost liked a 2019 photo by mistake?"
+  },
+  "Q437": {
+    "category": "After Dark",
+    "question": "keeping a secret burner account just to watch stories & lurk silently: smart or creepy?"
+  },
+  "Q438": {
+    "category": "After Dark",
+    "question": "catch real feelings for ur close friend: confess and risk it all or bury it forever?"
+  },
+  "Q439": {
+    "category": "After Dark",
+    "question": "flirting lightly at a party just for free drinks or ego boost while taken: cheating?"
+  },
+  "Q440": {
+    "category": "After Dark",
+    "question": "faking excitement in bed to spare someone's ego: kind gesture or making things worse?"
+  },
+  "Q441": {
+    "category": "After Dark",
+    "question": "sending every spicy/sketchy text screenshot straight to the best-friends gc: valid?"
+  },
+  "Q442": {
+    "category": "After Dark",
+    "question": "walking into their place on night 1 and it's super messy: forgive or instant walkout?"
+  },
+  "Q443": {
+    "category": "After Dark",
+    "question": "honestly: ever accepted a date mostly out of boredom or great food with low interest?"
+  },
+  "Q444": {
+    "category": "After Dark",
+    "question": "realizing halfway through talking stage that u actually like their friend more: ur move?"
+  },
+  "Q445": {
+    "category": "After Dark",
+    "question": "1 am 'u up?' text or fire-emoji story reply: shameless efficiency or zero game?"
+  },
+  "Q446": {
+    "category": "After Dark",
+    "question": "getting caught sneaking back inside at 6 am by neighbors or family: own it or hide?"
+  },
+  "Q447": {
+    "category": "After Dark",
+    "question": "mentally comparing ur current partner's chemistry to an unforgettable past fling: normal?"
+  },
+  "Q448": {
+    "category": "After Dark",
+    "question": "u find out a close friend hooked up with ur current partner years before u met: staying?"
+  },
+  "Q449": {
+    "category": "After Dark",
+    "question": "first invite is 'come chill & watch movies at 11:30 pm': slide through or demand dinner?"
+  },
+  "Q450": {
+    "category": "After Dark",
+    "question": "bedroom lighting setting: moody warm lamp glow or completely pitch-black dark?"
+  },
+  "Q451": {
+    "category": "After Dark",
+    "question": "curated R&B playlist playing during intimate moments or pure raw silence?"
+  },
+  "Q452": {
+    "category": "After Dark",
+    "question": "partner asks u to cut solo hangouts with a friend who clearly wants u: fair request?"
+  },
+  "Q453": {
+    "category": "After Dark",
+    "question": "afterwards vibe: tangled up cuddling till sleep or rolling over to ur cold pillow?"
+  },
+  "Q454": {
+    "category": "After Dark",
+    "question": "worse partner energy: super jealous FBI vibes or suspiciously chill about everything?"
+  },
+  "Q455": {
+    "category": "After Dark",
+    "question": "week-1 love bombing ('soulmate', surprises, nonstop calls): dream come true or warning?"
+  },
+  "Q456": {
+    "category": "After Dark",
+    "question": "partner leaves phone buzzing face-up at 1 am while showering: peek or don't touch?"
+  },
+  "Q457": {
+    "category": "After Dark",
+    "question": "partner admits they kissed someone once blacked out & immediately confessed: forgive?"
+  },
+  "Q458": {
+    "category": "After Dark",
+    "question": "flirty spicy texts while ur stuck at work/class: Elite distraction or keep till night?"
+  },
+  "Q459": {
+    "category": "After Dark",
+    "question": "partner keeps old cozy hoodies & jewelry from exes: free comfy gear or burn it all?"
+  },
+  "Q460": {
+    "category": "After Dark",
+    "question": "worse nightmare walk of shame: bumping into neighbors at 5 am or roommates hear u?"
   }
 };
 export const CATEGORY_TOTALS: Record<string, number> = {
@@ -1654,5 +1854,6 @@ export const CATEGORY_TOTALS: Record<string, number> = {
   "2 AM Debates": 21,
   "Ethio & Habesha": 45,
   "Social & Moral Wars": 34,
-  "Trivia & Mindbenders": 36
+  "Trivia & Mindbenders": 36,
+  "After Dark": 50
 };

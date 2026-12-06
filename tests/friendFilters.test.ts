@@ -72,7 +72,7 @@ describe('friend pack and category filters', () => {
     const allCats = buildCategoryScopes(base);
     expect(allCats[0].id).toBe('all');
     expect(allCats[0].label).toBe('All categories');
-    expect(allCats).toHaveLength(14); // All categories + 13 base categories
+    expect(allCats).toHaveLength(15); // All categories + 14 base categories
   });
 
   it('normalizes invalid or mismatched pack and category filters safely back to all', () => {

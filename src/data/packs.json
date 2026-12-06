@@ -442,5 +442,29 @@
       "Q405"
     ],
     "telegramTemplate": "I wanna know where u stand?\n\nAfter 2 AM brain-melters:\n- $1M cash now or $10k/month forever?\n- Cut off ur bestie for $5M tax-free?\n- Wipe camera roll or leak last 20 DMs to family?\n- 1 billion lions vs 1 of every Pokemon?\n\nPick a side, no sitting on the fence:"
+  },
+  {
+    "id": "after-dark-unfiltered",
+    "name": "After Dark Unfiltered",
+    "sourceName": "Stance Editorial v2",
+    "bestFor": "Late-night bold confessions",
+    "questionIds": [
+      "Q411",
+      "Q412",
+      "Q413",
+      "Q419",
+      "Q424",
+      "Q425",
+      "Q429",
+      "Q435",
+      "Q436",
+      "Q438",
+      "Q444",
+      "Q449",
+      "Q456",
+      "Q457",
+      "Q460"
+    ],
+    "telegramTemplate": "I wanna know where u stand?\n\nAfter Dark Unfiltered (15 risky cards):\n- Leak ur DMs in the GC or sleep with ur ex?\n- Ex texts 'u awake?' at 2:14 AM: reply or block?\n- Let GC control ur IG DMs 24h for $25k?\n- Partner's phone buzzes at 1 AM: peek or ignore?\n\nTap in if u aren't scared:"
   }
 ]

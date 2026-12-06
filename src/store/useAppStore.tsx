@@ -875,6 +875,7 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
         'cat-trivia': 'Trivia & Mindbenders',
         'cat-2am': '2 AM Debates',
         'cat-ethio': 'Ethio & Habesha',
+        'cat-after-dark': 'After Dark',
       };
       const decoded = decodeURIComponent(deckId);
       const rawCat = slugToCategory[decoded] ?? decoded;

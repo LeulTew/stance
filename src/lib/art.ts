@@ -372,6 +372,7 @@ const CATEGORY_FALLBACK_POOL: Record<string, string[]> = {
   Tech: ['robot', 'laptop', 'mobile-phone', 'high-voltage', 'locked-with-key', 'cloud'],
   'Anime & Cartoons': ['crossed-swords', 'dagger', 'fire', 'crown', 'sparkles', 'crystal-ball'],
   Gaming: ['video-game', 'joystick', 'trophy', 'shield', 'high-voltage', 'skull'],
+  'After Dark': ['fire', 'anatomical-heart', 'locked-with-key', 'mobile-phone', 'bottle-with-popping-cork', 'police-car-light'],
   Custom: ['game-die', 'sparkles', 'fire', 'crown'],
 };
 

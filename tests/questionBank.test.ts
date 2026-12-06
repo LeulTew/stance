@@ -17,9 +17,9 @@ const packs = packsData as CuratedPack[];
 const taxonomy = taxonomyData as TaxonomyCategory[];
 
 describe('expanded question bank & curated packs', () => {
-  it('validates all 410 questions, 52 subcategories, and Convex metadata parity', () => {
-    expect(questions).toHaveLength(410);
-    expect(taxonomy).toHaveLength(13);
+  it('validates all 460 questions, 56 subcategories, and Convex metadata parity', () => {
+    expect(questions).toHaveLength(460);
+    expect(taxonomy).toHaveLength(14);
 
     const subMap = new Map<string, Set<string>>();
     const subCounts = new Map<string, number>();
@@ -62,6 +62,7 @@ describe('expanded question bank & curated packs', () => {
     expect(resolveCategory('Trivia')).toBe('Trivia & Mindbenders');
     expect(resolveCategory('AITA')).toBe('Social & Moral Wars');
     expect(resolveCategory('Dating')).toBe('Mindset & Relationships');
+    expect(resolveCategory('NSFW')).toBe('After Dark');
   });
 
   it('includes Ethio & Habesha topics cleanly in Amharic, Diaspora, Trivia, Moral, Movies, and Sports', () => {
@@ -71,6 +72,7 @@ describe('expanded question bank & curated packs', () => {
     const anime = questions.filter((q) => q.category === 'Anime & Cartoons');
     const trivia = questions.filter((q) => q.category === 'Trivia & Mindbenders');
     const moral = questions.filter((q) => q.category === 'Social & Moral Wars');
+    const afterDark = questions.filter((q) => q.category === 'After Dark');
     const spidey = questions.filter((q) => /spidey|spider|peter parker|gwen stacy|symbiote|web shooters/i.test(q.question));
     const amharic = questions.filter((q) => /[\u1200-\u137F]/.test(q.question) || q.options.some((o) => /[\u1200-\u137F]/.test(o)));
 
@@ -81,6 +83,7 @@ describe('expanded question bank & curated packs', () => {
     expect(trivia.length).toBeGreaterThanOrEqual(35);
     expect(trivia.filter((q) => Boolean(q.triviaReveal)).length).toBeGreaterThanOrEqual(30);
     expect(moral.length).toBeGreaterThanOrEqual(34);
+    expect(afterDark.length).toBeGreaterThanOrEqual(50);
     expect(spidey.length).toBeGreaterThanOrEqual(7);
     expect(amharic.length).toBeGreaterThanOrEqual(28);
     for (const q of ethio.filter((x) => Number(x.id.slice(1)) <= 152)) {
@@ -91,6 +94,7 @@ describe('expanded question bank & curated packs', () => {
     }
 
     const byId = new Map(questions.map((q) => [q.id, q]));
+    expect(byId.get('Q411')?.category).toBe('After Dark');
     expect(optionArt(byId.get('Q144')!)[0]).toBe('/assets/items/doro-wat.png');
     expect(optionArt(byId.get('Q151')!)).toEqual(['/assets/items/white-teff-injera.png', '/assets/items/pure-teff-injera.png']);
   });
@@ -107,8 +111,8 @@ describe('expanded question bank & curated packs', () => {
     }
   });
 
-  it('validates all 21 curated packs resolve to known questions cleanly', () => {
-    expect(packs).toHaveLength(21);
+  it('validates all 22 curated packs resolve to known questions cleanly', () => {
+    expect(packs).toHaveLength(22);
     expect(packs.slice(0, 11).map((p) => p.id)).toEqual([
       'quick-15',
       'closest-friends',

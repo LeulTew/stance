@@ -23,6 +23,7 @@ export const TONES: Record<QuestionCategory, Tone> = {
   'Trivia & Mindbenders': { bg: '#73E8FF', deep: '#24A8C7', short: 'Trivia', slug: 'cat-trivia' },
   '2 AM Debates': { bg: '#D6F84A', deep: '#93B10C', short: '2 AM', slug: 'cat-2am' },
   'Ethio & Habesha': { bg: '#C6A7FF', deep: '#865DD9', short: 'Ethio', slug: 'cat-ethio' },
+  'After Dark': { bg: '#FF7597', deep: '#C7365A', short: 'After Dark', slug: 'cat-after-dark' },
   Custom: { bg: '#EDE6DA', deep: '#B5AA97', short: 'Custom', slug: 'friends-custom' },
 };
 
@@ -72,6 +73,10 @@ const CATEGORY_ALIAS_MAP: Record<string, QuestionCategory> = {
   manga: 'Anime & Cartoons',
   'video games': 'Gaming',
   esports: 'Gaming',
+  nsfw: 'After Dark',
+  spicy: 'After Dark',
+  confessions: 'After Dark',
+  'unhinged after dark': 'After Dark',
 };
 
 /** Resolves any canonical category name or legacy alias to a known QuestionCategory. */
