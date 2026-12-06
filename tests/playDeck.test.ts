@@ -150,4 +150,21 @@ describe('playDeck navigation auto-skip', () => {
     nav = rewindPlayNavigation(nav);
     expect(currentPlayIndex(nav)).toBe(0);
   });
+
+  it('auto-skips persistently skipped cards alongside answered cards on deck open', () => {
+    const quick = packs.find((p) => p.id === 'quick-15')!;
+    const quickQs = quick.questionIds.map((id) => byId.get(id)!);
+    const handled = {
+      [quickQs[0].id]: quickQs[0].options[0],
+      [quickQs[1].id]: true, // skipped persistently
+    };
+    const nav = createPlayNavigation(quickQs, handled);
+    expect(currentPlayIndex(nav)).toBe(2);
+
+    const next = advancePlayNavigation(nav, quickQs, {
+      ...handled,
+      [quickQs[3].id]: true, // skipped next card too
+    });
+    expect(currentPlayIndex(next)).toBe(4);
+  });
 });

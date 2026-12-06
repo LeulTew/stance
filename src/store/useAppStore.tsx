@@ -20,7 +20,32 @@ const DECK_ALIASES: Record<string, string> = { 'gf-close': 'closest-friends' };
 /** Name and color picked at sign-up, kept until the server has them (survives a reload mid sign-up). */
 const PENDING_PROFILE = 'stance_pending_profile';
 const SAFE_MODE_KEY = 'stance_safe_mode';
+const SKIPPED_PREFIX = 'stance_skipped:';
 const ALL_TAXONOMY = taxonomyData as TaxonomyCategory[];
+
+function readSkippedMap(owner: string): Record<string, true> {
+  try {
+    const raw = localStorage.getItem(`${SKIPPED_PREFIX}${owner}`);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return {};
+    const out: Record<string, true> = {};
+    for (const id of parsed) {
+      if (typeof id === 'string' && id) out[id] = true;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeSkippedMap(owner: string, map: Record<string, true>): void {
+  try {
+    localStorage.setItem(`${SKIPPED_PREFIX}${owner}`, JSON.stringify(Object.keys(map)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 interface AppContextValue {
   ready: boolean;
@@ -65,6 +90,9 @@ interface AppContextValue {
   /** False when the pick could not be saved (too long or empty). */
   setStance: (questionId: string, choice: string) => boolean;
   clearStance: (questionId: string) => void;
+  skippedIds: Record<string, true>;
+  skipQuestion: (questionId: string) => void;
+  unskipQuestion: (questionId: string) => void;
   isHandleAvailable: (handle: string) => Promise<boolean | null>;
   /** Signed in with password auth, but no recovery code was ever made. */
   needsRecoveryCode: boolean;
@@ -168,6 +196,33 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
       // ignore storage quota errors
     }
   }, []);
+  const [skippedIds, setSkippedIds] = useState<Record<string, true>>(() => readSkippedMap(engineState.owner));
+  useEffect(() => {
+    setSkippedIds(readSkippedMap(engineState.owner));
+  }, [engineState.owner]);
+  const skipQuestion = useCallback(
+    (questionId: string) => {
+      setSkippedIds((prev) => {
+        if (prev[questionId]) return prev;
+        const next = { ...prev, [questionId]: true as const };
+        writeSkippedMap(engineState.owner, next);
+        return next;
+      });
+    },
+    [engineState.owner]
+  );
+  const unskipQuestion = useCallback(
+    (questionId: string) => {
+      setSkippedIds((prev) => {
+        if (!prev[questionId]) return prev;
+        const next = { ...prev };
+        delete next[questionId];
+        writeSkippedMap(engineState.owner, next);
+        return next;
+      });
+    },
+    [engineState.owner]
+  );
   const [liveUser, setLiveUser] = useState<string | null>(null);
   const [friendSuggestions, setFriendSuggestions] = useState<FriendSuggestion[]>([]);
   const suggestionsReqRef = useRef(0);
@@ -362,7 +417,14 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
 
   const allQuestions = useMemo(() => [...baseQuestions, ...customQuestions], [baseQuestions, customQuestions]);
 
-  const setStance = useCallback((questionId: string, choice: string) => engine.setStance(questionId, choice), [engine]);
+  const setStance = useCallback(
+    (questionId: string, choice: string) => {
+      const ok = engine.setStance(questionId, choice);
+      if (ok) unskipQuestion(questionId);
+      return ok;
+    },
+    [engine, unskipQuestion]
+  );
   const clearStance = useCallback((questionId: string) => void engine.setStance(questionId, null), [engine]);
   const syncNow = useCallback(() => engine.syncNow(), [engine]);
 
@@ -903,6 +965,9 @@ export function AppProvider({ account, children }: { account: AccountBridge | nu
     searchFriends,
     setStance,
     clearStance,
+    skippedIds,
+    skipQuestion,
+    unskipQuestion,
     isHandleAvailable,
     needsRecoveryCode: Boolean(live && (live.hasPassword ?? true) && !live.hasRecovery),
     createRecoveryCode,

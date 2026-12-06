@@ -216,7 +216,7 @@
 | Q212 | Mindset & Relationships | War Zone | Smart vibe check / Low effort ick | false | false | Exposes huge generational and gender divides over first-date investment |
 | Q213 | Mindset & Relationships | Debate | Huge green flag / Play it cooler | false | false | Forces people to admit whether they still play nonchalant texting games |
 | Q214 | Mindset & Relationships | War Zone | Valid preference / Super shallow | false | false | Triggers instant double-standard arguments about physical preferences |
-| Q215 | Mindset & Relationships | War Zone | Bet on potential / Hard pass | false | false | Tests realism versus romantic idealism about building from scratch |
+| Q215 | Mindset & Relationships | War Zone | Build from zero / Need stability | false | false | Tests realism versus romantic idealism about building from scratch |
 | Q216 | Mindset & Relationships | Debate | Smart filter / Total nonsense | false | false | Directly confronts viral TikTok dating rules people secretly ignore |
 | Q217 | Mindset & Relationships | War Zone | Purely toxic / Lowkey works | false | false | Viral breakup discourse that separates clean cutters from avoidant stayers |
 | Q218 | Mindset & Relationships | War Zone | Grown & mature / Huge red flag | false | false | Perennial relationship flashpoint with zero middle ground in most group chats |

@@ -80,14 +80,15 @@ function PlayDeckSession({
   deck: { title: string; subtitle: string; questions: StanceQuestion[] };
   thenUrl: string | null;
 }) {
-  const { stances, setStance, clearStance, friends } = useAppStore();
+  const { stances, setStance, clearStance, skippedIds, skipQuestion, friends } = useAppStore();
   const nav = useNavigate();
   const reduce = useReducedMotion();
   const [dir, setDir] = useState<1 | -1>(1);
   const questions = deck.questions;
-  const [navState, setNavState] = useState(() => createPlayNavigation(questions, stances));
-  const stancesRef = useRef(stances);
-  stancesRef.current = stances;
+  const handledIds = useMemo(() => ({ ...stances, ...skippedIds }), [stances, skippedIds]);
+  const handledRef = useRef(handledIds);
+  handledRef.current = handledIds;
+  const [navState, setNavState] = useState(() => createPlayNavigation(questions, handledIds));
   const index = currentPlayIndex(navState);
   const canBack = canRewindPlay(navState);
   const [locked, setLocked] = useState<string | null>(null);
@@ -126,7 +127,7 @@ function PlayDeckSession({
     (shouldShowMidBreak: boolean) => {
       window.clearTimeout(timer.current);
       setLocked(null);
-      const nextNav = advancePlayNavigation(navState, questions, stancesRef.current);
+      const nextNav = advancePlayNavigation(navState, questions, handledRef.current);
       setNavState(nextNav);
       if (shouldShowMidBreak && currentPlayIndex(nextNav) < questions.length) {
         setMidBreakShown(true);
@@ -338,6 +339,10 @@ function PlayDeckSession({
                             <Icon icon={Tick02Icon} size={12} />
                             <span className="truncate">{chosen}</span>
                           </span>
+                        ) : skippedIds[item.id] ? (
+                          <span className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-dust/70">
+                            Skipped
+                          </span>
                         ) : (
                           <span className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-dust">
                             Unpicked
@@ -455,15 +460,19 @@ function PlayDeckSession({
           <button
             type="button"
             onClick={() => {
+              if (locked && q.triviaReveal) {
+                advanceAfterPick(false);
+                return;
+              }
               setDir(1);
               if (stances[q.id]) clearStance(q.id);
-              const nextStances = { ...stancesRef.current };
-              delete nextStances[q.id];
-              setNavState((s) => advancePlayNavigation(s, questions, nextStances));
+              skipQuestion(q.id);
+              const nextHandled = { ...handledRef.current, [q.id]: true };
+              setNavState((s) => advancePlayNavigation(s, questions, nextHandled));
             }}
             className="min-h-11 rounded-full px-3 font-semibold"
           >
-            Skip
+            {locked && q.triviaReveal ? 'Next' : 'Skip'}
           </button>
         </footer>
       )}

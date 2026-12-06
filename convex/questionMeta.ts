@@ -858,7 +858,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q215": {
     "category": "Mindset & Relationships",
-    "question": "dating someone broke right now who has crazy ambition: yes or pass?"
+    "question": "building from zero with a dead-broke partner who has insane drive: yes or wait?"
   },
   "Q216": {
     "category": "Mindset & Relationships",
@@ -958,7 +958,7 @@ export const QUESTION_META: Record<string, { category: string; question: string 
   },
   "Q240": {
     "category": "Ethio & Habesha",
-    "question": "expecting a traditional habesha wife while splitting bills 50/50: fair or delusion?"
+    "question": "wanting traditional habesha home roles while splitting bills 50/50: fair or delusion?"
   },
   "Q241": {
     "category": "Ethio & Habesha",
