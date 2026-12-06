@@ -300,11 +300,13 @@ export function HomePage() {
                 style={{ background: t.bg }}
                 aria-label={`${c}, ${count(qs)} of ${qs.length} picked`}
               >
-                <span className="poster text-[22px]">{t.short}</span>
-                <span className="absolute -bottom-1 -right-2">
-                  <Sticker src={arts(qs, 1)[0] ?? '/assets/obj/game-die.png'} size={78} tilt={8} />
+                <span className="relative z-10 flex flex-col gap-0.5">
+                  <span className="poster text-[22px] leading-tight">{t.short}</span>
+                  <Progress done={count(qs)} total={qs.length} />
                 </span>
-                <Progress done={count(qs)} total={qs.length} />
+                <span className="pointer-events-none absolute -bottom-1 -right-1">
+                  <Sticker src={arts(qs, 1)[0] ?? '/assets/obj/game-die.png'} size={72} tilt={8} />
+                </span>
               </Link>
             </li>
           );
