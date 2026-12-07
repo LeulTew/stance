@@ -6,6 +6,7 @@ import { useSignInWithUsernamePassword, useSignUpWithUsernamePassword } from '@c
 import { api } from '../../convex/_generated/api';
 import type { NotifyKind } from '../../convex/link';
 import { buildTelegramMiniAppUrl, getRuntime, getSignedOutSuppressionKey, telegramBotUsername } from '../lib/runtime';
+import { requestTelegramWriteAccess } from '../lib/telegram';
 import { createConvexRemote, toProfile, watchCircle, withTimeout } from '../lib/convexRemote';
 import type { Remote } from '../lib/sync';
 import type { FriendSearchResult, FriendSuggestion } from '../types/stance';
@@ -395,6 +396,7 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
             setTgHint(null);
             setTgBootState('idle');
             await setSession(r.tokens as Parameters<typeof setSession>[0]);
+            void requestTelegramWriteAccess();
             return { error: null };
           }
           if ('retryBoot' in r && r.retryBoot) {
@@ -420,6 +422,7 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
             setTgHint(null);
             setTgBootState('idle');
             await setSession(r.tokens as Parameters<typeof setSession>[0]);
+            void requestTelegramWriteAccess();
             return { error: null };
           }
           if ('retryBoot' in r && r.retryBoot) {
@@ -491,6 +494,7 @@ function Bridge({ client, children }: { client: ConvexReactClient; children: Rea
           const r = await withTimeout(client.mutation(api.link.linkByConnectCodeFromTma, { code, initData }));
           if (r.status === 'linked') {
             await setSession(r.tokens);
+            void requestTelegramWriteAccess();
             return { status: 'linked', handle: r.handle, error: null };
           }
           if (r.status === 'telegram_taken') {

@@ -414,6 +414,43 @@ export function isMobileDevice(): boolean {
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent ?? '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
+/** Prompts Telegram's native Bot API 6.9+ write-access sheet once per user so the bot can send DMs. */
+export function requestTelegramWriteAccess(): Promise<boolean | null> {
+  const rt = getRuntime();
+  if (!rt.isTma) return Promise.resolve(null);
+  const wa = getActiveWebApp();
+  if (!wa || typeof wa.requestWriteAccess !== 'function' || !isVersionAtLeast(wa, '6.9')) {
+    return Promise.resolve(null);
+  }
+  const key = `stance_tg_write_asked:${rt.telegram?.tgUserId ?? 'anon'}`;
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem(key) === '1') {
+      return Promise.resolve(null);
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  return new Promise<boolean | null>((resolve) => {
+    let settled = false;
+    const finish = (granted: boolean | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(granted);
+    };
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(key, '1');
+    } catch {
+      // ignore storage errors
+    }
+    try {
+      wa.requestWriteAccess!((granted) => finish(Boolean(granted)));
+    } catch {
+      finish(null);
+    }
+  });
+}
+
 /** Queries Bot API 8.0 home-screen shortcut status inside TMA, resolving safely on older clients. */
 export function checkHomeScreenStatus(): Promise<TelegramHomeScreenStatus> {
   const wa = getActiveWebApp();

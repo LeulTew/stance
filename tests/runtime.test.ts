@@ -21,6 +21,7 @@ import {
   initTelegramBridge,
   openExternalLink,
   registerTelegramBackButton,
+  requestTelegramWriteAccess,
   resetChromeColor,
   resetTelegramBridgeForTests,
   setChromeColor,
@@ -668,6 +669,32 @@ describe('runtime caching, haptics, external links, and ErrorBoundary', () => {
     expect(openLink).toHaveBeenCalledWith('https://example.com/docs');
     openExternalLink('javascript:alert(1)');
     expect(openLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('requests Telegram write access once per tgUserId on Bot API 6.9+ and no-ops safely elsewhere', async () => {
+    const requestWriteAccess = vi.fn((cb?: (granted: boolean) => void) => cb?.(true));
+    const initUser = encodeURIComponent(JSON.stringify({ id: 777001, first_name: 'Abel' }));
+    setupEnv({
+      hash: `#tgWebAppData=auth_date%3D1%26user%3D${initUser}%26hash%3Dabc&tgWebAppPlatform=ios&tgWebAppVersion=7.0`,
+      telegramWebApp: {
+        initData: `auth_date=1&user=${decodeURIComponent(initUser)}&hash=abc`,
+        version: '7.0',
+        platform: 'ios',
+        requestWriteAccess,
+      },
+    });
+    bootRuntime();
+
+    expect(await requestTelegramWriteAccess()).toBe(true);
+    expect(requestWriteAccess).toHaveBeenCalledTimes(1);
+    // Subsequent calls for the same Telegram user do not re-prompt
+    expect(await requestTelegramWriteAccess()).toBeNull();
+    expect(requestWriteAccess).toHaveBeenCalledTimes(1);
+
+    // Non-TMA surface returns null cleanly
+    resetRuntimeForTests();
+    setupEnv();
+    expect(await requestTelegramWriteAccess()).toBeNull();
   });
 
   it('renders ErrorBoundary fallback in fight-night palette with Try again CTA', () => {

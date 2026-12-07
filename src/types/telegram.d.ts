@@ -133,6 +133,7 @@ export interface TelegramWebApp {
   openTelegramLink(url: string): void;
   checkHomeScreenStatus?(callback?: (status: TelegramHomeScreenStatus) => void): void;
   addToHomeScreen?(): void;
+  requestWriteAccess?(callback?: (granted: boolean) => void): void;
   onEvent(eventType: TelegramWebAppEventType, eventHandler: (data?: unknown) => void): void;
   offEvent(eventType: TelegramWebAppEventType, eventHandler: (data?: unknown) => void): void;
 }

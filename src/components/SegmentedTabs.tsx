@@ -68,7 +68,10 @@ export function SegmentedTabs<T extends string>({
             <span className="truncate">{opt.label}</span>
             {showCount && <span className="tnum font-mono text-xs opacity-70">{opt.count}</span>}
             {showBadge && (
-              <span className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-hot px-1 font-mono text-[11px] text-ink">
+              <span
+                data-testid={`tab-badge-${opt.value}`}
+                className="tnum grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-hot px-1 font-mono text-[11px] font-bold leading-none text-ink"
+              >
                 {opt.badge}
                 {opt.badgeSrText && <span className="sr-only">{opt.badgeSrText}</span>}
               </span>

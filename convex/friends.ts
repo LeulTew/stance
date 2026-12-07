@@ -72,6 +72,7 @@ async function schedulePromptSync(
 
 async function requestAs(ctx: MutationCtx, me: Doc<'users'>, handle: string) {
   {
+    if (!me.handle) return 'not_found' as const;
     const clean = handle.trim().replace(/^@+/, '').toLowerCase();
     const peer = clean ? await ctx.db.query('users').withIndex('by_handle', (q) => q.eq('handle', clean)).unique() : null;
     if (!peer) return 'not_found' as const;

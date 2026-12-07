@@ -177,14 +177,15 @@ export const getFriendNotificationContext = internalQuery({
   args: { fromUserId: v.id('users'), toUserId: v.id('users'), kind: v.optional(v.union(v.literal('request'), v.literal('accepted'))) },
   handler: async (ctx, { fromUserId, toUserId, kind }) => {
     const [fromUser, toUser] = await Promise.all([ctx.db.get(fromUserId), ctx.db.get(toUserId)]);
-    if (!fromUser || !fromUser.handle || !toUser || !toUser.handle || !toUser.telegramId) {
+    const toTelegramId = toUser?.telegramId?.trim() ?? '';
+    if (!fromUser || !fromUser.handle || !toUser || !toUser.handle || !toTelegramId) {
       return null;
     }
     if (!wantsNotify(toUser, kind === 'accepted' ? 'accepts' : 'requests')) return null;
     return {
       fromHandle: fromUser.handle,
       fromDisplayName: fromUser.displayName || fromUser.handle,
-      toTelegramId: toUser.telegramId,
+      toTelegramId,
       toHandle: toUser.handle,
     };
   },
@@ -281,7 +282,7 @@ async function tgSendMessageResult(
   chatId: string,
   text: string,
   options?: TgSendOptions
-): Promise<{ ok: boolean; messageId?: number }> {
+): Promise<{ ok: boolean; messageId?: number; status?: number; description?: string }> {
   const body: Record<string, unknown> = {
     chat_id: chatId,
     text,
@@ -300,7 +301,20 @@ async function tgSendMessageResult(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    if (!res.ok) return { ok: false };
+    if (!res.ok) {
+      let description: string | undefined;
+      try {
+        const raw = await res.text();
+        if (raw) {
+          const parsed = JSON.parse(raw) as { description?: unknown };
+          description = typeof parsed?.description === 'string' ? parsed.description : raw;
+        }
+      } catch {
+        // ignore unparseable error body
+      }
+      console.error('[bot] sendMessage failed', { chatId, status: res.status, description });
+      return { ok: false, status: res.status, description };
+    }
     let messageId: number | undefined;
     try {
       const json = (await res.json()) as { result?: { message_id?: unknown } };
@@ -311,8 +325,10 @@ async function tgSendMessageResult(
       // ignore non-JSON test mocks
     }
     return { ok: true, messageId };
-  } catch {
-    return { ok: false };
+  } catch (err) {
+    const description = err instanceof Error ? err.message : String(err);
+    console.error('[bot] sendMessage threw', { chatId, description });
+    return { ok: false, description };
   }
 }
 
@@ -628,7 +644,35 @@ export const notifyFriendEvent = internalAction({
           ]
         : [[{ text: 'Compare picks', url: `${APP_URL}/friends/${encodeURIComponent(info.fromHandle)}` }]];
 
-    const sent = await tgSendMessageResult(botToken, info.toTelegramId, text, { buttons, parseMode: 'HTML' });
+    let sent = await tgSendMessageResult(botToken, info.toTelegramId, text, { buttons, parseMode: 'HTML' });
+    if (!sent.ok && sent.status === 400) {
+      if (kind === 'request') {
+        const callbackOnly: TgButton[][] = [
+          [
+            { text: 'Accept', data: `fr:a:${fromUserId}` },
+            { text: 'Decline', data: `fr:d:${fromUserId}` },
+          ],
+        ];
+        sent = await tgSendMessageResult(botToken, info.toTelegramId, text, { buttons: callbackOnly, parseMode: 'HTML' });
+        if (!sent.ok && sent.status === 400) {
+          const plain = `${info.fromDisplayName} (@${info.fromHandle}) wants to be friends on Stance.`;
+          sent = await tgSendMessageResult(botToken, info.toTelegramId, plain, { buttons: callbackOnly });
+        }
+      } else {
+        const plain = `${info.fromDisplayName} (@${info.fromHandle}) is ur friend now. See where u match: ${APP_URL}/friends/${encodeURIComponent(info.fromHandle)}`;
+        sent = await tgSendMessageResult(botToken, info.toTelegramId, plain, { buttons: [] });
+      }
+    }
+    if (!sent.ok) {
+      console.error('[bot] notifyFriendEvent failed', {
+        kind,
+        fromUserId,
+        toUserId,
+        toTelegramId: info.toTelegramId,
+        status: sent.status,
+        description: sent.description,
+      });
+    }
     if (sent.ok && kind === 'request' && sent.messageId !== undefined) {
       await ctx.runMutation(internal.bot.recordFriendPromptMessage, {
         requesterId: fromUserId,
@@ -1157,8 +1201,18 @@ async function tgCall(botToken: string, method: string, body: Record<string, unk
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
+    if (!res.ok) {
+      let detail: string | undefined;
+      try {
+        detail = await res.text();
+      } catch {
+        // ignore
+      }
+      console.error('[bot] tgCall failed', { method, status: res.status, detail });
+    }
     return res.ok;
-  } catch {
+  } catch (err) {
+    console.error('[bot] tgCall threw', { method, error: err instanceof Error ? err.message : String(err) });
     return false;
   }
 }

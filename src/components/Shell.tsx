@@ -157,7 +157,7 @@ function dragTarget(current: Gesture, x: number, y: number): number | null {
   );
 }
 
-function DockBar({
+export function DockBar({
   onPointerNavigate,
   keyboardHidden = false,
 }: {
@@ -568,7 +568,10 @@ function DockBar({
                   <span className="stance-dock-icon relative">
                     <Icon icon={t.icon} size={22} stroke={on ? 2.3 : 1.8} />
                     {t.to === '/friends' && requests > 0 && (
-                      <span className="tnum absolute -right-2.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hot px-1 font-mono text-[10px] text-ink">
+                      <span
+                        data-testid="dock-friends-badge"
+                        className="tnum absolute -right-2.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hot px-1 font-mono text-[10px] font-bold leading-none text-ink ring-2 ring-ink-2"
+                      >
                         {requests}
                         <span className="sr-only"> new in friends</span>
                       </span>

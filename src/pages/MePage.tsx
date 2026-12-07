@@ -11,7 +11,7 @@ import { formatPlural } from '../lib/format';
 import { buildTelegramMiniAppUrl, getRuntime, hasTelegramBotConfig } from '../lib/runtime';
 import type { NotifyKind } from '../../convex/link';
 import { copyTextSafe } from '../lib/share';
-import { confirmDialog, isMobileDevice, openExternalLink } from '../lib/telegram';
+import { confirmDialog, isMobileDevice, openExternalLink, requestTelegramWriteAccess } from '../lib/telegram';
 import { useAppStore } from '../store/useAppStore';
 
 const NOTIFY_ROWS: Array<[NotifyKind, string]> = [
@@ -439,6 +439,7 @@ export function MePage() {
                         try {
                           const r = await setNotify(kind, !on);
                           if (r.error) toast.error(r.error);
+                          else if (!on) void requestTelegramWriteAccess();
                         } finally {
                           setBusy(false);
                         }

@@ -925,6 +925,48 @@ describe('telegram bot announcements and friend notifications', () => {
     });
   });
 
+  it('falls back to callback-only buttons if Telegram rejects web_app button with 400 and still records prompt', async () => {
+    vi.useFakeTimers();
+    process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const t = backend();
+    const a = await account(t, 'abel', 'Abel');
+    const b = await account(t, 'bethel', 'Bethel');
+    await t.run(async (ctx) => {
+      await ctx.db.patch(b.id as Id<'users'>, { telegramId: '3009' });
+    });
+
+    const attempts: Array<Record<string, unknown>> = [];
+    globalThis.fetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const parsed = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      attempts.push(parsed);
+      const markup = JSON.stringify(parsed.reply_markup ?? {});
+      if (markup.includes('web_app')) {
+        return new Response(JSON.stringify({ ok: false, error_code: 400, description: 'Bad Request: BUTTON_TYPE_INVALID' }), { status: 400 });
+      }
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 501 } }), { status: 200 });
+    }) as typeof fetch;
+
+    await a.as.mutation(api.friends.request, { handle: 'bethel' });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+    expect(attempts).toHaveLength(2);
+    expect(attempts[1].chat_id).toBe('3009');
+    expect(attempts[1].reply_markup).toEqual({
+      inline_keyboard: [
+        [
+          { text: 'Accept', callback_data: `fr:a:${a.id}` },
+          { text: 'Decline', callback_data: `fr:d:${a.id}` },
+        ],
+      ],
+    });
+    expect(errSpy).toHaveBeenCalled();
+
+    const row = await t.run(async (ctx) => ctx.db.query('friendships').first());
+    expect(row?.botPrompts).toEqual([{ chatId: '3009', messageId: 501 }]);
+  });
+
   it('auto-marks current release on new signup and lets existing users dismiss via markReleaseSeen', async () => {
     const t = backend();
     const fresh = await account(t, 'fresh_u', 'Fresh');
